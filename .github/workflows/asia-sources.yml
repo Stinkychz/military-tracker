@@ -1,0 +1,15 @@
+name: Try the Asia-Pacific sources
+on:
+  pull_request: { paths: ['recorder/asia/**', '.github/workflows/asia-sources.yml'] }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      # Some sites answer elsewhere but refuse GitHub's machines, so this shows what each one says here.
+      - run: node recorder/asia/collect.mjs --state _try/state.json --out _try --force
+      - run: node -e 'console.log(JSON.parse(require("fs").readFileSync("_try/latest.json")).sources)'
