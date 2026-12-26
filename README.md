@@ -200,6 +200,11 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 - `closures`: sea areas that China's coastal safety offices close for live fire, other military activity or rocket launches and debris, with their corner points. `windows` holds exact start and end times; `from` and `to` are days in Beijing time. `status` is worked out when the file is written, so a map should compare `windows` with the clock. A closure says where activity is announced, not that it took place.
 - `sources` shows when each one last answered. One that fails keeps its older records and says so. `unread` lists notices that could not be read. Each site's robots.txt is followed.
 
+### China's navy
+
+- `data/bases-china-navy.json`: naval bases and outposts not listed elsewhere. Sites with `radiusKm` were measured from unnamed dots on a map in the US report, so they are somewhere inside the circle.
+- `data/china-navy.json`: how many ships of each kind China has, and which flotillas have which home base, from the US [2025 report on China's military](https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf) (public domain). A null `baseId` is a unit the report counts without saying where it is. A home base is not where the ships are now. These two files are kept by hand and change only when a new report comes out.
+
 ## Announced firing areas
 
 About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space`, `hazard` or `mine` (a sea mine reported at that point; it may have been cleared since `issued`).
