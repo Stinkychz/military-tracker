@@ -18,6 +18,8 @@ test('kinds', () => {
   assert.equal(P.kindOf('10th AAMDC welcomes soldiers from CENTCOM deployment'), 'deployment');
   assert.equal(P.kindOf('394th Bomb Squadron reactivates to support B-21 onboarding'), 'basing');
   assert.equal(P.kindOf('Womack Celebrates Graduation'), null);
+  assert.equal(P.kindOf('Coast Guard rescues 2 teenagers from disabled vessel in Sandusky Bay'), null);
+  assert.equal(P.kindOf('U.S. Forces Disable Non-Compliant Oil Tanker in Gulf of Oman'), 'strike');
 });
 test('units named in a headline', () => {
   assert.deepEqual(P.unitsIn('603rd Military Police Company, 342nd Military Police Company hold transfer of authority'), ['603rd Military Police Company, 342nd Military Police Company']);
