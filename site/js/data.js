@@ -60,7 +60,8 @@ export async function loadLive(signals = false) {
     const WORD = {signal_lost: 'Signal lost', signal_returned: 'Signal returned', group_lost: 'Several signals lost together'};
     const WHY = {likely_landed: 'It was low and slowing, so it most likely landed.', likely_coverage: 'It was probably out of range of receivers.', cannot_tell: 'There is not enough to say why.', unexplained: 'No landing or coverage explanation fits. That does not show it was deliberate.'};
     signalEvents = ev.flatMap(x => good(x)).map(e => ({...e, signal: true, isEvent: true, hasTime: true, cls: 'signal', t: e.t * 1000, day: dayOf(e.t * 1000), asOf: dayOf(e.t * 1000), name: `${WORD[e.type] || 'Signal change'}: ${e.name || e.asset}`, title: `${WORD[e.type] || 'Signal change'}: ${e.name || e.asset}`, note: [WHY[e.reading], ...(e.evidence || [])].filter(Boolean).join(' '), quiet: e.reading !== 'unexplained'}));
-    await Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); db.coverage.set(d, c || []); db.missing.delete(`coverage/${d}.json`); } }));
+    // The recording strip is a detail: it must never hold up the map.
+    db.coverageReady = Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); db.coverage.set(d, c || []); db.missing.delete(`coverage/${d}.json`); } }));
     reindex();
   }
 }
@@ -120,5 +121,7 @@ export const freshness = age => age <= 3 ? 1 : age <= 14 ? 0.85 : age <= 45 ? 0.
 export function search(q, moving) {
   const w = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = x => { const s = `${x.name} ${x.title || ''} ${x.hull || ''} ${x.type || ''} ${x.place || ''} ${x.group || ''} ${x.reg || ''}`.toLowerCase(); return w.every(y => s.includes(y)); };
-  return [...db.assets, ...moving, ...db.lastSeen, ...db.conflicts.map(c => db.byId.get(c.id)), ...db.bases, ...db.allEvents].filter(hit);
+  // Situations named by the search come first, then anything with the words in its own name, then the rest.
+  const rank = x => { const n = `${x.title || x.name} ${x.name || ''}`.toLowerCase(); return w.every(y => n.includes(y)) ? (x.isBuildup || x.isConflict ? 0 : 1) : 2; };
+  return [...db.assets, ...moving, ...db.lastSeen, ...[...db.buildups, ...db.conflicts].map(c => db.byId.get(c.id)), ...db.bases, ...db.allEvents].filter(hit).map((x, i) => ({x, i, r: rank(x)})).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.x);
 }
