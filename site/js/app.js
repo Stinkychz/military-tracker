@@ -203,7 +203,7 @@ function viewLayers() {
     el('div', {class: 'layer'}, el('button', {class: 'open', type: 'button', onclick: () => openPage('countries')}, glyph('base', 'ink', true), el('span', {}, el('b', {text: 'Countries and totals'}), el('small', {text: 'Everything known to exist, placed or not'})))),
     el('h3', {text: 'Whose forces'}), el('div', {class: 'chips'}, Object.entries(NAT).map(([k, n]) => el('button', {type: 'button', 'aria-pressed': String(S.nat.has(k)), onclick: () => { S.nat.has(k) ? S.nat.delete(k) : S.nat.add(k); if (!S.nat.size) S.nat = new Set(Object.keys(NAT)); remember(); refresh(); }}, el('span', {class: 'dot', style: `background:var(--${k})`}), n))),
     el('h3', {text: 'Reading the map'}), el('div', {class: 'key'},
-      glyph('surface', 'us'), 'Filled: at a known port or position', glyph('surface', 'us', true), 'Outline: only the region is known, or several together', el('b', {text: '3'}), 'Number beside a marker: that many here. Tap to see them', el('span', {style: 'opacity:.45;display:grid'}, glyph('surface', 'us')), 'Faded: an older report',
+      glyph('surface', 'us'), 'Filled: at a known port or position', glyph('surface', 'us', true), 'Outline: only the region is known, or several together', el('b', {text: '3'}), 'Number beside a marker: that many here. Tap to see them', glyph('carrier', 'ink'), 'Zoomed out, only the most important markers that fit are shown. Zoom in for the rest', el('span', {style: 'opacity:.45;display:grid'}, glyph('surface', 'us')), 'Faded: an older report',
       glyph('sub', 'us', 'dots'), 'Dotted: estimated, nobody has seen it there', glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped area', zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension or ceasefire', zoneGlyph('announced'), 'Announced, searched or approximate area', zoneGlyph('dots'), 'Assessment of a buildup', glyph('nuke', 'other'), 'Nuclear site, with estimated warheads'),
     el('h3', {text: 'About'}), el('p', {class: 'small dim', text: 'Everything here comes from public sources. Most ships are known only from dated reports, so check the age on each one. Missing from the map does not mean missing from the sea.'}),
     db.newer.size ? el('p', {class: 'warn small', text: 'Some data is in a newer format than this page. Reload to update.'}) : null,
@@ -290,7 +290,7 @@ function withFront(e) {
 const ring = x => [circle(x.lon, x.lat, x.radiusKm || 25)];
 function drawAreas(e) {
   const on = id => S.on.has(id), out = [];
-  if (on('missile')) out.push(...e.missile.filter(s => s.ring).map(s => ({...s, color: COLOR[nation(s.operator)], z: CLOSER.missile, op: 0.1, line: 'dash', size: s.radiusKm, rings: ring(s), name: ' ', long: s.name})));
+  if (on('missile')) out.push(...e.missile.filter(s => s.ring).map(s => ({...s, color: COLOR[nation(s.operator)], z: 5, op: 0.1, line: 'dash', size: s.radiusKm, rings: ring(s), name: ' ', long: s.name})));
   if (on('front')) {
     if (e.control) out.push({id: 'front-all', color: COLOR.ru, op: 0.3, size: 9e3, rings: e.control.areas.RU}, {id: 'front-all', color: COLOR.tension, op: 0.35, size: 8e3, rings: e.control.areas.contested});
     const top = Math.max(1, ...e.sectors.map(s => s.attacks || 0));
