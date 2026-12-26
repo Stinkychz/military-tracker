@@ -66,6 +66,18 @@ test('carriers are found in any top-level file, and the newest dated copy wins',
   assert.deepEqual(data.ships.map((s) => s.asOf), ['2026-12-25']); assert.equal(bad.length, 1);
   assert.equal(load(path.join(dir, 'missing')).data.ships, null);
 });
+test('a warning sign alerts when it appears, not on the first look or after a gap; two at once are urgent', () => {
+  const s = newState(), sign = (id, state) => ({ id, situation: 'cuba', label: id, state, time: '2026-12-26T19:00:00Z', text: 'T.', limits: 'L.', source: 'S', url: 'https://example.org/s' });
+  const look = (t, a, b) => findChanges(s, { signs: [sign('net', a), sign('air', b)] }, t);
+  assert.equal(look(NOW, 'seen', 'no_data').length, 0);
+  assert.equal(look(NOW + H, 'no_data', 'not_seen').length, 0);
+  assert.equal(look(NOW + 2 * H, 'seen', 'not_seen').length, 0);
+  assert.equal(look(NOW + 20 * H, 'not_seen', 'not_seen').length, 0);
+  const [one] = look(NOW + 60 * H, 'seen', 'not_seen');
+  assert.equal(one.urgent, false); assert.equal(one.label, 'pattern'); assert.match(one.what, /L\.$/);
+  const two = look(NOW + 61 * H, 'seen', 'seen');
+  assert.deepEqual(two.map((i) => [i.title, i.urgent]), [['Warning sign: air', true]]);
+});
 test('a continuing surge alerts once, again only if it grows by half', () => {
   const s = newState(); findChanges(s, { findings: [surge({ state: 'learning' })] }, NOW);
   assert.equal(findChanges(s, { findings: [surge()] }, NOW).length, 1);
