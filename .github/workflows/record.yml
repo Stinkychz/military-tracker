@@ -58,6 +58,10 @@ jobs:
         if: always() && hashFiles('recorder/official/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/official/collect.mjs --state _live/state/official.json --out _live
+      - name: Collect Asia-Pacific official reports
+        if: always() && hashFiles('recorder/asia/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 150 node recorder/asia/collect.mjs --state _live/state/asia.json --out _live/asia
       - name: Collect announced firing areas
         if: always() && hashFiles('recorder/firing/collect.mjs') != ''
         continue-on-error: true
