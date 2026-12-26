@@ -13,5 +13,7 @@ jobs:
       - run: node recorder/europe/collect.mjs --state _try/state.json --out _try/europe --force
       - run: time node recorder/europe/control.mjs --state _try/control.json --out _try/europe --force
         if: always()
-      - run: cat _try/europe/status.json _try/europe/control-status.json; ls -la _try/europe; for f in _try/europe/*.json; do echo; echo "== $f"; head -c 3000 "$f"; done
+      - run: node recorder/europe/units.mjs --state _try/units.json --out _try/europe --force
+        if: always()
+      - run: cat _try/europe/status.json _try/europe/control-status.json _try/europe/russian-units-status.json; ls -la _try/europe; for f in _try/europe/*.json; do echo; echo "== $f"; head -c 3000 "$f"; done
         if: always()
