@@ -53,6 +53,9 @@ jobs:
           rm -rf .git
       - name: Build the published folder
         run: rm -f _archive/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --out _site && du -sh _site
+      - name: Look for buildups
+        continue-on-error: true
+        run: timeout 120 node buildup/detect.mjs --data _site/data
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish

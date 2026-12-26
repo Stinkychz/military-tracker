@@ -41,6 +41,10 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 - `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
 - `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
 
+## Buildups and assessments
+
+`buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
+
 ## Known limits
 
 - Aircraft that don't broadcast, or that no volunteer receiver can hear, are missing.
