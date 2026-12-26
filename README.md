@@ -140,7 +140,7 @@ Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hour
 About once an hour `recorder/us/` reads official US sources into `data/us/`. Nobody reviews the result.
 
 - `reports.json`: headlines about deployments, port visits, exercises, strikes and new or closing units, from DVIDS, navy.mil, marines.mil, af.mil and war.gov. `date` is the day the event happened on DVIDS items, and the day of publication on the others (`dateMeans`).
-- `units.json`: the last places abroad that DVIDS credited each unit from. That shows some of the unit was there, not all of it.
+- `units.json`: the last places abroad that DVIDS credited each unit from (about 50 units, each checked every five hours). That shows some of the unit was there, not all of it.
 - `troops.json`: the Pentagon's quarterly count by country. It leaves out temporary deployments, so it is far too low for places such as Jordan and Kuwait.
 - `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia.
 
