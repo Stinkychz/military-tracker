@@ -57,6 +57,14 @@ test('markup is removed', () => assert.equal(plain("'''[[A|b]]'''<ref>x</ref> {{
 test('no known place means no position, never a country centre', () => {
   assert.equal(placeFor(['Syria'], { Syria: { lat: 35, lon: 38, type: 'country' } }).lat, null);
 });
+test('nationalities, countries without a type and organisations are never pinned', () => {
+  const at = (lat, lon, type = '') => ({ lat, lon, type });
+  const c = { Egypt: at(27, 30), Syria: at(35, 38), Yemen: at(15.3, 44.2), Chad: at(15, 19), 'Lake Chad': at(13.1, 14.5, 'waterbody'), Riyadh: at(24.64, 46.72), 'Royal Saudi Air Force': at(24.7, 46.7, 'landmark') };
+  assert.equal(placeFor(['Egypt', 'Syria', 'Riyadh', 'Saudi Arabia'], c).place, 'Riyadh');
+  assert.equal(placeFor(['Chad', 'Lake Chad'], c).place, 'Lake Chad');
+  assert.equal(placeFor(['Yemen', 'Royal Saudi Air Force'], c).lat, null);
+  assert.equal(placeFor(['Houthis', 'Taiz', 'Yemen'], c).place, 'Taiz');
+});
 test('run writes, skips when recent, and keeps old data on failure', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'c-'));
   const o = { state: join(dir, 's/state.json'), out: join(dir, 'out') };
