@@ -45,7 +45,10 @@ def lines(url):
 def broadcasts(country, day, box, times):
     """Signals inside the box within 8 minutes of each time: {time: {mmsi: [(seconds, lat, lon, class, knots, length)]}}"""
     fmt = "%d/%m/%Y %H:%M" if country == "dk" else "%Y-%m-%dT%H:%M"
-    minute = {(t + timedelta(minutes=k)).strftime(fmt).encode(): t for t in times for k in range(-8, 9)}
+    minute = {}  # neighbouring scenes are seconds apart, so one signal can serve several
+    for t in times:
+        for k in range(-8, 9):
+            minute.setdefault((t + timedelta(minutes=k)).strftime(fmt).encode(), []).append(t)
     rows, cols, out = lines(SOURCES[country].format(day)), None, {t: {} for t in times}
     for line in rows:
         if cols is None:
@@ -53,8 +56,8 @@ def broadcasts(country, day, box, times):
             cols = [head.index(c) for c in COLUMNS[country]]
             continue
         parts = line.split(b",", cols[0] + 1)
-        t = minute.get(parts[cols[0]][:16]) if len(parts) > cols[0] else None
-        if not t:
+        near = minute.get(parts[cols[0]][:16]) if len(parts) > cols[0] else None
+        if not near:
             continue
         v = next(csv.reader(io.StringIO(line.decode("utf-8", "replace"))))
         try:
@@ -64,7 +67,8 @@ def broadcasts(country, day, box, times):
             continue
         if box[0] - 0.1 <= lon <= box[2] + 0.1 and box[1] - 0.1 <= lat <= box[3] + 0.1 and kind.strip() in ("Class A", "Class B", "A", "B"):
             when = datetime.strptime(when, "%d/%m/%Y %H:%M:%S") if country == "dk" else datetime.fromisoformat(when)
-            out[t].setdefault(mmsi, []).append(((when - t).total_seconds(), lat, lon, float(knots or 0), float(length or 0)))
+            for t in near:
+                out[t].setdefault(mmsi, []).append(((when - t).total_seconds(), lat, lon, float(knots or 0), float(length or 0)))
     return out
 
 
