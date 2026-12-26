@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - name: Load what is recorded so far
         run: |
@@ -41,6 +41,10 @@ jobs:
         if: always() && hashFiles('recorder/sensors/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/sensors/collect.mjs --static data --state _live/state/sensors.json --out _live
+      - name: Collect official notices
+        if: always() && hashFiles('recorder/official/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/official/collect.mjs --state _live/state/official.json --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
@@ -49,12 +53,12 @@ jobs:
           rm -rf .git
       - name: Build the published folder
         run: rm -f _archive/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --out _site && du -sh _site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish
         id: deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Report what failed
         if: always()
         run: |

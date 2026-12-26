@@ -13,7 +13,7 @@ if (fs.existsSync(fixed)) fs.cpSync(fixed, dst, { recursive: true });
 if (fs.existsSync(data)) fs.cpSync(data, dst, { recursive: true, filter: (s) => !/(^|\/)(state|\.git)(\/|$)/.test(path.relative(data, s)) });
 
 const isAir = (id) => id?.startsWith('ac-');
-const oldest = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
+const oldest = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
 const archived = listDays(arch).filter((d) => d >= oldest);
 for (const d of archived) {
   // The archive holds every reading, so it replaces the 5-minute aircraft samples. Ships only exist in the live recording.
