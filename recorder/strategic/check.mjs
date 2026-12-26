@@ -71,3 +71,14 @@ export const checkMissileSites = (list, today = now()) => common(list, today, (r
   if (r.mobile && (r.precision !== 'area' || r.radiusKm < 25)) say('a unit that moves needs an area of at least 25 km');
   for (const k of ['system', 'place', 'note', 'positionFrom']) if (!text(r[k])) say(`no ${k}`);
 });
+
+const WHY = ['withheld', 'not-published', 'not-collected'];
+/** data/missile-gaps.json: what missile-sites.json does not cover, and why, so a gap is never mistaken for "none". */
+export const checkGaps = (list) => list.flatMap((g) => {
+  const bad = [];
+  if (!text(g.id) || !text(g.what) || !text(g.note)) bad.push(`${g.id}: needs id, what and note`);
+  if (!WHY.includes(g.why)) bad.push(`${g.id}: unknown why ${g.why}`);
+  if (g.country !== null && !/^[A-Z]{2}$/.test(g.country ?? '')) bad.push(`${g.id}: country must be a two-letter code or null`);
+  if (g.estimated !== undefined && !(whole(g.listed) && whole(g.estimated) && g.listed <= g.estimated && text(g.source) && day(g.asOf))) bad.push(`${g.id}: an estimate needs listed, source and date`);
+  return bad;
+});
