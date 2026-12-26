@@ -45,6 +45,10 @@ jobs:
         if: always() && hashFiles('recorder/official/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/official/collect.mjs --state _live/state/official.json --out _live
+      - name: Collect announced firing areas
+        if: always() && hashFiles('recorder/firing/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/firing/collect.mjs --state _live/state/firing.json --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
