@@ -8,6 +8,8 @@ import { listDays, readJson, writeJson } from './lib/store.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
 const [site, fixed, data, arch, out] = ['site', 'static', 'live', 'archive', 'out'].map(arg);
+// The map is copied as it is. Nothing here builds or changes it, and a map without its page is never published.
+if (fs.existsSync(site) && !fs.existsSync(path.join(site, 'index.html')) && fs.readdirSync(site).some((n) => n.endsWith('.html'))) throw new Error('site/ has no index.html');
 if (fs.existsSync(site)) fs.cpSync(site, out, { recursive: true });
 const dst = path.join(out, 'data');
 if (fs.existsSync(fixed)) fs.cpSync(fixed, dst, { recursive: true });
@@ -28,7 +30,8 @@ for (const d of archived) {
   const final = readJson(path.join(arch, 'events', d + '.json'), []);
   writeJson(f, readJson(f, []).filter((e) => !isAir(e.asset) && e.type !== 'group_lost').concat(final).sort((x, y) => x.t - y.t));
 }
-console.log(`${writeLastKnown(dst, Math.floor(Date.now() / 1000))} aircraft with a last known position`);
+try { console.log(`${writeLastKnown(dst, Math.floor(Date.now() / 1000))} aircraft with a last known position`); }
+catch (e) { console.log(`::warning::Last known positions not updated: ${e.message}`); }
 // Point each loss at its return, which may be in a later day's file.
 const days = listDays(dst, 'events').map((d) => [path.join(dst, 'events', d + '.json'), null]);
 for (const d of days) d[1] = readJson(d[0], []);

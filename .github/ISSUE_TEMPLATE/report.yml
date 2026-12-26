@@ -1,0 +1,11 @@
+name: Send in a post from X
+description: Add an X post about a strike, siren, aircraft, ship or convoy to the map, marked unverified
+title: "Report: "
+body:
+  - type: input
+    id: link
+    attributes: { label: Link, description: "The link to the post, no more than a day old", placeholder: "https://x.com/name/status/123" }
+    validations: { required: true }
+  - type: input
+    id: place
+    attributes: { label: Place, description: "Town, base or sea, if the post doesn't name one", placeholder: "Tampa, Florida" }
