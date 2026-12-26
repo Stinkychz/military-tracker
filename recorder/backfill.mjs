@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
+import { describe, loadAirframes } from './lib/airframes.mjs';
 import { countryOf, realAddress } from './lib/country.mjs';
 import { dayOf, hourOf, km, validPos } from './lib/geo.mjs';
 import { looksLanded, RULES } from './lib/signals.mjs';
@@ -13,7 +14,7 @@ import { point, readJson, writeJson } from './lib/store.mjs';
 
 const gunzip = promisify(zlib.gunzip);
 const GAP = RULES.air.minSilence, SPACING = 120, BIN = 600, CELL = 0.5;
-export const RULES_VERSION = 2; // raise this when the reading rules change, and stored days are rebuilt
+export const RULES_VERSION = 3; // raise this when the reading rules change, and stored days are rebuilt
 export class Coverage { // lowest altitude heard per half-degree cell per 10 minutes, from all aircraft, with who heard it
   constructor(start) { this.start = start; this.low = new Map(); }
   key(t, lat, lon) { return (Math.floor((t - this.start) / BIN) * 360 + Math.min(359, Math.floor((lat + 90) / CELL))) * 720 + (Math.floor((lon + 180) / CELL) % 720); }
@@ -87,7 +88,8 @@ async function main() {
   const [src, day, out] = [arg('src'), arg('day'), arg('out')];
   const start = Date.parse(day + 'T00:00:00Z') / 1000, end = start + 86400;
   const cov = new Coverage(start), mil = [];
-  let files = 0, bad = 0;
+  const airframes = await loadAirframes(path.join(out, 'state', 'airframes.json'));
+  let files = 0, bad = 0, listed = 0;
   const it = walk(src);
   await Promise.all(Array.from({ length: 16 }, async () => {
     for (let n = it.next(); !n.done; n = it.next()) {
@@ -97,7 +99,10 @@ async function main() {
         const r = parseTrace(j); files++;
         const pts = r.pts.filter((p) => p.t >= start && p.t < end);
         for (const p of pts) cov.add(j.icao, p.t, p.lat, p.lon, p.alt ?? 40000);
-        if (r.mil && realAddress(j.icao) && r.meta.type !== 'TWR' && pts.length) mil.push([j.icao, r.meta, pts]);
+        if ((r.mil || airframes[j.icao]) && realAddress(j.icao) && r.meta.type !== 'TWR' && pts.length) {
+          if (!r.mil) listed++;
+          mil.push([j.icao, { ...describe(r.meta, j.icao, airframes), milSource: r.mil ? 'feed' : 'list' }, pts]);
+        }
       } catch { bad++; }
     }
   }));
@@ -125,7 +130,7 @@ async function main() {
   const vf = path.join(out, 'state', 'versions.json');
   writeJson(vf, { ...readJson(vf, {}), [day]: RULES_VERSION });
   const by = {}; for (const e of events) { const k = e.type + ':' + e.reading; by[k] = (by[k] || 0) + 1; }
-  console.log(JSON.stringify({ day, aircraftRead: files, unreadable: bad, military: mil.length, points: Object.values(hours).reduce((s, h) => s + Object.values(h.assets).reduce((q, a) => q + a.p.length, 0), 0), events: by }));
+  console.log(JSON.stringify({ day, aircraftRead: files, unreadable: bad, military: mil.length, onlyInAirframeList: listed, points: Object.values(hours).reduce((s, h) => s + Object.values(h.assets).reduce((q, a) => q + a.p.length, 0), 0), events: by }));
 }
 /** An aircraft still flying at midnight has only gone silent if the next day starts with a real gap. */
 const edge = (o, first) => (o.edge && first.t - o.t < GAP ? null : o);
