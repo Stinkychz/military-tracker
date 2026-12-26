@@ -68,7 +68,8 @@ export function shipWarnings(text, now) {
       .map((p) => [(+p[1] + p[2] / 60) * (p[3] === 'S' ? -1 : 1), (+p[4] + p[5] / 60) * (p[6] === 'W' ? -1 : 1)]);
     const kind = /ROCKET LAUNCH|SPACE DEBRIS|SPACE VEHICLE/.test(body) ? 'space'
       : /GUNNERY|MISSILE|LIVE[- ]FIR|\bFIRING|NAVAL EXERCISE|MILITARY EXERCISE|MILITARY OPERATIONS|BOMBING/.test(body) ? 'military'
-      : /HAZARDOUS OPERATIONS/.test(body) ? 'hazard' : 'other';
+      : /HAZARDOUS OPERATIONS/.test(body) ? 'hazard'
+      : /\bMINES? (?:HAS BEEN |HAVE BEEN )?(?:REPORTED|SIGHTED)|\b(?:DRIFTING|FLOATING) MINES?\b/.test(body) ? 'mine' : 'other';
     return { id: m[4], issued: zulu(m[1], m[2], m[3]), kind, points, text: body };
   }) };
 }

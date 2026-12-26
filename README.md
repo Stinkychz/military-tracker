@@ -67,6 +67,17 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 
 A rule never declares a ceasefire or an end to a war, because missing reports do not show that. Rules match words, so they can misread a report.
 
+## Attacks on ships
+
+- `data/ship-attacks.json` lists attacks and boardings from the Gulf to the Gulf of Aden, compiled by Claude, an AI, from news that quotes the UK's shipping security desk (UKMTO). It has the shape of `conflict-events.json`, plus `warning` (UKMTO's number). `replaces` names an older record of the same event: draw only the newer one. `conflictId` is `null` where nobody knows who was behind it.
+- `ship-reports.json` is collected once an hour from shipping and regional news feeds, with no person or AI checking it. Only reports that give a distance and direction from a known port are kept. `dateExact: false` means the story gave no day, so its publication date is used. Incidents already in the first file are left out.
+- Points are worked out from wording such as "22 nautical miles north of Sohar", so `radiusKm` grows with the distance. A radius of 2 km means UKMTO published the coordinates.
+- Not every attack is here: many warnings only say "Strait of Hormuz". UKMTO's site refuses automated reading, and the EU's shipping security centre forbids republishing.
+
+## Forces in the Middle East, South Asia and Africa
+
+`data/reported-mea.json` lists ships, aircraft, ground forces and exercises at the place and date a source gave, compiled by Claude, an AI. Hide a record after its `showUntil` date, so nothing old looks current if nobody updates the file: 14 days for a ship in port, 30 for a ship at sea or an exercise, 60 for aircraft, 120 for ground forces. When a source names only a country, the circle covers the country.
+
 ## Buildups and assessments
 
 `buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
@@ -144,7 +155,7 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 
 ## Announced firing areas
 
-About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space`, `hazard` or `mine` (a sea mine reported at that point; it may have been cleared since `issued`).
 
 - Countries often announce missile tests as rocket launches, so `space` areas can be either.
 - An area is an announcement. It does not show that anything was fired.
