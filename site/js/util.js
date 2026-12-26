@@ -19,7 +19,13 @@ const fD = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', tim
 const fT = new Intl.DateTimeFormat('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'UTC'});
 export const fmtDay = ms => fD.format(ms);
 export const fmtTime = ms => fT.format(ms) + ' UTC';
-export const fmtBoth = ms => `${fmtDay(ms)}, ${fmtTime(ms)}`;
+export const fmtUtc = ms => `${fmtDay(ms)}, ${fmtTime(ms)}`;
+/** The viewer's own clock, with the day only when it differs from the UTC day. Empty when their clock is on UTC. */
+export function fmtLocal(ms, zone) {
+  const f = o => new Intl.DateTimeFormat('en-GB', {...o, timeZone: zone}).format(ms), day = f({day: 'numeric', month: 'short'}), time = f({hour: '2-digit', minute: '2-digit'});
+  return day === fmtDay(ms) && time === fT.format(ms) ? '' : `${day === fmtDay(ms) ? '' : day + ', '}${time} your time`;
+}
+export const fmtBoth = ms => { const l = fmtLocal(ms); return fmtUtc(ms) + (l ? ` (${l})` : ''); };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export function ageDays(day, now) { return Math.max(0, Math.round((dayMs(dayOf(now)) - dayMs(day)) / DAY)); }
 export const agoDays = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`;

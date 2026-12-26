@@ -1,5 +1,5 @@
 // The scrubber. Events stick to their times; the strip underneath shows when live positions were really being recorded.
-import {el, DAY, dayMs, dayOf, fmtDay, fmtBoth} from './util.js';
+import {el, DAY, dayMs, dayOf, fmtDay, fmtUtc, fmtLocal, fmtBoth} from './util.js';
 import {COLOR} from './icons.js';
 export function createTimeline(root, {onTime, onEvent, events, coverage}) {
   let days = 30, t = null, w = 600, timer = null, raf = 0;
@@ -29,8 +29,8 @@ export function createTimeline(root, {onTime, onEvent, events, coverage}) {
     }
     const hx = t ? x(t) : w - 1; add('line', {x1: hx, x2: hx, y1: 0, y2: base + 3, stroke: COLOR.ink, 'stroke-width': 2}); add('circle', {cx: Math.min(w - 7, Math.max(7, hx)), cy: base + 1.5, r: 7, fill: COLOR.ink, stroke: '#071317', 'stroke-width': 2});
     plot.replaceChildren(s);
-    label.textContent = t ? fmtBoth(t) : 'Now'; nowBtn.hidden = !t; root.classList.toggle('past', !!t);
-    play.textContent = timer ? 'Pause' : 'Play'; plot.setAttribute('aria-valuenow', Math.round((t ? (t - start()) / (now() - start()) : 1) * 100)); plot.setAttribute('aria-valuetext', label.textContent);
+    const local = t ? fmtLocal(t) : ''; label.replaceChildren(t ? fmtUtc(t) : 'Now', ...(local ? [el('small', {text: local})] : [])); nowBtn.hidden = !t; root.classList.toggle('past', !!t);
+    play.textContent = timer ? 'Pause' : 'Play'; plot.setAttribute('aria-valuenow', Math.round((t ? (t - start()) / (now() - start()) : 1) * 100)); plot.setAttribute('aria-valuetext', t ? fmtBoth(t) : 'Now');
   }
   function set(v, quiet) { t = v && now() - v > 6e4 * (days > 10 ? 60 : 10) ? v : null; if (!t) stop(true); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); if (!quiet) onTime(t); }
   function stop(skip) { clearInterval(timer); timer = null; if (!skip) draw(); }
