@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkForces, checkSites } from '../strategic/check.mjs';
+import { checkForces, checkMissileSites, checkSites } from '../strategic/check.mjs';
 import { estimate, share } from '../strategic/estimate.mjs';
 import { parse } from '../strategic/totals.mjs';
 
@@ -82,4 +82,13 @@ test('estimates fill only the gaps, follow the totals and stay believable', asyn
   }
   const store = (f) => estimate(sites, f).find((s) => s.id === 'nuc-ru-mozhaysk').warheads.likely;
   assert.ok(store(forces.map((f) => ({ ...f, stored: f.stored * 2 }))) > store(forces));
+});
+
+test('missile sites pass every rule, and a unit that moves is never a point', async () => {
+  const list = await read('missile-sites.json');
+  assert.deepEqual(checkMissileSites(list), []);
+  const one = list.find((x) => x.mobile);
+  assert.match(checkMissileSites([{ ...one, radiusKm: 5 }])[0], /at least 25 km/);
+  assert.match(checkMissileSites([{ ...one, precision: 'site' }])[0], /at least 25 km/);
+  assert.match(checkMissileSites([{ ...one, asOf: undefined }])[0], /real date/);
 });
