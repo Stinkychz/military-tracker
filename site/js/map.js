@@ -30,7 +30,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': '#0b1a1f', 'horizon-color': '#4f8d99', 'fog-color': '#0b1a1f', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.45, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
   });
   map.touchZoomRotate.disableRotation(); map.keyboard.enable();
-  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: 2}); });
+  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: e.id.endsWith('|group') ? 3.1 : 2}); });
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('load', r));
   const src = (id, data = fc([]), more = {}) => map.addSource(id, {type: 'geojson', data, ...more});
   const lay = (id, type, source, paint = {}, layout = {}, more = {}) => map.addLayer({id, type, source, paint, layout, ...more});
@@ -74,9 +74,12 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   for (const s of CLUSTERED) {
     src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'aircraft' ? 70 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
     icon(s, s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {at: s === 'carrier' ? 3 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
-    icon(s + '-many', s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {}, 1, ['has', 'point_count']);
+    icon(s + '-many', s, 1, {}, 1, ['has', 'point_count']);
     const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft', aircraft: 'aircraft', nuke: 'nuke', missile: 'missile', home: 'home', army: 'ground', est: 'surface', estair: 'aircraft', sight: 'surface', 'social-dot': 'report'}[s];
-    map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : s === 'signal' ? 'event|tension|open' : `${kind}|ink|${s.startsWith('est') ? 'dots' : 'open'}`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-optional', false); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
+    const pic = s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open|group', 'event|ink|open|group'] : s === 'signal' ? 'event|tension|open|group' : `${kind}|ink|${s.startsWith('est') ? 'dots' : 'open'}|group`;
+    // A group's marker and number are one piece of text, because only text can step aside to a free spot beside the group's middle. Images in text ignore scaling, hence the smaller 'group' ones.
+    const many = {'icon-image': '', 'text-field': ['format', ['image', pic], {'vertical-align': 'center'}, ['to-string', ['get', 'point_count']], {'vertical-align': 'center'}], 'text-size': 14, 'text-optional': false, 'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 1};
+    for (const k in many) map.setLayoutProperty(s + '-many', k, many[k]);
   }
   // The warhead range is what people look for, so it shows before the name does.
   map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3, ['get', 'count'], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
