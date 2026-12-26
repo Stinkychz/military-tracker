@@ -9,7 +9,7 @@ An open source map of military ships, aircraft and submarines, built only from p
 | Record positions | Every 5 minutes at best; GitHub can start it late or skip it | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
 | Fill gaps from the daily archive | Once a day | Rebuilds each finished day of military flights from adsb.lol's full archive, so the 5-minute samples and early signal alerts are replaced by complete ones |
 
-Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
 ## Signal lost and returned
 
@@ -75,6 +75,21 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 ## Military airfields
 
 `data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+
+## Alerts
+
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. Sending them to a phone is written (`send.mjs`) but not switched on.
+
+| Change | Alerts when |
+|---|---|
+| Odds | The shown probability moves 10 points or more since the last alert, or crosses 50% |
+| Conflict | An area listed as tension or ceasefire turns to fighting, or back |
+| Report of force | A collected report describes force already used in an area listed as tension. Marked as not confirmed |
+| Buildup | A new hand-checked buildup, or the buildup detector raises an alert. A group of lost signals counts only when strong |
+| Aircraft carrier | A newer dated report puts it at sea after a port, or at least 800 km away |
+| Travel advice | US or UK advice rises for a watched area |
+
+Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.
 
 ## Adding a feed
 
