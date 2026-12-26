@@ -4,3 +4,5 @@ _before/
 _archive/
 _site/
 _alerts/
+__pycache__/
+_satellite/
