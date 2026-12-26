@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
+import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
   assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
@@ -30,4 +30,8 @@ test('an estimate gives way to a live signal and to a report from the same place
 test('squadrons share one marker per base and country, and one without a place gets none', () => {
   const u = (country, lat) => ({country, source: 0, homeBase: {name: 'A', lat, lon: 1}}), g = groupHomes({units: [u('US', 5), u('US', 5.001), u('GB', 5), u('US', null)], sources: [{title: 'T', url: 'https://x', asOf: 2019}]});
   assert.deepEqual(g.map(h => [h.country, h.units.length, h.asOf]), [['US', 2, 2019], ['GB', 1, 2019]]);
+});
+test('troops abroad leave out UN missions, the US and places nobody named', () => {
+  const d = (country, more) => ({country, where: 'LV', mission: 'M', n: 5, lat: 1, lon: 1, ...more});
+  assert.deepEqual(othersAbroad({deployments: [d('IT'), d('US'), d('FR', {alsoIn: 'un-missions.json'}), d('DE', {lat: null}), d('CA', {n: 9})]}).map(q => q.operator), ['CA', 'IT']);
 });
