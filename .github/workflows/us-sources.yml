@@ -12,4 +12,3 @@ jobs:
         with: { node-version: 22 }
       - run: node recorder/us/collect.mjs --state _try/state.json --out _try --force
       - run: node recorder/us/show.mjs _try/us
-      - run: node recorder/us/overseas-bases.mjs
