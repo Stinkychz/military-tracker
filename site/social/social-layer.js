@@ -4,7 +4,7 @@
 
 const HOUR = 3600e3;
 export const STREAMS = ['jetstream.us-east.bsky.network', 'jetstream.us-west.bsky.network'];
-export const FAMILY = { strike: 'attack', explosion: 'attack', 'air-defence': 'attack', siren: 'attack', aircraft: 'aircraft', ship: 'ship', troops: 'troops' };
+export const FAMILY = { strike: 'attack', explosion: 'attack', 'air-defence': 'attack', siren: 'attack', aircraft: 'aircraft', ship: 'ship', troops: 'troops', other: 'other' };
 
 // ---------- text ----------
 const unify = s => s.replace(/[إأآ]/g, 'ا').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ى/g, 'ی').replace(/ة/g, 'ه');
@@ -28,7 +28,7 @@ const EVENTS = [
 ];
 const STRONG = /air ?strike|missile|rocket fire|drone|uav|shahed|air[- ]?(raid|defen)|warship|destroyer|fighter jet|military|army|navy|f-?(15|16|18|22|35)\b|ballistic|shell(ing|ed)|kc-?(135|46)|b-?(52|2)\b|ракет|дрон|бпла|шахед|пво|ппо|صاروخ|صواریخ|موشک|پهپاد|مسی|غار|قصف|misil|militar|טיל|אזעק/iu;
 // Same words, different subject.
-const NOT_MILITARY = /propane|gas (leak|line|main|explosion)|boiler|firework|volcan|video ?game|gameplay|playtest|\bgam(e|er|ing)\b|movie|film review|episode|album|playlist|now ?playing|blues explosion|\bband\b|concert|lyric|novel|fanfic|anime|minecraft|population explosion|explosion of (colou?r|flavou?r|joy|interest)|recipe|meteor|asteroid|spacex|starship|super bowl|football|touchdown|trending|top \d+|horoscope|#?history\b|museum|airshow|air show|flypast|flyover|انفجار (سکانی|سكاني|جمعیت|قیمت|غضب|خشم)|انفجار المنطق|газов|салют|феєрверк|фейерверк|test of (the )?siren|siren test/iu;
+const NOT_MILITARY = /انفجار (ال)?مرفأ|انفجار بندر بیروت|(beirut )?port (blast|explosion) (case|probe|indict\w*|investigation|trial)|propane|gas (leak|line|main|explosion)|boiler|firework|volcan|video ?game|gameplay|playtest|\bgam(e|er|ing)\b|movie|film review|episode|album|playlist|now ?playing|blues explosion|\bband\b|concert|lyric|novel|fanfic|anime|minecraft|population explosion|explosion of (colou?r|flavou?r|joy|interest)|recipe|meteor|asteroid|spacex|starship|super bowl|football|touchdown|trending|top \d+|horoscope|#?history\b|museum|airshow|air show|flypast|flyover|انفجار (سکانی|سكاني|جمعیت|قیمت|غضب|خشم)|انفجار المنطق|газов|салют|феєрверк|фейерверк|test of (the )?siren|siren test/iu;
 // Talk about what might happen, or opinion, is not a sighting.
 const HYPOTHETICAL = /\b(if (the|we|they|trump|he|russia|iran|china|israel|cuba)|what if|would (have|be|make)|could (strike|attack|hit|make|be)|may (strike|attack)|might|prospect of|should (we|they|have)|imagine|threat(en)?s? (to|of|that)|plans? to|weigh(s|ing)|considering|decide (on|whether)|warns? (of|that|against)|vows?|preparing to|opinion|analysis|explain(s|er|ed)|think we|do they|has a range|range of)\b|якби|если бы|لو أن/iu;
 const FIRSTHAND = /\b(i|we)( (just|can|could|also|still|literally|keep|am|are|'?ve)){0,3} (heard|hear|hearing|saw|see|seeing|felt|feel)\b|\b(woke (me|us)|over (my|our)|outside my|near me|from my|my (window|windows|house|apartment|building|street|neighbou?rhood|city|town|area|roof|balcony|kids|cat|dog)|our (area|city|town|street|building|house))\b|^\W*(just )?heard\b|у нас|у мене|над нами|(^|[^\p{L}])(я|ми|мы) (чу|слыш|бач|виж)\S*|чую|слышу|чути|מעלינו|אצלנו|سمعت|سمعنا|عندنا|فوقنا|شنیدم|شنیدیم|(yo |acabo de |se )(escuch|o[ií])\S*|mi (casa|ventana|barrio)/iu;
@@ -66,7 +66,7 @@ const EXTRA = [
   ['Strait of Hormuz', 'XZ', 26.55, 56.4, 90, 'strait of hormuz|hormuz|مضیق هرمز|تنگه هرمز|هرمز'], ['Red Sea', 'XZ', 20.0, 38.5, 600, 'red sea|البحر الاحمر|دریای سرخ'], ['Bab el-Mandeb', 'XZ', 12.6, 43.3, 60, 'bab el mandeb|bab al mandab|باب المندب'],
   ['Black Sea', 'XZ', 43.4, 34.0, 400, 'black sea|чорне море|чорному морі|черное море|черном море'], ['Baltic Sea', 'XZ', 57.5, 19.5, 400, 'baltic sea|балтийск море'], ['Taiwan Strait', 'XZ', 24.5, 119.5, 150, 'taiwan strait|台灣海峽|台湾海峡'],
   ['South China Sea', 'XZ', 13.0, 114.0, 700, 'south china sea|west philippine sea'], ['Persian Gulf', 'XZ', 27.0, 51.0, 300, 'persian gulf|arabian gulf|خلیج فارس'], ['Florida Straits', 'XZ', 24.0, -81.5, 150, 'florida straits|straits of florida|estrecho de florida'],
-  ['Guantánamo Bay', 'CU', 19.9, -75.15, 15, 'guantanamo|guantanamo bay|gitmo'], ['Key West', 'US', 24.56, -81.78, 10, 'key west'], ['MacDill AFB, Tampa', 'US', 27.85, -82.52, 10, 'macdill'], ['Homestead ARB', 'US', 25.49, -80.38, 10, 'homestead air reserve base|homestead arb'],
+  ['Guantánamo Bay', 'CU', 19.9, -75.15, 15, 'guantanamo bay|gitmo|guantanamo naval base'], ['Florida', 'US', 28.2, -82.0, 300, 'florida'], ['Key West', 'US', 24.56, -81.78, 10, 'key west'], ['MacDill AFB, Tampa', 'US', 27.85, -82.52, 10, 'macdill'], ['Homestead ARB', 'US', 25.49, -80.38, 10, 'homestead air reserve base|homestead arb'],
   ['Tyndall AFB', 'US', 30.07, -85.58, 10, 'tyndall'], ['Eglin AFB', 'US', 30.48, -86.53, 15, 'eglin'], ['Naval Station Mayport', 'US', 30.39, -81.4, 10, 'mayport'], ['Naval Station Norfolk', 'US', 36.95, -76.31, 10, 'naval station norfolk'],
   ['RAF Fairford', 'GB', 51.68, -1.79, 10, 'fairford'], ['RAF Mildenhall', 'GB', 52.36, 0.49, 10, 'mildenhall'], ['RAF Lakenheath', 'GB', 52.41, 0.56, 10, 'lakenheath'], ['Ramstein Air Base', 'DE', 49.44, 7.6, 10, 'ramstein'],
   ['Al Udeid Air Base', 'QA', 25.12, 51.31, 10, 'al udeid|udeid|العدید'], ['Diego Garcia', 'IO', -7.31, 72.41, 20, 'diego garcia'], ['Kharg Island', 'IR', 29.24, 50.31, 10, 'kharg|جزیره خارک'], ['Natanz', 'IR', 33.72, 51.73, 10, 'natanz|نطنز'], ['Fordow', 'IR', 34.88, 50.99, 10, 'fordow|فردو'],
@@ -152,27 +152,32 @@ export function km(a, b) {
 }
 
 // ---------- one post ----------
+// X charges for reading posts, but a post somebody links to can be shown with X's own free embed.
+export const xLink = s => { const m = /https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(\w{1,15})\/status\/(\d{10,20})/.exec(s); return m ? `https://x.com/${m[1]}/status/${m[2]}` : ''; };
+export const xTime = url => Number((BigInt(url.split('/').pop()) >> 22n) + 1288834974657n); // X post ids contain the time
 function media(e) {
   if (!e) return []; e = e.media || e;
   return [...(e.images || []).map(i => i.image), e.video].map(b => b?.ref?.$link || (typeof b?.ref === 'string' ? b.ref : '') || b?.cid).filter(Boolean);
 }
 /** post: {uri, did, record, time(ms, when the network saw it)} -> report, or null with the reason in `why`. */
 export function classify(post, gaz, why = {}) {
-  const no = r => { why.reason = r; return null; };
+  // post.submitted: a person sent this link in on purpose, so only the place has to be readable.
+  const sub = !!post.submitted, no = r => { why.reason = r; return null; };
   const rec = post.record; if (!rec?.text) return no('empty');
   if ((rec.labels?.values || []).some(l => /porn|sexual|nudity|no-unauthenticated/.test(l.val))) return no('label');
-  const text = clean(rec.text); if (text.length < 12) return no('short');
+  const text = clean(rec.text); if (text.length < 12 && !sub) return no('short');
   let type, at;
   for (const [t, re] of EVENTS) { const m = re.exec(text); if (m) { type = t; at = m.index; break; } }
+  if (!type && sub) { type = 'other'; at = 0; }
   if (!type) return no('no-event');
-  if (NOT_MILITARY.test(text)) return no('not-military');
-  if (/sitrep|daily (brief|summary|digest)|round-?up|(^|\s)1[.)] .*\s2[.)] /isu.test(text)) return no('digest'); // several events in one post cannot be one place
+  if (!sub && NOT_MILITARY.test(text)) return no('not-military');
+  if (!sub && /sitrep|daily (brief|summary|digest)|round-?up|front page|portada de hoy|(^|\s)1[.)] .*\s2[.)] /isu.test(text)) return no('digest'); // several events in one post cannot be one place
   const first = FIRSTHAND.test(text);
-  if (HYPOTHETICAL.test(text) && !/\b(spotted|seen|filmed|sighted|heard)\b/i.test(text)) return no('hypothetical');
-  if (rec.reply && !first) return no('reply');
-  if (/\?\s*$/.test(text) && !first) return no('question');
-  const loc = gaz.locate(text, at, type); if (!loc) return no('no-place');
-  if (!WAR.has(loc.cc) && !STRONG.test(text)) return no('civil');
+  if (!sub && HYPOTHETICAL.test(text) && !/\b(spotted|seen|filmed|sighted|heard)\b/i.test(text)) return no('hypothetical');
+  if (!sub && rec.reply && !first) return no('reply');
+  if (!sub && /\?\s*$/.test(text) && !first) return no('question');
+  const loc = (post.placeHint && gaz.locate(post.placeHint, 0, type)) || gaz.locate(text, at, type); if (!loc) return no('no-place');
+  if (!sub && !WAR.has(loc.cc) && !STRONG.test(text)) return no('civil');
   // Some posts give coordinates. Trust them when they agree with the place named.
   const far = /(\d+(?:\.\d+)?)\s*(nautical miles|nmi?|miles|mi|km|kilomet\w+)\s+(?:\w+\s+)?(?:off|of|from|away)\b/i.exec(text);
   if (far) loc.radiusKm = Math.min(400, Math.max(loc.radiusKm, Math.round(far[1] * (/^n/i.test(far[2]) ? 1.85 : /^mi/i.test(far[2]) ? 1.6 : 1)))); // "66 miles off X" is somewhere within 66 miles of X
@@ -180,12 +185,13 @@ export function classify(post, gaz, why = {}) {
   if (at2 && Math.abs(at2.lat) <= 90 && Math.abs(at2.lon) <= 180 && km(at2, loc) < Math.max(150, loc.radiusKm * 2)) Object.assign(loc, at2, { radiusKm: 2, ambiguous: false });
   else if (type === 'ship') loc.radiusKm = Math.max(loc.radiusKm, 40); // "off" a town, not in it
   const created = Date.parse(rec.createdAt) || post.time;
-  if (post.time - created > 6 * HOUR) return no('late-import'); // written long before the network saw it
+  if (!sub && post.time - created > 6 * HOUR) return no('late-import'); // written long before the network saw it
   const ext = rec.embed?.external?.uri || rec.embed?.media?.external?.uri || '';
   const links = [ext, ...(rec.facets || []).flatMap(f => f.features || []).map(f => f.uri)].filter(Boolean);
   if ([...text.matchAll(/\b1[89]\d\d\b/g)].length) return no('history');
   const flags = [];
-  if (looksOld(text, links, post.time)) flags.push('old-footage');
+  const x = xLink(JSON.stringify(rec.facets || '') + ext + rec.text);
+  if (looksOld(text, links, post.time) || (x && post.time - xTime(x) > 60 * HOUR)) flags.push('old-footage');
   if (loc.ambiguous) flags.push('place-ambiguous');
   if (!first || links.length || RELAY.test(rec.text)) flags.push('relayed');
   if (Math.abs(post.time - created) > 15 * 60e3) flags.push('time-mismatch');
@@ -196,7 +202,7 @@ export function classify(post, gaz, why = {}) {
     Object.assign(where, { lat: Math.round(where.lat * 2) / 2, lon: Math.round(where.lon * 2) / 2, radiusKm: Math.max(50, where.radiusKm), place: `Wider area around ${where.place}` });
     flags.push('widened');
   }
-  return { uri: post.uri, did: post.did, time: Math.min(created, post.time), type, ...where, flags, link: links[0]?.replace(/[?#].*$/, '') || '', media: media(rec.embed), sig: shingles(text) };
+  return { uri: post.uri, did: post.did, time: Math.min(created, post.time), type, ...where, flags, link: links[0]?.replace(/[?#].*$/, '') || '', media: media(rec.embed), sig: shingles(text), ...(x && { x }) };
 }
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
 function shingles(t) { const w = key(t).replace(/[^\p{L}\p{N} ]/gu, ' ').split(/ +/).filter(Boolean), out = new Set(); for (let i = 0; i < Math.max(1, w.length - 2); i++) out.add(hash(w.slice(i, i + 3).join(' '))); return [...out].slice(0, 60); }
@@ -238,9 +244,9 @@ export function publicView(i) {
   const all = f => i._p.every(p => p.flags.includes(f)), flags = ['old-footage', 'place-ambiguous', 'relayed', 'time-mismatch'].filter(all);
   if (i._p.some(p => p.flags.includes('widened'))) flags.push('widened');
   return { id: i.id, type: i.type, lat: i.lat, lon: i.lon, radiusKm: i.radiusKm, place: i.place, country: i.country, firstSeen: new Date(i._first).toISOString(), lastSeen: new Date(i._last).toISOString(), status: 'unverified', authors: i.authors, firsthand: i.firsthand, confidence: i.authors >= 3 ? 'several' : 'single', flags,
-    posts: [...i._p].sort((a, b) => a.flags.length - b.flags.length || a.time - b.time).slice(0, 12).map(p => ({ uri: p.uri, url: postUrl(p.uri), time: new Date(p.time).toISOString() })) };
+    posts: [...i._p].sort((a, b) => a.flags.length - b.flags.length || a.time - b.time).slice(0, 12).map(p => ({ uri: p.uri, url: postUrl(p.uri), time: new Date(p.time).toISOString(), ...(p.x && { x: p.x }) })) };
 }
-export const postUrl = uri => { const [, , did, , rkey] = uri.split('/'); return `https://bsky.app/profile/${did}/post/${rkey}`; };
+export const postUrl = uri => { if (uri.startsWith('https://x.com/')) return uri; const [, , did, , rkey] = uri.split('/'); return `https://bsky.app/profile/${did}/post/${rkey}`; };
 
 // ---------- live connection ----------
 export function streamUrl(cursor, host = STREAMS[0]) { return `wss://${host}/xrpc/network.bsky.jetstream.subscribeEvents?collections=app.bsky.feed.post&kinds=commit${cursor ? '&cursor=' + cursor : ''}`; }
@@ -310,11 +316,19 @@ const hidden = p => [...(p.labels || []), ...(p.author?.labels || [])].some(l =>
  * Do not call this for incidents flagged 'widened'; link to the posts instead. Show text with textContent only.
  */
 export async function loadPosts(uris) {
-  const out = [];
+  const out = uris.filter(u => xLink(u)).map(u => ({ uri: u, url: u, source: 'X', text: '', time: new Date(xTime(u)).toISOString(), graphic: false, hasMedia: false }));
+  uris = uris.filter(u => u.startsWith('at://'));
   for (let i = 0; i < uris.length; i += 25) {
     const r = await fetch('https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts?' + uris.slice(i, i + 25).map(u => 'uris=' + encodeURIComponent(u)).join('&'));
     if (!r.ok) throw new Error('posts ' + r.status);
-    for (const p of (await r.json()).posts) if (!hidden(p)) out.push({ uri: p.uri, url: postUrl(p.uri), text: p.record.text.replace(/@[\w.-]+/g, '@…'), time: p.record.createdAt, graphic: (p.labels || []).some(l => /graphic|gore/.test(l.val)), hasMedia: /images|video/.test(p.embed?.$type || '') });
+    for (const p of (await r.json()).posts) if (!hidden(p)) out.push({ uri: p.uri, url: postUrl(p.uri), source: 'Bluesky', text: p.record.text.replace(/@[\w.-]+/g, '@…'), time: p.record.createdAt, graphic: (p.labels || []).some(l => /graphic|gore/.test(l.val)), hasMedia: /images|video/.test(p.embed?.$type || '') });
   }
   return out;
+}
+
+/** Show an X post in `box` with X's own free embed. Call it only when somebody asks to see the post: it loads X's script. */
+export async function showX(url, box) {
+  if (!globalThis.twttr?.widgets) await new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'https://platform.x.com/widgets.js'; el.async = true; el.onload = ok; el.onerror = () => no(new Error('X did not load')); document.head.append(el); });
+  await new Promise(ok => globalThis.twttr.ready(ok));
+  if (!await globalThis.twttr.widgets.createTweet(url.split('/').pop(), box, { dnt: true, theme: 'dark' })) throw new Error('X post not available');
 }

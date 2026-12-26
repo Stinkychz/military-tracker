@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Gazetteer, Incidents, classify, looksOld, publicView } from '../../site/social/social-layer.js';
+import { Gazetteer, Incidents, classify, looksOld, publicView, xLink, xTime } from '../../site/social/social-layer.js';
 
 const gaz = new Gazetteer(JSON.parse(readFileSync(new URL('../../site/social/places.json', import.meta.url))));
 const NOW = Date.parse('2026-12-26T20:00:00Z');
@@ -75,4 +75,13 @@ test('distances and digests', () => {
   assert.ok(read('Drone attack on a tanker reported 66 nautical miles northeast of Al Jubail').radiusKm > 60);
   assert.equal(read('MIDNIGHT PULSE 1. Missile strike hits Riyadh 2. Drones over Kyiv 3. Talks'), 'digest');
   assert.equal(typeof read('Ukraine is building a new air defense system active soon called Desna'), 'string');
+});
+test('X links', () => {
+  const u = xLink('see https://twitter.com/a_b/status/2136726206485573719?s=20');
+  assert.equal(u, 'https://x.com/a_b/status/2136726206485573719');
+  assert.equal(new Date(xTime('https://x.com/jack/status/1212092628029698048')).toISOString().slice(0, 10), '2019-12-31');
+  const r = classify({ ...post('Lots of them tonight'), uri: u, submitted: true, placeHint: 'Tampa, Florida' }, gaz);
+  assert.equal(r.place, 'Tampa'); assert.equal(r.type, 'other');
+  assert.equal(classify(post('Explosions heard in Kyiv https://x.com/abc/status/1212092628029698048'), gaz).flags.includes('old-footage'), true);
+  assert.equal(read('انفجار مرفأ بيروت'), 'not-military');
 });

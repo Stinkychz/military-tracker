@@ -3,7 +3,7 @@
 // Reads the public stream from where the last run stopped, writes, exits. Keeps no post text and no usernames.
 import { readFile, writeFile, rename, mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { Gazetteer, Incidents, classify, parseEvent, publicView, streamUrl, STREAMS } from '../../site/social/social-layer.js';
+import { Gazetteer, Incidents, classify, parseEvent, publicView, streamUrl, STREAMS, xLink, xTime } from '../../site/social/social-layer.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const STATE = arg('state'), OUT = arg('out'), LIMIT = +arg('seconds', 60) * 1000;
@@ -39,6 +39,25 @@ for (let n = 0; ; n++) {
   catch (e) { if (Date.now() - started > LIMIT || n >= 5) { if (!posts) { console.error('social: could not read the stream, nothing changed'); process.exit(1); } break; } await new Promise(r => setTimeout(r, 1000 * 2 ** n)); }
 }
 
+// X posts people sent in: GitHub issues titled "Report: ...". The repository owner's count at once, anyone else's
+// after the owner adds the label "accepted". Only the link and a known place name are read from an issue.
+const done = new Set(state.submitted || []);
+try {
+  const repo = process.env.GITHUB_REPOSITORY, get = async (u, h) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error(`${new URL(u).host} ${r.status}`); return r.json(); };
+  if (repo) for (const it of await get(`https://api.github.com/repos/${repo}/issues?state=open&per_page=50`, process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {})) {
+    if (it.pull_request || !/^report:/i.test(it.title) || done.has(it.number)) continue;
+    if (it.user.login.toLowerCase() !== repo.split('/')[0].toLowerCase() && !it.labels.some(l => l.name === 'accepted')) continue;
+    const url = xLink(it.body || ''), hint = /### Place\s+([^\n#]{2,60})/.exec(it.body || '')?.[1] || '';
+    if (!url || seenTo - xTime(url) > 24 * 3600e3) { done.add(it.number); continue; }
+    const post = await get('https://publish.x.com/oembed?omit_script=1&dnt=true&url=' + encodeURIComponent(url)).catch(e => { if (/ 40[34]$/.test(e.message)) done.add(it.number); return null; });
+    if (!post) continue;
+    const text = (/<p[^>]*>([\s\S]*?)<\/p>/.exec(post.html)?.[1] || '').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    const t = xTime(url), rep = classify({ uri: url, did: 'x:' + url.split('/')[3].toLowerCase(), time: t, submitted: true, placeHint: hint, record: { text, createdAt: new Date(t).toISOString() } }, gaz);
+    const i = rep && inc.add(rep); if (i) { matched++; touched.add(i.id); }
+    done.add(it.number);
+  }
+} catch (e) { console.error('social: submitted posts not read this time:', e.message); }
+
 // Stretches nobody recorded: the outage outlasted what the stream keeps (about a day and a half).
 const gaps = (state.gaps || []).filter(g => Date.now() - Date.parse(g.to) < 90 * 864e5);
 if (state.time && firstTime - state.time > 5 * 60e3) gaps.push({ from: new Date(state.time).toISOString(), to: new Date(firstTime).toISOString() });
@@ -63,6 +82,6 @@ for (const f of days) {
 }
 inc.expire(seenTo, 24);
 await save(join(OUT, 'latest.json'), { version: 1, recordedTo: new Date(seenTo).toISOString(), recordingSince, gaps, incidents: inc.list() });
-await save(STATE, { seq, time: seenTo, recordingSince, gaps, ...inc.toState() });
+await save(STATE, { submitted: [...done].slice(-500), seq, time: seenTo, recordingSince, gaps, ...inc.toState() });
 console.log(`social: read ${posts} posts, kept ${matched}, ${inc.open.size} incidents in the last day, ${Math.round((Date.now() - seenTo) / 1000)}s behind`);
 process.exit(0);

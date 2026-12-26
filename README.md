@@ -38,6 +38,7 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - The time shown is when it was posted, not when it happened.
 - Posts that give away where soldiers are right now are shown as a wider area (`widened`).
 - Recorded files hold post addresses only, no text or usernames. Text is fetched when shown, so deleted posts disappear.
+- X charges for reading posts, so X can't be watched automatically here. A post on X is included when a Bluesky post links to it, or when someone sends it in: open an issue titled `Report:` with the link. The owner's count at once; others wait for the label `accepted`. X's own embed shows the post.
 - Bluesky has far fewer eyewitnesses than X or Telegram, whose terms or prices rule them out. No report does not mean nothing happened.
 
 ## Adding a feed
