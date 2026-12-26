@@ -73,7 +73,7 @@ None of these means somebody switched a transmitter off on purpose. The data can
 
 - `minimum: true` means the full number is a lower limit, because a source gives no count for some of it. `waiting` names lists that don't exist yet.
 - Aircraft use the published fleet count, since the airframe lists keep retired aircraft. `onNoList` holds aircraft heard flying that no list names.
-- Nuclear warheads have a total but no states, because no government confirms where they are.
+- Nuclear warheads, troops, tanks and named ground units have a full number but no states, because nobody publishes where they are today. `high` is the top of the published range, `withoutFigure` is how many countries with armed forces have no figure, and `homeKnown` counts units with a known home base.
 
 `anomalies.json` holds only what is unusual against its own past. Until 21 unbroken days are recorded, `aircraft.state` is `learning` and no aircraft is listed.
 
