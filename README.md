@@ -37,20 +37,26 @@ None of these means somebody switched a transmitter off on purpose. The data can
 
 ## Roster of aircraft
 
-`recorder/roster/` runs once a day on GitHub and keeps two separate lists, because no public source names every aircraft one by one:
+`recorder/roster/` runs once a day on GitHub and keeps three separate lists, because no public source names every aircraft one by one:
 
 | File | What it holds |
 |---|---|
 | `roster/fleets.json` | How many of each type every country is reported to have, by service, from Wikipedia's inventory tables. `basis` is the year of the reference behind a count; `null` means the article gives none. `text` is the original wording when it says more than the number |
 | `roster/aircraft/<country>.json` | Every airframe that Mictronics or plane-alert-db lists as military, plus any heard flying. `last` is where it was last heard, or `null` for unknown |
 | `roster/aircraft.json` | Totals and, for each country, `published` (crewed aircraft counted), `drones`, `listed` (airframes known one by one) and `located` (heard at least once since recording began) |
+| `roster/squadrons.json` | Squadrons and similar units in about 40 countries: what they fly, what kind of unit they are, and `homeBase`, where they belong. From unit lists in Wikipedia articles |
 
+- **A home base is not a sighting.** It says where a unit belongs, not where its aircraft are today, and units deploy. Draw it apart from live and last heard places. `lat` is `null` when the list names only a town or the base has no article. A source with `asOf` describes that year: Iran's list is a 2019 assessment, so it says nothing about losses since.
 - `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.
 - Most fighters never broadcast to volunteer receivers, so they are in the fleet counts but rarely have a place.
-- A count can be years old, and published counts disagree. Compared on 26 December 2026 with totals quoted from FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall: within 5% for the United States, Russia, France, Turkey and Saudi Arabia, but 70% higher for China, 43% higher for North Korea and 20% lower for Egypt. Counts written as a range use the low end.
+- A count can be years old, and published counts disagree. For 17 countries `other` gives a second published total beside ours, with its date and source, so both can be shown as a range. Compared on 26 December 2026 with FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall and within 5% for the United States, Russia and France. The largest gaps:
+  - China, 70% higher. The Wikipedia tables follow The Military Balance 2026 and newer estimates of fighter production (500 J-20s against about 250) and include about 1,000 trainers. Neither figure is known to be right.
+  - North Korea, 39% higher, probably because of 270 An-2 biplanes from a 2014 estimate and 48 old helicopters. 34 Su-25s that the article lists twice are counted once.
+  - Egypt, 20% lower.
+- Counts written as a range use the low end. Nigeria's air force comes from the German Wikipedia, as of the end of 2020. Yemen has no count, because the only table found describes the fleet before its war.
 - Drone counts leave out most small drones, which nobody publishes.
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
-- Which articles are read is in `recorder/roster/articles.json`.
+- Which articles are read is in `recorder/roster/articles.json` and `squadron-articles.json`. Rows left out because the article is wrong are listed there with the reason.
 
 ## What is accounted for, and what is missing
 
@@ -200,6 +206,38 @@ After every recording `recorder/subs/patrols.mjs` goes through the recorded flig
 - It is a clue that a crew was searching, training or watching ships there. It never means a submarine was found.
 - Most patrols fly out of reach of volunteer receivers, so an empty list does not mean nobody was looking.
 - The limits were set by hand against the first 6 archived days, where one flight qualified, out of 69 aircraft of these kinds: a P-8 off Florida on 21 December 2026.
+
+## Estimates of what nobody has reported
+
+`recorder/estimates/` works out where ships, submarines and aircraft probably are when their last report is old, and writes `data/estimates.json` about once an hour. Fixed rules and learned weights; no person or AI takes part. An estimate is never a sighting: draw it with a dotted outline and the word "Estimated". `site/estimates/estimates-layer.mjs` turns the file into shapes.
+
+**Ships and submarines.** Starting from the last dated place, it works out how far the ship can have sailed by sea since, then mixes simple guesses: still there, back at a port it uses, where its navy usually sails, on the side of the strait it was heading for. How much each guess counts was learned from past sightings (`learn.mjs`): Japan's reports of Chinese and Russian ships since 2022, and a year of US Navy photo captions, which `ships.mjs` keeps reading.
+
+- `lat`, `lon`, `radiusKm`: the likeliest circle, and `p` the chance the ship is in it. `areas` holds the real shapes, `seas` the chances by sea.
+- `basis: "home port"`: a boat with no dated sighting this year. Its chance of being away is assumed or published, not measured.
+- Missile submarines keep the share at sea published by the Federation of American Scientists (`published-at-sea.json`). No estimate narrows a patrol to less than an ocean area.
+
+**Aircraft.** When a signal stops in flight, it names the airfields where the aircraft probably landed, from its heading and height, nearby airfields, and where it and aircraft like it landed before.
+
+**How often it is right**, on later cases kept out of the learning (`tests` in the file, by time since last seen):
+
+| What | Result | Simple guess |
+|---|---|---|
+| US ships: the sea named first | 82% of 288 | 83%, same sea as last time |
+| Chinese ships near Japan: the sea named first | 49% of 140 | 40% |
+| Russian ships near Japan: the sea named first | 40% of 119 | 23% |
+| Where the 80% area held the ship: US, Chinese, Russian | 92%, 91%, 88% | |
+| Aircraft: the airfield named first | 62% of 109; 91% when it says 60% or more | 55%, nearest airfield |
+
+- For US ships the method names the sea no better than assuming the ship stayed. What it adds is how sure to be, and how far to look.
+- The areas are large, often the size of a sea. That is what the public data supports.
+- The tests use ships that were seen again. Ships that hide well are never in them, so real accuracy for those is unknown.
+- Submarines: too few dated sightings to test.
+- That a Chinese or Russian ship back on its home side is in port half the time is an assumption.
+
+**Full counts.** `counts` gives, by navy and sea, the number confirmed in the last week, the estimated number and an 80% range. `situations` does the same around each place the buildup detector watches; around Taiwan it uses the ministry's own daily count. `notWorkedOut` lists numbers left out because most of that navy has never been sighted.
+
+To learn again after changing the method: `node recorder/estimates/learn.mjs`, and `learn-air.mjs --tracks <recorded days>`.
 
 ## Official notices
 
