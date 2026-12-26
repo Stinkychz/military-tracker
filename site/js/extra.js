@@ -41,7 +41,7 @@ export function rings(shape) {
 // A ring that crosses the date line must keep counting past 180, or it is drawn right around the globe.
 const unwrap = r => r.map((p, i, a) => { if (i) { while (p[0] - a[i - 1][0] > 180) p[0] -= 360; while (p[0] - a[i - 1][0] < -180) p[0] += 360; } return p; });
 const middle = list => { const p = list.flat(); return {lon: p.reduce((s, q) => s + q[0], 0) / p.length, lat: p.reduce((s, q) => s + q[1], 0) / p.length}; };
-const WHAT = {military: 'Announced military firing', space: 'Announced rocket launch or debris area', hazard: 'Announced hazard at sea', mine: 'Sea mine reported'};
+const WHAT = {military: 'Announced military firing', space: 'Announced rocket launch or debris area', hazard: 'Announced hazard at sea', mine: 'Sea mine reported', airspace: 'Airspace booked for the military'};
 
 function readFiring(file, closures) {
   const nga = good(file?.areas).map(a => ({...a, x: 'firing', name: WHAT[a.kind] || WHAT.hazard, place: a.near || '', from: Date.parse(a.issued), until: Date.parse(a.expires), rings: (a.shapes || []).flatMap(rings), lines: (a.shapes || []).filter(s => s.line?.length > 1).map(s => unwrap(s.line.map(([p, q]) => [q, p])))}));
