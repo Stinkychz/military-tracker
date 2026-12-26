@@ -4,7 +4,7 @@ import {freshness} from './data.js';
 const SEA = '#0e2831', LAND = '#28474f', FONT = ['Saira Semi Condensed'];
 const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15, -28, 1], ['North Pacific Ocean', -160, 32, 1], ['South Pacific Ocean', -125, -28, 1], ['Indian Ocean', 78, -22, 1], ['Arctic Ocean', 0, 84, 1], ['Mediterranean Sea', 18, 35, 3], ['Black Sea', 34.5, 43.2, 3], ['Red Sea', 38, 20, 3], ['Arabian Sea', 65, 14, 2.5], ['Persian Gulf', 51.5, 27, 4], ['Gulf of Oman', 59, 24.6, 4.5], ['Gulf of Aden', 48, 12.2, 4], ['Bay of Bengal', 88, 14, 3], ['South China Sea', 113.5, 12, 2.5], ['East China Sea', 125.5, 29, 3.5], ['Yellow Sea', 123, 35.8, 4], ['Sea of Japan', 135, 40, 3.2], ['Philippine Sea', 132, 19, 2.5], ['Sea of Okhotsk', 149, 54, 3], ['Bering Sea', -178, 58, 3], ['Baltic Sea', 19.5, 57, 4], ['North Sea', 3, 56.5, 3.5], ['Norwegian Sea', 2, 67.5, 3], ['Barents Sea', 40, 74.5, 3], ['Caribbean Sea', -75, 15, 2.8], ['Gulf of Mexico', -90, 25, 3], ['Coral Sea', 154, -17, 3]];
 // Whole-world views drop these, or they bury the ships and each other. Looking back, events are the story and always show.
-export const CLOSER = {est: 2.6, estair: 4, nuke: 2.2, missile: 3, sight: 2.2, event: 2.2, sub: 1.9, signal: 1.9, 'social-dot': 2.2};
+export const CLOSER = {est: 2.6, estair: 4, nuke: 2.2, missile: 3, sight: 2.2, event: 2.2, sub: 1.9, signal: 1.9, 'social-dot': 2.2, radar: 4.4};
 // Nothing on the map may overlap: where markers or names meet, the one listed first here stays and the rest wait until there is room, closer in.
 export const PRIORITY = ['buildup-names', 'carrier', 'aircraft', 'sub', 'ship', 'event', 'zone-names', 'nuke', 'sight', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'home', 'army', 'parked', 'estair', 'signal', 'sat', 'site', 'area-name', 'names', 'seas'];
 const CLUSTERED = ['aircraft', 'home', 'army', 'estair', 'est', 'missile', 'nuke', 'sight', 'parked', 'social-dot', 'signal', 'ship', 'sub', 'unit', 'event', 'carrier'];
@@ -60,6 +60,11 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
 
   src('area-name'); lay('area-name', 'symbol', 'area-name', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6, 'text-opacity': 1}, {'text-field': ['step', ['zoom'], '', 4, ['get', 'name'], 5.5, ['get', 'long']], 'text-font': FONT, 'text-size': 13, 'text-max-width': 11});
 
+  // Radar finds are plain rings with no flag colour, because radar can't tell whose ship it is. The dashed box is the sea that was searched.
+  src('radar-box'); lay('radar-box', 'line', 'radar-box', {'line-color': COLOR.dim, 'line-width': 1, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.35, 5, 0.8], 'line-dasharray': [3, 3]});
+  src('radar-name'); lay('radar-name', 'symbol', 'radar-name', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 13, 'text-anchor': 'bottom-left', 'text-offset': [0, -0.2], 'text-max-width': 20}, {minzoom: CLOSER.radar});
+  src('radar'); lay('radar', 'circle', 'radar', {'circle-radius': ['interpolate', ['linear'], ['zoom'], 4.4, ['case', ['get', 'big'], 1.8, 1.1], 9, ['case', ['get', 'big'], 6, 4]], 'circle-color': '#071317', 'circle-opacity': 0.7, 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4.4, 0.8, 9, 1.8], 'circle-stroke-opacity': ['get', 'op']}, {}, {minzoom: CLOSER.radar});
+
   src('sel-area'); lay('sel-area', 'fill', 'sel-area', {'fill-color': COLOR.ink, 'fill-opacity': 0.08}); lay('sel-area-line', 'line', 'sel-area', {'line-color': COLOR.ink, 'line-width': 1.5, 'line-dasharray': [3, 2]});
   src('sel-line'); lay('sel-line', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [2, 2]}, {}, {filter: ['!', ['get', 'real']]}); lay('sel-line-real', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 2}, {}, {filter: ['get', 'real']});
 
@@ -83,7 +88,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   }
   // The warhead range is what people look for, so it shows before the name does.
   map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3, ['get', 'count'], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
-  const from = (s, z) => { for (const l of [s, s + '-many']) map.setLayerZoomRange(l, z, 24); }; for (const s in CLOSER) from(s, CLOSER[s]);
+  const from = (s, z) => { for (const l of [s, s + '-many']) map.setLayerZoomRange(l, z, 24); }; for (const s in CLOSER) if (s !== 'radar') from(s, CLOSER[s]);
   src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 19, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 2}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
 
   // The top layer gets its place first, so the order of the layers is the order of importance.
@@ -108,7 +113,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   map.on('zoom', closeUp);
   map.on('error', () => {}); // a failed tile or image must never stop the page
 
-  const TAP = ['aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'army', 'army-many', 'estair', 'estair-many', 'sight', 'sight-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops'];
+  const TAP = ['aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'army', 'army-many', 'estair', 'estair-many', 'sight', 'sight-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops', 'radar', 'radar-name'];
   const AREA = ['social', 'area-fill', 'area-line', 'area-dash', 'zone-fill', 'zone-names', 'buildup-names', 'buildup-fill'];
   const near = (p, layers, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers});
   const best = (p, r) => {
@@ -138,6 +143,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     if (x.x === 'missile') return {icon: `missile|${nation(x.operator)}|solid`, op: 1};
     if (x.x === 'sight') return {icon: `surface|${nation(x.country)}|open`, op: freshness(x.age ?? 0)};
     if (x.x) return {icon: 'event|ink|open', op: 1};
+    if (x.isRadar) return {icon: 'contact|ink|open', op: 1};
     if (x.isBase) return {icon: `base|${nation(x.nat)}|solid`, op: 1};
     if (x.isEvent) return {icon: `event|${x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink'}|${x.precision === 'area' || x.quiet ? 'open' : 'solid'}`, op: 1};
     if (x.lastSeen) return {icon: `${isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|open`, op: 0.6};
@@ -163,11 +169,17 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     troops(list) { map.getSource('troops').setData(fc(list.map(c => pt(c.lon, c.lat, {id: c.id, n: c.activeDuty, color: COLOR[nation(c.nat)], label: c.activeDuty.toLocaleString('en')})))); },
     buildups(list) { map.getSource('buildup').setData(fc(list.map(b => poly(circle(b.lon, b.lat, b.radiusKm || 200), {id: b.id, size: b.radiusKm || 200})))); map.getSource('buildup-names').setData(fc(list.map(b => pt(b.lon - (b.radiusKm || 200) / 111.2 / Math.cos(b.lat * Math.PI / 180), b.lat, {id: b.id, name: b.title || b.name})))); },
     social(list) { map.getSource('social').setData(fc(list.map(s => poly(circle(s.lon, s.lat, Math.max(15, s.radiusKm || 15), 36), {id: s.id, r: s.radiusKm || 15})))); this.set('social-dot', list); },
+    radar(areas) {
+      const box = ([x0, y0, x1, y1]) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
+      map.getSource('radar-box').setData(fc(areas.map(a => box(a.box))));
+      map.getSource('radar-name').setData(fc(areas.map(a => pt(a.box[0], a.box[3], {id: a.id, n: `${a.found.length} ships by radar`}))));
+      map.getSource('radar').setData(fc(areas.flatMap(a => a.found.map(s => pt(s.lon, s.lat, {id: s.id, big: s.lengthM >= 150, op: s.seenBefore >= 2 ? 0.5 : 1})))));
+    },
     night(t) { map.getSource('night').setData(poly(nightRing(t))); },
     select(x, fixes, area) {
       const g = id => map.getSource(id), none = fc([]);
       if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }
-      g('sel').setData(x.isConflict || x.isBuildup || (x.x && (x.ring || !['nuke', 'sight', 'missile', 'est', 'home'].includes(x.x))) ? none : fc([feat(x)]));
+      g('sel').setData(x.isConflict || x.isBuildup || x.isRadarArea || (x.x && (x.ring || !['nuke', 'sight', 'missile', 'est', 'home'].includes(x.x))) ? none : fc([feat(x)]));
       const r = x.live || x.isBase ? 0 : x.isBuildup || x.isConflict ? 0 : (x.fix?.radiusKm ?? x.radiusKm ?? 0);
       g('sel-area').setData(area || r >= 8 ? area || poly(circle(x.lon, x.lat, r)) : none);
       const line = (fixes || []).map(f => [f.lon, f.lat]);
@@ -175,7 +187,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       g('sel-line').setData(line.length > 1 ? lineF(line, {real: !!x.live}) : none);
     },
     fly(x, pad) {
-      const r = x.fix?.radiusKm ?? x.radiusKm ?? 0, z = r > 400 ? 3.4 : r > 100 ? 4.4 : x.live ? 5.5 : 5.2;
+      const r = x.fix?.radiusKm ?? x.radiusKm ?? 0, z = r > 400 ? 3.4 : r > 100 ? 4.4 : x.isRadar ? 8 : x.isRadarArea ? 6.6 : x.live ? 5.5 : 5.2;
       map.easeTo({center: [x.lon, x.lat], zoom: Math.max(Math.min(map.getZoom(), 9), z), padding: pad, duration: calm ? 0 : 900});
     },
     region(center, zoom, pad) { map.easeTo({center, zoom, padding: pad, duration: calm ? 0 : 900}); },

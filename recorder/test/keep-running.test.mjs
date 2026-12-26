@@ -28,7 +28,7 @@ test('without a wait nothing starts, so runs cannot start each other nonstop', a
 
 test('due jobs start, and one failing job does not stop the others', async () => {
   const fetcher = async (url, o) => {
-    if (url.includes('satellite')) return answer(500);
+    if (url.includes('satellite.yml')) return answer(500);
     return o.method === 'POST' ? answer(204) : answer(200, { workflow_runs: [run(1000)] });
   };
   const r = await keepRunning({ repo: 'a/b', token: 't', now, fetcher, waits: [0] });

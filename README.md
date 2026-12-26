@@ -185,8 +185,10 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 
 **Satellite finds.** `.github/workflows/satellite.yml` reads new Sentinel-1 radar passes over the seas in `recorder/satellite/watch.json` and keeps the newest clear Sentinel-2 photo of each naval base. Results are on the `satellite` branch and published as `data/satellite/latest.json`, `photos.json` and `photos/`.
 
+- Wind turbines, oil platforms, rocks and buoys look like ships to radar. Once a month `.github/workflows/satellite-fixed.yml` reads about ten older passes over each sea, and spots where something always stood are left out. An area is shown on the map only once that is done. Results are on the `satellite-fixed` branch.
+- How many ships it finds, and how many finds are not ships: [recorder/satellite/accuracy.md](recorder/satellite/accuracy.md).
 - Radar shows that a ship is there and its rough length. It can't tell a warship from a tanker, so finds are always "unidentified".
-- Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
+- Water within 300 m of land is not checked. `seenBefore` counts passes in a row with something in the same spot.
 - Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
 ## Every navy's submarines

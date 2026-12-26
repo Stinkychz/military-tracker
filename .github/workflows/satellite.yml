@@ -23,15 +23,17 @@ jobs:
           # A failed look-up must stop the run: carrying on would overwrite the history with an empty one.
           found=$(git ls-remote --heads origin refs/heads/satellite)
           if [ -n "$found" ]; then git fetch --depth 1 origin satellite && git worktree add --detach _satellite FETCH_HEAD && rm -f _satellite/.git; else mkdir -p _satellite; fi
+      - name: Load the list of things that never move
+        run: |
+          found=$(git ls-remote --heads origin refs/heads/satellite-fixed)
+          mkdir -p _fixed
+          if [ -n "$found" ]; then git fetch --depth 1 origin satellite-fixed && git archive FETCH_HEAD | tar -x -C _fixed; fi
       - name: Look at new passes
-        run: python recorder/satellite/collect.py --out _satellite --minutes 18
-      - name: Check the finds against ships that broadcast
-        continue-on-error: true
-        run: python recorder/satellite/accuracy.py --out _satellite
+        run: python recorder/satellite/collect.py --out _satellite --fixed _fixed --minutes 18
       - name: Save
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # One commit, replaced each time, so the repository doesn't grow with every picture.
-          cd _satellite && git init -q -b satellite && git add -A && git commit -qm "Satellite finds $(date -u +%FT%TZ)"
+          rm -f _satellite/accuracy.json && cd _satellite && git init -q -b satellite && git add -A && git commit -qm "Satellite finds $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" satellite
