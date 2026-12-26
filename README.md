@@ -43,9 +43,10 @@ None of these means somebody switched a transmitter off on purpose. The data can
 | GPS interference | accuracy reported by airliners, via adsb.lol | read every 2 hours | faulty equipment, solar storms (checked against NOAA) |
 | Tremors at nuclear test sites | USGS | minutes to hours | natural earthquakes, mining |
 | Government and secret satellite launches | Launch Library 2 | read every 3 hours | launches are planned months ahead |
+| A country's main airports stop sending weather reports | NOAA Aviation Weather Center | 12 hours of silence | broken data links, Yom Kippur in Israel; it follows an attack, it does not foretell one |
 | Satellite photos of bases, latest and previous | Copernicus Sentinel-2 | days, longer under cloud | shows only things about 10 m or larger |
 
-GPS "normal" is learned from the tracker's own readings, so it reads "not known yet" for the first few days. Left out: IODA and RIPEstat internet outage data (no permission to republish), radio message logs (gaps, and no proven link to events), radar image jamming traces (need an account), orbit changes (mostly routine).
+GPS "normal" is learned from the tracker's own readings, so it reads "not known yet" for the first few days. Left out: IODA and RIPEstat internet outage data (no permission to republish), radio message logs (gaps, and no proven link to events), radar image jamming traces (need an account), orbit changes (mostly routine), city lights at night (Havana showed no change in the October 2024 blackout, because cloudy nights are filled with older data), volunteer radiation sensors (about one per city, none found near some key places).
 
 ## Conflict zones and events
 
