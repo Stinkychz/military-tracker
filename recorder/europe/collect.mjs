@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reads public reports on the war in Ukraine and writes europe/front.json, europe/towns.json, europe/losses.json and europe/status.json.
+// Reads public reports on the war in Ukraine and writes europe/front.json, europe/towns.json, europe/losses.json, europe/confirmed.json and europe/status.json.
 // Usage: node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe [--force]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -73,6 +73,16 @@ const SOURCES = {
   losses: { every: 6 * HOUR, async read(get, now) {
     return { claimedBy: 'Ukraine', side: 'Russia', source: "Ukraine's General Staff, collected by Petro Ivaniuk (MIT licence)", url: 'https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset',
       note: 'Russian equipment losses as claimed by Ukraine, a party to the war. Not independently confirmed.', ...P.losses(await get(LOSSES), now) };
+  } },
+  confirmed: { every: 6 * HOUR, async read(get, now) {
+    // One file a day. The newest can be a day or more behind.
+    for (let back = 0; back < 8; back++) {
+      const day = new Date(now - back * 24 * HOUR).toISOString().slice(0, 10);
+      const csv = await get(`https://raw.githubusercontent.com/leedrake5/Russia-Ukraine/main/data/byType/${day}.csv`, 'text').catch((e) => { if (e.message === 'HTTP 404') return ''; throw e; });
+      const data = P.photoLosses(csv, day);
+      if (data) return { source: 'Oryx, collected by Lee Drake (MIT licence)', url: 'https://github.com/leedrake5/Russia-Ukraine', note: 'Only losses with a photo or video. Real losses on both sides are higher.', ...data };
+    }
+    throw new Error('no file for the last 8 days');
   } },
 };
 
