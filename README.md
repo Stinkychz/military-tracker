@@ -84,7 +84,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 ## Military airfields
 
-`data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+`data/bases-mea.json` (Middle East, South Asia and Africa) and `data/bases-asia.json` (East and Southeast Asia, Australia and New Zealand) list military airfields from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds them, and the `skip-` files there list what was left out and why. `include-asia.json` adds airfields the filters would miss; where the list itself does not call one military, its note says so.
 
 ## Alerts
 
