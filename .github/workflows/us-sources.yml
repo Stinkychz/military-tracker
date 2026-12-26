@@ -1,0 +1,14 @@
+name: Try the US sources
+on:
+  pull_request: { paths: ['recorder/us/**', '.github/workflows/us-sources.yml'] }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node recorder/us/collect.mjs --state _try/state.json --out _try --force
+      - run: node recorder/us/show.mjs _try/us

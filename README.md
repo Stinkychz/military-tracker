@@ -135,6 +135,17 @@ Each run, `recorder/alerts/` compares the data with the last run and writes big 
 
 Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.
 
+## US forces
+
+About once an hour `recorder/us/` reads official US sources into `data/us/`. Nobody reviews the result.
+
+- `reports.json`: headlines about deployments, port visits, exercises, strikes and new or closing units, from DVIDS, navy.mil, marines.mil, af.mil and war.gov. `date` is the day the event happened on DVIDS items, and the day of publication on the others (`dateMeans`).
+- `units.json`: the last places abroad that DVIDS credited each unit from. That shows some of the unit was there, not all of it.
+- `troops.json`: the Pentagon's quarterly count by country. It leaves out temporary deployments, so it is far too low for places such as Jordan and Kuwait.
+- `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia.
+
+Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
@@ -143,4 +154,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). US military reports, counts and sites: US government works in the public domain. Country positions: [world-countries](https://github.com/mledoze/countries), ODbL 1.0.
