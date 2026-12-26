@@ -1,0 +1,14 @@
+[
+  {"country":"US","page":"List of current ships of the United States Navy","tables":[{"in":"/ Commissioned$","only":"submarine$"},{"in":"Under construction$","only":"submarine$","status":"building"}]},
+  {"country":"GB","page":"List of active Royal Navy ships","tables":[{"in":"^Submarine service"}]},
+  {"country":"FR","page":"List of active French Navy ships","tables":[{"in":"^Submarine fleet"}]},
+  {"country":"RU","page":"List of active Russian Navy ships","tables":[{"in":"^Submarines /"},{"in":"^Ships and submarines ordered or under construction / .*submarines$","not":"special","status":"building"},{"in":"^Ships and submarines ordered or under construction / Special purpose submarines$","status":"building"}]},
+  {"country":"CN","page":"List of ships of the People's Liberation Army Navy","tables":[{"in":"^Submarines /"}]},
+  {"country":"JP","page":"List of active Japan Maritime Self-Defense Force ships","tables":[{"in":"^Submarine fleet"},{"in":"Training vessels$","only":"submarine"}]},
+  {"country":"KR","page":"List of active Republic of Korea Navy ships","tables":[{"in":"^Submarine fleet"}]},
+  {"country":"IN","page":"List of active Indian Navy ships","tables":[{"in":"^Submarine fleet"}]},
+  {"country":"DE","page":"List of active German Navy ships","tables":[{"in":"Submarine fleet$"}]},
+  {"country":"IT","page":"List of active Italian Navy ships","tables":[{"in":"^Submarine fleet"}]},
+  {"country":"ES","page":"List of active Spanish Navy ships","tables":[{"in":"^Submarine fleet"}]},
+  {"country":"PK","page":"List of active Pakistan Navy vessels","tables":[{"in":"^Submarine fleet"}]}
+]

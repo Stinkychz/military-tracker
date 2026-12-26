@@ -1,0 +1,15 @@
+name: Try the submarine list
+on:
+  pull_request: { paths: ['recorder/subs/**', '.github/workflows/submarines.yml'] }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node recorder/subs/roster.mjs --state _try/state.json --static data --live _try --out _try --force --show
+      - run: node recorder/subs/survey.mjs
+        if: always()
