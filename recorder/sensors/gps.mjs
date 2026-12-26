@@ -47,6 +47,21 @@ export function judge(region, m, past, t, kp) {
   };
 }
 
+/** How busy the sky is, against earlier readings at the same time of day: airlines that cancel or go around leave a gap here. */
+export const MIN_SAME_HOUR = 14;
+export function traffic(region, n, past, t) {
+  const hour = (x) => (x / 3600) % 24, apart = (x) => Math.min(Math.abs(hour(x) - hour(t)), 24 - Math.abs(hour(x) - hour(t)));
+  const same = past.filter(([x, , k]) => Number.isFinite(k) && apart(x) <= 1.5).map(([, , k]) => k).sort((a, b) => a - b), enough = same.length >= MIN_SAME_HOUR;
+  const usual = enough ? same[Math.floor(same.length / 2)] : null;
+  return {
+    id: `traffic-${region.id}`, kind: 'air_traffic', situation: region.situation, supports: false, // not tested on past operations, so it never counts
+    label: enough && n < usual / 2 ? `Far fewer aircraft than usual near ${region.name}` : `Aircraft heard near ${region.name}`,
+    value: `${n} aircraft`, normal: enough ? `${usual} at this time of day (middle of ${same.length} earlier readings)` : `not known yet (${same.length} of ${MIN_SAME_HOUR} readings at this time of day collected)`,
+    lat: region.lat, lon: region.lon, radiusKm: NM250, place: region.name, time: new Date(t * 1000).toISOString(), source, url,
+    falseAlarms: 'Storms, holidays, and volunteer receivers dropping out all lower the count. Aircraft that don’t send their own position are not counted.',
+  };
+}
+
 export async function read({ state, now }) {
   const kp = await getJson('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')
     .then((k) => { const v = Number(k.at(-1)?.Kp); return Number.isFinite(v) ? v : null; }).catch(() => null);
@@ -54,11 +69,11 @@ export async function read({ state, now }) {
   let failed = 0;
   for (const r of REGIONS) {
     try {
-      const m = measure(await getJson(`https://api.adsb.lol/v2/point/${r.lat}/${r.lon}/250`));
+      const heard = await getJson(`https://api.adsb.lol/v2/point/${r.lat}/${r.lon}/250`), m = measure(heard);
       if (m.n < MIN_AIRCRAFT) continue; // too few aircraft to say anything, which is not the same as no interference
       const h = (hist[r.id] || []).filter(([t]) => now - t < KEEP_DAYS * 86400);
-      signals.push(judge(r, m, h.map(([, p]) => p), now, kp));
-      hist[r.id] = [...h, [now, m.pct]];
+      signals.push(judge(r, m, h.map(([, p]) => p), now, kp), traffic(r, m.n, h, now));
+      hist[r.id] = [...h, [now, m.pct, m.n]];
     } catch { failed++; }
     await new Promise((s) => setTimeout(s, 1000));
   }
