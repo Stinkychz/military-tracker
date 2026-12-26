@@ -3,10 +3,12 @@ on:
   schedule:
     - cron: '2-59/5 * * * *' # GitHub's shortest interval; runs can start late or be skipped
   workflow_dispatch:
+    inputs:
+      test_alert: { type: boolean, default: false, description: Post one test alert }
   push:
     branches: [main]
 concurrency: { group: record, cancel-in-progress: false }
-permissions: { contents: write, pages: write, id-token: write }
+permissions: { contents: write, pages: write, id-token: write, issues: write }
 jobs:
   record:
     runs-on: ubuntu-latest
@@ -70,6 +72,7 @@ jobs:
       - name: Build the published folder
         run: rm -f _archive/.git _satellite/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --out _site && du -sh _site
       - name: Check for big changes # must stay after anything that writes buildups or assessments into _site
+        id: alerts
         continue-on-error: true
         run: |
           # Like the other branches: a failed look-up stops here instead of forgetting what was already seen.
@@ -79,6 +82,12 @@ jobs:
           cp _alerts/alerts.json _site/data/alerts.json
           rm -f _alerts/.git && cd _alerts && git init -q -b alerts && git add -A && git commit -qm "Checked $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alerts
+      - name: Send alerts # each one is an issue that mentions the owner, so GitHub notifies them
+        id: send
+        if: steps.alerts.outcome == 'success'
+        continue-on-error: true
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" ${{ inputs.test_alert && '--test' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish
@@ -89,4 +98,5 @@ jobs:
         if: always()
         run: |
           [ '${{ steps.record.outcome }}' = success ] || echo '::warning::Every live feed failed; this reading is a gap.'
+          [ '${{ steps.alerts.outcome }}' = success ] && [ '${{ steps.send.outcome }}' = success ] || echo '::warning::Alerts could not be checked or sent; unsent ones are tried again for 6 hours.'
           [ '${{ steps.deploy.outcome }}' = success ] || echo '::warning::Recorded but not published. Is GitHub Pages set to "GitHub Actions" in the repository settings?'
