@@ -1,0 +1,50 @@
+// Ports and towns that warnings measure from. Positions: NGA World Port Index (public domain); towns marked * are from Wikidata (CC0).
+export const PLACES = [
+  [/khasab/i, 'Khasab, Oman', 26.2167, 56.2333],
+  [/\blimah?\b/i, 'Limah, Oman', 25.9426, 56.4227], // *
+  [/dibb?a\b/i, 'Dibba, UAE', 25.6, 56.27], // *
+  [/khor ?fakkan|khawr fakkan/i, 'Khor Fakkan, UAE', 25.3628, 56.3689],
+  [/fujairah/i, 'Fujairah, UAE', 25.1731, 56.3692],
+  [/sohar/i, 'Sohar, Oman', 24.5167, 56.6333],
+  [/shinas/i, 'Shinas, Oman', 24.75, 56.4667], // *
+  [/muscat|mina al fahal/i, 'Muscat, Oman', 23.6333, 58.55],
+  [/duqm/i, 'Duqm, Oman', 19.6733, 57.7169],
+  [/salalah/i, 'Salalah, Oman', 16.9511, 54.0292],
+  [/mina saqr|ras al.khaimah/i, 'Ras Al Khaimah, UAE', 25.9833, 56.05],
+  [/umm al.quwain/i, 'Umm Al Quwain, UAE', 25.5833, 55.5833],
+  [/sharjah/i, 'Sharjah, UAE', 25.3667, 55.3833],
+  [/jebel ali/i, 'Jebel Ali, UAE', 25.0167, 55.05],
+  [/dubai/i, 'Dubai, UAE', 25.2667, 55.3],
+  [/abu dhabi/i, 'Abu Dhabi, UAE', 24.5, 54.3333],
+  [/ras laffan/i, 'Ras Laffan, Qatar', 25.9167, 51.5833],
+  [/doha/i, 'Doha, Qatar', 25.2833, 51.5333],
+  [/jubail/i, 'Al Jubail, Saudi Arabia', 27.0833, 49.6667],
+  [/ras tanura/i, 'Ras Tanura, Saudi Arabia', 26.6333, 50.1667],
+  [/khafji/i, 'Ras Al Khafji, Saudi Arabia', 28.4333, 48.5833],
+  [/mina al.ahmadi/i, 'Mina Al Ahmadi, Kuwait', 29.0667, 48.1667],
+  [/\bfaw\b/i, 'Al Faw, Iraq', 29.98, 48.47], // *
+  [/umm qasr/i, 'Umm Qasr, Iraq', 30.0167, 47.95],
+  [/bandar abbas/i, 'Bandar Abbas, Iran', 27.15, 56.2],
+  [/\bjask\b/i, 'Jask, Iran', 25.6333, 57.7667],
+  [/chabahar/i, 'Chabahar, Iran', 25.2667, 60.6167],
+  [/nishtun/i, 'Nishtun, Yemen', 15.8167, 52.2],
+  [/mukalla/i, 'Al Mukalla, Yemen', 14.5167, 49.1167],
+  [/shihr/i, 'Ash Shihr, Yemen', 14.7, 49.4833],
+  [/balhaf/i, 'Balhaf, Yemen', 13.9667, 48.1833],
+  [/\baden\b/i, 'Aden, Yemen', 12.7833, 44.95],
+  [/mokha|al mukha/i, 'Mokha, Yemen', 13.3167, 43.25],
+  [/hodeidah|hudaydah/i, 'Hodeidah, Yemen', 14.8333, 42.9667],
+  [/ras isa/i, 'Ras Isa, Yemen', 15.1333, 42.6],
+  [/salif/i, 'Salif, Yemen', 15.3, 42.6667],
+  [/ji?a?zan/i, 'Jizan, Saudi Arabia', 16.9, 42.4833],
+  [/jeddah/i, 'Jeddah, Saudi Arabia', 21.4833, 39.1833],
+  [/yanbu/i, 'Yanbu, Saudi Arabia', 24.0833, 38.05],
+  [/djibouti/i, 'Djibouti', 11.6, 43.1333],
+  [/assab/i, 'Assab, Eritrea', 13, 42.75],
+  [/bosaso|bossaso/i, 'Bosaso, Somalia', 11.2833, 49.1833],
+  [/berbera/i, 'Berbera, Somalia', 10.45, 45.0167],
+  [/\beyl\b/i, 'Eyl, Somalia', 7.9667, 49.85], // *
+  [/garacad/i, 'Garacad, Somalia', 6.9428, 49.325], // *
+  [/mogadishu/i, 'Mogadishu, Somalia', 2.0333, 45.35],
+  [/gwadar/i, 'Gwadar, Pakistan', 25.1333, 62.3],
+];
