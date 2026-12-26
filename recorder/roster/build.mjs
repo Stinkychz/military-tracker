@@ -46,7 +46,7 @@ export function units(lists, last, now) {
       id: 'ac-' + hex, name: l?.reg || h?.reg || '', type: l?.type || '', class: l?.code || h?.type || '', operator: l?.op || h?.op || '',
       // The lists don't say which airframes have retired, so only one that was heard is called active.
       status: h ? 'active' : 'unknown', source: l ? l.from : 'heard',
-      last: h ? { t: h.p[0], lat: h.p[1], lon: h.p[2], how: 'signal', landed: h.landed } : null,
+      last: h ? { t: h.p[0], lat: h.p[1], lon: h.p[2], how: 'signal', source: 'adsb.lol', landed: h.landed } : null,
     });
   }
   for (const l of Object.values(by)) l.sort((a, b) => (b.last?.t || 0) - (a.last?.t || 0) || a.class.localeCompare(b.class) || a.name.localeCompare(b.name));

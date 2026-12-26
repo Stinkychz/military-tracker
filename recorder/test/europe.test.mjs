@@ -6,6 +6,7 @@ import path from 'node:path';
 import * as P from '../europe/parse.mjs';
 import { run } from '../europe/collect.mjs';
 import { outline, pointer, reader, summarise } from '../europe/control.mjs';
+import { pageUrl, run as runUnits, unitReports } from '../europe/units.mjs';
 import { airForceReport, interceptReport } from '../europe/strikes.mjs';
 
 const NOW = Date.UTC(2026, 11, 26, 12);
@@ -129,4 +130,27 @@ test('a failed source keeps its last good file and is reported', async () => {
   await run({ stateFile, out, now: NOW + 7 * 3600e3, fetchImpl });
   assert.equal(read('front').generated, new Date(NOW).toISOString());
   assert.match(read('status').sources.front.error, /503/);
+});
+
+const ISW = '<p>Russian forces attacked but did not advance.</p>'.repeat(12)
+  + "<p>Order of Battle: Mashovets reported on December 9 that elements of the Russian 24th, 26th, and 28th motorized rifle regiments and the 81st Artillery Regiment (all part of the 70th Motorized Rifle Division, 18th Combined Arms Army [CAA]) are operating in the Slovyansk direction. ISW has previously observed elements of the Russian 24th Motorized Rifle Regiment operating in the Kupyansk direction. It is possible that elements of these units are split.</p>"
+  + '<p>Order of Battle: A Russian milblogger claimed on December 10 that elements of the Russian 25th Separate Unmanned Systems Brigade (Russian Unmanned Systems Forces) are operating in the Lyman direction.</p>';
+test('russian units: only units reported now, never their parent formation, a guess or an older sighting', () => {
+  const r = unitReports(ISW, '2026-12-10');
+  assert.deepEqual(r.map((x) => [x.unit, x.area, x.reported]), [['24th Motorized Rifle Regiment', 'Sloviansk', '2026-12-09'], ['26th Motorized Rifle Regiment', 'Sloviansk', '2026-12-09'], ['28th Motorized Rifle Regiment', 'Sloviansk', '2026-12-09'],
+    ['81st Artillery Regiment', 'Sloviansk', '2026-12-09'], ['25th Separate Unmanned Systems Brigade', 'Lyman', '2026-12-10']]);
+  assert.ok(r.every((x) => x.radiusKm >= 15));
+  assert.throws(() => unitReports('<p>Sign in</p>', '2026-12-10'), /does not read like/);
+});
+test('russian units: a missing page is not an error, and each day is read once', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'units-')), stateFile = path.join(out, 'state.json'), asked = [];
+  const fetchImpl = async (u) => { asked.push(u); return u === pageUrl('2026-12-24') ? { ok: true, status: 200, text: async () => ISW } : { ok: true, status: 200, text: async () => "We can't find any record of that here." }; };
+  await runUnits({ stateFile, out, now: NOW, fetchImpl });
+  assert.equal(asked[0], 'https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-26-2026');
+  const f = JSON.parse(fs.readFileSync(path.join(out, 'russian-units.json')));
+  assert.deepEqual(f.reports.map((r) => r.unit), ['25th Separate Unmanned Systems Brigade']); // the other report was 15 days old on that page
+  assert.equal(f.asOf, '2026-12-24');
+  asked.length = 0;
+  await runUnits({ stateFile, out, now: NOW + 36e5, fetchImpl });
+  assert.ok(!asked.includes(pageUrl('2026-12-24')) && asked.includes(pageUrl('2026-12-26')));
 });

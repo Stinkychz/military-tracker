@@ -1,6 +1,6 @@
 // Reads Wikipedia articles in as few requests as possible, and waits when it is asked to.
-import { UA } from '../lib/http.mjs';
-
+// Wikipedia asks automated readers to say who they are and gives those that do a higher limit. The owner agreed to this public address, for Wikipedia only.
+const UA = 'open-source-military-tracker/1.0 (https://github.com/stinkychz/military-tracker)';
 const wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000));
 async function ask(params, tries = 8) {
   const u = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: 2, action: 'query', maxlag: 5, ...params });

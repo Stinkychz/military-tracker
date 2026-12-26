@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { checkForces, checkSites } from '../strategic/check.mjs';
+import { estimate, share } from '../strategic/estimate.mjs';
 import { parse } from '../strategic/totals.mjs';
 
 const read = async (f) => JSON.parse(await readFile(new URL(`../../data/${f}`, import.meta.url), 'utf8'));
@@ -57,4 +58,28 @@ test('a changed page stops the update instead of publishing wrong numbers', () =
   assert.throws(() => parse(page(india, 'Warheads'), '2026-12-26'), /columns changed/);
   assert.throws(() => parse(page(''), '2026-12-26'), /8 of 9/);
   assert.throws(() => parse(page(row('India', 'many', 'n.a.', '1', '1', '1')), '2026-12-26'), /not a number/);
+});
+
+test('splitting a pool evenly covers every site whose count is published', () => {
+  // Published in the FAS Nuclear Notebooks: US bombs in Europe, US bomber bases, Moscow's missile defense sites.
+  const known = [[100, [[10, 15], [10, 15], [10, 15], [10, 15], [20, 30], [20, 30]]], [300, [[200, 200], [100, 100]]], [68, [[12, 12], [12, 12], [12, 12], [16, 16], [16, 16]]]];
+  for (const [pool, counts] of known) for (const [low, high] of counts) {
+    const s = share(pool, 1, counts.length);
+    assert.ok(s.low <= low && high <= s.high, `${low}-${high} is outside ${s.low}-${s.high}`);
+  }
+});
+
+test('estimates fill only the gaps, follow the totals and stay believable', async () => {
+  const [sites, forces] = [await read('nuclear-sites.json'), await read('nuclear-forces.json')];
+  const out = estimate(sites, forces);
+  assert.deepEqual(checkSites(out), []);
+  for (const [i, s] of sites.entries()) if (s.warheads && s.warheads.high !== null) assert.deepEqual(out[i], s);
+  const filled = out.filter((s) => s.warheads?.basis === 'modelled');
+  assert.ok(filled.length > 60);
+  for (const { country, total } of forces) {
+    const n = out.filter((s) => s.operator === country).reduce((a, s) => a + (s.warheads?.likely || s.warheads?.low || 0), 0);
+    assert.ok(n <= total * 1.02, `${country}: ${n} of ${total}`);
+  }
+  const store = (f) => estimate(sites, f).find((s) => s.id === 'nuc-ru-mozhaysk').warheads.likely;
+  assert.ok(store(forces.map((f) => ({ ...f, stored: f.stored * 2 }))) > store(forces));
 });
