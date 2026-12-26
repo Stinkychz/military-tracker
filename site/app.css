@@ -57,6 +57,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:16px 0}dt{col
 .warn{padding:12px;background:var(--up);border-radius:8px;margin:12px 0}
 #fail{position:fixed;inset:auto 16px 140px calc(var(--side) + 16px);background:var(--up);border:1px solid var(--rule);border-radius:8px;padding:12px 16px}
 .skel{height:48px;border-radius:8px;background:var(--up);margin:8px 0}
+#body .report{--sr-text:var(--ink);--sr-dim:var(--dim);--sr-line:var(--rule);--sr-accent:var(--ink);--sr-warn:var(--tension)}
 @media(max-width:760px){
   :root{--tl:104px;--side:0px}
   #map{inset:0 0 calc(var(--tl) + 56px) 0}
