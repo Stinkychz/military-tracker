@@ -1,13 +1,16 @@
 // The layers beyond ships, aircraft and conflicts: nuclear sites, the front in Ukraine, announced areas, clues, sightings, patrols, exercises.
 // Each file loads on its own, so one that is missing or broken only empties its own layer.
+import {loadEstimates} from '../estimates/estimates-layer.mjs';
 import {db, opt, good, reindex} from './data.js';
 import {circle, dayMs, dayOf, DAY} from './util.js';
-export const X = {nuke: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
+export const X = {homes: [], homeFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
-/** "100–150", "about 200" or "at least 480", as the file's own rules ask. */
+/** "100–150", "about 200" or "at least 480", as the file's own rules ask. A range nobody published says "roughly", so it can't pass for one. */
 export function warheadText(w) {
   if (!w || !Number.isFinite(w.low)) return null;
+  if (w.high === 0) return '0';
+  if (w.basis === 'modelled') return w.high == null ? `at least roughly ${num(w.low)}` : `roughly ${num(w.low)}${w.high === w.low ? '' : `–${num(w.high)}`}`;
   return w.high == null ? `at least ${num(w.low)}` : w.low === w.high ? `about ${num(w.low)}` : `${num(w.low)}–${num(w.high)}`;
 }
 const near = (a, b, km) => Math.hypot(a.lat - b.lat, ((a.lon - b.lon + 540) % 360 - 180) * Math.cos(a.lat * Math.PI / 180)) * 111.2 < km;
@@ -19,6 +22,8 @@ function joinNuclear(sites, forces) {
   X.forces = good(forces).sort((a, b) => b.total - a.total);
   X.nuke = good(sites).filter(placed).map(s => ({...s, x: 'nuke', plain: s.kind === 'missile-base' && !s.warheads, count: warheadText(s.warheads)}));
 }
+/** Launchers that move, and bases known only by area, get a circle. Only a fixed site gets a marker. */
+function readMissiles(sites) { X.missile = good(sites).filter(placed).map(s => ({...s, x: 'missile', ring: s.mobile || s.precision !== 'site'})); }
 /** Nuclear sites that are also listed as bases share one marker, so each needs to know the other. Runs again whenever either file loads. */
 export function linkBases() {
   for (const s of X.nuke) s.base = null;
@@ -74,12 +79,13 @@ function readEvents({onUa, onRu, asia, us, ships}) {
 }
 export async function loadExtra() {
   const f = (...n) => Promise.all(n.map(p => opt(p, true, true)));
-  const [[sites, forces], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
-    f('nuclear-sites.json', 'nuclear-forces.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
+  const [[sites, forces, missiles, gaps], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
+    f('nuclear-sites.json', 'nuclear-forces.json', 'missile-sites.json', 'missile-gaps.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
     f('asia/latest.json', 'firing-areas.json', 'patrols.json', 'exercises.json'), f('sensor-signals.json', 'official-signals.json', 'sensor-status.json'), f('us/reports.json', 'ship-reports.json'), f('accounted.json', 'anomalies.json')]);
   // One malformed file must not stop the ones after it.
   const step = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); db.missing.add(name); } };
   step('nuclear-sites.json', () => joinNuclear(sites, forces));
+  step('missile-sites.json', () => { readMissiles(missiles); X.gaps = good(gaps); });
   step('europe/front.json', () => {
     X.front = front?.reports?.length ? front : null; X.losses = losses; X.confirmed = confirmed; X.control = control?.areas ? control : null;
     X.units = (units?.reports || []).filter(placed).map((u, i) => ({...u, id: `ru-unit-${i}`, x: 'runit', name: u.unit, radiusKm: Math.max(60, u.radiusKm || 0), source: units.source, note: units.note, t: dayMs(u.reported)}));
@@ -96,7 +102,7 @@ export async function loadExtra() {
   step('europe/strikes-on-ukraine.json', () => db.more = readEvents({onUa, onRu, asia, us, ships}));
   finish();
 }
-export function finish() { linkBases(); db.extra = [...X.nuke, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
+export function finish() { linkBases(); db.extra = [...X.homes, ...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
 const sectors = () => (X.front?.reports[0]?.sectors || []).map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true}));
 
 export async function loadTroops() { const t = await opt('us/troops.json', true, true); if (t?.countries) X.troops = {...t, countries: t.countries.map(c => ({...c, id: 'troops-' + c.country, x: 'troops', nat: 'US', place: c.name})).sort((a, b) => b.activeDuty - a.activeDuty)}; return X.troops; }
@@ -105,6 +111,31 @@ export async function loadSites() {
   X.sites = good(f?.sites).filter(placed).filter(s => !db.bases.some(b => near(s, b, 5))).map(s => ({...s, x: 'site', isBase: true, nat: 'US', operator: 'US', country: 'US', type: {Army: 'army', Navy: 'naval', 'Marine Corps': 'army', 'Air Force': 'air'}[s.service], place: s.state, note: [`${s.service} site in ${s.state}.`, s.status && s.status !== 'active' ? `Listed as ${s.status}.` : '', f.note].filter(Boolean).join(' '), source: f.source, url: f.url}));
   db.sites = X.sites; reindex();
 }
+/** Where units that nobody has reported lately probably are. A big file, so it loads after everything else and only once it is wanted. */
+export async function loadLikely() {
+  const v = await loadEstimates(); if (!v) return; X.estView = v;
+  X.est = good(v.data.items).filter(placed).map(i => ({...i, x: 'est', id: 'est-' + i.id, unit: i.id, air: i.kind === 'air', source: i.from?.source, url: i.from?.url}));
+}
+/** Leaves out units that are heard live, and ones whose dated marker already stands inside the estimated area. */
+export function likelyNow(list, moving, assets) {
+  const live = new Set(moving.flatMap(m => [m.id, m.ref])), at = new Map(assets.map(a => [a.id, a]));
+  return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
+}
+/** Squadrons by the base they belong to, one marker per base. They deploy, so this never says where the aircraft are. */
+export async function loadHomes() {
+  if (X.homeFile) return X.homeFile; const f = await opt('roster/squadrons.json', true, true); if (!Array.isArray(f?.units)) return null;
+  X.homeFile = f; X.homes = groupHomes(f); finish(); return f;
+}
+export function groupHomes(f) {
+  const at = new Map();
+  for (const u of f.units) {
+    const h = u.homeBase; if (!h || !placed(h)) continue;
+    const key = `${u.country}-${h.lat.toFixed(2)}-${h.lon.toFixed(2)}`, src = f.sources?.[u.source];
+    if (!at.has(key)) at.set(key, {id: 'home-' + key, x: 'home', name: h.name, country: u.country, operator: u.country, lat: h.lat, lon: h.lon, units: [], source: src && `Wikipedia, ${src.title}`, url: src?.url, asOf: src?.asOf || null});
+    at.get(key).units.push(u);
+  }
+  return [...at.values()];
+}
 export async function loadPhotos() { X.photos ||= opt('sensor-photos.json', true).then(p => { if (!p?.items) X.photos = null; return p; }); return X.photos; }
 
 /** Everything in these layers that applied at time t. Days old enough to mislead are left out, never carried forward. */
@@ -112,7 +143,7 @@ export function extraAt(t, now = Date.now()) {
   const recent = now - t < 7 * DAY, day = dayOf(t), report = X.front?.reports.find(r => Date.parse(r.published) <= t + 6e4);
   const fresh = report && t - Date.parse(report.published) < 4 * DAY;
   return {
-    nuke: X.nuke, sight: X.sight.filter(s => s.t <= t && t - s.t < 30 * DAY), patrol: X.patrol.filter(p => p.t <= t && t - p.t < 7 * DAY),
+    nuke: X.nuke, missile: X.missile, sight: X.sight.filter(s => s.t <= t && t - s.t < 30 * DAY), patrol: X.patrol.filter(p => p.t <= t && t - p.t < 7 * DAY),
     firing: X.firing.filter(a => a.from <= t && a.until > t), clue: recent ? X.clue.filter(c => placed(c) && t >= c.t - DAY && t - c.t < 2 * DAY) : [],
     exercise: X.exercise.filter(e => e.start && e.end && e.start <= day && e.end >= day), anomaly: recent ? X.anomaly?.items.filter(placed) || [] : [],
     sectors: fresh ? report.sectors.map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true, published: report.published})) : [], control: recent ? X.control : null, units: recent ? X.units.filter(u => t - u.t < 14 * DAY) : [],

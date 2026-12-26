@@ -1,0 +1,5 @@
+{
+  "note": "Totals a government published, entered by hand. They do not update by themselves, so each keeps its date.",
+  "CN": { "tank": 3700, "artilleryAndMortars": 8100, "army": 1040000, "asOf": "2025-12-23", "source": "US Department of Defense, 2025 report on China's military, page 75", "url": "https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/ANNUAL-REPORT-TO-CONGRESS-MILITARY-AND-SECURITY-DEVELOPMENTS-INVOLVING-THE-PEOPLES-REPUBLIC-OF-CHINA-2025.PDF" },
+  "TW": { "tank": 950, "artilleryAndMortars": 1300, "army": 89000, "asOf": "2025-12-23", "source": "US Department of Defense, 2025 report on China's military, page 75", "url": "https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/ANNUAL-REPORT-TO-CONGRESS-MILITARY-AND-SECURITY-DEVELOPMENTS-INVOLVING-THE-PEOPLES-REPUBLIC-OF-CHINA-2025.PDF" }
+}

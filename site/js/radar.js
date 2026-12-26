@@ -30,7 +30,7 @@ export function viewRadarArea(a) {
   const big = a.found.filter(s => s.lengthM >= 150).length, past = [...(a.passes || [])].sort((x, y) => y.t.localeCompare(x.t));
   return [el('h2', {text: a.name}), el('p', {class: 'dim', text: 'Sea searched by radar satellite'}),
     el('div', {class: 'fresh'}, el('b', {text: `${a.found.length} ships, ${big} of them 150 m or longer`}), el('span', {class: 'dim', text: `Seen ${agoMin(a.seen, Date.now())}. The satellite covered ${share(a.cover)}.`})),
-    el('p', {style: 'margin:12px 0', text: 'Radar works at night and through cloud, and sees ships that don’t broadcast. It can’t tell whose they are. Water within 300 m of land is not searched, and boats under 50 m are often missed.'}), radarSource(),
+    el('p', {style: 'margin:12px 0', text: 'Radar works at night and through cloud, and sees ships that don’t broadcast. It can’t tell whose they are. Water within 300 m of land is not searched, and it finds only about half of boats under 50 m.'}), radarSource(),
     past.length ? el('h3', {text: 'Passes'}) : null, past.length ? el('ul', {class: 'past-list'}, past.slice(0, 20).map(p => el('li', {}, `${p.ships} ships, ${p.over150m} long ones`, el('div', {class: 'small dim', text: `${fmtBoth(Date.parse(p.t))}, saw ${share(p.cover)}`})))) : null];
 }
 /** The newest clear photo of a naval base, or null when there is none. */

@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1a1f'/%3E%3Cpath d='M16 4C21 11 21 17 21 20L20 28H12L11 20C11 17 11 11 16 4Z' fill='%23eaf5f3'/%3E%3C/svg%3E">
 <link rel="preload" href="vendor/saira-semi-condensed-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=1ea2eb0689">
-<script type="importmap">{"imports":{"./js/app.js":"./js/app.js?v=36d60f81c9","./js/data.js":"./js/data.js?v=88f01a484e","./js/extra-views.js":"./js/extra-views.js?v=cb15152d57","./js/extra.js":"./js/extra.js?v=ee975bc9d9","./js/icons.js":"./js/icons.js?v=184c955ba5","./js/map.js":"./js/map.js?v=93218efa3a","./js/radar.js":"./js/radar.js?v=7651fdc7ad","./js/social.js":"./js/social.js?v=af6ef4061c","./js/timeline.js":"./js/timeline.js?v=04689dceba","./js/util.js":"./js/util.js?v=425e74cb08","./social/social-layer.js":"./social/social-layer.js?v=29763d7177","./social/social-panel.js":"./social/social-panel.js?v=4ad53b4696"}}</script>
+<link rel="stylesheet" href="app.css?v=2c9e322565">
+<script type="importmap">{"imports":{"./js/app.js":"./js/app.js?v=2ce75d2338","./js/countries.js":"./js/countries.js?v=42e1cb7df0","./js/data.js":"./js/data.js?v=c9650b7742","./js/extra-views.js":"./js/extra-views.js?v=734f1387c0","./js/extra.js":"./js/extra.js?v=2ee8e1c6f9","./js/icons.js":"./js/icons.js?v=928d1cd889","./js/map.js":"./js/map.js?v=ef96ac7108","./js/radar.js":"./js/radar.js?v=15762efa4b","./js/social.js":"./js/social.js?v=af6ef4061c","./js/timeline.js":"./js/timeline.js?v=a0a19e67dd","./js/util.js":"./js/util.js?v=dfe8e47696","./social/social-layer.js":"./social/social-layer.js?v=29763d7177","./social/social-panel.js":"./social/social-panel.js?v=4ad53b4696","./estimates/estimates-layer.mjs":"./estimates/estimates-layer.mjs?v=92d80a9c46"}}</script>
 </head>
 <body>
 <main id="map" aria-label="Map"></main>
@@ -18,8 +18,10 @@
   <h1>Military Tracker</h1>
   <div id="find"><label class="sr" for="q">Search ships, aircraft, bases and places</label><input id="q" type="search" placeholder="Search ships, bases, places" autocomplete="off" spellcheck="false"></div>
   <p id="live" role="status">Loading</p>
+  <button id="top-story" type="button" hidden></button>
 </header>
 <section id="panel" aria-label="Details">
+  <div id="grip"><button id="shut" type="button" aria-label="Close panel">×</button></div>
   <div id="body" tabindex="-1"></div>
 </section>
 <nav id="tabs" aria-label="Panels">
@@ -34,6 +36,6 @@
 <noscript><p class="nojs">This map needs JavaScript.</p></noscript>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script type="module" src="js/app.js?v=36d60f81c9"></script>
+<script type="module" src="js/app.js?v=2ce75d2338"></script>
 </body>
 </html>

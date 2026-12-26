@@ -1,8 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {warheadText, rings, extraAt, X, linkBases} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
+import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
-  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
+  assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
 });
 test('an area across the date line is not drawn around the globe', () => {
   const [r] = rings({polygon: [[10, 179], [10, -179], [5, -179], [5, 179]]}), lon = r.map(p => p[0]); assert.ok(Math.max(...lon) - Math.min(...lon) < 3);
@@ -18,4 +18,16 @@ test('old front reports are not carried forward', () => {
 test('a nuclear site shares the marker of the base at the same place, but not of another country’s', () => {
   X.nuke = [{id: 'n', operator: 'US', precision: 'site', lat: 47.72, lon: -122.72}]; db.bases = [{id: 'b', operator: 'US', lat: 47.73, lon: -122.71}, {id: 'c', operator: 'GB', lat: 47.73, lon: -122.71}];
   linkBases(); assert.equal(X.nuke[0].base, 'b'); assert.deepEqual(db.bases[0].nuke, ['n']); assert.deepEqual(db.bases[1].nuke, []);
+});
+test('our own rough range never reads like a published one', () => {
+  assert.equal(warheadText({low: 180, high: 950, basis: 'modelled'}), 'roughly 180–950'); assert.equal(warheadText({low: 40, high: 40, basis: 'modelled'}), 'roughly 40'); assert.equal(warheadText({low: 40, high: null, basis: 'modelled'}), 'at least roughly 40');
+});
+test('an estimate gives way to a live signal and to a report from the same place', () => {
+  const e = (unit, more) => ({unit, lat: 36.9, lon: -76.3, radiusKm: 60, ...more}), at = (id, precision) => ({id, lat: 36.95, lon: -76.33, fix: {precision}});
+  const left = likelyNow([e('live'), e('port'), e('region'), e('far', {lat: 10}), e('wide', {radiusKm: 1000}), e('new')], [{id: 'x', ref: 'live'}], [at('port', 'port'), at('region', 'area'), at('far', 'port'), at('wide', 'port')]);
+  assert.deepEqual(left.map(q => q.unit), ['region', 'far', 'wide', 'new']);
+});
+test('squadrons share one marker per base and country, and one without a place gets none', () => {
+  const u = (country, lat) => ({country, source: 0, homeBase: {name: 'A', lat, lon: 1}}), g = groupHomes({units: [u('US', 5), u('US', 5.001), u('GB', 5), u('US', null)], sources: [{title: 'T', url: 'https://x', asOf: 2019}]});
+  assert.deepEqual(g.map(h => [h.country, h.units.length, h.asOf]), [['US', 2, 2019], ['GB', 1, 2019]]);
 });

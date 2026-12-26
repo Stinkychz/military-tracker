@@ -1,17 +1,17 @@
 # How good is the radar ship finder?
 
-Checked on 26 December 2026 by comparing old radar passes with every ship that was broadcasting its position at that minute. Denmark and the United States publish those signals. The passes: Denmark on 12, 19 and 23 December 2026 (sea off Skagen, Kattegat), and Los Angeles and Long Beach on 11 September 2024.
+Checked on 26 December 2026 by comparing old radar passes with every ship that was broadcasting its position at that minute. Denmark and the United States publish those signals. The passes: Denmark on 12, 19 and 23 December 2026 (sea off Skagen, Kattegat, and the Baltic around Bornholm, which has large wind farms), and Los Angeles and Long Beach on 11 September 2024.
 
 | Length the ship broadcasts | Ships there | Found by radar |
 | --- | --- | --- |
-| 100 m or longer | 208 | 204 (98%) |
-| 50 to 100 m | 54 | 54 (100%) |
-| 25 to 50 m | 19 | 13 (68%) |
-| under 25 m | 51 | 21 (41%) |
+| 100 m or longer | 254 | 248 (98%) |
+| 50 to 100 m | 77 | 75 (97%) |
+| 25 to 50 m | 22 | 16 (73%) |
+| under 25 m | 52 | 21 (40%) |
 
-**Finds that may not be ships.** Of 328 finds of 50 m or longer, 264 (80%) matched a broadcasting ship: 82% off Skagen, 85% in the Kattegat, 68% off Los Angeles. The other 20% are a mix of ships that weren't broadcasting, ships the coast stations missed, and mistakes such as rocks and echoes. The radar can't say which, so 20% is the most that can be wrong, not a measured error rate. Shorter finds are less certain: 32 of 127 matched.
+**Finds that may not be ships.** Of 408 finds of 50 m or longer, 333 (82%) matched a broadcasting ship: 82% off Skagen, 85% in the Kattegat, 86% near Bornholm, 68% off Los Angeles. The other 18% are a mix of ships that weren't broadcasting, ships the coast stations missed, and mistakes such as rocks and echoes. The radar can't say which, so 18% is the most that can be wrong, not a measured error rate. Shorter finds are less certain: 35 of 216 matched.
 
-**What was left out first.** Before anything fixed was removed, 1,487 finds came out of these passes and most were wind turbines, platforms and rocks. Leaving out spots that also showed up on about ten older passes brought that to 455. The rule was set on the Skagen passes; the Kattegat and Los Angeles passes only tested it.
+**What was left out first.** Before anything fixed was removed, 2,189 finds came out of these passes and most were wind turbines, platforms and rocks. Leaving out spots that also showed up on about ten older passes brought that to 624. The rule was set on the Skagen passes; the other passes only tested it.
 
 **Length** is off by about 20 m for a typical ship, and by more than a quarter for about one ship in four. It was fitted to 306 ships from these same passes and others nearby.
 

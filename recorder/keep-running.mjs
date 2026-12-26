@@ -12,6 +12,7 @@ export const JOBS = {
   'satellite-fixed.yml': 32 * 24 * 60, // once a month
   'roster.yml': 26 * 60, // once a day, plus slack
   'backfill.yml': 13 * 60, // looks for a new archive day twice a day
+  'ground.yml': 8 * 24 * 60, // once a week, plus slack
 };
 
 /** Whether to start a job, given its newest run on main (null if it never ran). */
