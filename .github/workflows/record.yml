@@ -108,6 +108,14 @@ jobs:
         if: always() && hashFiles('recorder/subs/roster.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/subs/roster.mjs --state _live/state/submarines.json --static data --live _live --out _live
+      - name: Read where US Navy ships were photographed
+        if: always() && hashFiles('recorder/estimates/ships.mjs') != ''
+        continue-on-error: true
+        run: timeout 100 node recorder/estimates/ships.mjs --state _live/state/us-ships.json --out _live
+      - name: Estimate where unseen ships, submarines and aircraft are # reads the lists and reports above, so it stays after them
+        if: always() && hashFiles('recorder/estimates/estimate.mjs') != ''
+        continue-on-error: true
+        run: timeout 150 node recorder/estimates/estimate.mjs --static data --live _live --roster _roster --archive _archive --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.

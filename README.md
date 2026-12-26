@@ -193,6 +193,38 @@ After every recording `recorder/subs/patrols.mjs` goes through the recorded flig
 - Most patrols fly out of reach of volunteer receivers, so an empty list does not mean nobody was looking.
 - The limits were set by hand against the first 6 archived days, where one flight qualified, out of 69 aircraft of these kinds: a P-8 off Florida on 21 December 2026.
 
+## Estimates of what nobody has reported
+
+`recorder/estimates/` works out where ships, submarines and aircraft probably are when their last report is old, and writes `data/estimates.json` about once an hour. Fixed rules and learned weights; no person or AI takes part. An estimate is never a sighting: draw it with a dotted outline and the word "Estimated". `site/estimates/estimates-layer.mjs` turns the file into shapes.
+
+**Ships and submarines.** Starting from the last dated place, it works out how far the ship can have sailed by sea since, then mixes simple guesses: still there, back at a port it uses, where its navy usually sails, on the side of the strait it was heading for. How much each guess counts was learned from past sightings (`learn.mjs`): Japan's reports of Chinese and Russian ships since 2022, and a year of US Navy photo captions, which `ships.mjs` keeps reading.
+
+- `lat`, `lon`, `radiusKm`: the likeliest circle, and `p` the chance the ship is in it. `areas` holds the real shapes, `seas` the chances by sea.
+- `basis: "home port"`: a boat with no dated sighting this year. Its chance of being away is assumed or published, not measured.
+- Missile submarines keep the share at sea published by the Federation of American Scientists (`published-at-sea.json`). No estimate narrows a patrol to less than an ocean area.
+
+**Aircraft.** When a signal stops in flight, it names the airfields where the aircraft probably landed, from its heading and height, nearby airfields, and where it and aircraft like it landed before.
+
+**How often it is right**, on later cases kept out of the learning (`tests` in the file, by time since last seen):
+
+| What | Result | Simple guess |
+|---|---|---|
+| US ships: the sea named first | 82% of 288 | 83%, same sea as last time |
+| Chinese ships near Japan: the sea named first | 49% of 140 | 40% |
+| Russian ships near Japan: the sea named first | 40% of 119 | 23% |
+| Where the 80% area held the ship: US, Chinese, Russian | 92%, 91%, 88% | |
+| Aircraft: the airfield named first | 62% of 109; 91% when it says 60% or more | 55%, nearest airfield |
+
+- For US ships the method names the sea no better than assuming the ship stayed. What it adds is how sure to be, and how far to look.
+- The areas are large, often the size of a sea. That is what the public data supports.
+- The tests use ships that were seen again. Ships that hide well are never in them, so real accuracy for those is unknown.
+- Submarines: too few dated sightings to test.
+- That a Chinese or Russian ship back on its home side is in port half the time is an assumption.
+
+**Full counts.** `counts` gives, by navy and sea, the number confirmed in the last week, the estimated number and an 80% range. `situations` does the same around each place the buildup detector watches; around Taiwan it uses the ministry's own daily count. `notWorkedOut` lists numbers left out because most of that navy has never been sighted.
+
+To learn again after changing the method: `node recorder/estimates/learn.mjs`, and `learn-air.mjs --tracks <recorded days>`.
+
 ## Official notices
 
 About once an hour `recorder/official/` reads US and UK travel advice, US ship warnings, US flight restrictions, US warnings about foreign airspace, and White House actions. It writes `data/official-signals.json` (the clues) and `data/official-status.json` (which sources answered).
