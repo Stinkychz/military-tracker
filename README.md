@@ -28,6 +28,18 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Free live ship data covers few areas, and many warships don't broadcast. Most ship positions come from dated reports.
 - Submarine positions are only what was publicly reported.
 
+## Reports from the public (social layer)
+
+`site/social/social-layer.js` reads Bluesky's public stream, which needs no account. An open map sees posts within seconds; on touch screens it checks about once a minute to save data. `recorder/social/collect.mjs` fills in what happened while nobody watched.
+
+- Everything is **unverified**. Places come from the words in a post, so a report covers a town or wider, never an exact point.
+- `authors` counts independent accounts. Copies of the same wording, link or picture count once.
+- `old-footage` means a date, wording or reused picture points to older material. A re-saved copy of an old video is not caught.
+- The time shown is when it was posted, not when it happened.
+- Posts that give away where soldiers are right now are shown as a wider area (`widened`).
+- Recorded files hold post addresses only, no text or usernames. Text is fetched when shown, so deleted posts disappear.
+- Bluesky has far fewer eyewitnesses than X or Telegram, whose terms or prices rule them out. No report does not mean nothing happened.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
@@ -36,4 +48,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Place names: [GeoNames](https://www.geonames.org/), CC BY 4.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.

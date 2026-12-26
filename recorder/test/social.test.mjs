@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Gazetteer, Incidents, classify, looksOld, publicView } from '../../site/social/social-layer.js';
+
+const gaz = new Gazetteer(JSON.parse(readFileSync(new URL('../../site/social/places.json', import.meta.url))));
+const NOW = Date.parse('2026-12-26T20:00:00Z');
+let n = 0;
+const post = (text, extra = {}) => ({ uri: `at://did:plc:u${++n}/app.bsky.feed.post/${n}`, did: 'u' + n, time: extra.time || NOW, record: { text, createdAt: new Date(extra.created || extra.time || NOW).toISOString(), ...extra.record } });
+const read = (t, e) => { const why = {}; return classify(post(t, e), gaz, why) || why.reason; };
+
+test('reads what and where in several languages', () => {
+  for (const [text, type, place] of [
+    ['Air raid siren in Kyiv, 6th one in the last 13h. Drones over our area', 'siren', 'Kyiv'],
+    ['Вибухи у Харкові, чути ППО', 'air-defence', 'Kharkiv'],
+    ['Взрывы над Белгородом', 'explosion', 'Belgorod'],
+    ['Прильот в Одесі', 'strike', 'Odesa'],
+    ['صدای انفجار در شهر غزه شنیده شد', 'explosion', 'Gaza Strip'],
+    ['انفجارات في كييف مع انتهاء هدنة', 'explosion', 'Kyiv'],
+    ['אזעקות בתל אביב', 'siren', 'Tel Aviv'],
+    ['Fuerte explosión en La Habana, se escuchó en toda la ciudad', 'explosion', 'Havana'],
+    ['US warship filmed 12 km off Cuba', 'ship', 'Off Cuba'],
+    ['Moscow says air defenses shot down 12 drones over Bryansk region', 'air-defence', 'Bryansk'],
+    ['10 KC-135 tankers seen landing at MacDill', 'aircraft', 'MacDill AFB, Tampa'],
+  ]) { const r = read(text); assert.equal(r.type, type, text); assert.equal(r.place, place, text); }
+});
+test('leaves out talk, jokes and other meanings', () => {
+  for (const t of ['What are the chances that we see attempted drone strikes in Miami if we attack Cuba?', 'Miami is about 250 miles from Cuba. Shahed drones have a range of about 500 miles', '1 hospitalized after propane tank explosion in Socastee', 'Jon Spencer Blues Explosion, live in Kyiv',
+    'My brother-in-law cranked an air raid siren to see how loud it gets. Merry Christmas', 'We must strike Cuba before they starve', 'Explosion heard in Houston tonight, loud boom', 'We desperately need a striker who can actually score']) assert.equal(typeof read(t), 'string', t);
+});
+test('tells first-hand from passed on', () => {
+  assert.ok(!read('Just heard two loud explosions over my house in Kharkiv').flags.includes('relayed'));
+  assert.ok(read('BREAKING: explosions heard in Kharkiv, according to local media').flags.includes('relayed'));
+});
+test('spots old material', () => {
+  assert.ok(looksOld('Huge explosions in Kharkiv, video from 2022', [], NOW));
+  assert.ok(looksOld('Strike on Kyiv', ['https://example.com/2026/11/02/kyiv'], NOW));
+  assert.ok(!looksOld('Explosions in Kyiv now, Dec 26 2026', ['https://example.com/2026/12/26/kyiv'], NOW));
+  assert.equal(read('Explosions heard in Kyiv', { created: NOW - 9 * 36e5 }), 'late-import');
+});
+test('the same picture days later counts as old', () => {
+  const inc = new Incidents(), pic = { record: { embed: { images: [{ image: { ref: { $link: 'bafyX' } } }] } } };
+  inc.add(classify(post('Explosions heard in Kyiv', { ...pic, time: NOW - 4 * 864e5 }), gaz));
+  const i = inc.add(classify(post('Explosion in Beirut, huge blast heard', pic), gaz));
+  assert.ok(publicView(i).flags.includes('old-footage'));
+});
+test('copies do not count as extra witnesses', () => {
+  const inc = new Incidents(); let i;
+  for (const t of ['Explosions were heard in Kyiv, the capital is under attack by ballistic missiles', 'Explosions were heard in Kyiv, the capital is under attack by ballistic missiles!!', '❗ Explosions were heard in Kyiv, the capital is under attack by ballistic missiles #Ukraine']) i = inc.add(classify(post(t), gaz));
+  assert.equal(i.authors, 1); assert.equal(publicView(i).confidence, 'single');
+  inc.add(classify(post('Just heard two huge explosions in Kyiv, windows shaking'), gaz));
+  i = inc.add(classify(post('Air raid siren in Kyiv again, sitting in the corridor'), gaz));
+  assert.equal(i.authors, 3); assert.equal(publicView(i).confidence, 'several'); assert.equal(publicView(i).status, 'unverified');
+});
+test('a deleted post disappears', () => {
+  const inc = new Incidents(), p = post('Explosions heard in Kyiv'); inc.add(classify(p, gaz)); inc.remove(p.uri); assert.equal(inc.list().length, 0);
+});
+test('soldiers in place are widened but still counted; convoys are not widened', () => {
+  const a = read('Russian troops spotted in Pokrovsk near the station'), b = read('Long military convoy moving through Kharkiv');
+  assert.ok(a.radiusKm >= 50 && a.flags.includes('widened') && a.country === 'UA');
+  assert.ok(b.radiusKm <= 20 && !b.flags.includes('widened') && b.place === 'Kharkiv');
+});
+test('published data holds no text and no username', () => {
+  const inc = new Incidents(); inc.add(classify(post('Explosions heard in Kyiv SECRETWORD'), gaz));
+  assert.ok(!JSON.stringify(inc.list()).includes('SECRETWORD')); assert.ok(!JSON.stringify(inc.toState()).includes('SECRETWORD'));
+});
