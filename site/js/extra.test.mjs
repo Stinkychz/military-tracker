@@ -1,0 +1,21 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {warheadText, rings, extraAt, X, linkBases} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
+test('a warhead estimate is always worded as one', () => {
+  assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
+  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
+});
+test('an area across the date line is not drawn around the globe', () => {
+  const [r] = rings({polygon: [[10, 179], [10, -179], [5, -179], [5, 179]]}), lon = r.map(p => p[0]); assert.ok(Math.max(...lon) - Math.min(...lon) < 3);
+});
+test('a notice is hidden once it has expired', () => {
+  const t = Date.parse('2026-12-26T12:00Z'); X.firing = [{id: 'a', from: t - DAY, until: t + 1}, {id: 'b', from: t - DAY, until: t - 1}, {id: 'c', from: t + 1, until: t + DAY}];
+  assert.deepEqual(extraAt(t, t).firing.map(a => a.id), ['a']);
+});
+test('old front reports are not carried forward', () => {
+  const t = Date.parse('2026-12-26T12:00Z'); X.front = {reports: [{published: '2026-12-20T06:00Z', sectors: [{id: 's', lat: 1, lon: 1}]}]};
+  assert.equal(extraAt(t, t).sectors.length, 0); assert.equal(extraAt(t - 5 * DAY, t).sectors.length, 1);
+});
+test('a nuclear site shares the marker of the base at the same place, but not of another country’s', () => {
+  X.nuke = [{id: 'n', operator: 'US', precision: 'site', lat: 47.72, lon: -122.72}]; db.bases = [{id: 'b', operator: 'US', lat: 47.73, lon: -122.71}, {id: 'c', operator: 'GB', lat: 47.73, lon: -122.71}];
+  linkBases(); assert.equal(X.nuke[0].base, 'b'); assert.deepEqual(db.bases[0].nuke, ['n']); assert.deepEqual(db.bases[1].nuke, []);
+});

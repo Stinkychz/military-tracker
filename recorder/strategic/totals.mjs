@@ -27,7 +27,7 @@ export function parse(html, checkedAt) {
     const deployed = strategic + tactical, retired = total - stockpile;
     if (retired < 0) throw new Error(`${r[0]}: total is below the stockpile`);
     const f = { id: `nuclear-${country.toLowerCase()}`, name: `${r[0]} nuclear forces`, country, deployed, stored, stockpile, retired, total };
-    if (deployed + stored !== stockpile) f.sumNote = `The source's deployed and stored numbers add up to ${deployed + stored}, not ${stockpile}.`;
+    if (deployed + stored !== stockpile) f.sumNote = `The source's deployed and stored numbers add up to ${deployed + stored}, not ${stockpile}.${country === 'IN' ? ' SIPRI counts about 12 more as possibly deployed on a submarine, which may be the difference.' : ''}`;
     // The page gives only a year for the estimates, so they are dated to its first day.
     out.push({ ...f, asOf: `${year}-01-01`, checkedAt, source: 'Federation of American Scientists', url: URL_FAS });
   }
