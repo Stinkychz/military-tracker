@@ -37,6 +37,10 @@ jobs:
         if: always() && hashFiles('recorder/conflicts/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/conflicts/collect.mjs --state _live/state/conflicts.json --out _live/conflicts
+      - name: Collect sensor clues
+        if: always() && hashFiles('recorder/sensors/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/sensors/collect.mjs --static data --state _live/state/sensors.json --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
