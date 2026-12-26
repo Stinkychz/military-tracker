@@ -114,16 +114,29 @@ async function api(params, fetchImpl) {
   return r.json();
 }
 
-// Smaller places first: a named village beats the province or country named in the same sentence.
-const RANK = { landmark: 0, airport: 0, city: 1, mountain: 1, isle: 1, waterbody: 2, adm3rd: 2, adm2nd: 3, adm1st: 4 };
-const RADIUS = [10, 15, 80, 60, 150];
+// Smaller places first: a named village beats the province named in the same sentence.
+// Many pages give no type, so those get a wide circle.
+const RANK = { landmark: 0, airport: 0, city: 1, mountain: 1, isle: 1, adm3rd: 2, adm2nd: 3, waterbody: 3, adm1st: 5 };
+const UNKNOWN = 4;
+const RADIUS = [10, 15, 30, 80, 100, 150];
+
+// A country's centre says nothing about where something happened, and "an [[Egypt]]ian" is not a place at all.
+const regions = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+const COUNTRIES = new Set(['Democratic Republic of the Congo', 'Republic of the Congo', 'State of Palestine', 'Palestine', 'Myanmar', 'Burma', 'Turkey', 'Ivory Coast', 'Georgia (country)', 'Hong Kong', 'Bosnia and Herzegovina', 'Trinidad and Tobago', 'Czech Republic']);
+const AZ = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+for (const x of AZ) for (const y of AZ) { const n = regions.of(x + y); if (n) COUNTRIES.add(n); }
+// Organisations can carry the position of their headquarters, which is not where the event was.
+const ORGANISATION = /\b(forces?|army|armies|navy|corps|guards?|council|ministry|government|agency|party|command|police|coalition|movement|front|organi[sz]ation|university|embassy|nations|union)\b/i;
+// Places whose pages give no usable position.
+const EXTRA = { Taiz: { lat: 13.58, lon: 44.02, type: 'city' } };
 
 export function placeFor(titles, coords) {
   let best = null;
   for (const t of titles) {
-    const c = coords[t];
-    if (!c || c.type === 'country' || c.type === 'event') continue;
-    const rank = RANK[(c.type || '').replace(/\(.*/, '')] ?? 2;
+    const c = coords[t] || EXTRA[t];
+    if (!c || c.type === 'country' || c.type === 'event' || COUNTRIES.has(t) || ORGANISATION.test(t)) continue;
+    const wide = /\b(governorate|province|region|state|district|strip)\b/i.test(t);
+    const rank = Math.max(RANK[(c.type || '').replace(/\(.*/, '')] ?? UNKNOWN, wide ? 3 : 0);
     if (!best || rank < best.rank) best = { rank, place: t, lat: c.lat, lon: c.lon, radiusKm: RADIUS[rank] };
   }
   if (!best) return { place: '', lat: null, lon: null, radiusKm: null };

@@ -15,11 +15,18 @@ test('a gap counts as unexplained only if another aircraft was heard there', () 
   const pts = [...line(0, 3600, 25), ...line(7200, 86390, 26)];
   const alone = new Coverage(0), busy = new Coverage(0);
   for (const c of [alone, busy]) for (const p of pts) c.add('ae1', p.t, p.lat, p.lon, p.alt);
-  busy.add('a99', 3700, 25, -80, 20000);
+  busy.add('a99', 4300, 25, -80, 20000); busy.add('a99', 4900, 25, -80, 20000);
   assert.equal(dayEvents('ae1', meta, pts, alone, 86400, null).events[0].reading, 'likely_coverage');
   const e = dayEvents('ae1', meta, pts, busy, 86400, null).events;
   assert.deepEqual(e.map((x) => x.type), ['signal_lost', 'signal_returned']);
   assert.equal(e[0].reading, 'unexplained'); assert.equal(e[1].pair, e[0].id); assert.equal(e[1].gapSec, 3600);
+});
+test('relayed positions and landings are not called unexplained', () => {
+  const c = new Coverage(0);
+  for (const t of [4300, 4900]) c.add('a99', t, 25, -80, 1000);
+  const go = (a, b) => dayEvents('ae1', meta, [...line(0, 3600, 25, a), ...line(9000, 86390, 25, b)], c, 86400, null).events[0].reading;
+  assert.equal(go({}, {}), 'unexplained'); assert.equal(go({ flag: 'm' }, {}), 'cannot_tell');
+  assert.equal(go({}, { flag: 'g' }), 'likely_landed'); assert.equal(go({}, { alt: 1500 }), 'likely_landed');
 });
 test('a loss late in one day pairs with the return the next day', () => {
   const c = new Coverage(0);
