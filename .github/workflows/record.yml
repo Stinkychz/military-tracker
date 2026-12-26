@@ -19,8 +19,8 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for b in data archive; do
-            d=_$([ $b = data ] && echo live || echo archive)
+          for b in data archive satellite; do
+            d=_$([ $b = data ] && echo live || echo $b)
             # A failed look-up must stop the run: carrying on would overwrite the history with an empty one.
             found=$(git ls-remote --heads origin "refs/heads/$b")
             if [ -n "$found" ]; then git fetch --depth 1 origin "$b" && git worktree add --detach "$d" FETCH_HEAD; else mkdir -p "$d"; fi
@@ -72,7 +72,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
           rm -rf .git
       - name: Build the published folder
-        run: rm -f _archive/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --out _site && du -sh _site
+        run: rm -f _archive/.git _satellite/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --out _site && du -sh _site
       - name: Check for big changes # must stay after anything that writes buildups or assessments into _site
         continue-on-error: true
         run: |
