@@ -53,6 +53,10 @@ jobs:
         run: timeout 90 node recorder/firing/collect.mjs --state _live/state/firing.json --out _live
       - name: Keep the last good copy of anything this run broke
         run: node recorder/guard.mjs --before _before --after _live
+      - name: Check the new data
+        if: always() && hashFiles('checks/check.mjs') != ''
+        continue-on-error: true
+        run: node checks/check.mjs --static data --live _live --out _live/checks.json
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
