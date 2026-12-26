@@ -1,8 +1,9 @@
 // The layers beyond ships, aircraft and conflicts: nuclear sites, the front in Ukraine, announced areas, clues, sightings, patrols, exercises.
 // Each file loads on its own, so one that is missing or broken only empties its own layer.
+import {loadEstimates} from '../estimates/estimates-layer.mjs';
 import {db, opt, good, reindex} from './data.js';
 import {circle, dayMs, dayOf, DAY} from './util.js';
-export const X = {nuke: [], missile: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
+export const X = {est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
 /** "100–150", "about 200" or "at least 480", as the file's own rules ask. A range nobody published says "roughly", so it can't pass for one. */
@@ -78,13 +79,13 @@ function readEvents({onUa, onRu, asia, us, ships}) {
 }
 export async function loadExtra() {
   const f = (...n) => Promise.all(n.map(p => opt(p, true, true)));
-  const [[sites, forces, missiles], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
-    f('nuclear-sites.json', 'nuclear-forces.json', 'missile-sites.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
+  const [[sites, forces, missiles, gaps], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
+    f('nuclear-sites.json', 'nuclear-forces.json', 'missile-sites.json', 'missile-gaps.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
     f('asia/latest.json', 'firing-areas.json', 'patrols.json', 'exercises.json'), f('sensor-signals.json', 'official-signals.json', 'sensor-status.json'), f('us/reports.json', 'ship-reports.json'), f('accounted.json', 'anomalies.json')]);
   // One malformed file must not stop the ones after it.
   const step = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); db.missing.add(name); } };
   step('nuclear-sites.json', () => joinNuclear(sites, forces));
-  step('missile-sites.json', () => readMissiles(missiles));
+  step('missile-sites.json', () => { readMissiles(missiles); X.gaps = good(gaps); });
   step('europe/front.json', () => {
     X.front = front?.reports?.length ? front : null; X.losses = losses; X.confirmed = confirmed; X.control = control?.areas ? control : null;
     X.units = (units?.reports || []).filter(placed).map((u, i) => ({...u, id: `ru-unit-${i}`, x: 'runit', name: u.unit, radiusKm: Math.max(60, u.radiusKm || 0), source: units.source, note: units.note, t: dayMs(u.reported)}));
@@ -109,6 +110,16 @@ export async function loadSites() {
   if (X.sites.length) return; const f = await opt('us/installations.json', true, true);
   X.sites = good(f?.sites).filter(placed).filter(s => !db.bases.some(b => near(s, b, 5))).map(s => ({...s, x: 'site', isBase: true, nat: 'US', operator: 'US', country: 'US', type: {Army: 'army', Navy: 'naval', 'Marine Corps': 'army', 'Air Force': 'air'}[s.service], place: s.state, note: [`${s.service} site in ${s.state}.`, s.status && s.status !== 'active' ? `Listed as ${s.status}.` : '', f.note].filter(Boolean).join(' '), source: f.source, url: f.url}));
   db.sites = X.sites; reindex();
+}
+/** Where units that nobody has reported lately probably are. A big file, so it loads after everything else and only once it is wanted. */
+export async function loadLikely() {
+  const v = await loadEstimates(); if (!v) return; X.estView = v;
+  X.est = good(v.data.items).filter(placed).map(i => ({...i, x: 'est', id: 'est-' + i.id, unit: i.id, air: i.kind === 'air', source: i.from?.source, url: i.from?.url}));
+}
+/** Leaves out units that are heard live, and ones whose dated marker already stands inside the estimated area. */
+export function likelyNow(list, moving, assets) {
+  const live = new Set(moving.flatMap(m => [m.id, m.ref])), at = new Map(assets.map(a => [a.id, a]));
+  return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
 }
 export async function loadPhotos() { X.photos ||= opt('sensor-photos.json', true).then(p => { if (!p?.items) X.photos = null; return p; }); return X.photos; }
 
