@@ -171,5 +171,5 @@ test('a site that is slow once is tried again, and a refusal is not', async () =
   const { sources } = JSON.parse(fs.readFileSync(path.join(dir, 'latest.json')));
   assert.equal(sources['china-Guangdong'].error, null);
   assert.equal(asked['https://www.mod.go.jp/j/press/news/news_ja.js'], 1);
-  assert.match(sources.missiles.error, /403 from .*news_ja.js; HTTP 403 from .*index.html/);
+  assert.match(sources.missiles.error, /403 from .*news_ja.js/);
 });

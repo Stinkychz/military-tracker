@@ -3,15 +3,17 @@
 // Usage: node recorder/asia/collect.mjs --state _live/state/asia.json --out _live/asia [--force]
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { UA } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 import * as P from './parse.mjs';
 
 const DAY = 86400e3, GAP = 55 * 60e3;
 const JAPAN = 'https://www.mod.go.jp/js/press/index.html', TAIWAN = 'https://pla-tracker.skyfaring.net/data/records.csv';
-// The script is what the ministry's front page shows and has the newest releases; the list page goes further back.
-const MISSILES = ['https://www.mod.go.jp/j/press/news/news_ja.js', 'https://www.mod.go.jp/j/press/news/index.html'];
+// The short list behind the ministry's front page. The full list page refuses GitHub's machines, so launches before it
+// started being read here come from missiles-earlier.json, made with the same parser on 2026-12-26.
+const MISSILES = 'https://www.mod.go.jp/j/press/news/news_ja.js';
+const EARLIER = new URL('./missiles-earlier.json', import.meta.url);
 // Coastal offices only. The river offices don't cover the sea.
 export const OFFICES = {
   Liaoning: 'c8896863b1014c438705536a03eb46ff', Hebei: '93b73989d22045f9bc3270a6eba35180', Tianjin: 'bdba5fad6e5d48679f970fcf8efb8636',
@@ -21,7 +23,7 @@ export const OFFICES = {
 };
 export const CREDITS = [
   { source: 'Japan Ministry of Defense, Joint Staff', url: JAPAN, license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Titles translated, and positions worked out from the distances and directions given, by this project.' },
-  { source: 'Japan Ministry of Defense, North Korean missile releases', url: MISSILES[1], license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Translated and summarised by this project. The circle covers the named part of North Korea, not a launch site.' },
+  { source: 'Japan Ministry of Defense, North Korean missile releases', url: 'https://www.mod.go.jp/j/press/news/index.html', license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Translated and summarised by this project. The circle covers the named part of North Korea, not a launch site.' },
   { source: 'Japan Coast Guard, Senkaku Islands counts', url: 'https://www.kaiho.mlit.go.jp/mission/senkaku/senkaku.html', license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Daily counts extracted from the monthly tables by this project.' },
   { source: 'Taiwan (ROC) Ministry of National Defense daily counts, compiled by Adam Pan (PLA tracker)', url: 'https://pla-tracker.skyfaring.net/en/', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/', changed: 'Second-hand copy of the ministry\'s figures. Zones translated, and unclear crossing counts left out, by this project.' },
   { source: 'China Maritime Safety Administration', url: `https://www.msa.gov.cn/${OFFICES.Guangdong}/index.jhtml`, license: 'No reuse terms found; only the facts of each public safety notice are kept, with a link', licenseUrl: null, changed: 'Areas and dates extracted by this project.' },
@@ -105,17 +107,13 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
       }
     }),
     source('missiles', async () => {
-      const list = new Map();
-      const down = [];
-      // Either list is enough to carry on; a list that fails is still reported below.
-      for (const u of MISSILES) try { for (const l of P.missileList(await get(u), u)) list.set(l.id, l); } catch (e) { down.push(e.message); }
+      for (const l of readJson(fileURLToPath(EARLIER), [])) st.missiles[l.id] ??= l;
       let left = 20, bad = 0;
-      for (const l of [...list.values()].sort((a, b) => b.id.localeCompare(a.id))) {
+      for (const l of P.missileList(await get(MISSILES), MISSILES).sort((a, b) => b.id.localeCompare(a.id))) {
         if (st.missiles[l.id] || now - Date.parse(l.published) > 400 * DAY || left-- <= 0) continue;
         try { st.missiles[l.id] = { ...l, ...P.missileReport(await get(l.url), l.published) }; } catch (e) { bad++; log(`::warning::asia: ${l.id} not read: ${String(e.message || e).slice(0, 120)}`); }
       }
-      if (bad) down.push(`${bad} missile releases could not be read`);
-      if (down.length) throw new Error(down.join('; '));
+      if (bad) throw new Error(`${bad} missile releases could not be read`);
     }),
     source('senkaku', async () => {
       const jst = new Date(now + 9 * 3600e3), bad = [];

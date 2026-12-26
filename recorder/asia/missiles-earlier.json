@@ -1,0 +1,518 @@
+[
+ {
+  "id": "jp-mod-20261210-d",
+  "published": "2026-12-10",
+  "url": "https://www.mod.go.jp/j/press/news/2026/12/10d.html",
+  "stage": "details",
+  "count": 2,
+  "atLeast": true,
+  "direction": "east",
+  "launches": [
+   {
+    "at": "2026-12-10T07:04Z",
+    "apogeeKm": 70,
+    "rangeKm": 560
+   },
+   {
+    "at": "2026-12-10T07:16Z",
+    "apogeeKm": 70,
+    "rangeKm": 590
+   }
+  ],
+  "area": {
+   "place": "near the west coast of North Korea",
+   "lat": 39.2,
+   "lon": 125.4,
+   "radiusKm": 130
+  }
+ },
+ {
+  "id": "jp-mod-20261210-b",
+  "published": "2026-12-10",
+  "url": "https://www.mod.go.jp/j/press/news/2026/12/10b.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261209-e",
+  "published": "2026-12-09",
+  "url": "https://www.mod.go.jp/j/press/news/2026/12/09e.html",
+  "stage": "details",
+  "count": 2,
+  "atLeast": true,
+  "direction": "east",
+  "launches": [
+   {
+    "at": "2026-12-09T07:27Z",
+    "apogeeKm": 60,
+    "rangeKm": 530
+   },
+   {
+    "at": "2026-12-09T07:43Z",
+    "apogeeKm": 50,
+    "rangeKm": 870
+   }
+  ],
+  "area": {
+   "place": "inland North Korea",
+   "lat": 40.2,
+   "lon": 126.5,
+   "radiusKm": 150
+  }
+ },
+ {
+  "id": "jp-mod-20261209-c",
+  "published": "2026-12-09",
+  "url": "https://www.mod.go.jp/j/press/news/2026/12/09c.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261209-a",
+  "published": "2026-12-09",
+  "url": "https://www.mod.go.jp/j/press/news/2026/12/09a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261029-d",
+  "published": "2026-10-29",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/29d.html",
+  "stage": "details",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [
+   {
+    "at": "2026-10-29T03:36Z",
+    "apogeeKm": null,
+    "rangeKm": null
+   }
+  ],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261029-b",
+  "published": "2026-10-29",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/29b.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261012-e",
+  "published": "2026-10-12",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/12e.html",
+  "stage": "details",
+  "count": 2,
+  "atLeast": true,
+  "direction": "northeast",
+  "launches": [
+   {
+    "at": "2026-10-12T00:19Z",
+    "apogeeKm": 20,
+    "rangeKm": 220
+   },
+   {
+    "at": "2026-10-12T00:36Z",
+    "apogeeKm": 70,
+    "rangeKm": 910
+   }
+  ],
+  "area": {
+   "place": "inland North Korea",
+   "lat": 40.2,
+   "lon": 126.5,
+   "radiusKm": 150
+  }
+ },
+ {
+  "id": "jp-mod-20261012-c",
+  "published": "2026-10-12",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/12c.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261012-a",
+  "published": "2026-10-12",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/12a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20261003-d",
+  "published": "2026-10-03",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/03d.html",
+  "stage": "details",
+  "count": 1,
+  "atLeast": true,
+  "direction": "northeast",
+  "launches": [
+   {
+    "at": "2026-10-02T21:36Z",
+    "apogeeKm": 90,
+    "rangeKm": 680
+   }
+  ],
+  "area": {
+   "place": "near the east coast of North Korea",
+   "lat": 39.8,
+   "lon": 127.8,
+   "radiusKm": 170
+  }
+ },
+ {
+  "id": "jp-mod-20261003-a",
+  "published": "2026-10-03",
+  "url": "https://www.mod.go.jp/j/press/news/2026/10/03a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260920-i",
+  "published": "2026-09-20",
+  "url": "https://www.mod.go.jp/j/press/news/2026/09/20i.html",
+  "stage": "details",
+  "count": 1,
+  "atLeast": true,
+  "direction": "northeast",
+  "launches": [
+   {
+    "at": "2026-09-20T08:54Z",
+    "apogeeKm": 70,
+    "rangeKm": 590
+   }
+  ],
+  "area": {
+   "place": "near the east coast of North Korea",
+   "lat": 39.8,
+   "lon": 127.8,
+   "radiusKm": 170
+  }
+ },
+ {
+  "id": "jp-mod-20260920-f",
+  "published": "2026-09-20",
+  "url": "https://www.mod.go.jp/j/press/news/2026/09/20f.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260920-e",
+  "published": "2026-09-20",
+  "url": "https://www.mod.go.jp/j/press/news/2026/09/20e.html",
+  "stage": "details",
+  "count": 1,
+  "atLeast": true,
+  "direction": "northeast",
+  "launches": [
+   {
+    "at": "2026-09-20T06:00Z",
+    "apogeeKm": 60,
+    "rangeKm": 440
+   }
+  ],
+  "area": {
+   "place": "near the east coast of North Korea",
+   "lat": 39.8,
+   "lon": 127.8,
+   "radiusKm": 170
+  }
+ },
+ {
+  "id": "jp-mod-20260920-b",
+  "published": "2026-09-20",
+  "url": "https://www.mod.go.jp/j/press/news/2026/09/20b.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260820-d",
+  "published": "2026-08-20",
+  "url": "https://www.mod.go.jp/j/press/news/2026/08/20d.html",
+  "stage": "details",
+  "count": null,
+  "atLeast": true,
+  "direction": "northeast",
+  "launches": [
+   {
+    "at": "2026-08-20T08:04Z",
+    "apogeeKm": 90,
+    "rangeKm": 320
+   }
+  ],
+  "area": {
+   "place": "inland North Korea",
+   "lat": 40.2,
+   "lon": 126.5,
+   "radiusKm": 150
+  }
+ },
+ {
+  "id": "jp-mod-20260820-a",
+  "published": "2026-08-20",
+  "url": "https://www.mod.go.jp/j/press/news/2026/08/20a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260812-d",
+  "published": "2026-08-12",
+  "url": "https://www.mod.go.jp/j/press/news/2026/08/12d.html",
+  "stage": "details",
+  "count": 1,
+  "atLeast": true,
+  "direction": "east",
+  "launches": [
+   {
+    "at": "2026-08-11T20:59Z",
+    "apogeeKm": 90,
+    "rangeKm": 690
+   }
+  ],
+  "area": {
+   "place": "near the east coast of North Korea",
+   "lat": 39.8,
+   "lon": 127.8,
+   "radiusKm": 170
+  }
+ },
+ {
+  "id": "jp-mod-20260812-a",
+  "published": "2026-08-12",
+  "url": "https://www.mod.go.jp/j/press/news/2026/08/12a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260806-c",
+  "published": "2026-08-06",
+  "url": "https://www.mod.go.jp/j/press/news/2026/08/06c.html",
+  "stage": "details",
+  "count": 1,
+  "atLeast": true,
+  "direction": null,
+  "launches": [
+   {
+    "at": "2026-08-06T08:02Z",
+    "apogeeKm": null,
+    "rangeKm": null
+   }
+  ],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260806-a",
+  "published": "2026-08-06",
+  "url": "https://www.mod.go.jp/j/press/news/2026/08/06a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260419-b",
+  "published": "2026-04-19",
+  "url": "https://www.mod.go.jp/j/press/news/2026/04/19b.html",
+  "stage": "details",
+  "count": null,
+  "atLeast": true,
+  "direction": null,
+  "launches": [],
+  "area": {
+   "place": "near the east coast of North Korea",
+   "lat": 39.8,
+   "lon": 127.8,
+   "radiusKm": 170
+  }
+ },
+ {
+  "id": "jp-mod-20260419-a",
+  "published": "2026-04-19",
+  "url": "https://www.mod.go.jp/j/press/news/2026/04/19a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260408-c",
+  "published": "2026-04-08",
+  "url": "https://www.mod.go.jp/j/press/news/2026/04/08c.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260408-b",
+  "published": "2026-04-08",
+  "url": "https://www.mod.go.jp/j/press/news/2026/04/08b.html",
+  "stage": "details",
+  "count": 1,
+  "atLeast": true,
+  "direction": "east",
+  "launches": [
+   {
+    "at": "2026-04-08T05:23Z",
+    "apogeeKm": 60,
+    "rangeKm": 700
+   }
+  ],
+  "area": {
+   "place": "near the east coast of North Korea",
+   "lat": 39.8,
+   "lon": 127.8,
+   "radiusKm": 170
+  }
+ },
+ {
+  "id": "jp-mod-20260314-c",
+  "published": "2026-03-14",
+  "url": "https://www.mod.go.jp/j/press/news/2026/03/14c.html",
+  "stage": "details",
+  "count": null,
+  "atLeast": true,
+  "direction": "northeast",
+  "launches": [
+   {
+    "at": "2026-03-14T04:24Z",
+    "apogeeKm": 80,
+    "rangeKm": 340
+   }
+  ],
+  "area": {
+   "place": "near the west coast of North Korea",
+   "lat": 39.2,
+   "lon": 125.4,
+   "radiusKm": 130
+  }
+ },
+ {
+  "id": "jp-mod-20260314-a",
+  "published": "2026-03-14",
+  "url": "https://www.mod.go.jp/j/press/news/2026/03/14a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260127-c",
+  "published": "2026-01-27",
+  "url": "https://www.mod.go.jp/j/press/news/2026/01/27c.html",
+  "stage": "details",
+  "count": 2,
+  "atLeast": false,
+  "direction": "east",
+  "launches": [
+   {
+    "at": "2026-01-27T06:54Z",
+    "apogeeKm": 80,
+    "rangeKm": 350
+   }
+  ],
+  "area": {
+   "place": "near the west coast of North Korea",
+   "lat": 39.2,
+   "lon": 125.4,
+   "radiusKm": 130
+  }
+ },
+ {
+  "id": "jp-mod-20260127-a",
+  "published": "2026-01-27",
+  "url": "https://www.mod.go.jp/j/press/news/2026/01/27a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ },
+ {
+  "id": "jp-mod-20260104-c",
+  "published": "2026-01-04",
+  "url": "https://www.mod.go.jp/j/press/news/2026/01/04c.html",
+  "stage": "details",
+  "count": 2,
+  "atLeast": true,
+  "direction": "east",
+  "launches": [
+   {
+    "at": "2026-01-03T22:54Z",
+    "apogeeKm": 50,
+    "rangeKm": 900
+   }
+  ],
+  "area": {
+   "place": "near the west coast of North Korea",
+   "lat": 39.2,
+   "lon": 125.4,
+   "radiusKm": 130
+  }
+ },
+ {
+  "id": "jp-mod-20260104-a",
+  "published": "2026-01-04",
+  "url": "https://www.mod.go.jp/j/press/news/2026/01/04a.html",
+  "stage": "first alert",
+  "count": null,
+  "atLeast": false,
+  "direction": null,
+  "launches": [],
+  "area": null
+ }
+]
