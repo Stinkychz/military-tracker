@@ -152,7 +152,8 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 
 - `data/missile-sites.json` lists places outside the nuclear list, compiled by Claude, an AI, from the source linked on each record. `kind` is `missile-defense`, `air-defense`, `warning-radar`, `missile-base` or `missile-production`; `system` is the weapon or radar. It is a hand-made list and does not update on its own: `asOf` is the date of the source, or for Wikipedia the day its page was last edited.
 - `mobile: true` marks units whose launchers drive. They are drawn as a circle of at least 25 km around their home town or base; a check enforces it. Where the launchers are now is not shown.
-- It is far from complete. Countries that say little, and most air defense batteries anywhere, are missing. China's missile brigades and Moscow's missile defense are in `nuclear-sites.json`. Ukraine's units are left out because of the war.
+- It is far from complete, and `data/missile-gaps.json` says where and why: `withheld` is left out on purpose, `not-published` means no open source was found, `not-collected` means it still has to be done. Ukraine's unit locations are withheld because of the war; its systems and numbers are still in `missile-systems.json`.
+- China's prepared launch sites are groups of four or more launch pads drawn on [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). They show that a site was built, not what is there. The test range at Jiuquan and sites in Xinjiang that may be for testing are left out. China's missile brigades and Moscow's missile defense are in `nuclear-sites.json`.
 - North Korean bases are from CSIS Beyond Parallel, which had located 15 of an estimated 20 and gives coordinates for nine.
 
 ## Accuracy checks
@@ -359,7 +360,7 @@ Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://
 
 `site/` is plain HTML, CSS and JavaScript modules with no build step. `js/data.js` loads each file on its own, so one missing or broken file hides only its layer, and the browser keeps the last good copy. `js/map.js` draws with MapLibre GL, `js/timeline.js` is the scrubber, and `js/app.js` holds the panels. Libraries, fonts and country outlines are in the repository. Close-up streets and runways come from OpenFreeMap, and the map works without them.
 
-- `js/extra.js` reads the files for nuclear sites, the front in Ukraine, announced areas, clues, sightings, patrols, exercises and US troops, and decides what applied at a given time. `js/extra-views.js` holds their panels. To add a layer, give it a line in `GROUPS` in `js/app.js`; new layers use their own default even for returning visitors.
+- `js/extra.js` reads the files for nuclear sites, missile sites (a circle, never a marker, for launchers that move), the front in Ukraine, announced areas, clues, sightings, patrols, exercises and US troops, and decides what applied at a given time. `js/extra-views.js` holds their panels. To add a layer, give it a line in `GROUPS` in `js/app.js`; new layers use their own default even for returning visitors.
 - `js/countries.js` shows one country at a time: the full known number first, then how much of it has a place. It reads the lists in `roster/`, `ground/`, `missile-systems.json` and `china-navy.json` only when a country is opened.
 - A nuclear site and a base at the same place share one marker. Warhead numbers are never added up by site.
 - Filled marker: a known port or a stated position. Outline: only a region is known. Fainter: an older report.

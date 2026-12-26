@@ -24,7 +24,7 @@ const GROUPS = [
     ['clue', 'Unusual readings', 'event', 'Heat, GPS jamming, official notices', true], ['firing', 'Announced firing areas', null, 'Firing, launches and hazards at sea', false],
     ['exercise', 'Exercises', null, 'While they run', true]]],
   ['places', 'Places', [
-    ['nuke', 'Nuclear sites', 'nuke', 'With estimated warheads', true], ['base', 'Bases', 'base', 'Worldwide. Zoom in for more US sites', false], ['troops', 'US troops abroad', null, 'Permanently based, by country', false]]],
+    ['nuke', 'Nuclear sites', 'nuke', 'With estimated warheads', true], ['missile', 'Missile and air defense sites', 'missile', 'Zoom in for names and circles', true], ['base', 'Bases', 'base', 'Worldwide. Zoom in for more US sites', false], ['troops', 'US troops abroad', null, 'Permanently based, by country', false]]],
 ];
 const LAYERS = GROUPS.flatMap(g => g[2]);
 const saved = (() => { try { return JSON.parse(localStorage.getItem('mt-view')) || {}; } catch { return {}; } })();
@@ -46,7 +46,7 @@ function zoneGlyph(kind) {
   s.append(el('circle', {svg: true, r: 15, fill: kind === 'fight' ? COLOR.fight : kind === 'us' ? COLOR.us : 'none', 'fill-opacity': 0.35, stroke: kind === 'fight' ? COLOR.fight : kind === 'tension' ? COLOR.tension : kind === 'us' ? COLOR.us : COLOR.ink, 'stroke-width': 3, 'stroke-dasharray': ['fight', 'held', 'us'].includes(kind) ? null : kind === 'dots' ? '0.1 6' : '7 5', 'stroke-linecap': kind === 'dots' ? 'round' : 'butt'})); return s;
 }
 const DOTS = {front: 'fight', firing: 'announced', exercise: 'announced', runit: 'held', troops: 'held', patrol: 'announced'};
-const mark = x => x.x === 'country' ? glyph('base', nation(x.code)) : x.isSocial ? glyph('report', 'ink', true) : x.x === 'nuke' ? glyph(x.plain ? 'base' : 'nuke', nation(x.operator), x.precision === 'area') : x.x === 'sight' ? glyph('surface', nation(x.country), true) : x.x === 'clue' || x.x === 'anomaly' ? glyph('event', x.supports === false ? 'dim' : 'tension', true) : x.x && x.x !== 'site' ? zoneGlyph(DOTS[x.x] || 'announced') : x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('dots') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : x.kind, nation(x.country), x.lastSeen || (!x.live && x.fix?.precision === 'area'));
+const mark = x => x.x === 'country' ? glyph('base', nation(x.code)) : x.isSocial ? glyph('report', 'ink', true) : x.x === 'nuke' ? glyph(x.plain ? 'base' : 'nuke', nation(x.operator), x.precision === 'area') : x.x === 'missile' ? glyph('missile', nation(x.operator), x.ring) : x.x === 'sight' ? glyph('surface', nation(x.country), true) : x.x === 'clue' || x.x === 'anomaly' ? glyph('event', x.supports === false ? 'dim' : 'tension', true) : x.x && x.x !== 'site' ? zoneGlyph(DOTS[x.x] || 'announced') : x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('dots') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : x.kind, nation(x.country), x.lastSeen || (!x.live && x.fix?.precision === 'area'));
 const fighting = c => ['war', 'active'].includes(c.status);
 const STATE = {war: 'War', active: 'Active fighting', ceasefire: 'Ceasefire', tension: 'Tension, no fighting'};
 const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maintenance: 'In maintenance', transit: 'In transit'};
@@ -263,7 +263,7 @@ async function refresh() {
   const liveIds = new Set(moving.map(m => m.id)); g.parked = isNow() ? db.lastSeen.filter(m => !liveIds.has(m.id) && ok(m)) : [];
   const ev = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat)); g.event = ev.filter(e => !e.signal); g.signal = ev.filter(e => e.signal); g.base = db.bases.filter(ok);
   const e = extraAt(t), who = x => S.nat.has(nation(x.operator || x.country));
-  g.nuke = e.nuke.filter(who); g.sight = e.sight.filter(who);
+  g.nuke = e.nuke.filter(who); g.sight = e.sight.filter(who); e.missile = e.missile.filter(who); g.missile = e.missile.filter(s => !s.ring);
   for (const q of g.sight) q.age = Math.round((t - q.t) / DAY);
   // A nuclear site and its base share one marker while both layers are on.
   if (S.on.has('nuke')) g.base = g.base.filter(b => !b.nuke?.some(id => g.nuke.some(n => n.id === id && n.base === b.id)));
@@ -271,8 +271,8 @@ async function refresh() {
   S.shown.base = db.bases.filter(ok).length; M.set('site', S.on.has('base') && S.nat.has('us') ? db.sites : []); M.troops(S.on.has('troops') && S.nat.has('us') ? (X.troops?.countries || []).filter(c => c.activeDuty >= 100 && Number.isFinite(c.lat)) : []);
   M.past(!isNow());
   Object.assign(e, {patrol: e.patrol.filter(who), units: e.units.filter(who)}); drawAreas(e);
-  Object.assign(S.shown, {social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
-  S.items = {...g, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly, ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
+  Object.assign(S.shown, {missile: e.missile.length, social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
+  S.items = {...g, missile: e.missile, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly, ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
   const z = S.on.has('zones') && Date.now() - t < 7 * DAY; M.zones(z ? withFront(e) : []); M.buildups(z ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
   if (S.sel) { const x = find(S.sel); if (x && !x.live) drawSelection(x); }
   if (S.on.has('social')) S.social = await reports.at(t, isNow()); if (mine !== turn) return; M.social(S.on.has('social') ? S.social : []);
@@ -286,6 +286,7 @@ function withFront(e) {
 const ring = x => [circle(x.lon, x.lat, x.radiusKm || 25)];
 function drawAreas(e) {
   const on = id => S.on.has(id), out = [];
+  if (on('missile')) out.push(...e.missile.filter(s => s.ring).map(s => ({...s, color: COLOR[nation(s.operator)], op: 0.1, line: 'dash', size: s.radiusKm, rings: ring(s), name: ' ', long: s.name})));
   if (on('front')) {
     if (e.control) out.push({id: 'front-all', color: COLOR.ru, op: 0.3, size: 9e3, rings: e.control.areas.RU}, {id: 'front-all', color: COLOR.tension, op: 0.35, size: 8e3, rings: e.control.areas.contested});
     const top = Math.max(1, ...e.sectors.map(s => s.attacks || 0));

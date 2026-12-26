@@ -57,6 +57,7 @@ export function viewCountry(x, ui) {
   const ms = (Array.isArray(F.missiles) ? F.missiles : []).filter(m => m.operators?.some(o => o.country === c)), kinds = new Map(); for (const m of ms) kinds.set(m.kind, [...(kinds.get(m.kind) || []), m]);
   if (ms.length) out.push(el('h3', {text: 'Missiles and air defense'}), ...[...kinds].map(([k, l]) => fold(systemKind(k), num(l.length), l.map(m => [m.name, '', m.operators.find(o => o.country === c).text || 'No number given']))), p('Counts how many kinds of system, not how many missiles.', 'small dim'), el('p', {class: 'small dim'}, 'Source: ', link('https://en.wikipedia.org/', 'Wikipedia'), ' (CC BY-SA 4.0), a page per system.'));
   const sites = X.nuke.filter(s => s.operator === c); if (sites.length) out.push(el('details', {}, el('summary', {text: `Nuclear sites, ${sites.length}`}), ui.many(sites)));
+  const posts = X.missile.filter(s => s.operator === c); if (posts.length) out.push(el('details', {}, el('summary', {text: `Missile and air defense sites, ${posts.length}`}), ui.many(posts)));
   const bases = db.bases.filter(b => b.operator === c); if (bases.length) out.push(el('details', {}, el('summary', {text: `Bases, ${bases.length}`}), ui.many(bases)));
   const seen = db.assets.filter(a => a.country === c); if (seen.length) out.push(el('details', {}, el('summary', {text: `On the map from dated reports, ${seen.length}`}), ui.many(seen.map(a => ui.find(a.id) || a))));
   return out;

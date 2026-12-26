@@ -2,12 +2,14 @@
 // Each file loads on its own, so one that is missing or broken only empties its own layer.
 import {db, opt, good, reindex} from './data.js';
 import {circle, dayMs, dayOf, DAY} from './util.js';
-export const X = {nuke: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
+export const X = {nuke: [], missile: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
-/** "100–150", "about 200" or "at least 480", as the file's own rules ask. */
+/** "100–150", "about 200" or "at least 480", as the file's own rules ask. A range nobody published says "roughly", so it can't pass for one. */
 export function warheadText(w) {
   if (!w || !Number.isFinite(w.low)) return null;
+  if (w.high === 0) return '0';
+  if (w.basis === 'modelled') return w.high == null ? `at least roughly ${num(w.low)}` : `roughly ${num(w.low)}${w.high === w.low ? '' : `–${num(w.high)}`}`;
   return w.high == null ? `at least ${num(w.low)}` : w.low === w.high ? `about ${num(w.low)}` : `${num(w.low)}–${num(w.high)}`;
 }
 const near = (a, b, km) => Math.hypot(a.lat - b.lat, ((a.lon - b.lon + 540) % 360 - 180) * Math.cos(a.lat * Math.PI / 180)) * 111.2 < km;
@@ -19,6 +21,8 @@ function joinNuclear(sites, forces) {
   X.forces = good(forces).sort((a, b) => b.total - a.total);
   X.nuke = good(sites).filter(placed).map(s => ({...s, x: 'nuke', plain: s.kind === 'missile-base' && !s.warheads, count: warheadText(s.warheads)}));
 }
+/** Launchers that move, and bases known only by area, get a circle. Only a fixed site gets a marker. */
+function readMissiles(sites) { X.missile = good(sites).filter(placed).map(s => ({...s, x: 'missile', ring: s.mobile || s.precision !== 'site'})); }
 /** Nuclear sites that are also listed as bases share one marker, so each needs to know the other. Runs again whenever either file loads. */
 export function linkBases() {
   for (const s of X.nuke) s.base = null;
@@ -74,12 +78,13 @@ function readEvents({onUa, onRu, asia, us, ships}) {
 }
 export async function loadExtra() {
   const f = (...n) => Promise.all(n.map(p => opt(p, true, true)));
-  const [[sites, forces], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
-    f('nuclear-sites.json', 'nuclear-forces.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
+  const [[sites, forces, missiles], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
+    f('nuclear-sites.json', 'nuclear-forces.json', 'missile-sites.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
     f('asia/latest.json', 'firing-areas.json', 'patrols.json', 'exercises.json'), f('sensor-signals.json', 'official-signals.json', 'sensor-status.json'), f('us/reports.json', 'ship-reports.json'), f('accounted.json', 'anomalies.json')]);
   // One malformed file must not stop the ones after it.
   const step = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); db.missing.add(name); } };
   step('nuclear-sites.json', () => joinNuclear(sites, forces));
+  step('missile-sites.json', () => readMissiles(missiles));
   step('europe/front.json', () => {
     X.front = front?.reports?.length ? front : null; X.losses = losses; X.confirmed = confirmed; X.control = control?.areas ? control : null;
     X.units = (units?.reports || []).filter(placed).map((u, i) => ({...u, id: `ru-unit-${i}`, x: 'runit', name: u.unit, radiusKm: Math.max(60, u.radiusKm || 0), source: units.source, note: units.note, t: dayMs(u.reported)}));
@@ -96,7 +101,7 @@ export async function loadExtra() {
   step('europe/strikes-on-ukraine.json', () => db.more = readEvents({onUa, onRu, asia, us, ships}));
   finish();
 }
-export function finish() { linkBases(); db.extra = [...X.nuke, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
+export function finish() { linkBases(); db.extra = [...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
 const sectors = () => (X.front?.reports[0]?.sectors || []).map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true}));
 
 export async function loadTroops() { const t = await opt('us/troops.json', true, true); if (t?.countries) X.troops = {...t, countries: t.countries.map(c => ({...c, id: 'troops-' + c.country, x: 'troops', nat: 'US', place: c.name})).sort((a, b) => b.activeDuty - a.activeDuty)}; return X.troops; }
@@ -112,7 +117,7 @@ export function extraAt(t, now = Date.now()) {
   const recent = now - t < 7 * DAY, day = dayOf(t), report = X.front?.reports.find(r => Date.parse(r.published) <= t + 6e4);
   const fresh = report && t - Date.parse(report.published) < 4 * DAY;
   return {
-    nuke: X.nuke, sight: X.sight.filter(s => s.t <= t && t - s.t < 30 * DAY), patrol: X.patrol.filter(p => p.t <= t && t - p.t < 7 * DAY),
+    nuke: X.nuke, missile: X.missile, sight: X.sight.filter(s => s.t <= t && t - s.t < 30 * DAY), patrol: X.patrol.filter(p => p.t <= t && t - p.t < 7 * DAY),
     firing: X.firing.filter(a => a.from <= t && a.until > t), clue: recent ? X.clue.filter(c => placed(c) && t >= c.t - DAY && t - c.t < 2 * DAY) : [],
     exercise: X.exercise.filter(e => e.start && e.end && e.start <= day && e.end >= day), anomaly: recent ? X.anomaly?.items.filter(placed) || [] : [],
     sectors: fresh ? report.sectors.map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true, published: report.published})) : [], control: recent ? X.control : null, units: recent ? X.units.filter(u => t - u.t < 14 * DAY) : [],
