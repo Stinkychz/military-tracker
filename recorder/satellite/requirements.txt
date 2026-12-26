@@ -1,0 +1,6 @@
+rasterio==1.5.2
+numpy==2.5.3
+scipy
+shapely
+pillow
+mgrs

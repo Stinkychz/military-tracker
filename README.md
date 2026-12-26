@@ -11,6 +11,10 @@ An open source map of military ships, aircraft and submarines, built only from p
 
 Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
+## The map and its data are separate
+
+The map in `site/` is plain files that read `data/` when opened. A recording run copies `site/` unchanged and only replaces data. Before saving, `recorder/guard.mjs` compares every data file with the last saved one and puts the old copy back if the new one is missing, unreadable, emptied or in another shape. If a whole run fails, the previous site stays up.
+
 ## Signal lost and returned
 
 An asset counts as lost only after three readings in a row without it, over at least 15 minutes for aircraft or 60 for ships, while the feed itself was working. A failed or half-empty reading counts against nobody. Each event has a `reading`:
@@ -48,11 +52,38 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 - `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
 - `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
 
+## Accuracy checks
+
+`checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
+
+- On every pull request, an error in `data/` fails the tests. A warning, such as an old sighting still shown as under way, does not.
+- After every recording it writes `data/checks.json`: `items` lists what it found, and `hold` lists live assets whose latest position is impossible and should not be drawn.
+- It can't tell whether a source is right. Records still need comparing with outside sources by sample.
+
+The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. It counts lakes and rivers as land, so a live ship there is only a warning.
+
 ## Known limits
 
 - Aircraft that don't broadcast, or that no volunteer receiver can hear, are missing.
-- Free live ship data covers few areas, and many warships don't broadcast. Most ship positions come from dated reports.
+- Many warships don't broadcast while at sea, and Russian and Chinese warships almost never do. Their positions come from dated reports.
+- Live ship signals are heard by receivers on shore, so the open ocean is mostly empty.
 - Submarine positions are only what was publicly reported.
+
+## Ships
+
+| Layer | Where it comes from | Saved? |
+|---|---|---|
+| Live ships | `site/ships/live-ships.mjs` reads Open Waters AIS worldwide in the viewer's browser | No. Most of it is AISHub data, which may be shown but not passed on |
+| Recorded ships | `recorder/feeds/openwaters.mjs` and `digitraffic.mjs`, openly licensed positions only | Yes |
+| Satellite finds | `recorder/satellite/`, hourly | Yes |
+
+`site/ships/classify.mjs` decides which ships count as military, from the name and type the crew typed in. It is what the ship says it is, not proof.
+
+**Satellite finds.** `.github/workflows/satellite.yml` reads new Sentinel-1 radar passes over the seas in `recorder/satellite/watch.json` and keeps the newest clear Sentinel-2 photo of each naval base. Results are on the `satellite` branch and published as `data/satellite/latest.json`, `photos.json` and `photos/`.
+
+- Radar shows that a ship is there and its rough length. It can't tell a warship from a tanker, so finds are always "unidentified".
+- Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
+- Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
 ## Official notices
 
@@ -84,11 +115,23 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 ## Military airfields
 
-`data/bases-mea.json` (Middle East, South Asia and Africa) and `data/bases-asia.json` (East and Southeast Asia, Australia and New Zealand) list military airfields from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds them, and the `skip-` files there list what was left out and why. `include-asia.json` adds airfields the filters would miss; where the list itself does not call one military, its note says so.
+`data/bases-mea.json` (Middle East, South Asia and Africa) and `data/bases-asia.json` (East and Southeast Asia, Australia and New Zealand) list military airfields from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds them, and the `skip-` files there list what was left out and why. `add-asia.json` adds airfields the filters would miss; where the list itself does not call one military, its note says so.
+
+`data/bases-europe.json` does the same for Russia and Europe, with `skip-europe.json` for what was left out and `add-europe.json` for airfields the name rule misses and for occupied ones, where `operator` is Russia and `country` stays Ukraine.
+
+## Russia and Ukraine
+
+`recorder/europe/` writes three files. `europe/status.json` says when each source last answered; when one fails, its last good file stays with its own older time.
+
+| File | Source | Read this first |
+|---|---|---|
+| `europe/front.json` | Ukraine's General Staff, from the public page of [its own channel](https://t.me/s/GeneralStaffZSU), hourly check, one report a day | Russian attacks per front sector, counted by a party to the war. `null` means no number was given, not zero. Circles are rough sector locations, not a front line |
+| `europe/towns.json` | [Wikipedia](https://en.wikipedia.org/wiki/Territorial_control_during_the_Russo-Ukrainian_war), CC BY-SA 4.0, every 6 hours | Who holds each town as of the row's own date, which is often old. Nobody reviews it here |
+| `europe/losses.json` | Ukraine's General Staff through [Petro Ivaniuk's dataset](https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset), MIT, every 6 hours | Russian equipment losses as Ukraine claims them, not confirmed |
 
 ## Alerts
 
-Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. Sending them to a phone is written (`send.mjs`) but not switched on.
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert` that mentions the repository owner, which GitHub turns into a notification. Anyone can follow along by watching the repository's issues.
 
 | Change | Alerts when |
 |---|---|
@@ -101,6 +144,17 @@ Each run, `recorder/alerts/` compares the data with the last run and writes big 
 
 Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.
 
+## US forces
+
+About once an hour `recorder/us/` reads official US sources into `data/us/`. Nobody reviews the result.
+
+- `reports.json`: headlines about deployments, port visits, exercises, strikes and new or closing units, from DVIDS, navy.mil, marines.mil, af.mil and war.gov. `date` is the day the event happened on DVIDS items, and the day of publication on the others (`dateMeans`).
+- `units.json`: the last places abroad that DVIDS credited each unit from. That shows some of the unit was there, not all of it.
+- `troops.json`: the Pentagon's quarterly count by country. It leaves out temporary deployments, so it is far too low for places such as Jordan and Kuwait.
+- `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia.
+
+Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
@@ -109,4 +163,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Asia-Pacific reports: Japan Ministry of Defense, [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0), and Taiwan Ministry of National Defense, [Open Government Data License 1.0](https://data.gov.tw/license), both processed by this project. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Asia-Pacific reports: Japan Ministry of Defense, [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0), and Taiwan Ministry of National Defense, [Open Government Data License 1.0](https://data.gov.tw/license), both processed by this project. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). US military reports, counts and sites: US government works in the public domain. Country positions: [world-countries](https://github.com/mledoze/countries), ODbL 1.0.

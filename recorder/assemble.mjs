@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 // Builds the published folder: the map, the live recording, and archive days laid over it.
-// Usage: node recorder/assemble.mjs --site site --static data --live _live --archive _archive --out _site
+// Usage: node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --out _site
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeLastKnown } from './lib/lastknown.mjs';
+import { countryOf } from './lib/country.mjs';
 import { listDays, readJson, writeJson } from './lib/store.mjs';
 
-const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
-const [site, fixed, data, arch, out] = ['site', 'static', 'live', 'archive', 'out'].map(arg);
+const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
+const [site, fixed, data, arch, sat, out] = ['site', 'static', 'live', 'archive', 'satellite', 'out'].map(arg);
+// The map is copied as it is. Nothing here builds or changes it, and a map without its page is never published.
+if (fs.existsSync(site) && !fs.existsSync(path.join(site, 'index.html')) && fs.readdirSync(site).some((n) => n.endsWith('.html'))) throw new Error('site/ has no index.html');
 if (fs.existsSync(site)) fs.cpSync(site, out, { recursive: true });
 const dst = path.join(out, 'data');
 if (fs.existsSync(fixed)) fs.cpSync(fixed, dst, { recursive: true });
 if (fs.existsSync(data)) fs.cpSync(data, dst, { recursive: true, filter: (s) => !/(^|\/)(state|\.git)(\/|$)/.test(path.relative(data, s)) });
+if (sat && fs.existsSync(sat)) fs.cpSync(sat, path.join(dst, 'satellite'), { recursive: true, filter: (s) => !['.git', 'state.json'].includes(path.basename(s)) }); // made by satellite.yml
 
 const isAir = (id) => id?.startsWith('ac-');
 const oldest = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
@@ -22,13 +26,15 @@ for (const d of archived) {
     const h = String(i).padStart(2, '0') + '.json', f = path.join(dst, 'tracks', d, h);
     const a = readJson(path.join(arch, 'tracks', d, h), null), l = readJson(f, null);
     if (!a) continue;
+    for (const [id, x] of Object.entries(a.assets)) x.country ||= countryOf(id.slice(3)); // days built before a country was known here
     writeJson(f, { ...a, assets: { ...Object.fromEntries(Object.entries(l?.assets || {}).filter(([id]) => !isAir(id))), ...a.assets } });
   }
   const f = path.join(dst, 'events', d + '.json');
   const final = readJson(path.join(arch, 'events', d + '.json'), []);
   writeJson(f, readJson(f, []).filter((e) => !isAir(e.asset) && e.type !== 'group_lost').concat(final).sort((x, y) => x.t - y.t));
 }
-console.log(`${writeLastKnown(dst, Math.floor(Date.now() / 1000))} aircraft with a last known position`);
+try { console.log(`${writeLastKnown(dst, Math.floor(Date.now() / 1000))} aircraft with a last known position`); }
+catch (e) { console.log(`::warning::Last known positions not updated: ${e.message}`); }
 // Point each loss at its return, which may be in a later day's file.
 const days = listDays(dst, 'events').map((d) => [path.join(dst, 'events', d + '.json'), null]);
 for (const d of days) d[1] = readJson(d[0], []);
@@ -40,4 +46,4 @@ for (const [f, ev] of days) {
 }
 const idx = path.join(dst, 'index.json');
 writeJson(idx, { ...readJson(idx, { v: 1, generated: 0, feeds: {} }), days: listDays(dst), archived });
-writeJson(path.join(dst, 'LICENSE.json'), { aircraft: 'Contains data from adsb.lol, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). This derived database is offered under the same licence.', airframes: 'Operators and some registrations: plane-alert-db, SDR-Enthusiasts and contributors, Open Database License 1.0.', ships: 'Source: Fintraffic / digitraffic.fi, license CC 4.0 BY.' });
+writeJson(path.join(dst, 'LICENSE.json'), { aircraft: 'Contains data from adsb.lol, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). This derived database is offered under the same licence.', airframes: 'Operators and some registrations: plane-alert-db, SDR-Enthusiasts and contributors, Open Database License 1.0.', ships: 'Source: Fintraffic / digitraffic.fi, license CC 4.0 BY. Open Waters AIS volunteer receivers, CC0. Norwegian Coastal Administration and BarentsWatch, NLOD 2.0.', satellite: 'Contains modified Copernicus Sentinel data. Land mask: ESA WorldCover 2021, CC BY 4.0.' });
