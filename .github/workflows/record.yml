@@ -100,6 +100,9 @@ jobs:
         if: always() && hashFiles('recorder/subs/patrols.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/subs/patrols.mjs --data _site/data
+      - name: Look for buildups
+        continue-on-error: true
+        run: timeout 120 node buildup/detect.mjs --data _site/data
       - name: Check for big changes # must stay after anything that writes buildups or assessments into _site
         id: alerts
         continue-on-error: true
