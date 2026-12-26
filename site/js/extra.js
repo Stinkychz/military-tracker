@@ -2,8 +2,8 @@
 // Each file loads on its own, so one that is missing or broken only empties its own layer.
 import {loadEstimates} from '../estimates/estimates-layer.mjs';
 import {db, opt, good, reindex} from './data.js';
-import {circle, dayMs, dayOf, DAY} from './util.js';
-export const X = {est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
+import {circle, country, dayMs, dayOf, DAY} from './util.js';
+export const X = {abroad: [], homes: [], homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
 /** "100–150", "about 200" or "at least 480", as the file's own rules ask. A range nobody published says "roughly", so it can't pass for one. */
@@ -102,10 +102,16 @@ export async function loadExtra() {
   step('europe/strikes-on-ukraine.json', () => db.more = readEvents({onUa, onRu, asia, us, ships}));
   finish();
 }
-export function finish() { linkBases(); db.extra = [...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
+export function finish() { linkBases(); db.extra = [...X.homes, ...X.armies, ...X.abroad, ...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
 const sectors = () => (X.front?.reports[0]?.sectors || []).map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true}));
 
-export async function loadTroops() { const t = await opt('us/troops.json', true, true); if (t?.countries) X.troops = {...t, countries: t.countries.map(c => ({...c, id: 'troops-' + c.country, x: 'troops', nat: 'US', place: c.name})).sort((a, b) => b.activeDuty - a.activeDuty)}; return X.troops; }
+export async function loadTroops() {
+  const [t, a] = await Promise.all([opt('us/troops.json', true, true), opt('ground/abroad.json', true, true)]);
+  if (t?.countries) X.troops = {...t, countries: t.countries.map(c => ({...c, id: 'troops-' + c.country, x: 'troops', nat: 'US', operator: 'US', place: c.name})).sort((a, b) => b.activeDuty - a.activeDuty)};
+  X.abroad = othersAbroad(a); return X.troops;
+}
+/** Troops other countries have abroad. UN missions are on the map already, and the US has a fuller list of its own. */
+export const othersAbroad = a => (a?.deployments || []).filter(d => d.country !== 'US' && !d.alsoIn && placed(d) && d.n > 0).map(d => ({...d, id: `troops-${d.country}-${d.where}-${d.mission}`, x: 'troops', nat: d.country, operator: d.country, name: `${country(d.country)} in ${country(d.where)}`, activeDuty: d.n})).sort((p, q) => q.n - p.n);
 export async function loadSites() {
   if (X.sites.length) return; const f = await opt('us/installations.json', true, true);
   X.sites = good(f?.sites).filter(placed).filter(s => !db.bases.some(b => near(s, b, 5))).map(s => ({...s, x: 'site', isBase: true, nat: 'US', operator: 'US', country: 'US', type: {Army: 'army', Navy: 'naval', 'Marine Corps': 'army', 'Air Force': 'air'}[s.service], place: s.state, note: [`${s.service} site in ${s.state}.`, s.status && s.status !== 'active' ? `Listed as ${s.status}.` : '', f.note].filter(Boolean).join(' '), source: f.source, url: f.url}));
@@ -120,6 +126,27 @@ export async function loadLikely() {
 export function likelyNow(list, moving, assets) {
   const live = new Set(moving.flatMap(m => [m.id, m.ref])), at = new Map(assets.map(a => [a.id, a]));
   return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
+}
+/** Squadrons by the base they belong to, one marker per base. They deploy, so this never says where the aircraft are. */
+export async function loadHomes() {
+  if (X.homeFile) return X.homeFile; const f = await opt('roster/squadrons.json', true, true); if (!Array.isArray(f?.units)) return null;
+  X.homeFile = f; X.homes = groupHomes(f); finish(); return f;
+}
+export function groupHomes(f, kind = '') {
+  const at = new Map();
+  for (const u of f.units) {
+    const h = u.homeBase || (u.home && {name: u.home, lat: u.lat, lon: u.lon, radiusKm: u.radiusKm}); if (!h || !placed(h)) continue;
+    const key = `${kind}${u.country}-${h.lat.toFixed(2)}-${h.lon.toFixed(2)}`, src = f.sources?.[u.source];
+    if (!at.has(key)) at.set(key, {id: 'home-' + key, x: 'home', name: h.name, country: u.country, operator: u.country, lat: h.lat, lon: h.lon, radiusKm: h.radiusKm, army: !!kind, units: [], source: src && `Wikipedia, ${src.title}`, url: src?.url, asOf: src?.asOf || null});
+    at.get(key).units.push(u);
+  }
+  return [...at.values()];
+}
+/** Ground units by home base. Ukraine's are left off the map on purpose while its bases are under attack, as with its missile units. */
+export const HELD = ['UA'];
+export async function loadArmies() {
+  if (X.armyFile) return X.armyFile; const f = await opt('ground/units.json', true, true); if (!Array.isArray(f?.units)) return null;
+  X.armyFile = f; X.armies = groupHomes({units: f.units.filter(u => !HELD.includes(u.country))}, 'army-'); finish(); return f;
 }
 export async function loadPhotos() { X.photos ||= opt('sensor-photos.json', true).then(p => { if (!p?.items) X.photos = null; return p; }); return X.photos; }
 

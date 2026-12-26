@@ -199,6 +199,26 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Wikipedia is edited by volunteers. A page that suddenly loses a third of its boats is not believed: the older list stays and `errors` says so.
 - North Korea is one outside estimate of about 70, and most Chinese boats are known only by class.
 
+## Every navy's ships
+
+`recorder/roster/ships/` lists the navies and coast guards of about 125 countries in `data/roster/ships.json`. Submarines have their own list, above. It runs on GitHub without an account and without AI:
+
+- `build.mjs` runs daily with the aircraft roster. It reads the fleet articles named in `pages.txt`, and each ship's own article, from the bulk copy of Wikipedia that dumps.wikimedia.org publishes, and does nothing until a new copy is out. Radio (MMSI) numbers, IMO numbers and home port positions come from Wikidata.
+- `place.mjs` runs with every recording and fills in `last` from the checked reports in `data/`, US Navy and Japanese Joint Staff releases, and radio signals that may be stored.
+
+| Field | What it holds |
+|---|---|
+| `units` | One row per named ship: class, type, `operator`, `status`, home port, numbers, `source` (a place in `sources`) and `asOf`, the last edit of that article |
+| `last` | The newest public report or signal of where the ship was, with its own date. It is not where the ship is now. `null` means unknown |
+| `estimate` | Left empty here for a separate, labeled estimate. It is never mixed into `last` |
+| `fleets` | Ships known only as a number of a class, after taking away those named in `units` |
+| `coverage` | For each country: `listed` (named), `counted` (known only by number), `building`, `located` and `locatedWeek` |
+| `noList` | Navies for which no public list was found |
+
+- `status: "unknown"` marks ships that only Wikidata names, where nothing says whether they still serve. That is how the coast guards of Japan and Sweden are listed.
+- Small boats are listed only where the article lists them, so totals can't be compared between countries: Italy's coast guard counts every launch and others count none.
+- Volunteers edit these lists and some are years out of date. If the world total drops by more than a fifth, the last list stays.
+
 ## Submarine-hunting patrols
 
 After every recording `recorder/subs/patrols.mjs` goes through the recorded flights of P-8, P-1, P-3 and Atlantique 2 aircraft and writes `data/patrols.json`. A flight is listed when it spent at least 20 minutes below 10,000 ft, turned through at least two full circles, and did so more than about 45 km from any land.
@@ -360,7 +380,8 @@ Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://
 
 `site/` is plain HTML, CSS and JavaScript modules with no build step. `js/data.js` loads each file on its own, so one missing or broken file hides only its layer, and the browser keeps the last good copy. `js/map.js` draws with MapLibre GL, `js/timeline.js` is the scrubber, and `js/app.js` holds the panels. Libraries, fonts and country outlines are in the repository. Close-up streets and runways come from OpenFreeMap, and the map works without them.
 
-- `js/extra.js` reads the files for nuclear sites, missile sites (a circle, never a marker, for launchers that move), estimated positions (dotted, drawn only for now, never for a unit that is heard live), the front in Ukraine, announced areas, clues, sightings, patrols, exercises and US troops, and decides what applied at a given time. `js/extra-views.js` holds their panels. To add a layer, give it a line in `GROUPS` in `js/app.js`; new layers use their own default even for returning visitors.
+- `PRIORITY` in `js/map.js` is the order in which markers and names get their place. They never overlap: what doesn't fit waits until you zoom in. Give a new layer its place there.
+- `js/extra.js` reads the files for nuclear sites, missile sites (a circle, never a marker, for launchers that move), estimated positions (dotted, drawn only for now, never for a unit that is heard live), the front in Ukraine, announced areas, clues, sightings, patrols, exercises, home bases and troops abroad, and decides what applied at a given time. `js/extra-views.js` holds their panels. To add a layer, give it a line in `GROUPS` in `js/app.js`; new layers use their own default even for returning visitors.
 - `js/countries.js` shows one country at a time: the full known number first, then how much of it has a place. It reads the lists in `roster/`, `ground/`, `missile-systems.json` and `china-navy.json` only when a country is opened.
 - A nuclear site and a base at the same place share one marker. Warhead numbers are never added up by site.
 - Filled marker: a known port or a stated position. Outline: only a region is known. Fainter: an older report.
