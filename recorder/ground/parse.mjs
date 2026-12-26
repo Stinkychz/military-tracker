@@ -199,6 +199,11 @@ export function amounts(s) {
   return out;
 }
 // Places with police but no armed forces, where the Factbook doesn't say so in words.
+/** The people in each part of an armed force, from the "active" line of its article's fact box: "c. 32,000 [[Army A]]<br>c. 90,000 [[Army B]]". */
+export function parts(src) {
+  const box = infobox(src, 'national military'); if (!box?.active) return [];
+  return words(box.active).split('\n').flatMap((l) => { const a = amounts(l.replace(/\(.*$/, ''))[0], y = /\b20\d\d\b/.exec(l); return a ? [{ who: l.replace(/^[\s~c.\d,+–-]+/, '').replace(/\(.*$/, '').trim() || null, lo: a.lo, hi: a.hi, year: y ? +y[0] : null }] : []; });
+}
 export const NO_FORCES = new Set(['DM', 'FM', 'KI', 'MH', 'SB', 'VA']);
 /** One country of the CIA World Factbook, whose last edition is from early 2026. */
 export function factbook(j) {
@@ -237,10 +242,10 @@ export function csv(s) {
 // ---- Units ---------------------------------------------------------------------------------------------------------
 
 /** The fields of a unit's fact box, from the article's source text. */
-export function infobox(src) {
-  const at = src.search(/\{\{\s*Infobox military unit/i); if (at < 0) return null;
+export function infobox(src, kind = 'military unit') {
+  const box = new RegExp(`\\{\\{\\s*Infobox ${kind}`, 'i'); if (src.search(box) < 0) return null;
   src = src.replace(/<!--[\s\S]*?-->/g, '');
-  const s = src.slice(src.search(/\{\{\s*Infobox military unit/i)); const parts = []; let depth = 0, link = 0, from = 0;
+  const s = src.slice(src.search(box)); const parts = []; let depth = 0, link = 0, from = 0;
   for (let i = 0; i < s.length; i++) {
     const two = s.slice(i, i + 2);
     if (two === '{{') { depth++; i++; } else if (two === '}}') { depth--; i++; if (!depth) { parts.push(s.slice(from, i - 1)); break; } }
@@ -253,7 +258,7 @@ export function infobox(src) {
 /** Plain words from article source. */
 export function words(w = '') {
   let s = w.replace(/<ref\b[^>]*\/>|<ref\b[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, '\n');
-  for (let i = 0; i < 6 && /\{\{/.test(s); i++) s = s.replace(/\{\{([^{}]*)\}\}/g, (_, t) => { const [n, ...a] = t.split('|'); return /^\s*(cite|efn|sfn|citation|small image|flagicon|cn|refn|as of|when)/i.test(n) ? ' ' : a.filter((x) => !/^\s*\w+\s*=/.test(x)).join(' ').trim() || n; });
+  for (let i = 0; i < 6 && /\{\{/.test(s); i++) s = s.replace(/\{\{([^{}]*)\}\}/g, (_, t) => { const [n, ...a] = t.split('|'); return /^\s*(cite|efn|sfn|citation|small image|flagicon|cn|refn|as of|when|update)/i.test(n) ? ' ' : a.filter((x) => !/^\s*\w+\s*=/.test(x)).join(' ').trim() || n; });
   return text(s.replace(/\[\[(?:File|Image):[^\]]*\]\]/gi, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/^\s*\*\s*/gm, ''));
 }
 const GROUND = /army|ground force|land force|marine|infantry|armou?r|artillery|mechani[sz]ed|motori[sz]ed|national guard|territorial|airborne|paratroop|special (operations|forces|force)|commando|cavalry|\btank\b|ranger|engineer|brigade|regiment|battalion|division|corps\b|gendarm|border guard|ground/i;
@@ -267,7 +272,7 @@ export function unit(title, box) {
   const c = (now > 0 ? found.filter((f) => f.at < now) : found).at(-1)?.country || countryIn(branch) || countryIn(title);
   if (!c) return { out: 'no-country' };
   const about = `${branch} ${type} ${role}`;
-  if (OTHER.test(branch) && !/army|marine|ground|land force/i.test(branch) || !GROUND.test(`${about} ${title}`) || /squadron|\bwing\b|\bfleet\b|\bband\b|\bmusic\b|cadet|adventure corps|corvette|^HM[A-Z]{1,2}S |\bV?M[A-Z]{1,4}-\d|\bHM[A-Z]*-\d|aircraft group|air (?:national guard|control|base|station|refuel|lift|group|task force)|airlift|naval|^camp |^fort /i.test(title)) return { out: 'not-ground' };
+  if (OTHER.test(branch) && !/army|marine|ground|land force/i.test(branch) || !GROUND.test(`${about} ${title}`) || /squadron|\bwing\b|\bfleet\b|\bband\b|\bmusic\b|cadet|^august 1st|adventure corps|corvette|bomber|fighter|assault aviation|air and air defen[cs]e forces|command air force|navy air force|main .*directorate|joint operations command|\bunit 61398|^HM[A-Z]{1,2}S |\bV?M[A-Z]{1,4}-\d|\bHM[A-Z]*-\d|aircraft group|air (?:national guard|control|base|station|refuel|lift|group|task force)|airlift|naval|^camp |^fort /i.test(title) || /aviation (?:division|regiment)/i.test(title) && !/army/i.test(branch)) return { out: 'not-ground' };
   // "Vilnius (1919–1939), Ciechanów (2022–present)": keep the home marked present, and drop earlier or forward ones in brackets.
   let home = (box.garrison || '').replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '');
   const kept = /(?:^|\)|\n|<br ?\/?>)([^()\n]*)\((?:[^()]*[–-]\s*)?present\)/i.exec(home)?.[1]; if (kept && /[A-Z]/.test(kept)) home = kept;
@@ -292,7 +297,7 @@ export const baseKey = (s) => plain(s).replace(/[^a-z0-9]+/g, ' ').trim();
 /** Gives a unit its home position: its own coordinates, else the first linked place that has some, else a known base or a place of that name in its own country. */
 export function place(u, at, bases = {}) {
   // The middle of a province is nobody's home, so those stay without a position.
-  const usable = (l) => at[l] && !/^(country|adm1st|state|satellite)/.test(at[l].type || '') && !/\b(oblast|province|governorate|region|krai|county)$/i.test(l);
+  const usable = (l) => at[l] && !/^(country|adm1st|state|satellite)/.test(at[l].type || '') && !(/\b(oblast|province|governorate|region|krai|county|prefecture|league)$/i.test(l) && !/,/.test(l) && !(/ county$/i.test(l) && ['CN', 'KP'].includes(u.country))); // "Belogorsk, Amur Oblast" is a town, and Asian counties are small enough
   const near = (c, times, more) => far(c, COUNTRIES[u.country]) < COUNTRIES[u.country][4] * times + more;
   // "Kensington" for a South African unit is the wrong Kensington, unless the home names a country itself.
   const fits = (c) => c.country || near(c, 3, 600) || countryIn(u.home || '');
@@ -301,7 +306,7 @@ export function place(u, at, bases = {}) {
   for (const l of c ? [] : [...u.links, ...(u.guess || [])]) if (bases[baseKey(l)]) { c = bases[baseKey(l)]; name = l; base = true; break; }
   for (const l of c ? [] : u.guess || []) if (usable(l) && (!at[l].country || at[l].country === u.country) && near(at[l], 2.5, 300)) { c = at[l]; name = l; break; }
   base ||= FACILITY.test(name || '') && !/^(city|adm)/.test(c?.type || '');
-  Object.assign(u, c ? { lat: +c.lat.toFixed(3), lon: +c.lon.toFixed(3), radiusKm: base ? 4 : /^adm2nd/.test(c.type || '') ? 25 : 8, precision: base ? 'base' : 'town', baseCountry: c.country || null } : { lat: null, lon: null, radiusKm: null, precision: 'none', baseCountry: null });
+  Object.assign(u, c ? { lat: +c.lat.toFixed(3), lon: +c.lon.toFixed(3), radiusKm: base ? 4 : /^adm2nd/.test(c.type || '') ? 25 : / county$/i.test(name || '') ? 30 : 8, precision: base ? 'base' : 'town', baseCountry: c.country || null } : { lat: null, lon: null, radiusKm: null, precision: 'none', baseCountry: null });
   Object.assign(u, { status: 'active', last: null }); // last: a dated place away from home, which this source never gives
   delete u.links; delete u.coord; delete u.guess;
 }
@@ -340,7 +345,7 @@ export const MAIN = ['tank', 'ifv', 'apc', 'armored', 'spg', 'towed', 'mlrs', 'm
 /** How much is known, as numbers, for the world and for each country. */
 export function coverage({ people, equipment, units, abroad }) {
   const by = {};
-  for (const [k, c] of Object.entries(COUNTRIES)) by[k] = { name: c[0], forces: true, active: null, equipmentTypes: 0, typesWithNumber: 0, tanks: null, units: 0, unitsPlaced: 0, abroad: 0 };
+  for (const [k, c] of Object.entries(COUNTRIES)) by[k] = { name: c[0], forces: true, active: null, equipmentTypes: 0, typesWithNumber: 0, tanks: null, units: 0, unitsPlaced: 0, unitsInArea: 0, abroad: 0 };
   for (const c of people?.countries || []) { by[c.country].active = c.active; if (c.noRegularForces) by[c.country].forces = false; }
   for (const [k, e] of Object.entries(equipment?.countries || {})) {
     if (!e) continue; const t = Object.entries(e.totals).filter(([x]) => MAIN.includes(x) || x === 'artillery').map(([, v]) => v);
@@ -350,9 +355,9 @@ export function coverage({ people, equipment, units, abroad }) {
     const o = e.official?.tank, all = [t2, o && { lo: o, hi: o, unknown: 0 }].filter(Boolean);
     if (all.length) by[k].tanks = { lo: Math.min(...all.map((x) => x.lo)), hi: Math.max(...all.map((x) => x.hi)), unknownTypes: t2?.unknown ?? 0, basis: a ? 'own list' : b ? 'older list' : 'government report' };
   }
-  for (const u of units?.units || []) { by[u.country].units++; if (u.lat !== null) by[u.country].unitsPlaced++; }
+  for (const u of units?.units || []) { by[u.country].units++; if (u.precision === 'base' || u.precision === 'town') by[u.country].unitsPlaced++; else if (u.lat !== null) by[u.country].unitsInArea++; }
   for (const d of abroad?.deployments || []) if (by[d.country]) by[d.country].abroad += d.n;
   const v = Object.entries(by), armed = v.filter(([, c]) => c.forces), sum = (f) => v.reduce((n, [, c]) => n + f(c), 0), miss = (f) => armed.filter(([, c]) => !f(c)).map(([k]) => k);
-  return { world: { countries: v.length, withForces: armed.length, withStrength: armed.filter(([, c]) => c.active).length, active: { lo: sum((c) => c.active?.lo || 0), hi: sum((c) => c.active?.hi || 0) }, withEquipment: armed.filter(([, c]) => c.equipmentTypes).length, equipmentTypes: sum((c) => c.equipmentTypes), typesWithNumber: sum((c) => c.typesWithNumber), withTankCount: armed.filter(([, c]) => c.tanks).length, tanks: { lo: sum((c) => c.tanks?.lo || 0), hi: sum((c) => c.tanks?.hi || 0) }, withUnits: armed.filter(([, c]) => c.units).length, units: sum((c) => c.units), unitsPlaced: sum((c) => c.unitsPlaced), troopsAbroadListed: sum((c) => c.abroad) },
+  return { world: { countries: v.length, withForces: armed.length, withStrength: armed.filter(([, c]) => c.active).length, active: { lo: sum((c) => c.active?.lo || 0), hi: sum((c) => c.active?.hi || 0) }, withEquipment: armed.filter(([, c]) => c.equipmentTypes).length, equipmentTypes: sum((c) => c.equipmentTypes), typesWithNumber: sum((c) => c.typesWithNumber), withTankCount: armed.filter(([, c]) => c.tanks).length, tanks: { lo: sum((c) => c.tanks?.lo || 0), hi: sum((c) => c.tanks?.hi || 0) }, withUnits: armed.filter(([, c]) => c.units).length, units: sum((c) => c.units), unitsPlaced: sum((c) => c.unitsPlaced), unitsInArea: sum((c) => c.unitsInArea), troopsAbroadListed: sum((c) => c.abroad) },
     noRegularForces: v.filter(([, c]) => !c.forces).map(([k]) => k), missing: { strength: miss((c) => c.active), equipment: miss((c) => c.equipmentTypes), units: miss((c) => c.units) }, countries: by };
 }

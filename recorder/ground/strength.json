@@ -1,0 +1,7 @@
+{
+  "note": "Strength figures entered by hand for forces no list covers. They do not update by themselves, so each keeps its year.",
+  "PS": { "parts": [
+    { "who": "Palestinian Authority police and security forces, West Bank, about 11,500 of them National Security Forces", "lo": 28000, "hi": 28000, "year": 2024, "source": "CIA World Factbook, last edition", "url": "https://github.com/factbook/factbook.json/blob/master/middle-east/we.json" },
+    { "who": "Hamas, al-Qassam Brigades, before the war that began in 2023", "lo": 20000, "hi": 30000, "year": 2023, "source": "CIA World Factbook, last edition", "url": "https://github.com/factbook/factbook.json/blob/master/middle-east/gz.json" }
+  ] }
+}

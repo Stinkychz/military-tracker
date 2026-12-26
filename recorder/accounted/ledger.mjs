@@ -69,12 +69,12 @@ export function ground(cover, units) {
       countries: have.map((x) => ({ country: x.country, known: x.r.lo, high: x.r.hi, minimum: x.open })).sort((a, b) => b.known - a.known) };
   };
   const by = new Map();
-  for (const u of units?.units || []) { const r = by.get(u.country) || by.set(u.country, { country: u.country, known: 0, homeKnown: 0 }).get(u.country); r.known++; if (Number.isFinite(u.lat)) r.homeKnown++; }
+  for (const u of units?.units || []) { const r = by.get(u.country) || by.set(u.country, { country: u.country, known: 0, homeKnown: 0 }).get(u.country); r.known++; if (Number.isFinite(u.lat) && !['parent', 'area'].includes(u.precision)) r.homeKnown++; }
   const rows = [...by.values()].sort((a, b) => b.known - a.known), forces = new Set(all.map(([k]) => k));
   return [
     ranged('troops', 'Active troops, all services', (c) => c.active, 'Published figures for whole armed forces, not only the army. Where they are today is not published.'),
     ranged('tanks', 'Tanks', (c) => c.tanks, 'Published counts, some several years old. Where they are today is not published.', (c) => c.tanks?.unknownTypes > 0),
     ...(rows.length ? [{ id: 'ground-units', label: 'Named ground units', known: rows.reduce((n, r) => n + r.known, 0), homeKnown: rows.reduce((n, r) => n + r.homeKnown, 0), minimum: true, withoutFigure: [...forces].filter((k) => !by.has(k)).length, asOf: units.generated ?? null,
-      note: 'Only units with an article of their own, so far from a full list. `homeKnown` have a home base, which is not where they are now.', countries: rows }] : []),
+      note: 'Units with an article of their own, plus units named in the lists of 31 articles for China, Russia, North Korea, Syria, Libya and Palestine. Not a full list for other countries. `homeKnown` have a home base, which is not where they are now.', countries: rows }] : []),
   ];
 }
