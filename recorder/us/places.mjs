@@ -47,3 +47,8 @@ export function placed(loc, bases, found) {
   if (inside(found, loc.country)) return { place: `${lookupName(loc)}, ${c[0]}`, country: loc.country, lat: found.lat, lon: found.lon, radiusKm: 50, precision: 'area' };
   return { place: loc.place ? `${title(loc.place)}, ${c[0]}` : c[0], country: loc.country, lat: c[1], lon: c[2], radiusKm: Math.max(50, c[3]), precision: 'area' };
 }
+/** A headline that names one country and no port gets the country's name but no position: a ship is not in the middle of it. */
+export function namedCountry(headline) {
+  const hits = Object.entries({ ...countries, 'GB-SCT': ['Scotland'] }).filter(([c, v]) => c !== 'US' && v[0].length > 3 && new RegExp(`\\b${v[0].replace(/[^\p{L} ]/gu, '.')}\\b`, 'u').test(headline));
+  return hits.length === 1 ? { place: hits[0][1][0], country: hits[0][0].slice(0, 2) } : {};
+}

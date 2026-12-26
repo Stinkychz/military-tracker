@@ -17,7 +17,7 @@ const POSSESSIVE = /\b(his|her|she|he)\b/i;
 export const aboutPerson = (title) => PERSON.test(title.replace(/\bmarine (corps|expeditionary|rotational|air|aircraft|littoral|division|regiment|logistics|wing|forces?)\b/gi, '').replace(/\bmajor (?=[a-z])/g, '').replace(/\b(central|southern|africa|european|pacific|general) command\b|\bcommand(?:er)?'?s? task\b/gi, '')) || TITLED.test(title) || POSSESSIVE.test(title);
 
 const KINDS = [
-  ['strike', /\b(air ?strikes?|strikes? (?:in|on|against|targets?)|kinetic strike|combat operations|intercept(?:s|ed)|shot down|disables?d?)\b/i],
+  ['strike', /\b(air ?strikes?|strikes? (?:in|on|against|targets?)|kinetic strike|combat operations|intercept(?:s|ed)|shot down|disables? (?:[\w-]+ ){0,3}(?:tanker|vessel|ship))\b/i],
   ['deployment', /\b(deploy(?:s|ed|ing|ment|ments)?|redeploy\w*|rotation(?:s|al)?|relie(?:f in place|ves)|transfer of authority|homecoming|returns? (?:home|from)|sendoff|send-off|reinforce\w*)\b/i],
   ['port_visit', /\b(port (?:call|visit)|visits?|moor(?:s|ed)|homeport|home port|arriv(?:e|es|ed|al)|depart(?:s|ed|ure)?|gets? underway|pulls? into)\b/i],
   ['exercise', /\b(exercises?|live[- ]fire|wargame|drills?|bilateral|multinational|trilateral|joint training|interoperability)\b/i],

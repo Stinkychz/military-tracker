@@ -85,6 +85,14 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
 - Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
+## Submarine-hunting patrols
+
+After every recording `recorder/subs/patrols.mjs` goes through the recorded flights of P-8, P-1, P-3 and Atlantique 2 aircraft and writes `data/patrols.json`. A flight is listed when it spent at least 20 minutes below 10,000 ft, turned through at least two full circles, and did so more than about 45 km from any land.
+
+- It is a clue that a crew was searching, training or watching ships there. It never means a submarine was found.
+- Most patrols fly out of reach of volunteer receivers, so an empty list does not mean nobody was looking.
+- The limits were set by hand against the first 6 archived days, where one flight qualified, out of 69 aircraft of these kinds: a P-8 off Florida on 21 December 2026.
+
 ## Official notices
 
 About once an hour `recorder/official/` reads US and UK travel advice, US ship warnings, US flight restrictions, US warnings about foreign airspace, and White House actions. It writes `data/official-signals.json` (the clues) and `data/official-status.json` (which sources answered).
@@ -142,11 +150,15 @@ Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hour
 About once an hour `recorder/us/` reads official US sources into `data/us/`. Nobody reviews the result.
 
 - `reports.json`: headlines about deployments, port visits, exercises, strikes and new or closing units, from DVIDS, navy.mil, marines.mil, af.mil and war.gov. `date` is the day the event happened on DVIDS items, and the day of publication on the others (`dateMeans`).
-- `units.json`: the last places abroad that DVIDS credited each unit from. That shows some of the unit was there, not all of it.
+- `units.json`: the last places abroad that DVIDS credited each unit from (about 50 units, each checked every five hours). That shows some of the unit was there, not all of it.
 - `troops.json`: the Pentagon's quarterly count by country. It leaves out temporary deployments, so it is far too low for places such as Jordan and Kuwait.
 - `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia.
 
 Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
+
+## UN peacekeeping missions
+
+`recorder/peacekeepers/` checks daily for the UN's monthly headcount and writes `data/un-missions.json`: troops, police and observers in each mission and the change over a year. The figures run one to three months behind. Each mission is drawn as the area it covers, never a camp. Source: United Nations Department of Peace Operations, via the Humanitarian Data Exchange, [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
 
 ## Adding a feed
 

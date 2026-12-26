@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import * as P from '../us/parse.mjs';
-import { countries, placed, portMove, seaOf } from '../us/places.mjs';
+import { countries, namedCountry, placed, portMove, seaOf } from '../us/places.mjs';
 import { sheets } from '../us/xlsx.mjs';
 
 test('ships are read with their hull numbers, submarines included', () => {
@@ -18,6 +18,8 @@ test('kinds', () => {
   assert.equal(P.kindOf('10th AAMDC welcomes soldiers from CENTCOM deployment'), 'deployment');
   assert.equal(P.kindOf('394th Bomb Squadron reactivates to support B-21 onboarding'), 'basing');
   assert.equal(P.kindOf('Womack Celebrates Graduation'), null);
+  assert.equal(P.kindOf('Coast Guard rescues 2 teenagers from disabled vessel in Sandusky Bay'), null);
+  assert.equal(P.kindOf('U.S. Forces Disable Non-Compliant Oil Tanker in Gulf of Oman'), 'strike');
 });
 test('units named in a headline', () => {
   assert.deepEqual(P.unitsIn('603rd Military Police Company, 342nd Military Police Company hold transfer of authority'), ['603rd Military Police Company, 342nd Military Police Company']);
@@ -73,4 +75,10 @@ test('xlsx cells', () => {
   const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt16LE(2, 10); end.writeUInt32LE(at, 16);
   assert.deepEqual(sheets(Buffer.concat([...local, ...central, end])), [[['A & B', null, 3]]]);
   assert.throws(() => sheets(Buffer.from('Internal Server Error page, not a spreadsheet')));
+});
+test('a headline naming one country gets its name, never a position', () => {
+  assert.deepEqual(namedCountry('USS Boxer Amphibious Ready Group Arrives in Thailand'), { place: 'Thailand', country: 'TH' });
+  assert.deepEqual(namedCountry('USS Delaware Visits Scotland for Scheduled Maintenance'), { place: 'Scotland', country: 'GB' });
+  assert.deepEqual(namedCountry('Navy Trains With Japan and Australia'), {});
+  assert.deepEqual(namedCountry('New Strategy Positions Cyber'), {});
 });
