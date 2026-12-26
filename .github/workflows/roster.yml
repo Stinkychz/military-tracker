@@ -1,4 +1,4 @@
-name: Aircraft roster
+name: Aircraft and ship rosters
 on:
   schedule:
     - cron: '41 5 * * *'
@@ -26,10 +26,14 @@ jobs:
           rm -f _roster/.git
       - name: Build
         run: node recorder/roster/build.mjs --out _roster --tracks _data --tracks _archive
+      - name: List every navy's ships # reads Wikipedia's bulk copy, so it only works when a new copy or new code is out
+        if: always() && hashFiles('recorder/roster/ships/build.mjs') != ''
+        continue-on-error: true
+        run: timeout 900 node recorder/roster/ships/build.mjs --out _roster
       - name: Save
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # One commit, replaced each time, so the repository doesn't grow with every run.
-          cd _roster && git init -q -b roster && git add -A && git commit -qm "Aircraft roster $(date -u +%FT%TZ)"
+          cd _roster && git init -q -b roster && git add -A && git commit -qm "Rosters $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" roster
