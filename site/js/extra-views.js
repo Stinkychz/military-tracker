@@ -38,7 +38,7 @@ const patrol = q => [...head(q.name, `${q.aircraft}, ${country(q.country)}`), el
 const exercise = e => [...head(e.name, `Exercise, ${e.place}`), el('div', {class: 'fresh'}, el('b', {text: e.start && e.end ? `${days(e.start)} to ${days(e.end)}` : e.end ? `Ends ${days(e.end)}` : e.dates.replace(/^./, c => c.toUpperCase())}), el('span', {class: 'dim', text: e.dates === 'announced' ? 'Announced dates.' : 'No exact dates announced.'})), p(e.who), p(e.note, 'gap'), src(e)];
 const runit = u => [...head(u.name, 'Russian unit'), el('div', {class: 'fresh'}, el('b', {text: `Around ${u.area}`}), el('span', {class: 'dim', text: `Reported ${days(u.reported)} by ${u.by}. Shown on purpose as a wide area, because the map doesn’t pinpoint troops on the ground.`})), p(u.note), src(u)];
 const anomaly = a => [...head(a.name, `Missing longer than usual, ${a.strength} evidence${a.place ? `, ${a.place}` : ''}`), a.since ? p(`Since ${typeof a.since === 'number' ? fmtDay(a.since * 1000) : days(String(a.since).slice(0, 10))}`) : null, el('h3', {text: 'What is unusual'}), items((a.evidence || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text}))), el('h3', {text: 'Ordinary explanations'}), items((a.ordinary || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text}))), p(X.anomaly?.note, 'small dim')];
-const troops = c => [...head(c.name, 'US troops based here'), el('div', {class: 'fresh'}, el('b', {text: `${num(c.activeDuty)} on active duty`}), el('span', {class: 'dim', text: `Permanently assigned, ${days(X.troops.asOf)}.${c.change ? ` ${num(Math.abs(c.change))} ${c.change > 0 ? 'more' : 'fewer'} than ${days(X.troops.previousAsOf)}.` : ''}`})), tally(Object.entries(c.services || {}).filter(q => q[1]).map(([k, n]) => [k.toLowerCase().replace(/\b\w/g, q => q.toUpperCase()), num(n)])), p(X.troops.note, 'warn small'), src(X.troops)];
+const troops = c => c.mission ? [...head(c.name, c.mission), el('div', {class: 'fresh'}, el('b', {text: `${num(c.n)} troops`}), el('span', {class: 'dim', text: `Counted ${days(c.asOf.length > 7 ? c.asOf : c.asOf + '-01')}. Known only for the country, not a place in it.`})), src(c)] : [...head(c.name, 'US troops based here'), el('div', {class: 'fresh'}, el('b', {text: `${num(c.activeDuty)} on active duty`}), el('span', {class: 'dim', text: `Permanently assigned, ${days(X.troops.asOf)}.${c.change ? ` ${num(Math.abs(c.change))} ${c.change > 0 ? 'more' : 'fewer'} than ${days(X.troops.previousAsOf)}.` : ''}`})), tally(Object.entries(c.services || {}).filter(q => q[1]).map(([k, n]) => [k.toLowerCase().replace(/\b\w/g, q => q.toUpperCase()), num(n)])), p(X.troops.note, 'warn small'), src(X.troops)];
 
 function front(s, ui, page) {
   const r = X.front?.reports[0], c = X.control, war = db.byId.get('ukraine'), hit = s?.sector && s;
@@ -63,13 +63,15 @@ function est(e, ui) {
 export const gap = g => el('li', {}, g.country ? el('b', {text: `${country(g.country)}. `}) : null, g.note.replace('missile-systems.json', 'the list of systems').replace('missile-sites.json', 'the list of sites'), g.url ? el('div', {class: 'small'}, link(g.url, g.source || 'link')) : null);
 const CREW = {fighter: 'Fighters', helicopter: 'Helicopters', trainer: 'Training', other: 'Other', attack: 'Attack', drone: 'Drones', tanker: 'Tankers', bomber: 'Bombers'};
 const squadrons = n => `${num(n)} ${n === 1 ? 'squadron or unit' : 'squadrons and units'}`;
-const home = h => [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: squadrons(h.units.length)}), el('span', {class: 'dim', text: `They belong here. Their aircraft may be deployed elsewhere.${h.asOf ? ` This list is from ${h.asOf}.` : ''}`})),
+const army = h => [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: `${num(h.units.length)} ground ${h.units.length === 1 ? 'unit' : 'units'}`}), el('span', {class: 'dim', text: `They belong here. They may be deployed elsewhere. ${h.radiusKm > 5 ? 'Only the town is known.' : ''}`})),
+  items(h.units.map(u => el('li', {}, link(u.url, u.name), el('div', {class: 'small dim', text: [u.type, u.size, u.partOf && `part of ${u.partOf}`].filter(Boolean).join(', ')})))), p('Source: Wikipedia (CC BY-SA 4.0), a page per unit.', 'small dim')];
+const home = h => h.army ? army(h) : [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: squadrons(h.units.length)}), el('span', {class: 'dim', text: `They belong here. Their aircraft may be deployed elsewhere.${h.asOf ? ` This list is from ${h.asOf}.` : ''}`})),
   tally(h.units.map(u => [u.name, '', [u.aircraft, CREW[u.kind] || u.kind?.replace(/^./, c => c.toUpperCase()), u.operator].filter(Boolean).join(', ')])), h.url ? el('p', {class: 'small'}, 'Source: ', link(h.url, h.source), ' (CC BY-SA 4.0)') : null];
 const VIEW = {home, est, nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
 export const viewExtra = (x, ui) => VIEW[x.x](x, ui);
 export function subExtra(x) {
   if (x.x === 'nuke') return x.count ? `${x.count} warheads, ${country(x.operator)}` : `${KIND[x.kind] || 'Nuclear site'}, ${country(x.operator)}`;
-  if (x.x === 'home') return `${squadrons(x.units.length)}, ${country(x.country)}`;
+  if (x.x === 'home') return `${x.army ? `${num(x.units.length)} ground ${x.units.length === 1 ? 'unit' : 'units'}` : squadrons(x.units.length)}, ${country(x.country)}`;
   if (x.x === 'est') return `Estimated, ${pct(x.p)} chance within ${num(x.radiusKm)} km`;
   if (x.x === 'missile') return `${SITE[x.kind] || 'Missile site'}${x.system ? `, ${x.system}` : ''}, ${country(x.operator)}`;
   if (x.x === 'firing') return `${x.place ? x.place + ', until' : 'Until'} ${fmtBoth(x.until)}`;
@@ -79,7 +81,7 @@ export function subExtra(x) {
   if (x.x === 'exercise') return `${x.place}, ${x.start ? days(x.start) : x.dates}`;
   if (x.x === 'front') return x.attacks == null ? 'No number of attacks given' : `${num(x.attacks)} Russian attacks in a day, says Ukraine`;
   if (x.x === 'runit') return `Around ${x.area}, reported ${agoDays(ageDays(x.reported, Date.now()))}`;
-  if (x.x === 'troops') return `${num(x.activeDuty)} US troops`;
+  if (x.x === 'troops') return `${num(x.activeDuty)} ${x.mission ? '' : 'US '}troops${x.mission ? `, ${x.mission}` : ''}`;
   return x.place || '';
 }
 
@@ -93,6 +95,11 @@ const learning = () => X.anomaly?.aircraft?.state === 'learning' ? p(`Learning w
 /** The page behind a layer's name: totals and notes that don't fit on the map. The list of what is drawn follows it. */
 export function pageExtra(id, ui) {
   if (id === 'nuke') return [p(`Nine countries hold about ${num(X.forces.reduce((n, f) => n + f.total, 0))} warheads. All numbers are outside estimates. Governments don’t confirm them.`), X.forces.length ? tally(X.forces.map(force)) : null, X.forces[0] ? src(X.forces[0]) : null];
+  if (id === 'army') {
+    const f = X.armyFile; if (!f) return [p('The list of ground units is not available right now, or is still loading.')];
+    const lost = f.units.filter(u => u.lat == null).length, held = f.units.filter(u => u.country === 'UA').length;
+    return [p(`${num(f.units.length)} ground units that Wikipedia describes as active, at their home bases. This is not where they are now.`), p(`${num(lost)} have no home base that could be placed.`, 'small dim'), held ? p(`Ukraine’s ${num(held)} units are left off the map on purpose, because of the war.`, 'warn small') : null];
+  }
   if (id === 'home') {
     const f = X.homeFile, lost = f?.units.filter(u => u.homeBase?.lat == null) || [];
     return f ? [p(`${squadrons(f.units.length)} at the bases they belong to. This is not where their aircraft are now.`), lost.length ? el('details', {}, el('summary', {text: `Base not placed on the map, ${lost.length}`}), tally(lost.map(u => [u.name, '', [u.aircraft, u.homeBase?.name, country(u.country)].filter(Boolean).join(', ')]))) : null] : [p('Squadron lists are not available right now, or are still loading.')];
@@ -104,7 +111,7 @@ export function pageExtra(id, ui) {
   if (id === 'patrol') return [p('Submarine-hunting aircraft that circled low over open sea in the past week. It does not mean a submarine was found.')];
   if (id === 'exercise') { const today = dayOf(Date.now()), next = X.exercise.filter(e => !(e.end && e.end < today) && !(e.start && e.start <= today)).sort((a, b) => (a.start || '9').localeCompare(b.start || '9')); return [p('Shown on the map only while they run.'), next.length ? el('h3', {text: 'Coming up'}) : null, ...next.map(ui.row)]; }
   if (id === 'sight') return [p('Warships that Japan’s military saw and reported in the past 30 days.'), creditsOf(/Joint Staff|Coast Guard/), ...(X.senkaku.length ? [el('h3', {text: 'Chinese coast guard near the Senkaku Islands'}), tally(X.senkaku.slice(0, 7).map(d => [fmtDay(dayMs(d.date)), `${d.contiguousZone} ships`, d.territorialWaters ? `${d.territorialWaters} of them in waters Japan claims` : ''])), src({url: X.senkaku[0].url, source: 'Japan Coast Guard'})] : [])];
-  if (id === 'troops') return X.troops ? [p(`${num(X.troops.total)} US troops are based abroad and at sea, ${days(X.troops.asOf)}.`), p(X.troops.note, 'warn small'), src(X.troops)] : [p('US troop numbers are not available right now.')];
+  if (id === 'troops') return X.troops ? [p(`${num(X.troops.total)} US troops are based abroad and at sea, ${days(X.troops.asOf)}.`), p(X.troops.note, 'warn small'), src(X.troops), X.abroad.length ? el('h3', {text: 'Other countries, outside UN missions'}) : null, ...X.abroad.map(ui.row)] : [p('US troop numbers are not available right now.')];
   if (id === 'front') return front(null, ui, true);
   if (id === 'aircraft' || id === 'parked') return known('aircraft');
   if (id === 'ship' || id === 'carrier') return known('ships'); if (id === 'sub') return known('submarines');
