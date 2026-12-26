@@ -142,6 +142,13 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 - Pages without such a section have their operators written by hand in `systems.mjs`; those don't update on their own.
 - A system missing for a country means the page doesn't list it, not that the country has none. Some systems are also carried by ships or aircraft, and some pages mix those in.
 
+## Missile bases, air defense sites and warning radars
+
+- `data/missile-sites.json` lists places outside the nuclear list, compiled by Claude, an AI, from the source linked on each record. `kind` is `missile-defense`, `air-defense`, `warning-radar`, `missile-base` or `missile-production`; `system` is the weapon or radar. It is a hand-made list and does not update on its own: `asOf` is the date of the source, or for Wikipedia the day its page was last edited.
+- `mobile: true` marks units whose launchers drive. They are drawn as a circle of at least 25 km around their home town or base; a check enforces it. Where the launchers are now is not shown.
+- It is far from complete. Countries that say little, and most air defense batteries anywhere, are missing. China's missile brigades and Moscow's missile defense are in `nuclear-sites.json`. Ukraine's units are left out because of the war.
+- North Korean bases are from CSIS Beyond Parallel, which had located 15 of an estimated 20 and gives coordinates for nine.
+
 ## Accuracy checks
 
 `checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
@@ -192,6 +199,38 @@ After every recording `recorder/subs/patrols.mjs` goes through the recorded flig
 - It is a clue that a crew was searching, training or watching ships there. It never means a submarine was found.
 - Most patrols fly out of reach of volunteer receivers, so an empty list does not mean nobody was looking.
 - The limits were set by hand against the first 6 archived days, where one flight qualified, out of 69 aircraft of these kinds: a P-8 off Florida on 21 December 2026.
+
+## Estimates of what nobody has reported
+
+`recorder/estimates/` works out where ships, submarines and aircraft probably are when their last report is old, and writes `data/estimates.json` about once an hour. Fixed rules and learned weights; no person or AI takes part. An estimate is never a sighting: draw it with a dotted outline and the word "Estimated". `site/estimates/estimates-layer.mjs` turns the file into shapes.
+
+**Ships and submarines.** Starting from the last dated place, it works out how far the ship can have sailed by sea since, then mixes simple guesses: still there, back at a port it uses, where its navy usually sails, on the side of the strait it was heading for. How much each guess counts was learned from past sightings (`learn.mjs`): Japan's reports of Chinese and Russian ships since 2022, and a year of US Navy photo captions, which `ships.mjs` keeps reading.
+
+- `lat`, `lon`, `radiusKm`: the likeliest circle, and `p` the chance the ship is in it. `areas` holds the real shapes, `seas` the chances by sea.
+- `basis: "home port"`: a boat with no dated sighting this year. Its chance of being away is assumed or published, not measured.
+- Missile submarines keep the share at sea published by the Federation of American Scientists (`published-at-sea.json`). No estimate narrows a patrol to less than an ocean area.
+
+**Aircraft.** When a signal stops in flight, it names the airfields where the aircraft probably landed, from its heading and height, nearby airfields, and where it and aircraft like it landed before.
+
+**How often it is right**, on later cases kept out of the learning (`tests` in the file, by time since last seen):
+
+| What | Result | Simple guess |
+|---|---|---|
+| US ships: the sea named first | 82% of 288 | 83%, same sea as last time |
+| Chinese ships near Japan: the sea named first | 49% of 140 | 40% |
+| Russian ships near Japan: the sea named first | 40% of 119 | 23% |
+| Where the 80% area held the ship: US, Chinese, Russian | 92%, 91%, 88% | |
+| Aircraft: the airfield named first | 62% of 109; 91% when it says 60% or more | 55%, nearest airfield |
+
+- For US ships the method names the sea no better than assuming the ship stayed. What it adds is how sure to be, and how far to look.
+- The areas are large, often the size of a sea. That is what the public data supports.
+- The tests use ships that were seen again. Ships that hide well are never in them, so real accuracy for those is unknown.
+- Submarines: too few dated sightings to test.
+- That a Chinese or Russian ship back on its home side is in port half the time is an assumption.
+
+**Full counts.** `counts` gives, by navy and sea, the number confirmed in the last week, the estimated number and an 80% range. `situations` does the same around each place the buildup detector watches; around Taiwan it uses the ministry's own daily count. `notWorkedOut` lists numbers left out because most of that navy has never been sighted.
+
+To learn again after changing the method: `node recorder/estimates/learn.mjs`, and `learn-air.mjs --tracks <recorded days>`.
 
 ## Official notices
 
@@ -277,6 +316,16 @@ About once an hour `recorder/us/` reads official US sources into `data/us/`. Nob
 - `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia. Records whose source is the Congressional Research Service come from its July 2024 list of overseas bases (R48123, public domain); each says whether it is a long-term US base or a host country's site that US forces can use, and `positionSource` says where the point is from. The report's sites in Iraq, Syria and Chad are left out, because US forces have since left or closed bases there.
 
 Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
+
+## Ground forces of every country
+`recorder/ground/` runs once a week on GitHub (`ground.yml`) and is published as `data/ground/`. It covers 197 countries. Nobody reviews the numbers, and every one keeps its source and year.
+- `people.json`: active, reserve and paramilitary strength. Sources disagree, so each estimate is kept and `active` is the range between them.
+- `equipment.json`, with a file per country in `equipment/`: tanks, armored vehicles, artillery and other weapons. Single vehicles are not tracked publicly one by one, so these are counts by type. A type with no published number has `n: null`, which makes its country's total a minimum. `said` is the source's own wording, and `caveat` is a warning to show with the list.
+- `units.json`: units whose own article says they still exist, with their home base. That is not where the unit is now.
+- `abroad.json`: troops one country has in another, drawn over the whole host country or UN mission area, never a camp.
+- `coverage.json`: how much is known, and which countries have nothing published.
+
+Sources: Wikipedia (mostly repeating the IISS Military Balance), the last CIA World Factbook, the World Bank, the UN and the Pentagon. The Factbook closed in February 2026, so its figures will age. Wikipedia asks automated readers for a contact, so requests to it carry this repository's address.
 
 ## UN peacekeeping missions
 

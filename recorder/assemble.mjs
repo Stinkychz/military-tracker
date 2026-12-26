@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the published folder: the map, the live recording, and archive days laid over it.
-// Usage: node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --roster _roster --out _site
+// Usage: node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --roster _roster --ground _ground --out _site
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeLastKnown } from './lib/lastknown.mjs';
@@ -8,7 +8,7 @@ import { countryOf } from './lib/country.mjs';
 import { listDays, readJson, writeJson } from './lib/store.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
-const [site, fixed, data, arch, sat, roster, out] = ['site', 'static', 'live', 'archive', 'satellite', 'roster', 'out'].map(arg);
+const [site, fixed, data, arch, sat, roster, ground, out] = ['site', 'static', 'live', 'archive', 'satellite', 'roster', 'ground', 'out'].map(arg);
 // The map is copied as it is. Nothing here builds or changes it, and a map without its page is never published.
 if (fs.existsSync(site) && !fs.existsSync(path.join(site, 'index.html')) && fs.readdirSync(site).some((n) => n.endsWith('.html'))) throw new Error('site/ has no index.html');
 if (fs.existsSync(site)) fs.cpSync(site, out, { recursive: true });
@@ -17,6 +17,7 @@ if (fs.existsSync(fixed)) fs.cpSync(fixed, dst, { recursive: true });
 if (fs.existsSync(data)) fs.cpSync(data, dst, { recursive: true, filter: (s) => !/(^|\/)(state|\.git)(\/|$)/.test(path.relative(data, s)) });
 if (sat && fs.existsSync(sat)) fs.cpSync(sat, path.join(dst, 'satellite'), { recursive: true, filter: (s) => !['.git', 'state.json'].includes(path.basename(s)) }); // made by satellite.yml
 if (roster && fs.existsSync(roster)) fs.cpSync(roster, path.join(dst, 'roster'), { recursive: true, filter: (s) => !['.git', 'state.json'].includes(path.basename(s)) }); // made by roster.yml
+if (ground && fs.existsSync(ground)) fs.cpSync(ground, path.join(dst, 'ground'), { recursive: true, filter: (s) => path.basename(s) !== '.git' }); // made by ground.yml
 
 const isAir = (id) => id?.startsWith('ac-');
 const oldest = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
@@ -47,4 +48,4 @@ for (const [f, ev] of days) {
 }
 const idx = path.join(dst, 'index.json');
 writeJson(idx, { ...readJson(idx, { v: 1, generated: 0, feeds: {} }), days: listDays(dst), archived });
-writeJson(path.join(dst, 'LICENSE.json'), { aircraft: 'Contains data from adsb.lol, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). This derived database is offered under the same licence.', airframes: 'Operators and some registrations: plane-alert-db, SDR-Enthusiasts and contributors, Open Database License 1.0.', ships: 'Source: Fintraffic / digitraffic.fi, license CC 4.0 BY. Open Waters AIS volunteer receivers, CC0. Norwegian Coastal Administration and BarentsWatch, NLOD 2.0.', roster: 'Airframes: Mictronics Aircraft Database, Open Data Commons Attribution License 1.0; plane-alert-db, Open Database License 1.0. Aircraft fleet counts: Wikipedia contributors, CC BY-SA 4.0, articles linked in roster/fleets.json.', submarines: 'Fleet lists: Wikipedia contributors, CC BY-SA 4.0. Russian and Chinese sightings: Japan Joint Staff, Public Data License 1.0.', satellite: 'Contains modified Copernicus Sentinel data. Land mask: ESA WorldCover 2021, CC BY 4.0.' });
+writeJson(path.join(dst, 'LICENSE.json'), { aircraft: 'Contains data from adsb.lol, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). This derived database is offered under the same licence.', airframes: 'Operators and some registrations: plane-alert-db, SDR-Enthusiasts and contributors, Open Database License 1.0.', ships: 'Source: Fintraffic / digitraffic.fi, license CC 4.0 BY. Open Waters AIS volunteer receivers, CC0. Norwegian Coastal Administration and BarentsWatch, NLOD 2.0.', roster: 'Airframes: Mictronics Aircraft Database, Open Data Commons Attribution License 1.0; plane-alert-db, Open Database License 1.0. Aircraft fleet counts: Wikipedia contributors, CC BY-SA 4.0, articles linked in roster/fleets.json.', submarines: 'Fleet lists: Wikipedia contributors, CC BY-SA 4.0. Russian and Chinese sightings: Japan Joint Staff, Public Data License 1.0.', groundForces: 'Equipment, units and strength: Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); each file links the exact version used. UN peacekeepers: CC BY-IGO. World Bank: CC BY 4.0. CIA World Factbook: public domain.', satellite: 'Contains modified Copernicus Sentinel data. Land mask: ESA WorldCover 2021, CC BY 4.0.' });
