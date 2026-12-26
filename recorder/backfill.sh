@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Works through the last N UTC days, the latest week first and then older ones, and saves each day that isn't in the archive branch yet.
+# Works through the last N UTC days, the latest three first, then the rest of that week, then older ones, and saves each day that isn't in the archive branch yet.
 set -euo pipefail
 N=${1:-55}; OUT=$PWD/_archive; TMP=${RUNNER_TEMP:-/tmp}/day
 git config --global user.name 'github-actions[bot]'
@@ -8,7 +8,7 @@ found=$(git ls-remote --heads origin refs/heads/archive)
 if [ -n "$found" ]; then git fetch --depth 1 origin archive && git worktree add --detach "$OUT" FETCH_HEAD && rm -f "$OUT/.git"; else mkdir -p "$OUT"; fi
 RULES=$(grep -oP 'RULES_VERSION = \K\d+' recorder/backfill.mjs)
 failed=0
-for i in $(seq $((N < 7 ? N : 7)) -1 1) $(seq "$N" -1 8); do
+for i in $(seq $((N < 3 ? N : 3)) -1 1) $(seq $((N < 7 ? N : 7)) -1 4) $(seq "$N" -1 8); do
   day=$(date -u -d "-$i day" +%F); have=$(node -p "try{JSON.parse(fs.readFileSync('$OUT/state/versions.json'))['$day']??0}catch{0}")
   [ "$have" = "$RULES" ] && continue
   year=${day%%-*}
