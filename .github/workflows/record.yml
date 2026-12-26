@@ -25,6 +25,7 @@ jobs:
             found=$(git ls-remote --heads origin "refs/heads/$b")
             if [ -n "$found" ]; then git fetch --depth 1 origin "$b" && git worktree add --detach "$d" FETCH_HEAD; else mkdir -p "$d"; fi
           done
+          rm -f _live/.git && cp -a _live _before
       - name: Record positions
         id: record
         continue-on-error: true
@@ -49,6 +50,8 @@ jobs:
         if: always() && hashFiles('recorder/firing/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/firing/collect.mjs --state _live/state/firing.json --out _live
+      - name: Keep the last good copy of anything this run broke
+        run: node recorder/guard.mjs --before _before --after _live
       - name: Check the new data
         if: always() && hashFiles('checks/check.mjs') != ''
         continue-on-error: true
@@ -56,7 +59,7 @@ jobs:
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
-          rm -f _live/.git && cd _live && git init -q -b data && git add -A && git commit -qm "Recording $(date -u +%FT%TZ)"
+          cd _live && git init -q -b data && git add -A && git commit -qm "Recording $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
           rm -rf .git
       - name: Build the published folder
