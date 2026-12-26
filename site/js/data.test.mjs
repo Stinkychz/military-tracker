@@ -1,4 +1,4 @@
-import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
+import {readdirSync, readFileSync} from 'node:fs'; import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
 import {fixAt, freshness, db, liveStatus, movingAt, search} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
@@ -21,4 +21,8 @@ test('search puts situations first, then names, then other mentions', () => {
 test('local time shows the day only when it differs', () => {
   const t = Date.parse('2026-12-26T20:21:00Z');
   assert.equal(fmtLocal(t, 'America/Phoenix'), '13:21 your time'); assert.equal(fmtLocal(Date.parse('2026-12-26T02:00:00Z'), 'America/Phoenix'), '25 Dec, 19:00 your time'); assert.equal(fmtLocal(t, 'UTC'), '');
+});
+test('no page file holds a leftover merge conflict', () => {
+  const root = new URL('../', import.meta.url), text = readdirSync(root, {recursive: true}).filter(f => /\.(html|css|js|mjs|json)$/.test(f));
+  for (const f of text) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /^(<{7}|>{7}) /m, f);
 });
