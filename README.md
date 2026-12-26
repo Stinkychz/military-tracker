@@ -66,6 +66,10 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 
 A rule never declares a ceasefire or an end to a war, because missing reports do not show that. Rules match words, so they can misread a report.
 
+## Buildups and assessments
+
+`buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
+
 ## Accuracy checks
 
 `checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
