@@ -82,7 +82,7 @@ details{margin-top:20px;border-top:1px solid var(--rule)}summary{min-height:48px
   #shut{width:48px;height:44px;font-size:26px;line-height:1;color:var(--dim)}#body{padding-top:0}.back{display:block;position:sticky;top:0;z-index:2;margin:-44px 0 4px -8px}
   #panel{top:auto;bottom:56px;width:100%;height:min(62dvh,560px);border-radius:16px 16px 0 0;border-top:1px solid var(--rule);transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .22s ease-out,visibility .22s,height .22s ease-out;z-index:3}
   #panel.tall{height:calc(100dvh - 56px - 64px)}
-  #panel.open{transform:none;visibility:visible}
+  #panel:not(.open){pointer-events:none}#panel.open{transform:none;visibility:visible}
   #tools{top:auto;bottom:calc(var(--tl) + 56px + 12px);right:12px}#zin,#zout{display:none}
   #credit{bottom:calc(var(--tl) + 56px + 4px);left:8px;right:72px;text-align:left;font-size:13px;max-width:none;pointer-events:none}#credit>*{pointer-events:auto}
   #credit button{display:block;min-height:44px;padding:0 6px;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}#credit span{display:none}#credit.open span{display:block;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.7}
