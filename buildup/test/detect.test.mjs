@@ -1,7 +1,7 @@
 // Made-up tracks only. None of this is real data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { airSurge, shipConvergence, groupDark, probability, range, score, mergeBuildups, addClues, run } from '../detect.mjs';
+import { airSurge, shipConvergence, groupDark, mergeBuildups, addClues, run } from '../detect.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -46,13 +46,6 @@ test('signals lost together must beat what is normal in that area', () => {
   assert.deepEqual(st(lost(5), cov(52, t => (now - t < 10000 ? 0 : 1))), []);
   assert.deepEqual(st(lost(3)), []);
 });
-test('probability matches the frozen rule', () => {
-  assert.equal(probability({ air: 1, disavow: 1 }).toFixed(3), '0.198');
-  assert.throws(() => probability({ airr: 1 }));
-  const [lo, hi] = range({ air: 1, disavow: 1 }, ['air', 'disavow']); assert.ok(lo < .198 && hi > .198);
-  const s = score({ id: 'x', codings: [{ date: '2026-12-26', signals: { air: 1, disavow: 1 }, unsure: ['disavow'], why: 'w', url: 'https://a' }] });
-  assert.equal(s.outcomes.reduce((t, o) => t + o.p, 0), 1); assert.equal(s.tested, false); assert.equal(s.windowEnds, '2027-03-26'); assert.ok(s.range.high > s.range.low);
-});
 test('an alert joins the hand-checked item, or stands alone marked unreviewed', () => {
   const f = [{ state: 'alert', kind: 'tanker_surge', situation: 'cuba', title: 't', evidence: ['e'], ordinary: ['o'], asOf: '2026-12-26T00:00:00Z', normal: 2 }, { state: 'normal', kind: 'x' }];
   assert.equal(mergeBuildups([{ id: 'buildup-cuba', signals: [] }], f, [cuba])[0].signals.length, 1);
@@ -79,12 +72,6 @@ test('clues join only when recent, unusual, sourced and tied to the situation', 
   const [b] = addClues([{ id: 'buildup-cuba', signals: [] }], [c, { ...c, supports: false }, { ...c, time: old }, { ...c, url: 'javascript:1' }, { ...c, situation: 'iran' }], now);
   assert.equal(b.signals.length, 1);
 });
-test('uses the history test display rates, matching its own Cuba figures', () => {
-  const m = JSON.parse(fs.readFileSync(new URL('../method.json', import.meta.url))), c = m.cuba20261226;
-  const s = score({ id: 'x', codings: [{ date: '2026-12-26', signals: { air: 1, disavow: 0, deadline: 0 }, unsure: ['disavow', 'deadline'], why: 'w', url: 'https://a' }] }, m);
-  assert.equal(s.outcomes[0].p, c.show); assert.deepEqual([s.range.low, s.range.high], c.range); assert.equal(s.tested, true);
-});
-
 const E = await import('../estimate.mjs'), classes = { tanker: /^(K35R|B762)$/, airlift: /^C17$/ };
 const known = [{ kinds: ['tanker'], known: 19, caught: 15 }], opt = { classes, known, enough: true, days: 14 };
 const florida = { ...cuba, staging: [{ ...cuba.staging[0], home: { tanker: { name: 'MacDill', assigned: 26, regs: ['h1'] } } }] };

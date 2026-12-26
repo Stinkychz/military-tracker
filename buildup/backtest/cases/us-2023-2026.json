@@ -1,0 +1,439 @@
+[
+ {
+  "id": "us-iran-hezbollah-2023-10",
+  "name": "Eastern Mediterranean carriers, Oct 2023",
+  "attacker": "US",
+  "target": "Iran / Hezbollah",
+  "t0": "2023-10-08",
+  "first_force": "2023-10-26",
+  "end_note": "US struck two IRGC-used sites in eastern Syria on 2023-10-26 in reply to militia attacks; no strike on Iranian soil or on Hezbollah, and Ford went home in Jan 2024. AMBIGUOUS: counts only because the protocol includes the target's 'forces'; on a territory-only or Hezbollah-only reading this is no force within 90 days.",
+  "assess": [
+   {
+    "date": "2023-10-08",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "disavow: Oct 8 carrier order framed as deterrence only (briefed Oct 9 as 'a deterrent signal to Iran, Lebanese Hezbollah'); judgement call, no explicit 'we will not attack'. naval 0: one carrier. recent 0: Mar 2023 Syria strikes were on groups affiliated with the IRGC, not Iranian forces (from memory)."
+   },
+   {
+    "date": "2023-10-22",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: Oct 14 authorised departure from Israel, Oct 17 Lebanon Level 4/authorised departure, Oct 22 Iraq ordered departure. disavow: Pentagon says purpose is deterring a wider war. naval 0: Ford in E Med but Eisenhower still mid-Atlantic on Oct 23; Bataan group's position not confirmed in reach. Later date (Nov 7) skipped: force used Oct 26."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2023/10/09/gerald-r-ford-carrier-strike-group-stationed-in-mediterranean-to-deter-hezbollah-iran",
+   "https://news.usni.org/2023/10/23/uss-dwight-d-eisenhower-midway-across-atlantic-en-route-to-the-middle-east",
+   "https://www.iranwatch.org/library/governments/united-states/executive-branch/department-defense/secretary-defense-lloyd-j-austin-iiis-statement-us-military-strikes-eastern",
+   "https://amp.cnn.com/cnn/2023/10/17/politics/state-department-lebanon-travel-advisory",
+   "https://www.foxnews.com/world/us-embassy-baghdad-orders-departure-some-non-essential-personnel-increased-security-concerns"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "us-houthis-2023-12",
+  "name": "Red Sea / Gulf of Aden, Dec 2023 - Jan 2024",
+  "attacker": "US",
+  "target": "Houthis (Yemen)",
+  "t0": "2023-12-16",
+  "first_force": "2024-01-11",
+  "end_note": "US and UK struck Houthi targets in Yemen from 2024-01-11 (US date). US helicopters sank three attacking Houthi boats on 2023-12-31; treated as return fire, not a strike, and it does not change any outcome.",
+  "assess": [
+   {
+    "date": "2023-12-16",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "T0: Politico reports the Eisenhower group moved to the Gulf of Aden to support a possible response to the Houthis (Dec 16 ET). naval: Eisenhower plus Bataan amphibious group, which had been in the Middle East for 5 months and was reported leaving only on Dec 28. Commercial shippers' voluntary diversions not coded as a closure."
+   },
+   {
+    "date": "2023-12-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "disavow: Operation Prosperity Guardian announced Dec 18 as a defensive coalition. naval 0: Bataan reported in the Eastern Mediterranean Dec 28. No ultimatum yet (joint warning came Jan 3). Jan 15 date skipped: force already used."
+   }
+  ],
+  "sources": [
+   "https://www.yahoo.com/news/us-weighs-strike-options-deter-011143285.html",
+   "https://www.upi.com/Top_News/US/2023/12/18/Pentagon-unveils-Operation-Prosperity-Guardian/5001702952314/",
+   "https://news.usni.org/2023/12/28/uss-bataan-uss-carter-back-in-the-eastern-mediterranean-after-5-months-in-middle-east",
+   "https://news.usni.org/2023/12/31/u-s-navy-helo-crews-kill-houthi-assault-boat-teams-after-red-sea-attack"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iran-2024-08",
+  "name": "Iran-Israel retaliation standoff, Aug-Nov 2024",
+  "attacker": "US",
+  "target": "Iran",
+  "t0": "2024-08-11",
+  "first_force": "2025-06-22",
+  "end_note": "No US strike on Iran in the window; the US helped defend Israel on 2024-10-01 and added B-52s on 2024-11-01. Next US force on Iran was 2025-06-22, in a later case.",
+  "assess": [
+   {
+    "date": "2024-08-11",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "T0: Lincoln told to speed up and join (not just replace) Theodore Roosevelt, plus USS Georgia; Aug 2 order had been a replacement. evac: Aug 3 embassy told Americans to leave Lebanon on any ticket. recent: US strikes on IRGC sites in Syria/Iraq Oct 26 2023 and Feb 2 2024. disavow: Aug 2 Pentagon framing as defence of Israel and US troops; judgement call. naval 0: Lincoln still 7-9 days away."
+   },
+   {
+    "date": "2024-08-25",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Lincoln reached CENTCOM Aug 21 alongside Roosevelt. Others as before."
+   },
+   {
+    "date": "2024-09-10",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: both carriers kept on per late-Aug/Sept report; Roosevelt left about Sept 12 (from memory). Others as before."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2024/08/12/carrier-uss-abraham-lincoln-ordered-to-accelerate-its-transit-to-middle-east-guided-missile-sub-uss-georgia-going-to-centcom",
+   "https://news.usni.org/2024/08/21/carrier-uss-abraham-lincoln-arrives-in-u-s-central-command",
+   "https://www.pbs.org/newshour/world/u-s-is-sending-fighter-jets-to-boost-military-presence-in-middle-east-as-tensions-soar",
+   "https://www.aljazeera.com/news/2024/8/4/us-uk-and-france-ask-their-citizens-to-leave-lebanon-as-war-fears-loom",
+   "https://www.centcom.mil/MEDIA/PUBLIC-RELEASES/Article/3665602/centcom-statement-on-us-strikes-in-iraq-and-syria/",
+   "https://www.yahoo.com/news/pentagon-keeps-2-aircraft-carriers-182700364.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iran-2025-03",
+  "name": "Iran nuclear standoff, Mar-Jun 2025 (B-2s to Diego Garcia, June tanker surge)",
+  "attacker": "US",
+  "target": "Iran",
+  "t0": "2025-03-26",
+  "first_force": "2025-06-22",
+  "end_note": "US bombed Fordow, Natanz and Isfahan on 2025-06-22 (88 days after T0) after Israel had opened the war on June 13. The June tanker surge is the same standoff, so it is not a second case.",
+  "assess": [
+   {
+    "date": "2025-03-26",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: B-2s reported moving to Diego Garcia Mar 24-26 (reports linked them to Iran and/or the Houthis). deadline: Mar 19 report that Trump's letter gave Iran two months. naval 0: Vinson ordered but not there."
+   },
+   {
+    "date": "2025-04-09",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "talks: Apr 7 Trump announced Apr 12 meeting. air and deadline as before. naval 0: Vinson's presence reported about Apr 14-15."
+   },
+   {
+    "date": "2025-04-25",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Vinson reported in Mideast waters Apr 15, joining Truman. talks: rounds from Apr 12, another due Apr 26. air and deadline as before."
+   }
+  ],
+  "sources": [
+   "https://theaviationist.com/2025/03/26/b-2-unannounced-deployment-diego-garcia/",
+   "https://www.axios.com/2025/03/19/trump-letter-iran-nuclear-deal",
+   "https://www.pbs.org/newshour/world/u-s-aircraft-carrier-operating-in-mideast-waters-ahead-of-next-round-of-iran-nuclear-talks",
+   "https://theaviationist.com/2025/06/16/sudden-deployment-dozens-usaf-tankers/",
+   "https://www.cfr.org/articles/guide-trumps-second-term-military-strikes-and-actions"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-venezuela-2025-08",
+  "name": "Caribbean buildup against Venezuela, Aug 2025 - Jan 2026",
+  "attacker": "US",
+  "target": "Venezuela",
+  "t0": "2025-08-20",
+  "first_force": "2025-12-24",
+  "end_note": "CIA drone strike on a Venezuelan dock in the week before Dec 29 2025 (day approximate), then the raid that captured Maduro on 2026-01-03. Both fall AFTER 90 days from every assessment date. Boat strikes from Sept 2 2025 hit alleged drug boats in international waters, not the Venezuelan state, and are not counted; counting them would turn the Aug 20 assessment, and later ones if repeats count, into force within 30 days.",
+  "assess": [
+   {
+    "date": "2025-08-20",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "T0: Iwo Jima amphibious group (about 4,000-4,500 troops) and destroyers reported heading toward Venezuela. ground 0: only about 2,200 Marines landable. No embassy there to evacuate; no carrier."
+   },
+   {
+    "date": "2025-09-03",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Sept 2 boat strike killed 11 in international waters; not coded as recent force on Venezuela. naval 0: no carrier."
+   },
+   {
+    "date": "2025-09-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "F-35s sent to Puerto Rico (10) are below threshold. Trump's Sept 5 'not talking about regime change' is not a promise not to attack, so disavow 0. No meeting scheduled. Carrier Ford ordered only Oct 24."
+   }
+  ],
+  "sources": [
+   "https://twz.com/sea/u-s-navy-destroyers-submarine-amphibious-ships-being-sent-toward-venezuela",
+   "https://en.wikipedia.org/wiki/United_States_military_buildup_in_the_Caribbean_during_Operation_Southern_Spear",
+   "https://www.npr.org/2025/12/31/g-s1-104073/cia-behind-strike-at-venezuelan-dock-that-trump-claims-was-used-by-drug-smugglers-ap-sources-say",
+   "https://www.aol.com/trump-denies-u-seeking-regime-155005963.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iran-2026-01",
+  "name": "Iran buildup, Jan 2026 onward",
+  "attacker": "US",
+  "target": "Iran",
+  "t0": "2026-01-14",
+  "first_force": "2026-02-28",
+  "end_note": "US and Israel opened large-scale strikes on Iran on 2026-02-28. Ceasefires in April and June broke down and US strikes resumed; later reinforcements (Bush, Roosevelt, Makin Island) belong to the same war.",
+  "assess": [
+   {
+    "date": "2026-01-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "T0: Lincoln group reported ordered from the South China Sea. evac: Jan 12-13 US told citizens to leave Iran, Jan 14 some staff told to leave Al Udeid. recent: June 22 2025 strikes. deadline: Trump's Jan threats to act if protesters were killed; explicit but not dated, so a judgement call."
+   },
+   {
+    "date": "2026-01-28",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "deadline: Jan 28 Trump says time is running out for a deal and the next attack would be far worse. air 0: only about 4 tankers to Moron documented by then. naval 0: one carrier."
+   },
+   {
+    "date": "2026-02-13",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "air: about 20 tankers at Al Udeid (reported Jan 31) plus 8 to Moron (Jan 20-29); how many were new is not confirmed. evac: 'leave Iran now' alert reported Feb 6. talks: Muscat round Feb 6, further round expected (Geneva Feb 17). naval 0: Ford ordered Feb 13 but not in reach."
+   }
+  ],
+  "sources": [
+   "https://vinnews.com/2026/01/14/uss-abraham-lincoln-carrier-strike-group-redirected-from-south-china-sea-to-middle-east-amid-rising-iran-tensions/",
+   "https://www.spokesman.com/stories/2026/jan/14/americans-urged-to-leave-iran-as-us-withdraws-pers",
+   "https://www.bloomberg.com/news/articles/2026-01-28/trump-warns-iran-that-time-is-running-out-as-ships-enter-region",
+   "https://ukdefencejournal.org.uk/massive-us-air-build-up-across-europe-and-middle-east",
+   "https://www.misbar.com/en/editorial/2026/01/30/misbar-tracks-new-us-aerial-refueling-flights-mor%C3%B3n-air-base",
+   "https://en.wikipedia.org/wiki/Prelude_to_the_2026_Iran_war"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-cuba-2026-05",
+  "name": "Nimitz in the Caribbean, May-June 2026",
+  "attacker": "US",
+  "target": "Cuba",
+  "t0": "2026-05-20",
+  "first_force": null,
+  "end_note": "Quiet ending: Iwo Jima group back in Norfolk about June 6, Nimitz heading home by June 8; no US force on Cuba found through 2026-12-26. Inclusion is borderline: the Nimitz was on a scheduled move to its new home port, but an official told the NYT its stay was a show of force. The blockade and pressure never ended.",
+  "assess": [
+   {
+    "date": "2026-05-20",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Nimitz group plus Iwo Jima amphibious group both in the Caribbean. talks: contacts ongoing, CIA director in Havana May 14; no next meeting date found. disavow 0: Trump's denial came May 21. deadline 0: 'make a deal before it is too late' (Jan 11) had no stated act-by."
+   },
+   {
+    "date": "2026-06-03",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "disavow: May 21 Trump said the carrier was 'not at all' meant to intimidate; weak basis. talks: US commander met Cuban officers near Guantanamo in late May. naval 0: Iwo Jima group left for home May 28."
+   },
+   {
+    "date": "2026-06-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval 0: Nimitz heading home June 8. talks: contacts continuing, though a scheduled meeting is not confirmed. disavow as before."
+   }
+  ],
+  "sources": [
+   "https://taskandpurpose.com/news/uss-nimitz-caribbean-cuba/",
+   "https://www.militarytimes.com/news/your-navy/2026/05/21/uss-nimitz-arrives-in-caribbean-as-us-cuba-tension-mounts/",
+   "https://www.washingtonexaminer.com/news/white-house/4578169/trump-denies-aircraft-carrier-intimidate-cuba/",
+   "https://www.twz.com/sea/iwo-jima-completes-deployment-nimitz-heading-back-to-the-united-states",
+   "https://www.ajc.com/news/2026/05/us-commander-meets-with-cuban-military-officials-as-trump-pressures-island-nation/"
+  ],
+  "confidence": "low"
+ }
+]
