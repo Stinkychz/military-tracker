@@ -1,25 +1,39 @@
 #!/usr/bin/env node
-// Reads public reports on the war in Ukraine and writes europe/front.json, europe/towns.json, europe/losses.json, europe/confirmed.json and europe/status.json.
+// Reads public reports on the war in Ukraine and writes europe/front.json, strikes-on-ukraine.json, strikes-on-russia.json, losses.json, confirmed.json and status.json.
 // Usage: node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe [--force]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { UA } from '../lib/http.mjs';
+import { steadyFetch, UA } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 import * as P from './parse.mjs';
+import { airForceReport, interceptReport } from './strikes.mjs';
 
-const HOUR = 3600e3, KEEP_REPORTS = 60;
-const WIKI = 'https://en.wikipedia.org/w/api.php', PAGE = 'Territorial control during the Russo-Ukrainian war';
+const HOUR = 3600e3, KEEP_REPORTS = 60, KEEP_STRIKES = 150;
 const STAFF = 'https://t.me/s/GeneralStaffZSU'; // the public web page of the General Staff's own channel
+// These channels post all day, so ask their public page only for the summaries.
+const AIR_FORCE = `https://t.me/s/kpszsu?q=${encodeURIComponent('подавлено')}`;
+const RUSSIAN_MOD = `https://t.me/s/mod_russia?q=${encodeURIComponent('дежурными силами ПВО')}`;
 const LOSSES = 'https://raw.githubusercontent.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset/main/data/russia_losses_equipment.json';
 
-// Wikipedia slows down programs that only give a bare name, so say what this is.
 const AGENT = `${UA}/1.0 (automated, open source; every few hours)`;
-async function load(fetchImpl, url, as = 'json') {
-  const r = await fetchImpl(url, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(20000) });
+async function load(fetchImpl, retry, url, as = 'json') {
+  const r = await steadyFetch(url, { headers: { 'User-Agent': AGENT } }, { fetchImpl, ...retry });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r[as]();
 }
-const wiki = (params) => `${WIKI}?${new URLSearchParams({ format: 'json', formatversion: '2', redirects: '1', ...params })}`;
+
+/** The summaries on a channel page, newest first, added to those already kept. One bad post is skipped, but not all of them. */
+async function posts(get, url, read, now, old) {
+  const kept = Object.fromEntries((old?.reports || []).map((r) => [r.url, r]));
+  let found = 0, why = 'no report on the page';
+  for (const p of P.channelPosts(await get(url, 'text'))) {
+    try { const r = read(p.text); if (r) { kept[p.url] = { published: new Date(p.time).toISOString(), url: p.url, ...r }; found++; } } catch (e) { why = e.message; }
+  }
+  if (!found) throw new Error(why);
+  const list = Object.values(kept).sort((a, b) => b.published.localeCompare(a.published)).slice(0, KEEP_STRIKES);
+  if (now - Date.parse(list[0].published) > 5 * 24 * HOUR) throw new Error(`newest report is from ${list[0].published}`);
+  return list;
+}
 
 const SOURCES = {
   front: { every: HOUR, async read(get, now, old) {
@@ -42,33 +56,15 @@ const SOURCES = {
     return { claimedBy: 'Ukraine', source: "General Staff of the Armed Forces of Ukraine", covers: 'the day before publication',
       note: 'Russian attacks counted by Ukraine, a party to the war. Circles show roughly where each named sector is. They are not a front line or troop positions. attacks: null means the report did not give a number.', reports: list };
   } },
-  towns: { every: 6 * HOUR, async read(get, now, old, memory) {
-    const j = await get(wiki({ action: 'parse', page: PAGE, prop: 'text|revid' }));
-    if (!j.parse) throw new Error(j.error?.code || 'no page');
-    const rows = P.townRows(j.parse.text), places = (memory.places ||= {});
-    const need = [...new Set(rows.map((r) => r.title))].filter((t) => !(t in places));
-    for (let i = 0; i < need.length; i += 50) {
-      const batch = need.slice(i, i + 50);
-      const { query = {} } = await get(wiki({ action: 'query', prop: 'coordinates', colimit: '500', titles: batch.join('|') }));
-      const to = Object.fromEntries([...(query.normalized || []), ...(query.redirects || [])].map((x) => [x.from, x.to]));
-      const at = Object.fromEntries((query.pages || []).map((p) => [p.title, p.coordinates?.[0]]));
-      for (const t of batch) {
-        let k = t;
-        for (let n = 0; n < 4 && to[k]; n++) k = to[k];
-        const c = at[k];
-        places[t] = c && c.lat > 44 && c.lat < 53 && c.lon > 22 && c.lon < 41 ? [+c.lat.toFixed(3), +c.lon.toFixed(3)] : null;
-      }
-    }
-    const url = `https://en.wikipedia.org/w/index.php?oldid=${+j.parse.revid}`;
-    const seen = new Set();
-    const towns = rows.flatMap(({ title, ...r }) => {
-      const c = places[title];
-      if (!c || seen.has(title)) return [];
-      seen.add(title);
-      return [{ ...r, lat: c[0], lon: c[1] }];
-    });
-    return { source: 'Wikipedia contributors', url, license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', reviewed: false,
-      note: 'Who holds each town, as last recorded by Wikipedia editors on its asOf date. Many dates are old, and the holder may have changed since.', towns };
+  'strikes-on-ukraine': { every: HOUR, async read(get, now, old) {
+    return { claimedBy: 'Ukraine', attacker: 'RU', source: 'Air Force of the Armed Forces of Ukraine',
+      note: 'Russian missiles and drones as counted by Ukraine, a party to the war. Early figures, usually given while the attack was still going on. "from" is the area named in the report, not a launcher position. null means no number was given.',
+      reports: await posts(get, AIR_FORCE, airForceReport, now, old) };
+  } },
+  'strikes-on-russia': { every: HOUR, async read(get, now, old) {
+    return { claimedBy: 'Russia', attacker: 'UA', source: 'Ministry of Defence of the Russian Federation',
+      note: 'Ukrainian drones Russia says it shot down, as counted by Russia, a party to the war. It does not say how many got through. "over" is whole regions. Regions in "unread" could not be placed.',
+      reports: await posts(get, RUSSIAN_MOD, interceptReport, now, old) };
   } },
   losses: { every: 6 * HOUR, async read(get, now) {
     return { claimedBy: 'Ukraine', side: 'Russia', source: "Ukraine's General Staff, collected by Petro Ivaniuk (MIT licence)", url: 'https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset',
@@ -86,17 +82,18 @@ const SOURCES = {
   } },
 };
 
-export async function run({ stateFile, out, force = false, now = Date.now(), fetchImpl = fetch }) {
+export async function run({ stateFile, out, force = false, now = Date.now(), fetchImpl = fetch, retry = {} }) {
   const st = readJson(stateFile, { sources: {} });
-  const get = (u, as) => load(fetchImpl, u, as);
+  for (const k of Object.keys(st.sources)) if (!SOURCES[k]) delete st.sources[k]; // a source that was dropped
+  const get = (u, as) => load(fetchImpl, retry, u, as);
   await Promise.all(Object.entries(SOURCES).map(async ([name, { every, read }]) => {
-    const s = (st.sources[name] ||= { lastTry: 0, lastOk: null, error: null, memory: {} });
-    // After a failure, try again in an hour whatever the usual wait is.
-    if (!force && now - s.lastTry < (s.error ? HOUR : every) - 5 * 60e3) return;
+    const s = (st.sources[name] ||= { lastTry: 0, lastOk: null, error: null });
+    // After a failure, try again in half an hour whatever the usual wait is.
+    if (!force && now - s.lastTry < (s.error ? HOUR / 2 : every) - 5 * 60e3) return;
     s.lastTry = now;
     const file = path.join(out, name + '.json');
     try {
-      const data = await read(get, now, readJson(file, null), s.memory);
+      const data = await read(get, now, readJson(file, null));
       writeJson(file, { v: 1, generated: new Date(now).toISOString(), ...data });
       Object.assign(s, { lastOk: now, error: null });
     } catch (e) {

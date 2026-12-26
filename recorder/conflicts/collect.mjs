@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Collects dated conflict reports from Wikipedia's daily "Current events" pages (CC BY-SA 4.0, no key).
-// Output is NOT reviewed by a person: it is kept apart from data/conflicts.json and data/conflict-events.json.
-// Usage: node collect.mjs --state <file> --out <dir> [--force]
+// Output is NOT reviewed by a person. latest.json holds the reports; update.mjs then lays them over the reviewed files by fixed
+// rules, and the result is written one folder up, where it takes the place of data/conflicts.json and data/conflict-events.json.
+// Usage: node collect.mjs --state <file> --out <dir> [--static data] [--force]
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { update } from './update.mjs';
 
 const API = 'https://en.wikipedia.org/w/api.php';
 const HEADERS = { 'User-Agent': 'conflict-events-collector/1.0 (automated, open source; hourly)' };
@@ -218,11 +220,26 @@ export async function run({ state: stateFile, out, force = false, now = Date.now
   return { skipped: false, reports: all.length, errors };
 }
 
+/** Runs every time, also when collecting was skipped or failed, so a change to the reviewed files is never held back. */
+export async function publish({ fixed, out, now = Date.now() }) {
+  const read = async (f) => JSON.parse(await readFile(f, 'utf8'));
+  const [conflicts, events] = await Promise.all(['conflicts.json', 'conflict-events.json'].map((f) => read(join(fixed, f))));
+  const latest = await readJson(join(out, 'latest.json'), { reports: [] });
+  // Written by recorder/asia and recorder/europe.
+  const [asia, air] = await Promise.all(['asia/latest.json', 'europe/strikes-on-ukraine.json'].map((f) => readJson(join(out, '..', f), {})));
+  const r = update(conflicts, events, latest.reports, now, undefined, { taiwan: asia.taiwan || [], ukraine: air.reports || [] });
+  await writeJson(join(out, '..', 'conflicts.json'), r.conflicts);
+  await writeJson(join(out, '..', 'conflict-events.json'), r.events);
+  return r;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const state = arg('--state'), out = arg('--out');
   if (!state || !out) { console.error('Usage: collect.mjs --state <file> --out <dir> [--force]'); process.exit(2); }
   const r = await run({ state, out, force: process.argv.includes('--force') });
   console.log(r.skipped ? 'conflicts: skipped, last run under an hour ago' : `conflicts: ${r.reports} reports${r.errors.length ? '; errors: ' + r.errors.join('; ') : ''}`);
+  const p = await publish({ fixed: arg('--static') || 'data', out });
+  console.log(`conflicts: ${p.conflicts.filter((c) => c.auto.length).length} changed by rule, ${p.events.filter((e) => e.auto).length} events added by rule`);
   if (!r.skipped && r.errors.length > DAYS_BACK) process.exit(1);
 }

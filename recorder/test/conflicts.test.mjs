@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { matchConflict, parseDay, placeFor, plain, run } from '../conflicts/collect.mjs';
+import { matchConflict, parseDay, placeFor, plain, publish, run } from '../conflicts/collect.mjs';
+import { update } from '../conflicts/update.mjs';
 
 // Shortened from the real page for 24 and 25 December 2026.
 const DAY = `{{Current events|content=
@@ -100,4 +101,55 @@ test('compiled conflict files are complete and consistent', async () => {
     assert.match(e.url, /^https:\/\//, e.id);
     spot(e, e.id);
   }
+});
+
+const conflict = (o = {}) => ({ id: 'cuba', name: 'Cuba', status: 'tension', summary: 'Threats only.', asOf: '2026-12-10', source: 'AP', url: 'https://apnews.com/a', zones: [{ name: 'Havana', lat: 23.1, lon: -82.4, radiusKm: 30, status: 'tension' }], ...o });
+const report = (date, host, o = {}) => ({ id: `wp-${date}-${host}`, date, topic: ['Crisis'], conflictId: 'cuba', text: 'Warplanes carry out airstrikes on an army base near Holguin.', page: 'https://en.wikipedia.org/x', sources: [{ source: host, url: `https://${host}/s` }], place: 'Holguin', lat: 20.9, lon: -76.3, radiusKm: 10, ...o });
+
+test('tension turns active only on force from two outlets on two days, and goes back when it stops', () => {
+  const status = (rs, now = NOW) => update([conflict()], [], rs, now).conflicts[0].status;
+  const two = [report('2026-12-24', 'a.example'), report('2026-12-25', 'b.example')];
+  assert.equal(status(two), 'active');
+  assert.equal(status([two[0], report('2026-12-25', 'a.example')]), 'tension');
+  assert.equal(status([two[0], report('2026-12-24', 'b.example')]), 'tension');
+  assert.equal(status(two.map((r) => ({ ...r, text: 'The US threatens airstrikes.' }))), 'tension');
+  assert.equal(status([report('2026-12-08', 'a.example'), report('2026-12-09', 'b.example')]), 'tension', 'before the review');
+  assert.equal(status(two, NOW + 40 * 864e5), 'tension');
+  const c = update([conflict()], [], two, NOW).conflicts[0];
+  assert.deepEqual([c.reviewed, c.reviewedStatus, c.auto, c.url], ['2026-12-10', 'tension', ['status', 'zones'], 'https://b.example/s']);
+  assert.equal(c.zones[1].name, 'Holguin');
+});
+test('silence never ends a war, it only marks it quiet', () => {
+  const c = update([conflict({ status: 'war' })], [], [], NOW + 90 * 864e5).conflicts[0];
+  assert.deepEqual([c.status, c.quiet], ['war', true]);
+});
+test('an unlisted topic needs military force to become a conflict', () => {
+  const rs = ['2026-12-23', '2026-12-24', '2026-12-25'].map((d, i) => report(d, `${'abc'[i]}.example`, { conflictId: null, topic: ['2026 Border war'] }));
+  const r = update([], [], rs, NOW);
+  assert.deepEqual([r.conflicts[0].id, r.conflicts[0].reviewed, r.events.length], ['auto-2026-border-war', null, 3]);
+  assert.equal(update([], [], rs.map((x) => ({ ...x, text: 'Rival party supporters clash in the street.' })), NOW).conflicts.length, 0);
+});
+test('collected events join the reviewed ones without repeating them', () => {
+  const known = { id: 'e1', conflictId: 'cuba', date: '2026-12-24', lat: 20.8, lon: -76.2 };
+  const r = update([conflict()], [known], [report('2026-12-24', 'a.example'), report('2026-12-26', 'b.example'), report('2026-12-26', 'c.example', { lat: null, lon: null, radiusKm: null })], NOW);
+  assert.deepEqual(r.events.map((e) => [e.id, e.reviewed]), [['auto-wp-2026-12-26-b.example', false], ['e1', true]]);
+});
+test('publishing still works when nothing was ever collected', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'p-'));
+  await publish({ fixed: new URL('../../data', import.meta.url).pathname, out: join(dir, 'conflicts'), now: NOW });
+  assert.ok(JSON.parse(await readFile(join(dir, 'conflicts.json'), 'utf8')).length > 20);
+});
+test('unusually busy days around Taiwan reach the timeline, ordinary ones only the latest figure', () => {
+  const day = (i) => new Date(NOW - i * 864e5).toISOString().slice(0, 10);
+  const rows = (first) => Array.from({ length: 120 }, (_, i) => ({ date: day(i), aircraft: i ? i % 10 : first, crossed: null, ships: 8, url: 'https://pla.example/' }));
+  const run = (n) => update([conflict({ id: 'taiwan' })], [{ id: 'e', conflictId: 'cuba', date: day(1), lat: 0, lon: 0 }], [], NOW, undefined, { taiwan: rows(n) });
+  assert.deepEqual(run(30).events.map((e) => e.id), [`auto-tw-${day(0)}`, 'e']);
+  assert.equal(run(4).events.length, 1);
+  assert.deepEqual([run(4).conflicts[0].latest.date, run(4).conflicts[0].quiet], [day(0), false]);
+});
+test('Ukraine shows the newest air attack count and whose count it is', () => {
+  const r = (published, drones) => ({ published, drones, dronesStopped: 5, url: 'https://t.me/x/1' });
+  const c = update([conflict({ id: 'ukraine', status: 'war' })], [], [], NOW, undefined, { ukraine: [r('2026-12-24T08:00:00.000Z', 9), r('2026-12-26T08:00:00.000Z', 40)] }).conflicts[0];
+  assert.match(c.latest.text, /^Ukraine’s air force said Russia attacked with 40 drones and that 5 were stopped/);
+  assert.deepEqual([c.latest.date, c.quiet, c.status], ['2026-12-26', false, 'war']);
 });

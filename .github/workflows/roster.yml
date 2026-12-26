@@ -1,0 +1,35 @@
+name: Aircraft roster
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['recorder/roster/**', '.github/workflows/roster.yml']
+concurrency: { group: roster, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  roster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Load the last roster and what was recorded
+        run: |
+          for b in roster data archive; do
+            # A failed look-up must stop the run: carrying on would forget where aircraft were last heard.
+            found=$(git ls-remote --heads origin "refs/heads/$b")
+            if [ -n "$found" ]; then git fetch --depth 1 origin "$b" && git worktree add --detach "_$b" FETCH_HEAD; else mkdir -p "_$b"; fi
+          done
+          rm -f _roster/.git
+      - name: Build
+        run: node recorder/roster/build.mjs --out _roster --tracks _data --tracks _archive
+      - name: Save
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # One commit, replaced each time, so the repository doesn't grow with every run.
+          cd _roster && git init -q -b roster && git add -A && git commit -qm "Aircraft roster $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" roster

@@ -1,5 +1,5 @@
 // Reads a small window from a Sentinel-2 image without downloading the 300 MB file. Runs in the browser and in Node.
-// Supports what the sentinel-cogs archive uses: classic little-endian TIFF, tiled, deflate, 8-bit samples side by side.
+// Supports what the sentinel-cogs archive uses: classic little-endian TIFF, tiled, deflate, 8-bit or 16-bit samples side by side.
 const SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 12: 8 };
 
 async function range(url, from, length) {
@@ -31,7 +31,8 @@ export async function openCog(url) {
   };
   const g = { url, num, width: await num(256), height: await num(257), bands: (await num(277)) ?? 1, tw: await num(322), th: await num(323), predictor: (await num(317)) ?? 1 };
   const compression = await num(259), planar = (await num(284)) ?? 1, bits = await num(258);
-  if (![8, 32946].includes(compression) || planar !== 1 || bits !== 8 || !g.tw || ![1, 2].includes(g.predictor)) throw new Error('image layout not supported');
+  if (![8, 32946].includes(compression) || planar !== 1 || ![8, 16].includes(bits) || !g.tw || ![1, 2].includes(g.predictor)) throw new Error('image layout not supported');
+  g.bits = bits;
   g.scale = await num(33550, 0); g.west = await num(33922, 3); g.north = await num(33922, 4);
   if (!g.scale) throw new Error('image has no map position');
   return g;
@@ -40,7 +41,7 @@ export async function openCog(url) {
 async function tile(g, tx, ty) {
   const i = ty * Math.ceil(g.width / g.tw) + tx, len = await g.num(325, i);
   if (!len) return null; // empty tile: no data there
-  const px = await inflate(await range(g.url, await g.num(324, i), len)), row = g.tw * g.bands;
+  const raw = await inflate(await range(g.url, await g.num(324, i), len)), px = g.bits === 16 ? new Uint16Array(raw.buffer, raw.byteOffset, raw.length >> 1) : raw, row = g.tw * g.bands;
   if (g.predictor === 2) for (let y = 0; y < g.th; y++) for (let x = g.bands; x < row; x++) px[y * row + x] += px[y * row + x - g.bands];
   return px;
 }
@@ -48,7 +49,7 @@ async function tile(g, tx, ty) {
 /** Cuts a square of `size` pixels centred on a UTM point. Pixels outside the image stay 0. */
 export async function cut(g, east, north, size) {
   const x0 = Math.round((east - g.west) / g.scale - size / 2), y0 = Math.round((g.north - north) / g.scale - size / 2);
-  const data = new Uint8Array(size * size * g.bands), jobs = [];
+  const data = new (g.bits === 16 ? Uint16Array : Uint8Array)(size * size * g.bands), jobs = [];
   const tx1 = Math.min(Math.ceil(g.width / g.tw) - 1, Math.floor((x0 + size - 1) / g.tw)), ty1 = Math.min(Math.ceil(g.height / g.th) - 1, Math.floor((y0 + size - 1) / g.th));
   for (let ty = Math.max(0, Math.floor(y0 / g.th)); ty <= ty1; ty++) for (let tx = Math.max(0, Math.floor(x0 / g.tw)); tx <= tx1; tx++) {
     jobs.push(tile(g, tx, ty).then((px) => {
@@ -78,12 +79,30 @@ export function toUtm(lat, lon, epsg) {
   };
 }
 
+/** The ready-made picture turns pale desert pure white. True when over a quarter of the pixels are lost that way. */
+export function washedOut(data, bands) {
+  let n = 0;
+  for (let i = 0; i < data.length; i += bands) if (data[i] === 255) n++;
+  return n * bands > data.length / 4;
+}
+
+/** Red, green and blue measurements to one 8-bit picture, with one brightness scale for all three so colours stay true. */
+export function stretch(cuts) {
+  const seen = cuts.flatMap((c) => Array.from(c.data).filter((v, i) => v && i % 7 === 0)).sort((a, b) => a - b);
+  const lo = seen[Math.floor(seen.length * 0.01)] ?? 0, hi = Math.max(lo + 1, seen[Math.floor(seen.length * 0.99)] ?? 1);
+  const data = new Uint8ClampedArray(cuts[0].data.length * 3);
+  cuts.forEach((c, b) => c.data.forEach((v, i) => { data[i * 3 + b] = v ? (255 * (v - lo)) / (hi - lo) : 0; }));
+  return { data, bands: 3 };
+}
+
 /** Draws one entry of data/sensor-photos.json on a canvas. `size` is in 10 m pixels: 400 covers 4 km. */
 export async function drawPhoto(canvas, shot, lat, lon, size = 400) {
   if (!shot.image.startsWith('https://sentinel-cogs.s3.us-west-2.amazonaws.com/')) throw new Error('unexpected image address');
-  const p = toUtm(lat, lon, shot.epsg), c = await cut(await openCog(shot.image), p.east, p.north, size);
+  const p = toUtm(lat, lon, shot.epsg), read = async (u) => cut(await openCog(u), p.east, p.north, size);
+  let { data, bands } = await read(shot.image);
+  if (washedOut(data, bands)) ({ data, bands } = stretch(await Promise.all(['B04', 'B03', 'B02'].map((b) => read(shot.image.replace(/TCI\.tif$/, `${b}.tif`))))));
   const img = new ImageData(size, size);
-  for (let i = 0; i < size * size; i++) { img.data.set(c.data.subarray(i * c.bands, i * c.bands + 3), i * 4); img.data[i * 4 + 3] = 255; }
+  for (let i = 0; i < size * size; i++) { img.data.set(data.subarray(i * bands, i * bands + 3), i * 4); img.data[i * 4 + 3] = 255; }
   canvas.width = canvas.height = size;
   canvas.getContext('2d').putImageData(img, 0, 0);
 }
