@@ -68,6 +68,18 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Announced firing areas
+
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+
+- Countries often announce missile tests as rocket launches, so `space` areas can be either.
+- An area is an announcement. It does not show that anything was fired.
+- `errors` names any list that could not be read, so a missing area is not mistaken for a quiet sea.
+
+## Military airfields
+
+`data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
