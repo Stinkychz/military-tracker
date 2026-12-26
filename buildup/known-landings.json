@@ -1,0 +1,14 @@
+[
+ {
+  "date": "2026-12-26",
+  "kinds": [
+   "tanker",
+   "airlift"
+  ],
+  "known": 19,
+  "caught": 15,
+  "how": "Tankers listed by trackers on another receiver network as landed in Florida (16 by tail number, 3 from Ohio), checked against adsb.lol tracks. Some of those tail numbers were used to look tracks up, so the true catch rate may be lower. Cargo aircraft use the same rate because they fly with the same kind of transponder.",
+  "source": "The Aviationist",
+  "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/"
+ }
+]
