@@ -1,8 +1,8 @@
 // Writes a content stamp for every page file into site/index.html, so a browser never mixes an old cached file with a new one.
-// Run after any edit in site/js or site/app.css: node tools/stamp.mjs   (add --check to only report)
+// Run after any edit in site/js, site/social or site/app.css: node tools/stamp.mjs   (add --check to only report)
 import fs from 'node:fs'; import {createHash} from 'node:crypto';
 const root = new URL('../site/', import.meta.url), read = f => fs.readFileSync(new URL(f, root), 'utf8');
-const js = fs.readdirSync(new URL('js/', root)).filter(f => f.endsWith('.js')).sort().map(f => 'js/' + f);
+const js = ['js/', 'social/'].flatMap(d => fs.readdirSync(new URL(d, root)).filter(f => f.endsWith('.js')).sort().map(f => d + f));
 const stamp = f => `${f}?v=${createHash('sha256').update(read(f)).digest('hex').slice(0, 10)}`;
 const map = JSON.stringify({imports: Object.fromEntries(js.map(f => ['./' + f, './' + stamp(f)]))});
 const old = read('index.html');
