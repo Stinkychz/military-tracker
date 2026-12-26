@@ -18,3 +18,10 @@ export function body(a, { mention = '', map = '' } = {}) {
   return `${LABEL[a.items[0].label]}. ${plain(a.items[0].what, 160)}\n\n---\n\n${parts.join('\n\n---\n\n')}\n\n---\n\n${map ? `[Open the map](${map}). ` : ''}Sent automatically by the tracker.${mention ? ` For @${mention}.` : ''}\n\n${marker(a.id)}`;
 }
 export const marker = (id) => `<!-- tracker-alert:${id} -->`;
+
+/** The same alert for the ntfy app: plain text, tapping it opens the issue. */
+export function phone(a, { url = '', map = '' } = {}) {
+  const [i, ...more] = a.items;
+  const message = [`${LABEL[i.label]}.`, plain(i.what, 500), ...more.slice(0, 5).map((m) => `Also: ${plain(m.title, 160)}`)].join('\n');
+  return { title: title(a), message, priority: a.urgent ? 5 : 4, sequence_id: a.id.replace(/[^\w-]/g, '-').slice(-64), ...(link(url) && { click: link(url) }), ...(link(map) && { actions: [{ action: 'view', label: 'Open the map', url: link(map) }] }) };
+}

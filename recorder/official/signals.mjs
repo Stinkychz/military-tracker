@@ -92,7 +92,7 @@ export function fromRestrictions(history, rows, now) {
 export function fromForeignAirspace(prev, cur, now) {
   const out = [], next = {};
   for (const [id, n] of Object.entries(cur)) {
-    const seen = prev ? prev[id] ?? now : null; // on the first run every notice is old news
+    const seen = prev ? (id in prev ? prev[id] : now) : null; // on the first run every notice is old news, and null marks it
     next[id] = seen;
     if (!seen || now - seen >= 7 * DAY) continue;
     for (const [situation, s] of Object.entries(SITUATIONS)) {
