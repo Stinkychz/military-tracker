@@ -37,20 +37,26 @@ None of these means somebody switched a transmitter off on purpose. The data can
 
 ## Roster of aircraft
 
-`recorder/roster/` runs once a day on GitHub and keeps two separate lists, because no public source names every aircraft one by one:
+`recorder/roster/` runs once a day on GitHub and keeps three separate lists, because no public source names every aircraft one by one:
 
 | File | What it holds |
 |---|---|
 | `roster/fleets.json` | How many of each type every country is reported to have, by service, from Wikipedia's inventory tables. `basis` is the year of the reference behind a count; `null` means the article gives none. `text` is the original wording when it says more than the number |
 | `roster/aircraft/<country>.json` | Every airframe that Mictronics or plane-alert-db lists as military, plus any heard flying. `last` is where it was last heard, or `null` for unknown |
 | `roster/aircraft.json` | Totals and, for each country, `published` (crewed aircraft counted), `drones`, `listed` (airframes known one by one) and `located` (heard at least once since recording began) |
+| `roster/squadrons.json` | Squadrons and similar units in about 40 countries: what they fly, what kind of unit they are, and `homeBase`, where they belong. From unit lists in Wikipedia articles |
 
+- **A home base is not a sighting.** It says where a unit belongs, not where its aircraft are today, and units deploy. Draw it apart from live and last heard places. `lat` is `null` when the list names only a town or the base has no article. A source with `asOf` describes that year: Iran's list is a 2019 assessment, so it says nothing about losses since.
 - `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.
 - Most fighters never broadcast to volunteer receivers, so they are in the fleet counts but rarely have a place.
-- A count can be years old, and published counts disagree. Compared on 26 December 2026 with totals quoted from FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall: within 5% for the United States, Russia, France, Turkey and Saudi Arabia, but 70% higher for China, 43% higher for North Korea and 20% lower for Egypt. Counts written as a range use the low end.
+- A count can be years old, and published counts disagree. For 17 countries `other` gives a second published total beside ours, with its date and source, so both can be shown as a range. Compared on 26 December 2026 with FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall and within 5% for the United States, Russia and France. The largest gaps:
+  - China, 70% higher. The Wikipedia tables follow The Military Balance 2026 and newer estimates of fighter production (500 J-20s against about 250) and include about 1,000 trainers. Neither figure is known to be right.
+  - North Korea, 39% higher, probably because of 270 An-2 biplanes from a 2014 estimate and 48 old helicopters. 34 Su-25s that the article lists twice are counted once.
+  - Egypt, 20% lower.
+- Counts written as a range use the low end. Nigeria's air force comes from the German Wikipedia, as of the end of 2020. Yemen has no count, because the only table found describes the fleet before its war.
 - Drone counts leave out most small drones, which nobody publishes.
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
-- Which articles are read is in `recorder/roster/articles.json`.
+- Which articles are read is in `recorder/roster/articles.json` and `squadron-articles.json`. Rows left out because the article is wrong are listed there with the reason.
 
 ## What is accounted for, and what is missing
 

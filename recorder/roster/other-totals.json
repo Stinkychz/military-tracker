@@ -1,0 +1,26 @@
+{
+  "asOf": "2025-10-01",
+  "sources": {
+    "flightglobal": { "name": "FlightGlobal, World Air Forces 2026", "url": "https://www.flightglobal.com/defence/how-regime-change-in-syria-affected-our-annual-world-air-forces-fleet-review/165270.article" },
+    "aerocorner": { "name": "Aerocorner, quoting the GlobalFirepower 2026 table", "url": "https://aerocorner.com/blog/largest-air-forces-in-the-world/" }
+  },
+  "totals": {
+    "US": { "count": 13033, "source": "flightglobal" },
+    "RU": { "count": 4237, "source": "flightglobal" },
+    "CN": { "count": 3529, "source": "flightglobal", "why": "The higher figure follows The Military Balance 2026 and newer estimates of fighter production, and includes about 1,000 trainers. The lower one counts new fighters more cautiously, for example about 250 J-20s against 500." },
+    "UA": { "count": 347, "source": "flightglobal" },
+    "IN": { "count": 2183, "source": "aerocorner" },
+    "KR": { "count": 1540, "source": "aerocorner" },
+    "JP": { "count": 1429, "source": "aerocorner" },
+    "PK": { "count": 1397, "source": "aerocorner" },
+    "TR": { "count": 1101, "source": "aerocorner" },
+    "EG": { "count": 1088, "source": "aerocorner" },
+    "FR": { "count": 974, "source": "aerocorner" },
+    "SA": { "count": 917, "source": "aerocorner" },
+    "KP": { "count": 837, "source": "aerocorner", "why": "Most of the gap is probably 270 An-2 biplanes, from a 2014 estimate, and 48 Z-5 helicopters." },
+    "TW": { "count": 720, "source": "aerocorner" },
+    "IT": { "count": 714, "source": "aerocorner" },
+    "GB": { "count": 625, "source": "aerocorner" },
+    "IL": { "count": 597, "source": "aerocorner" }
+  }
+}
