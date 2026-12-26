@@ -57,6 +57,21 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Alerts
+
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. Sending them to a phone is written (`send.mjs`) but not switched on.
+
+| Change | Alerts when |
+|---|---|
+| Odds | The shown probability moves 10 points or more since the last alert, or crosses 50% |
+| Conflict | An area listed as tension or ceasefire turns to fighting, or back |
+| Report of force | A collected report describes force already used in an area listed as tension. Marked as not confirmed |
+| Buildup | A new hand-checked buildup, or the buildup detector raises an alert. A group of lost signals counts only when strong |
+| Aircraft carrier | A newer dated report puts it at sea after a port, or at least 800 km away |
+| Travel advice | US or UK advice rises for a watched area |
+
+Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
