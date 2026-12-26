@@ -1,0 +1,716 @@
+[
+ {
+  "id": "us-iran-2007",
+  "name": "Iran, second carrier (Stennis)",
+  "attacker": "United States",
+  "target": "Iran",
+  "t0": "2007-01-10",
+  "first_force": "2020-01-03",
+  "end_note": "Carriers rotated out through 2007 with no strike on Iran; JUDGEMENT CALL: the 2007-01-11 US raid that detained five Iranians at the Erbil liaison office in Iraq is treated as an Iraq-war detention operation, not force against Iran (if counted, first_force would be 2007-01-11).",
+  "assess": [
+   {
+    "date": "2007-01-10",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Eisenhower carrier group plus Boxer amphibious group, in 5th Fleet for the 158 days to 2007-04-16 (so from about Nov 2006). Stennis only ordered (Bush speech 2007-01-10). The Iraq troop surge is not coded as ground: it was announced for Iraq, not this standoff."
+   },
+   {
+    "date": "2007-01-24",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Eisenhower carrier group plus Boxer amphibious group, in 5th Fleet for the 158 days to 2007-04-16 (so from about Nov 2006). disavow: White House spokesman Snow, reported 2007-01-13/14, denied the move was a precursor to military action on Iran."
+   },
+   {
+    "date": "2007-02-09",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Eisenhower carrier group plus Boxer amphibious group, in 5th Fleet for the 158 days to 2007-04-16 (so from about Nov 2006); Bataan group also entered 5th Fleet, reported 2007-01-30. Stennis had not yet arrived (2007-02-20). disavow: Gates 2007-02-02, not planning for war with Iran."
+   }
+  ],
+  "sources": [
+   "https://www.nbcnews.com/id/wbna16944242",
+   "https://www.dawn.com/news/227773/white-house-moves-to-scotch-iran-invasion-rumour",
+   "https://www.globalsecurity.org/military/library/news/2007/04/mil-070423-nns01.htm",
+   "https://www.globalsecurity.org/military/library/news/2007/01/mil-070130-nns01.htm",
+   "https://en-archive.aawsat.com/2007/02/20/second-us-aircraft-carrier-arrives-near-iran/",
+   "https://en.wikipedia.org/wiki/United_States_raid_on_the_Iranian_Liaison_Office_in_Erbil"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iran-2012",
+  "name": "Iran, Hormuz closure threat",
+  "attacker": "United States",
+  "target": "Iran",
+  "t0": "2012-01-12",
+  "first_force": "2020-01-03",
+  "end_note": "No strike; the sides moved to talks in Istanbul in April 2012 and the naval presence later wound down.",
+  "assess": [
+   {
+    "date": "2012-01-12",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Vinson joined Stennis in the Arabian Sea (reported 2012-01-12; Vinson arrived 01-09). disavow=0 is close: unnamed officials said it was no buildup to war; a spokesman only spoke of lowering the temperature. ground=0: about 15,000 troops in Kuwait, which has no land border with Iran. deadline=0: US warnings on closing Hormuz were a deterrent red line, not an ultimatum."
+   },
+   {
+    "date": "2012-01-26",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Vinson in Arabian Sea and Lincoln in Persian Gulf (Hormuz transit 2012-01-22; tracker of 2012-01-25). disavow=0: Panetta 2012-01-18 preferred diplomacy but said ready to respond. ground=0: about 15,000 troops in Kuwait, which has no land border with Iran. deadline=0: US warnings on closing Hormuz were a deterrent red line, not an ultimatum."
+   },
+   {
+    "date": "2012-02-11",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Vinson and Lincoln as of 2012-01-25; continued presence to 02-11 unconfirmed. talks=0: no meeting date found by this date. ground=0: about 15,000 troops in Kuwait, which has no land border with Iran. deadline=0: US warnings on closing Hormuz were a deterrent red line, not an ultimatum."
+   }
+  ],
+  "sources": [
+   "https://www.heraldnet.com/news/u-s-boosts-military-forces-around-iran/",
+   "https://www.centcom.mil/MEDIA/NEWS-ARTICLES/News-Article-View/Article/884466/us-iran-tensions-easing-pentagon-officials-say/",
+   "https://www.centcom.mil/MEDIA/NEWS-ARTICLES/News-Article-View/Article/884472/panetta-us-presence-in-gulf-unchanged-by-iranian-threats/",
+   "https://www.globalsecurity.org/military/ops/where-120125.htm"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-libya-2011",
+  "name": "Libya, Kearsarge group and Enterprise",
+  "attacker": "United States",
+  "target": "Libya",
+  "t0": "2011-03-01",
+  "first_force": "2011-03-19",
+  "end_note": "US and allied strikes began on 2011-03-19 under a UN resolution; the 30-day assessment is skipped because force had been used.",
+  "assess": [
+   {
+    "date": "2011-03-01",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Kearsarge group ordered to the Mediterranean (Gates 2011-03-01) and carrier Enterprise at the Red Sea mouth of Suez (reported 2011-02-28). evac: embassy operations suspended and staff evacuated 2011-02-25. legal=0: Gates 03-01 said the UN resolution did not authorise force."
+   },
+   {
+    "date": "2011-03-15",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Kearsarge group off Libya (entered Suez 2011-03-02); Enterprise last reported in the Red Sea 2011-02-28, still in reach on 03-15 unconfirmed. evac: embassy closed since 2011-02-25. legal=0: UN Resolution 1973 came on 03-17."
+   }
+  ],
+  "sources": [
+   "https://www.foxnews.com/politics/pro-qaddafi-forces-step-up-attacks-on-rebels-as-u-s-repositions-ships-near-north-africa.amp",
+   "https://foxnews.com/politics/pentagon-deploys-more-military-near-libya-optimistic-about-popular-revolutions-in-mideast.amp",
+   "https://www.cbsnews.com/news/us-suspends-all-embassy-operations-in-libya",
+   "https://cbsnews.com/news/2-us-warships-approach-libya-through-suez-canal",
+   "https://en.wikipedia.org/wiki/Odyssey_Dawn"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-north-korea-2010-07",
+  "name": "North Korea after the Cheonan sinking (George Washington)",
+  "attacker": "United States",
+  "target": "North Korea",
+  "t0": "2010-07-20",
+  "first_force": null,
+  "end_note": "Exercise Invincible Spirit ended 2010-07-28 and the forces dispersed; no force used.",
+  "assess": [
+   {
+    "date": "2010-07-20",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea tested nuclear devices in 2006 and 2009. disavow: joint US-South Korean statement 2010-07-20 called the exercises defensive."
+   },
+   {
+    "date": "2010-08-03",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea tested nuclear devices in 2006 and 2009. disavow: joint US-South Korean statement 2010-07-20 called the exercises defensive."
+   },
+   {
+    "date": "2010-08-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea tested nuclear devices in 2006 and 2009. disavow: joint US-South Korean statement 2010-07-20 called the exercises defensive."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/military/library/news/2010/07/mil-100720-afps05.htm",
+   "https://www.globalsecurity.org/military/library/news/2010/07/mil-100728-nns03.htm",
+   "https://www.aljazeera.com/news/2010/7/20/us-carrier-deployed-to-south-korea"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-north-korea-2010-11",
+  "name": "North Korea after the Yeonpyeong shelling (George Washington)",
+  "attacker": "United States",
+  "target": "North Korea",
+  "t0": "2010-11-24",
+  "first_force": null,
+  "end_note": "Yellow Sea exercise ran 2010-11-28 to 12-01; tension eased with no US force used. Coded separately from July because those forces had left and tension had eased (the easing is from memory, unconfirmed).",
+  "assess": [
+   {
+    "date": "2010-11-24",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea tested nuclear devices in 2006 and 2009. disavow: US statement 2010-11-24 called the exercise defensive in nature (it also said it was planned before the shelling)."
+   },
+   {
+    "date": "2010-12-08",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea tested nuclear devices in 2006 and 2009. disavow: US statement 2010-11-24 called the exercise defensive in nature (it also said it was planned before the shelling)."
+   },
+   {
+    "date": "2010-12-24",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea tested nuclear devices in 2006 and 2009. disavow: US statement 2010-11-24 called the exercise defensive in nature (it also said it was planned before the shelling)."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/military/library/news/2010/11/mil-101124-nns01.htm",
+   "https://www.cpf.navy.mil/Newsroom/News/Article/2758487/george-washington-strike-group-begins-exercise-with-republic-of-korea/"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-syria-2013",
+  "name": "Syria after the Ghouta chemical attack",
+  "attacker": "United States",
+  "target": "Syria (Assad government)",
+  "t0": "2013-09-01",
+  "first_force": "2017-04-07",
+  "end_note": "Syria agreed to give up its chemical weapons and no strike followed; first US strike on Syrian government forces was 2017-04-07 (2014 strikes in Syria hit ISIS).",
+  "assess": [
+   {
+    "date": "2013-09-01",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Nimitz group and Kearsarge sent to the Red Sea (reported 2013-09-01/02). legal=0: Obama asked Congress on 08-31; never voted by either chamber."
+   },
+   {
+    "date": "2013-09-15",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Nimitz group and Kearsarge sent to the Red Sea (reported 2013-09-01/02). deadline: 2013-09-14 US-Russia framework set a one-week declaration deadline while Obama said the US remained prepared to act. evac: non-emergency staff ordered out of Beirut 2013-09-06. talks: Kerry-Lavrov Geneva meetings to 2013-09-14 (Russia acting for Syria). legal=0: only a Senate committee vote, 09-04."
+   },
+   {
+    "date": "2013-10-01",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Nimitz group and Kearsarge sent to the Red Sea (reported 2013-09-01/02); still there on 10-01 unconfirmed. deadline: 2013-09-14 US-Russia framework set a one-week declaration deadline while Obama said the US remained prepared to act. evac: Beirut order of 2013-09-06, no lifting found. talks: framework process under way since 2013-09-14; a scheduled meeting is unconfirmed."
+   }
+  ],
+  "sources": [
+   "https://m.csmonitor.com/USA/Latest-News-Wires/2013/0902/USS-Nimitz-carrier-group-heads-to-Syria-should-we-be-needed",
+   "https://www.wtkr.com/2013/09/02/uss-nimitz-uss-kearsarge-head-to-red-sea-ahead-of-possible-syria-strike",
+   "https://www.npr.org/sections/thetwo-way/2013/09/06/219604639/u-s-embassy-in-lebanon-tells-non-essential-staff-to-leave",
+   "https://www.timesofisrael.com/obama-us-remains-prepared-to-act-in-syria/",
+   "https://www.mprnews.org/story/2013/09/14/kerry-russian-counterpart-drive-agreement-on-syrian-weapons"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-isis-iraq-2014",
+  "name": "ISIS advance in Iraq (George H.W. Bush)",
+  "attacker": "United States",
+  "target": "ISIS in Iraq",
+  "t0": "2014-06-14",
+  "first_force": "2014-08-08",
+  "end_note": "US airstrikes on ISIS in Iraq began on 2014-08-08, with Iraq's consent but against ISIS as the target.",
+  "assess": [
+   {
+    "date": "2014-06-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found: one carrier ordered from the North Arabian Sea into the Gulf 2014-06-14; Obama kept military options open."
+   },
+   {
+    "date": "2014-06-28",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: embassy Baghdad staff relocated, reported 2014-06-15/16. naval=0: Bush plus one amphibious ship (Mesa Verde); Bataan still in the Mediterranean on 06-16. ground=0: hundreds of troops, not 3,000."
+   },
+   {
+    "date": "2014-07-14",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: embassy Baghdad staff relocated, reported 2014-06-15/16. naval: Bush plus Bataan, which entered the Gulf (reported 2014-07-08), with Mesa Verde."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/military/library/news/2014/06/mil-140614-afps01.htm",
+   "https://www.goodmorningamerica.com/news/story/marines-us-warships-head-iraq-24152521",
+   "https://news.usni.org/2014/06/16/u-s-moves-amphibious-warship-closer-iraq-four-u-s-ships-gulf",
+   "https://news.usni.org/2014/07/08/uss-bataan-enters-persian-gulf-nine-u-s-ships-now-region",
+   "https://www.pbs.org/newshour/politics/pentagon-u-s-launches-first-airstrikes-iraq"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-iran-yemen-2015",
+  "name": "Iranian convoy toward Yemen (Theodore Roosevelt)",
+  "attacker": "United States",
+  "target": "Iran",
+  "t0": "2015-04-20",
+  "first_force": "2020-01-03",
+  "end_note": "The nine-ship convoy turned back by 2015-04-24 and the carrier returned to the Gulf. Marginal inclusion: the carrier was moved within the region, not added to it.",
+  "assess": [
+   {
+    "date": "2015-04-20",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Theodore Roosevelt plus Iwo Jima amphibious group in the area (reported 2015-04-20/21). talks: Iran nuclear negotiations under way after the 2015-04-02 framework (unconfirmed, from memory)."
+   },
+   {
+    "date": "2015-05-04",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Theodore Roosevelt plus Iwo Jima amphibious group in the area (reported 2015-04-20/21); carrier back toward the Gulf from 04-24, still within reach of Iran. talks: Iran nuclear negotiations under way after the 2015-04-02 framework (unconfirmed, from memory)."
+   },
+   {
+    "date": "2015-05-20",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "naval: Theodore Roosevelt plus Iwo Jima amphibious group in the area (reported 2015-04-20/21); continued presence to 05-20 unconfirmed. talks: Iran nuclear negotiations under way after the 2015-04-02 framework (unconfirmed, from memory)."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2015/04/21/pentagon-iranian-convoy-one-of-the-factors-in-moving-u-s-carrier-roosevelt-closer-to-yemen",
+   "https://www.washingtontimes.com/news/2015/apr/24/pentagon-cites-de-escalation-of-tensions-over-iran/",
+   "https://m.washingtontimes.com/news/2015/apr/21/white-house-us-aircraft-carrier-sent-yemen-protect/"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "us-north-korea-2017",
+  "name": "North Korea, Carl Vinson (standoff continued through the Nov 2017 three-carrier exercise)",
+  "attacker": "United States",
+  "target": "North Korea",
+  "t0": "2017-04-08",
+  "first_force": null,
+  "end_note": "No force used; three carriers exercised nearby in November 2017 and diplomacy opened in 2018.",
+  "assess": [
+   {
+    "date": "2017-04-08",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea had tested nuclear devices, most recently 2016-09. naval=0: only Vinson ordered north."
+   },
+   {
+    "date": "2017-04-22",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea had tested nuclear devices, most recently 2016-09. naval=0: Vinson still en route, Reagan in maintenance. disavow=0 is close: Tillerson 04-09/10 dismissed regime change but did not rule out attack."
+   },
+   {
+    "date": "2017-05-08",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: North Korea had tested nuclear devices, most recently 2016-09. naval=0: Vinson on station by 04-28, Reagan in maintenance until May. disavow=0 is close: Tillerson 04-27/28 repeated no regime change."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2017/04/11/secdef-mattis-no-specific-demand-signal-prompted-vinson-carrier-strike-group-mo",
+   "https://www.defensenews.com/naval/2017/04/28/sea-power-underpinning-us-response-to-korea/?query-11-page=7",
+   "https://www.bloomberg.com/news/articles/2017-04-10/tillerson-dismisses-north-korea-regime-change-as-warships-move",
+   "https://news.usni.org/2017/11/08/3-u-s-carrier-strike-groups-exercise-4-days-sea-japan"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iran-2019",
+  "name": "Iran, Lincoln carrier and bombers (standoff continued after Abqaiq)",
+  "attacker": "United States",
+  "target": "Iran",
+  "t0": "2019-05-05",
+  "first_force": "2020-01-03",
+  "end_note": "No strike within 90 days, but the same standoff led to the US killing of Soleimani in Baghdad on 2020-01-03, after more deployments including the 2019-10-11 Saudi package. The July 2019 downing of an Iranian drone (from memory) is treated as defensive, not force.",
+  "assess": [
+   {
+    "date": "2019-05-05",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: bomber task force ordered 2019-05-05, B-52s in Qatar by 05-11. disavow: Bolton statement 2019-05-05, not seeking war. naval=0: Lincoln not yet in the region."
+   },
+   {
+    "date": "2019-05-19",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: bomber task force ordered 2019-05-05, B-52s in Qatar by 05-11. naval: Lincoln group plus Kearsarge in the Arabian Sea and Arlington on its way (reported 2019-05-10/11). evac: non-emergency staff ordered out of Iraq 2019-05-15. disavow: Pentagon 05-10 does not seek conflict; Trump 05-16 hopes not to go to war."
+   },
+   {
+    "date": "2019-06-04",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: bomber task force ordered 2019-05-05, B-52s in Qatar by 05-11. naval: Lincoln group plus Kearsarge in the Arabian Sea and Arlington on its way (reported 2019-05-10/11); Kearsarge still there on 06-04 unconfirmed. evac: non-emergency staff ordered out of Iraq 2019-05-15. disavow: as of 2019-05-16. ground=0: extra troops announced in May were about 1,500 (from memory)."
+   }
+  ],
+  "sources": [
+   "https://iranprimer.usip.org/node/5906",
+   "https://www.timesofisrael.com/amid-iran-tensions-a-look-at-us-deployment-across-mideast/",
+   "https://www.goodmorningamerica.com/news/story/state-department-orders-emergency-government-employees-iraq-63046559",
+   "https://www.washingtontimes.com/news/2019/may/16/trump-war-iran-i-hope-not/",
+   "https://news.usni.org/2019/10/11/pentagon-hasnt-extended-carrier-lincoln-deployment-as-more-troops-headed-to-saudi-arabia",
+   "https://www.npr.org/2020/01/04/793364307/timeline-how-the-u-s-came-to-strike-and-kill-a-top-iranian-general"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-russia-2022",
+  "name": "Russia, US troops to Eastern Europe before and after the invasion of Ukraine",
+  "attacker": "United States",
+  "target": "Russia",
+  "t0": "2022-02-02",
+  "first_force": null,
+  "end_note": "The US reinforced NATO and never used its own forces against Russia.",
+  "assess": [
+   {
+    "date": "2022-02-02",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "evac: embassy Kyiv families ordered out 2022-01-23. disavow: Pentagon 2022-02-02, troops will not fight in Ukraine and are defensive. nuclear: Russia is a nuclear power. ground=0: about 3,000 announced across Poland, Romania and Germany, not yet in place. talks=0: Blinken-Lavrov met 01-21, no next meeting date found."
+   },
+   {
+    "date": "2022-02-16",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: 82nd Airborne brigade in Poland, 1,700 plus 3,000 more ordered 2022-02-11 and due early the next week; Poland borders Russia at Kaliningrad, but the troops were near Ukraine and defensive (literal reading). evac: embassy Kyiv families ordered out 2022-01-23; embassy staff ordered out 2022-02-12. disavow: Pentagon 2022-02-02, troops will not fight in Ukraine and are defensive. nuclear: Russia is a nuclear power. talks=0: the next Blinken-Lavrov meeting was only agreed on 02-17."
+   },
+   {
+    "date": "2022-03-04",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: 82nd Airborne brigade in Poland, 1,700 plus 3,000 more ordered 2022-02-11 and due early the next week; Poland borders Russia at Kaliningrad, but the troops were near Ukraine and defensive (literal reading). evac: embassy Kyiv families ordered out 2022-01-23; staff 2022-02-12. disavow: Pentagon 2022-02-02, troops will not fight in Ukraine and are defensive. nuclear: Russia is a nuclear power."
+   }
+  ],
+  "sources": [
+   "https://www.army.mil/article/253724/us_to_deploy_3000_troops_to_romania_poland_germany",
+   "https://www.goodmorningamerica.com/news/story/3000-us-troops-82nd-airborne-head-poland-amid-82834091",
+   "https://www.npr.org/2022/01/23/1075224256/ukraine-russia-border-us-embassy",
+   "https://m.washingtontimes.com/news/2022/feb/12/state-department-orders-staff-leave-us-embassy-ukr/",
+   "https://www.bloomberg.com/news/articles/2022-02-17/u-s-rejects-russia-troop-claim-eu-leaders-talk-ukraine-update"
+  ],
+  "confidence": "medium"
+ }
+]

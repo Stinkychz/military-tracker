@@ -12,9 +12,16 @@ Writes buildups.json and assessments.json (FORMATS.md), and buildup-checks.json,
 
 The thresholds are starting choices, not tuned. The first run on three real days (19 to 21 December 2026) showed that signals dark together happens dozens of times a day in training areas, so it now compares each area with its own past.
 Parked aircraft send nothing, so a snapshot undercounts them: `present` uses each aircraft's last recorded place for 14 days.
-situations.json holds the yes/no codings behind each probability and buildups.curated.json the hand-checked evidence. Neither updates by itself.
-method.json is a copy of backtest/method.json (weights, display rates, test note). Copy it again when that file changes.
-When updating situations.json, check deadline, legal and recent first: in the history test they moved the odds more than hardware did.
+
+## How the odds are worked out
+odds.mjs averages two methods, using method.json for every number. No person or AI is needed to keep it running.
+1. **Record**: days since this attacker last used force on this target, public threats in 60 days, and kinds of force moved in 60 days. Fitted on 1,996 past moments coded by academics.
+2. **Checklist**: the first method's yes/no list.
+
+- situations.json holds dated evidence, each with its source. Evidence counts from its date and drops out after `keepDays`, so an estimate nobody has touched fades instead of going stale. `unsure` evidence is read both ways to give the range. `counts: false` means shown but not used.
+- Tankers, bombers, fighters, carriers and amphibious groups are read live from `forces`, using the full number and its low and high ends.
+- Statements by leaders still have to be added by hand. Machine-read news (GDELT) was tested as a replacement and made the odds worse, so it is not used. The page shows the date of each piece of evidence.
+- To change the method, read backtest/PROTOCOL-v2.md first and rerun the tests there.
 
 ## Confirmed counts and full numbers
 `forces` in buildup-checks.json has one row per situation and kind (tanker, airlift, bomber, fighter, carrier, amphib, warship, sub). `count` is what was seen, `estimate` the likely full number, `low` and `high` an 80% range, `how` the working in words. A null estimate means it can't be worked out, never zero.
