@@ -22,7 +22,7 @@ export const LABEL = {
 const H = 3600, DAY = 86400;
 const FORCE_USED = new Set(['war', 'active']);
 const FORCE = /\b(air ?strikes?|strikes?|struck|attack(s|ed)?|bomb(s|ed|ing|ings)?|missiles?|shell(s|ed|ing)?|invad(es|ed|ing)|invasion|raid(s|ed)?|shoots? down|shot down|sinks?|sank|destroy(s|ed)|open(s|ed) fire)\b/i;
-const NOT_YET = /\b(threat(s|en|ens|ened|ening)?|warn(s|ed|ing)?|could|may|might|would|plans?|planned|prepar\w+|exercises?|drills?|tests?|test-fir\w+|den(y|ies|ied)|anniversary)\b/i;
+export const NOT_YET = /\b(threat(s|en|ens|ened|ening)?|warn(s|ed|ing)?|could|may|might|would|plans?|planned|prepar\w+|exercises?|drills?|tests?|test-fir\w+|den(y|ies|ied)|anniversary)\b/i;
 const pct = (p) => `${Math.round(p * 100)}%`;
 const topicOf = (s) => String(s || '').replace(/^(buildup|assess)-/, '');
 const secs = (d) => (typeof d === 'number' ? d : Date.parse(d) / 1000);

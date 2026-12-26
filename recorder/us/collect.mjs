@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reads official US military sources about once an hour. Nobody reviews the result, so it is kept apart from the hand-checked files.
-// Writes <out>/us/{reports,units,troops,installations}.json. Usage: node recorder/us/collect.mjs --state <file> --out <dir> [--force]
+// Writes <out>/us/{reports,units,deployments,troops,installations}.json. Usage: node recorder/us/collect.mjs --state <file> --out <dir> [--force]
 import path from 'node:path';
 import fs from 'node:fs';
 import { UA } from '../lib/http.mjs';
@@ -10,6 +10,7 @@ import * as P from './parse.mjs';
 import * as S from './sources.mjs';
 import { countries, lookupName, namedCountry, placed, portMove, seaOf, baseOf, undisclosed } from './places.mjs';
 import { sheets } from './xlsx.mjs';
+import { deployments } from './deployments.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
 const stateFile = arg('state'), out = path.join(arg('out'), 'us'), force = process.argv.includes('--force');
@@ -139,6 +140,8 @@ if (Object.keys(st.items).length) {
   writeJson(path.join(out, 'reports.json'), { ...head, reports });
   writeJson(path.join(out, 'units.json'), { ...head, source: 'DVIDS', units: unitList });
 }
+const checked = readJson(dataDir + 'us-units.json', []);
+if (checked.length) writeJson(path.join(out, 'deployments.json'), { generated: iso(now), note: 'Checked by hand on each record\'s own date, then aged automatically. "later" is a newer official sighting of part of the unit.', deployments: deployments(checked, unitList, (st.seen ||= {}), now) });
 writeJson(stateFile, st);
 console.log(`us: ${Object.keys(st.items).length} items, ${todo.length} new, ${pagesOk} pages read, ${reports.length} reports, ${unitList.length} units abroad`);
 if (!Object.values(st.sources).some((s) => s.lastOk === iso(now))) process.exitCode = 1;
