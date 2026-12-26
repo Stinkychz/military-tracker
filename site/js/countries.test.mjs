@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {split, countryList, subCountry, chinaNote, systemKind} from './countries.js'; import {X} from './extra.js';
+import {split, count, restOf, countryList, subCountry, chinaNote, systemKind} from './countries.js'; import {X} from './extra.js';
 test('a count is split into states that add up, without empty ones', () => assert.equal(split({confirmed: 5, estimated: 0, stale: 24, never: 1487}), '5 placed recently, 24 placed too long ago, 1,487 never placed'));
 test('countries come from every list, warhead holders first, with a minimum worded as one', () => {
   X.forces = [{country: 'KP', total: 60}]; X.accounted = {categories: [{id: 'aircraft', countries: [{country: 'US', known: 13019, minimum: true}, {country: 'XX', known: 1}]}]};
@@ -14,3 +14,7 @@ test('China says when its two submarine counts disagree', () => {
   assert.doesNotMatch(chinaNote({china}), /disagree/);
 });
 test('kinds of missile system read as plain words', () => assert.deepEqual(['long-air-defense', 'anti-ship-missile', 'rocket-artillery'].map(systemKind), ['Long-range air defense', 'Anti-ship missiles', 'Rocket artillery']));
+test('a total with an upper figure shows the range, and one without a split says what is missing', () => {
+  assert.equal(count({known: 69492, high: 72670, minimum: true}), 'at least 69,492–72,670'); assert.equal(count({known: 516}), '516');
+  assert.equal(restOf({known: 9, homeKnown: 4, withoutFigure: 65}), '4 with a known home base, no figure for 65 countries'); assert.equal(restOf({confirmed: 5, never: 2}), '5 placed recently, 2 never placed');
+});
