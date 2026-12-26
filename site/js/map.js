@@ -1,0 +1,145 @@
+import {fc, pt, poly, lineF, circle, nation, DAY} from './util.js';
+import {drawIcon, isHeli, COLOR} from './icons.js';
+import {freshness} from './data.js';
+const SEA = '#0e2831', LAND = '#28474f', FONT = ['Saira Semi Condensed'];
+const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15, -28, 1], ['North Pacific Ocean', -160, 32, 1], ['South Pacific Ocean', -125, -28, 1], ['Indian Ocean', 78, -22, 1], ['Arctic Ocean', 0, 84, 1], ['Mediterranean Sea', 18, 35, 3], ['Black Sea', 34.5, 43.2, 3], ['Red Sea', 38, 20, 3], ['Arabian Sea', 65, 14, 2.5], ['Persian Gulf', 51.5, 27, 4], ['Gulf of Oman', 59, 24.6, 4.5], ['Gulf of Aden', 48, 12.2, 4], ['Bay of Bengal', 88, 14, 3], ['South China Sea', 113.5, 12, 2.5], ['East China Sea', 125.5, 29, 3.5], ['Yellow Sea', 123, 35.8, 4], ['Sea of Japan', 135, 40, 3.2], ['Philippine Sea', 132, 19, 2.5], ['Sea of Okhotsk', 149, 54, 3], ['Bering Sea', -178, 58, 3], ['Baltic Sea', 19.5, 57, 4], ['North Sea', 3, 56.5, 3.5], ['Norwegian Sea', 2, 67.5, 3], ['Barents Sea', 40, 74.5, 3], ['Caribbean Sea', -75, 15, 2.8], ['Gulf of Mexico', -90, 25, 3], ['Coral Sea', 154, -17, 3]];
+const CLUSTERED = ['parked', 'ship', 'sub', 'unit', 'event', 'carrier'];
+
+function nightRing(t) {
+  // Solar position good to about half a degree, which is finer than the shading.
+  const d = t / DAY + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * Math.PI / 180;
+  const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180, e = 0.40909;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const sun = ((ra * 180 / Math.PI - (280.46062 + 360.98564737 * d)) % 360 + 540) % 360 - 180, ring = [];
+  for (let x = -180; x <= 180; x += 3) ring.push([x, Math.atan(-Math.cos((x - sun) * Math.PI / 180) / Math.tan(dec || 1e-6)) * 180 / Math.PI]);
+  const pole = dec > 0 ? -90 : 90; return [...ring, [180, pole], [-180, pole], ring[0]];
+}
+function hatch() {
+  const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.strokeStyle = COLOR.ink; g.globalAlpha = 0.75; g.lineWidth = 2;
+  for (const o of [-16, 0, 16]) { g.beginPath(); g.moveTo(o, 16); g.lineTo(o + 16, 0); g.stroke(); } return g.getImageData(0, 0, 16, 16);
+}
+export async function createMap(node, {onPick, onList, onZoneless}) {
+  await document.fonts.load('500 16px "Saira Semi Condensed"').catch(() => {});
+  const small = matchMedia('(max-width:760px)').matches;
+  const map = new maplibregl.Map({
+    container: node, center: [-45, 27], zoom: small ? 1.15 : 2.15, minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 150, maxPitch: 0,
+    style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': '#0b1a1f', 'horizon-color': '#4f8d99', 'fog-color': '#0b1a1f', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.45, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
+  });
+  map.touchZoomRotate.disableRotation(); map.keyboard.enable();
+  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: 2}); });
+  await new Promise(r => map.isStyleLoaded() ? r() : map.once('load', r));
+  const src = (id, data = fc([]), more = {}) => map.addSource(id, {type: 'geojson', data, ...more});
+  const lay = (id, type, source, paint = {}, layout = {}, more = {}) => map.addLayer({id, type, source, paint, layout, ...more});
+  map.addImage('hatch', hatch(), {pixelRatio: 2});
+  const countries = async n => { const t = await (await fetch(`geo/countries-${n}.json`)).json(); return topojson.feature(t, t.objects.countries); };
+
+  src('land'); lay('land', 'fill', 'land', {'fill-color': LAND, 'fill-antialias': false}); lay('border', 'line', 'land', {'line-color': '#5f8a93', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.2]});
+  const grid = []; for (let x = -180; x < 180; x += 15) grid.push(lineF(Array.from({length: 33}, (_, i) => [x, -80 + i * 5]))); for (let y = -75; y <= 75; y += 15) grid.push(lineF(Array.from({length: 73}, (_, i) => [-180 + i * 5, y])));
+  src('grid', fc(grid)); lay('grid', 'line', 'grid', {'line-color': '#7fb3bd', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.13, 6, 0.05], 'line-width': 0.6});
+  src('night'); lay('night', 'fill', 'night', {'fill-color': '#02080a', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.42, 7, 0.12], 'fill-antialias': false});
+  // Zones go under everything that can be tapped.
+  src('zones'); lay('zone-fill', 'fill', 'zones', {'fill-color': COLOR.fight, 'fill-opacity': 0.26}, {}, {filter: ['==', ['get', 'fighting'], true]});
+  lay('zone-line', 'line', 'zones', {'line-color': COLOR.fight, 'line-width': 1.6}, {}, {filter: ['==', ['get', 'fighting'], true]});
+  lay('zone-tension', 'line', 'zones', {'line-color': COLOR.tension, 'line-width': 1.8, 'line-dasharray': [4, 3]}, {}, {filter: ['==', ['get', 'fighting'], false]});
+  src('social'); lay('social', 'fill', 'social', {'fill-pattern': 'hatch', 'fill-opacity': 0.8}); lay('social-line', 'line', 'social', {'line-color': COLOR.ink, 'line-width': 1});
+  src('buildup'); lay('buildup', 'line', 'buildup', {'line-color': COLOR.ink, 'line-width': 2, 'line-dasharray': [0.4, 2.2]}, {'line-cap': 'round'});
+  src('names'); lay('names', 'symbol', 'names', {'text-color': '#b4cdd0', 'text-halo-color': LAND, 'text-halo-width': 1.2, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 1, 7, 0]}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 15], 'text-max-width': 7});
+  src('seas', fc(SEAS.map(([n, x, y, z]) => pt(x, y, {n, z})))); lay('seas', 'symbol', 'seas', {'text-color': '#7fb0ba', 'text-halo-color': SEA, 'text-halo-width': 1}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 16], 'text-letter-spacing': 0.06, 'text-max-width': 8}, {filter: ['>=', ['zoom'], ['get', 'z']]});
+  src('zone-names'); lay('zone-names', 'symbol', 'zone-names', {'text-color': ['case', ['get', 'fighting'], '#ffb3a3', '#ffdc97'], 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': 0.4});
+
+  src('sel-area'); lay('sel-area', 'fill', 'sel-area', {'fill-color': COLOR.ink, 'fill-opacity': 0.08}); lay('sel-area-line', 'line', 'sel-area', {'line-color': COLOR.ink, 'line-width': 1.5, 'line-dasharray': [3, 2]});
+  src('sel-line'); lay('sel-line', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [2, 2]}, {}, {filter: ['!', ['get', 'real']]}); lay('sel-line-real', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 2}, {}, {filter: ['get', 'real']});
+
+  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': '#071317', 'text-halo-width': 1.6, 'text-opacity': ['step', ['zoom'], more.at ? 0 : 1, more.at || 0, 1]}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.3, 'text-max-width': 10}, filter ? {filter} : {});
+  const grow = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b];
+  src('base'); icon('base', 'base', grow(0.35, 0.7), {at: 5.5}, 0.95);
+  src('sat'); icon('sat', 'sat', grow(0.4, 0.6), {at: 4}, 0.9);
+  for (const s of CLUSTERED) {
+    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : 34, clusterMaxZoom: 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
+    icon(s, s, s === 'carrier' ? grow(0.78, 1) : grow(0.6, 0.85), {at: s === 'carrier' ? 1.6 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
+    icon(s + '-many', s, s === 'carrier' ? grow(0.78, 1) : grow(0.6, 0.85), {}, 1, ['has', 'point_count']);
+    const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', parked: 'aircraft'}[s];
+    map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : `${kind}|ink|open`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-allow-overlap', true); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
+  }
+  src('aircraft'); icon('aircraft', 'aircraft', grow(0.5, 0.8), {at: 4.5});
+  src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 19, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 2}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
+
+  countries('50m').then(d => map.getSource('land').setData(d)).catch(() => {});
+  fetch('geo/names.json').then(r => r.json()).then(a => map.getSource('names').setData(fc(a.filter(x => x.n !== 'Fiji').map(x => pt(...(x.n === 'Russia' ? [98, 62] : x.p), {n: x.n === 'United States of America' ? 'United States' : x.n}))))).catch(() => {});
+
+  // Close in, swap to the fine coastline and add streets, runways and place names from OpenFreeMap. The map still works if that host is down.
+  let fine = false;
+  const closeUp = () => {
+    if (fine || map.getZoom() < 5) return; fine = true;
+    countries('10m').then(d => map.getSource('land').setData(d)).catch(() => {});
+    map.addSource('ofm', {type: 'vector', url: 'https://tiles.openfreemap.org/planet'});
+    const v = (id, type, layer, paint, more = {}, layout = {}) => map.addLayer({id, type, source: 'ofm', 'source-layer': layer, minzoom: 7, paint, layout, ...more}, 'zone-fill');
+    v('o-water', 'fill', 'water', {'fill-color': SEA});
+    v('o-road', 'line', 'transportation', {'line-color': '#34515a', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 13, 2.5]}, {filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]]});
+    v('o-runway', 'line', 'aeroway', {'line-color': '#8fb0b5', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 1.2, 14, 12]}, {filter: ['==', ['get', 'class'], 'runway']});
+    v('o-place', 'symbol', 'place', {'text-color': '#a3bcbf', 'text-halo-color': LAND, 'text-halo-width': 1.4}, {filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]]}, {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': FONT, 'text-size': 13});
+    map.on('sourcedata', function ok(e) { if (e.sourceId === 'ofm' && e.tile) { map.off('sourcedata', ok); map.setPaintProperty('bg', 'background-color', ['step', ['zoom'], SEA, 7, LAND]); } });
+  };
+  map.on('zoom', closeUp);
+  map.on('error', () => {}); // a failed tile or image must never stop the page
+
+  const TAP = ['aircraft', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'unit', 'unit-many', 'parked', 'parked-many', 'sat', 'base'];
+  const AREA = ['social', 'zone-fill'];
+  const near = (p, layers, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers});
+  const best = (p, r) => {
+    const d = f => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); };
+    return near(p, TAP, r).sort((a, b) => d(a) - d(b) || TAP.indexOf(a.layer.id) - TAP.indexOf(b.layer.id))[0];
+  };
+  map.on('click', async e => {
+    const f = best(e.point, matchMedia('(pointer:coarse)').matches ? 20 : 11);
+    if (f?.properties.cluster) {
+      const s = map.getSource(f.source), id = f.properties.cluster_id, [kids, z] = await Promise.all([s.getClusterLeaves(id, 300, 0), s.getClusterExpansionZoom(id)]);
+      onList(kids.map(k => k.properties.id)); if (z <= 11) map.easeTo({center: f.geometry.coordinates, zoom: Math.min(z + 0.3, 11), duration: calm ? 0 : 500}); return;
+    }
+    if (f) return onPick(f.properties.id);
+    const a = near(e.point, AREA, 2)[0]; if (a) return onPick(a.properties.id);
+    onZoneless();
+  });
+  map.on('mousemove', e => { map.getCanvas().style.cursor = best(e.point, 9) || near(e.point, AREA, 1)[0] ? 'pointer' : ''; });
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  const spread = new Map();
+  const markerOf = x => {
+    if (x.isBase) return {icon: `base|${nation(x.nat)}|solid`, op: 1};
+    if (x.isEvent) return {icon: `event|${x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink'}|${x.precision === 'area' || x.quiet ? 'open' : 'solid'}`, op: 1};
+    if (x.lastSeen) return {icon: `${isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|open`, op: 0.6};
+    if (x.live) return {icon: `${x.layer === 'ship' ? 'surface' : isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|solid`, op: x.old ? 0.55 : 1, rot: x.hdg ?? 0};
+    return {icon: `${x.kind}|${nation(x.country)}|${x.fix?.precision === 'area' ? 'open' : 'solid'}`, op: freshness(x.fix?.age ?? 0)};
+  };
+  const feat = x => pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, cls: x.cls || '', ...markerOf(x)});
+  return {
+    map, calm,
+    set(id, list) { map.getSource(id).setData(fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
+    sats(list) { map.getSource('sat').setData(fc(list.map(s => pt(s.lon, s.lat, {id: s.id, name: s.name, icon: 'sat|ink|open', op: 1})))); },
+    zones(conflicts) {
+      const z = conflicts.flatMap(c => (c.zones?.length ? c.zones : [{lat: c.lat, lon: c.lon, radiusKm: 150}]).map(q => ({c, q, fighting: ['war', 'active'].includes(q.status || c.status)})));
+      map.getSource('zones').setData(fc(z.map(({c, q, fighting}) => poly(circle(q.lon, q.lat, q.radiusKm || 100), {id: c.id, fighting}))));
+      map.getSource('zone-names').setData(fc(conflicts.map(c => pt(c.lon, c.lat, {id: c.id, name: c.name, fighting: ['war', 'active'].includes(c.status)}))));
+    },
+    buildups(list) { map.getSource('buildup').setData(fc(list.map(b => poly(circle(b.lon, b.lat, b.radiusKm || 200), {id: b.id})))); },
+    social(list) { map.getSource('social').setData(fc(list.map(s => poly(circle(s.lon, s.lat, Math.max(15, s.radiusKm || 15), 36), {id: s.id})))); },
+    night(t) { map.getSource('night').setData(poly(nightRing(t))); },
+    select(x, fixes) {
+      const g = id => map.getSource(id), none = fc([]);
+      if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }
+      g('sel').setData(x.isConflict || x.isBuildup || x.isSocial ? none : fc([feat(x)]));
+      const r = x.live || x.isBase ? 0 : x.isBuildup || x.isConflict || x.isSocial ? 0 : (x.fix?.radiusKm ?? x.radiusKm ?? 0);
+      g('sel-area').setData(r >= 8 ? poly(circle(x.lon, x.lat, r)) : none);
+      const line = (fixes || []).map(f => [f.lon, f.lat]);
+      for (let i = 1; i < line.length; i++) { while (line[i][0] - line[i - 1][0] > 180) line[i][0] -= 360; while (line[i][0] - line[i - 1][0] < -180) line[i][0] += 360; }
+      g('sel-line').setData(line.length > 1 ? lineF(line, {real: !!x.live}) : none);
+    },
+    fly(x, pad) {
+      const r = x.fix?.radiusKm ?? x.radiusKm ?? 0, z = r > 400 ? 3.4 : r > 100 ? 4.4 : x.live ? 5.5 : 5.2;
+      map.easeTo({center: [x.lon, x.lat], zoom: Math.max(Math.min(map.getZoom(), 9), z), padding: pad, duration: calm ? 0 : 900});
+    },
+    region(center, zoom, pad) { map.easeTo({center, zoom, padding: pad, duration: calm ? 0 : 900}); },
+    flat(on) { map.setProjection({type: on ? 'mercator' : 'globe'}); },
+    show(id, on) { for (const l of map.getStyle().layers) if (l.source === id) map.setLayoutProperty(l.id, 'visibility', on ? 'visible' : 'none'); },
+  };
+}

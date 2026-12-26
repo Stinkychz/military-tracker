@@ -3,7 +3,7 @@
 // Usage: node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe [--force]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { UA } from '../lib/http.mjs';
+import { steadyFetch, UA } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 import * as P from './parse.mjs';
 import { airForceReport, interceptReport } from './strikes.mjs';
@@ -16,8 +16,8 @@ const RUSSIAN_MOD = `https://t.me/s/mod_russia?q=${encodeURIComponent('дежу�
 const LOSSES = 'https://raw.githubusercontent.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset/main/data/russia_losses_equipment.json';
 
 const AGENT = `${UA}/1.0 (automated, open source; every few hours)`;
-async function load(fetchImpl, url, as = 'json') {
-  const r = await fetchImpl(url, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(20000) });
+async function load(fetchImpl, retry, url, as = 'json') {
+  const r = await steadyFetch(url, { headers: { 'User-Agent': AGENT } }, { fetchImpl, ...retry });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r[as]();
 }
@@ -82,14 +82,14 @@ const SOURCES = {
   } },
 };
 
-export async function run({ stateFile, out, force = false, now = Date.now(), fetchImpl = fetch }) {
+export async function run({ stateFile, out, force = false, now = Date.now(), fetchImpl = fetch, retry = {} }) {
   const st = readJson(stateFile, { sources: {} });
   for (const k of Object.keys(st.sources)) if (!SOURCES[k]) delete st.sources[k]; // a source that was dropped
-  const get = (u, as) => load(fetchImpl, u, as);
+  const get = (u, as) => load(fetchImpl, retry, u, as);
   await Promise.all(Object.entries(SOURCES).map(async ([name, { every, read }]) => {
     const s = (st.sources[name] ||= { lastTry: 0, lastOk: null, error: null });
-    // After a failure, try again in an hour whatever the usual wait is.
-    if (!force && now - s.lastTry < (s.error ? HOUR : every) - 5 * 60e3) return;
+    // After a failure, try again in half an hour whatever the usual wait is.
+    if (!force && now - s.lastTry < (s.error ? HOUR / 2 : every) - 5 * 60e3) return;
     s.lastTry = now;
     const file = path.join(out, name + '.json');
     try {
