@@ -1,0 +1,236 @@
+{
+ "_note": "Added or corrected on Claude's general knowledge of who uses the airfield. Positions come from OurAirports.",
+ "RU-0152": {
+  "type": "air"
+ },
+ "RU-0211": {
+  "type": "air"
+ },
+ "RU-0240": {
+  "type": "air"
+ },
+ "RU-0282": {
+  "type": "air"
+ },
+ "RU-0285": {
+  "type": "air"
+ },
+ "RU-0287": {
+  "type": "air"
+ },
+ "RU-0298": {
+  "type": "air"
+ },
+ "RU-0313": {
+  "type": "air"
+ },
+ "RU-0380": {
+  "type": "air"
+ },
+ "RU-10077": {
+  "type": "air",
+  "name": "Yeysk Air Base (Yeysk Airport)"
+ },
+ "UHKK": {
+  "type": "air",
+  "name": "Khurba Air Base (Komsomolsk-on-Amur Airport)"
+ },
+ "UHPP": {
+  "type": "air",
+  "name": "Yelizovo Air Base (Yelizovo Airport)"
+ },
+ "UHWW": {
+  "type": "air",
+  "name": "Knevichi Air Base (Vladivostok Airport)"
+ },
+ "ULOO": {
+  "type": "air",
+  "name": "Pskov Kresty Air Base (Pskov Airport)"
+ },
+ "ULPB": {
+  "type": "air",
+  "name": "Besovets Air Base (Petrozavodsk Airport)"
+ },
+ "UODN": {
+  "type": "air"
+ },
+ "RU-10057": {
+  "type": "naval"
+ },
+ "EGDR": {
+  "type": "naval"
+ },
+ "EGDY": {
+  "type": "naval"
+ },
+ "EGOS": {
+  "type": "air"
+ },
+ "EGUB": {
+  "type": "air"
+ },
+ "EGVO": {
+  "type": "air"
+ },
+ "EGWU": {
+  "type": "air"
+ },
+ "EGXE": {
+  "type": "air"
+ },
+ "EGXH": {
+  "type": "air"
+ },
+ "EGXT": {
+  "type": "air"
+ },
+ "EGXW": {
+  "type": "air"
+ },
+ "EGYD": {
+  "type": "air"
+ },
+ "EGYM": {
+  "type": "air"
+ },
+ "EGQL": {
+  "type": "army"
+ },
+ "EGVP": {
+  "type": "army"
+ },
+ "EFKU": {
+  "type": "air",
+  "name": "Rissala Air Base (Kuopio Airport)"
+ },
+ "EFRO": {
+  "type": "air"
+ },
+ "EFTP": {
+  "type": "air"
+ },
+ "EKYT": {
+  "type": "air"
+ },
+ "ENAN": {
+  "type": "air"
+ },
+ "ENBO": {
+  "type": "air"
+ },
+ "ENDU": {
+  "type": "air"
+ },
+ "ENEV": {
+  "type": "air"
+ },
+ "ENNA": {
+  "type": "air"
+ },
+ "ENOL": {
+  "type": "air"
+ },
+ "ENRY": {
+  "type": "air"
+ },
+ "ESDF": {
+  "type": "air"
+ },
+ "GCLP": {
+  "type": "air",
+  "name": "Gando Air Base (Gran Canaria Airport)"
+ },
+ "LGBL": {
+  "type": "air"
+ },
+ "LGLM": {
+  "type": "air"
+ },
+ "LGPZ": {
+  "type": "air"
+ },
+ "LGRX": {
+  "type": "air"
+ },
+ "LICT": {
+  "type": "air"
+ },
+ "LIRP": {
+  "type": "air"
+ },
+ "LTAN": {
+  "type": "air"
+ },
+ "LTAP": {
+  "type": "air"
+ },
+ "LTAT": {
+  "type": "air"
+ },
+ "LTBG": {
+  "type": "air"
+ },
+ "LTBS": {
+  "type": "air"
+ },
+ "LTCC": {
+  "type": "air"
+ },
+ "ETNL": {
+  "type": "air"
+ },
+ "ETSI": {
+  "type": "air"
+ },
+ "EYSA": {
+  "type": "air"
+ },
+ "UA-0012": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UA-0067": {
+  "type": "air"
+ },
+ "UA-0047": {
+  "type": "air"
+ },
+ "GR-0109": {
+  "name": "Kasteli Air Base"
+ },
+ "UKFY": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UKFI": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UKFB": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UA-0018": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UA-0022": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UKFG": {
+  "type": "air",
+  "operator": "RU",
+  "note": "In Crimea, which Russia has occupied since 2014 and uses as a base area. The airfield list does not say what is based here today."
+ },
+ "UA-0020": {
+  "operator": "RU",
+  "note": "In Melitopol, which Russia has occupied since 2022. The airfield list does not say what is based here today."
+ }
+}
