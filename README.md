@@ -9,7 +9,11 @@ An open source map of military ships, aircraft and submarines, built only from p
 | Record positions | Every 5 minutes at best; GitHub can start it late or skip it | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
 | Fill gaps from the daily archive | Once a day | Rebuilds each finished day of military flights from adsb.lol's full archive, so the 5-minute samples and early signal alerts are replaced by complete ones |
 
-Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 30 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
+
+## The map and its data are separate
+
+The map in `site/` is plain files that read `data/` when opened. A recording run copies `site/` unchanged and only replaces data. Before saving, `recorder/guard.mjs` compares every data file with the last saved one and puts the old copy back if the new one is missing, unreadable, emptied or in another shape. If a whole run fails, the previous site stays up.
 
 ## Signal lost and returned
 
@@ -18,15 +22,79 @@ An asset counts as lost only after three readings in a row without it, over at l
 - `likely_landed`: last heard on the ground, low and slow, or descending
 - `likely_coverage`: no other aircraft was heard there either, so receivers probably could not reach it
 - `unexplained`: other traffic was still heard there
-- `cannot_tell`: not enough evidence
+- `cannot_tell`: not enough evidence, for example a position that ground stations worked out, which often drops out by itself
 
 None of these means somebody switched a transmitter off on purpose. The data can't show that.
+
+## Parked aircraft and missing positions
+
+- A parked aircraft sends nothing, so it is absent from every live feed. `last-known.json` keeps each military aircraft at the last place it was heard in the past 14 days: `p` is that position with its time, `landed` and `why` say whether it looked like a landing, and `from` is the newest earlier point more than 300 km away. It may have moved since without being heard.
+- A position with flag `o` is the feed's last fix, up to its stated time; the aircraft was heard later without one.
+- `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
+- In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
+
+## Sensor clues
+
+`recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
+
+| Clue | Source | Delay | Main false alarms |
+|---|---|---|---|
+| Heat at bases and fighting zones | NASA FIRMS satellites | a few hours | farm burning, planned burns, gas flares; cloud hides fires |
+| GPS interference | accuracy reported by airliners, via adsb.lol | read every 2 hours | faulty equipment, solar storms (checked against NOAA) |
+| Tremors at nuclear test sites | USGS | minutes to hours | natural earthquakes, mining |
+| Government and secret satellite launches | Launch Library 2 | read every 3 hours | launches are planned months ahead |
+| Satellite photos of bases, latest and previous | Copernicus Sentinel-2 | days, longer under cloud | shows only things about 10 m or larger |
+
+GPS "normal" is learned from the tracker's own readings, so it reads "not known yet" for the first few days. Left out: IODA and RIPEstat internet outage data (no permission to republish), radio message logs (gaps, and no proven link to events), radar image jamming traces (need an account), orbit changes (mostly routine).
+
+## Conflict zones and events
+
+- `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
+- `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
 
 ## Known limits
 
 - Aircraft that don't broadcast, or that no volunteer receiver can hear, are missing.
 - Free live ship data covers few areas, and many warships don't broadcast. Most ship positions come from dated reports.
 - Submarine positions are only what was publicly reported.
+
+## Official notices
+
+About once an hour `recorder/official/` reads US and UK travel advice, US ship warnings, US flight restrictions, US warnings about foreign airspace, and White House actions. It writes `data/official-signals.json` (the clues) and `data/official-status.json` (which sources answered).
+
+- A clue counts as unusual only against an earlier reading. Counts need 14 recorded days before anything can be called above normal.
+- A source that fails or changes shape is reported as failed, never as "nothing happening".
+- Records a person checked by hand are in `recorder/official/checked.json`. Everything expires after 7 days.
+
+Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
+
+## Announced firing areas
+
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+
+- Countries often announce missile tests as rocket launches, so `space` areas can be either.
+- An area is an announcement. It does not show that anything was fired.
+- The US rewrites most foreign notices as plain "hazardous operations", so `hazard` can be a missile test, gunnery or civil work. `near` names a known test or launch site within 60 km; that is a hint about the purpose, not a statement by the notice.
+- `errors` names any list that could not be read, so a missing area is not mistaken for a quiet sea.
+
+## Military airfields
+
+`data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+
+## Alerts
+
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. Sending them to a phone is written (`send.mjs`) but not switched on.
+
+| Change | Alerts when |
+|---|---|
+| Odds | The shown probability moves 10 points or more since the last alert, or crosses 50% |
+| Conflict | An area listed as tension or ceasefire turns to fighting, or back |
+| Report of force | A collected report describes force already used in an area listed as tension. Marked as not confirmed |
+| Buildup | A new hand-checked buildup, or the buildup detector raises an alert. A group of lost signals counts only when strong |
+| Aircraft carrier | A newer dated report puts it at sea after a port, or at least 800 km away |
+| Travel advice | US or UK advice rises for a watched area |
+
+Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.
 
 ## Adding a feed
 
@@ -36,4 +104,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
