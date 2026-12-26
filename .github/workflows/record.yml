@@ -30,7 +30,7 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for b in data archive satellite roster; do
+          for b in data archive satellite roster ground; do
             d=_$([ $b = data ] && echo live || echo $b)
             # A failed look-up must stop the run: carrying on would overwrite the history with an empty one.
             found=$(git ls-remote --heads origin "refs/heads/$b")
@@ -115,7 +115,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
           rm -rf .git
       - name: Build the published folder
-        run: rm -f _archive/.git _satellite/.git _roster/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --roster _roster --out _site && du -sh _site
+        run: rm -f _archive/.git _satellite/.git _roster/.git _ground/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --roster _roster --ground _ground --out _site && du -sh _site
       - name: Estimate warheads where no count is published
         if: always() && hashFiles('recorder/strategic/estimate.mjs') != ''
         continue-on-error: true
