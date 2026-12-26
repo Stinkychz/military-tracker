@@ -9,7 +9,12 @@ import { looksLanded } from '../lib/signals.mjs';
 import { listDays, readJson, writeJson } from '../lib/store.mjs';
 import { LISTS, loadLists } from './airframes.mjs';
 import { readCountry, settle, total } from './fleets.mjs';
-import { articles } from './wiki.mjs';
+import { baseTitles, homeBases, listedPlaces, readSquadrons } from './squadrons.mjs';
+import { articles, places } from './wiki.mjs';
+import { fleetRows } from './wikitable.mjs';
+
+/** Articles that list a country's airfields with their positions. */
+const AIRFIELDS = { CN: "List of People's Liberation Army Air Force airbases" };
 
 /** Folds recorded days into the newest place of each aircraft. Days already read are skipped, except the last, which may have grown. */
 export function heard(dirs, state) {
@@ -53,11 +58,14 @@ export function units(lists, last, now) {
   return by;
 }
 
-export function coverage(fleets, by) {
+export function coverage(fleets, by, others = null) {
   return [...new Set([...Object.keys(fleets), ...Object.keys(by)])].filter((c) => c !== '--').sort().map((country) => {
     const rows = fleets[country]?.rows || [], u = by[country] || [], basis = rows.map((r) => r.basis).filter(Boolean);
     const counted = rows.some((r) => r.count !== null);
-    return { country, published: counted ? total(rows) : null, drones: counted ? total(rows, false) : null, uncounted: rows.filter((r) => r.count === null).length, basis: basis.length ? [Math.min(...basis), Math.max(...basis)] : null, listed: u.length, located: u.filter((x) => x.last).length };
+    const o = others?.totals[country];
+    // Published totals disagree, so where a second one is known both are shown.
+    const other = o ? { other: { count: o.count, asOf: others.asOf, ...others.sources[o.source], ...(o.why && { why: o.why }) } } : {};
+    return { country, published: counted ? total(rows) : null, drones: counted ? total(rows, false) : null, uncounted: rows.filter((r) => r.count === null).length, basis: basis.length ? [Math.min(...basis), Math.max(...basis)] : null, listed: u.length, located: u.filter((x) => x.last).length, ...other };
   });
 }
 
@@ -65,10 +73,11 @@ async function main() {
   const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
   const out = arg('out'), dirs = process.argv.flatMap((a, i) => (a === '--tracks' ? [process.argv[i + 1]] : []));
   const now = Math.floor(Date.now() / 1000), stateFile = path.join(out, 'state.json'), st = readJson(stateFile, { pending: {}, countries: {}, lists: null, last: {}, days: [] });
-  const sourceMap = JSON.parse(fs.readFileSync(new URL('./articles.json', import.meta.url), 'utf8'));
+  const json = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
+  const sourceMap = json('./articles.json'), squadronMap = json('./squadron-articles.json');
   let failed = 0;
   try {
-    const pages = await articles(Object.values(sourceMap).flatMap((l) => l.map((x) => x[0])));
+    const pages = await articles([...Object.values(sourceMap), ...Object.values(squadronMap)].flatMap((l) => l.map((x) => x[0])).concat(Object.values(AIRFIELDS)));
     for (const [c, list] of Object.entries(sourceMap)) {
       const next = readCountry(list, pages, new Date(now * 1000).getUTCFullYear());
       const { use, pending } = settle(st.countries[c], next, st.pending[c], now);
@@ -76,14 +85,22 @@ async function main() {
       if (pending) { st.pending[c] = pending; console.log(`::warning::${c}: fleet total went from ${total(use.rows)} to ${pending.total}${next.missing.length ? `, article missing: ${next.missing.join(', ')}` : ''}; keeping the last good figures for now`); } else delete st.pending[c];
     }
     st.read = now;
+    // Links to aircraft types in the fleet tables tell the squadron reader which links in a list are aircraft.
+    const craft = new Set(Object.values(sourceMap).flat().flatMap(([t, , only]) => (pages[t] ? fleetRows(pages[t].text, only ? new RegExp(only, 'i') : null).flatMap((r) => r.links || []) : [])));
+    st.squadrons = readSquadrons(squadronMap, pages, craft, st.squadrons, now);
+    for (const [c, l] of Object.entries(squadronMap)) for (const [t] of l) if (!st.squadrons[`${c}|${t}`] || st.squadrons[`${c}|${t}`].since) console.log(`::warning::Squadrons: "${t}" lost its list or most of it`);
+    st.airfields = { ...st.airfields, ...Object.fromEntries(Object.entries(AIRFIELDS).filter(([, t]) => pages[t]).map(([c, t]) => [c, listedPlaces(pages[t].text)])) };
+    const found = await places(baseTitles(st.squadrons), st.places);
+    st.places = Object.fromEntries(Object.entries(found).filter(([, p]) => p)); // the rest are asked again tomorrow
   } catch (e) { failed++; console.log(`::warning::Fleet counts not updated: ${e.message}`); }
   try { st.lists = await loadLists(); st.listed = now; } catch (e) { failed++; console.log(`::warning::Aircraft lists not updated: ${e.message}`); }
   if (!st.lists || !Object.keys(st.countries).length) throw new Error('nothing to build a roster from yet');
   Object.assign(st, heard(dirs, st));
 
-  const by = units(st.lists, st.last, now), cover = coverage(st.countries, by);
+  const by = units(st.lists, st.last, now), cover = coverage(st.countries, by, json('./other-totals.json'));
+  const squadrons = homeBases(st.squadrons || {}, st.places, st.airfields);
   const sum = (k) => cover.reduce((s, c) => s + (c[k] || 0), 0);
-  const totals = { published: sum('published'), drones: sum('drones'), listed: Object.values(by).flat().length, located: Object.values(by).flat().filter((u) => u.last).length, countries: cover.filter((c) => c.published !== null).length };
+  const totals = { published: sum('published'), drones: sum('drones'), listed: Object.values(by).flat().length, located: Object.values(by).flat().filter((u) => u.last).length, countries: cover.filter((c) => c.published !== null).length, squadrons: squadrons.units.length };
   const sources = [...Object.entries(LISTS).map(([id, { name, url, licence }]) => ({ id, name, url, licence })),
     { id: 'heard', name: 'adsb.lol', url: 'https://www.adsb.lol/', licence: 'Open Database License 1.0' },
     { id: 'fleets', name: 'Wikipedia contributors, the articles linked for each country', url: 'https://en.wikipedia.org/', licence: 'CC BY-SA 4.0' }];
@@ -92,6 +109,7 @@ async function main() {
   for (const [c, list] of Object.entries(by)) writeJson(path.join(out, 'aircraft', (c === '--' ? 'unknown' : c) + '.json'), { v: 1, generated: now, country: c === '--' ? '' : c, units: list });
   writeJson(path.join(out, 'aircraft.json'), { v: 1, generated: now, fleetsRead: st.read || null, listsRead: st.listed || null, sources, totals, coverage: cover });
   writeJson(path.join(out, 'fleets.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', fleets });
+  writeJson(path.join(out, 'squadrons.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', placement: 'home base', note: 'Where a unit belongs, not where its aircraft are now.', sources: squadrons.sources, units: squadrons.units });
   writeJson(stateFile, st);
   console.log(JSON.stringify(totals));
   if (failed === 2) process.exitCode = 1;
