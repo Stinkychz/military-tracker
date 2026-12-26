@@ -223,7 +223,7 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 Written by hand from published reports, each with its date, source and link. They do not update by themselves, so show the date.
 
-- `data/reported-europe.json`: ships and units, one record each, in the same shape as the other `reported` files.
+- `data/reported-europe.json`: ships and units, one record each, in the same shape as `reported-mea.json`. Hide a record after its `showUntil` date.
 - `data/bases-russia.json`: Russian army sites being built or brought back into use. Positions are the nearest town, from GeoNames (CC BY 4.0).
 - `data/exercises.json`: announced exercises. `start` and `end` are days, or null when no date is published. Show one as running only between those days, and hide it after `end`.
 
