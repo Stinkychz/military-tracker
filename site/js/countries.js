@@ -35,7 +35,8 @@ export function viewCountry(x, ui) {
   if (!loading.done) loadCountries().then(ui.again);
   const top = [[f, 'Nuclear warheads', f && num(f.total), f && `${num(f.deployed)} deployed, ${num(f.stored)} stored${f.retired ? `, ${num(f.retired)} retired` : ''}`], [air, 'Military aircraft', air && cap(count(air)), air && split(air)], [ship, 'Ships', ship && cap(count(ship)), ship && split(ship)], [sub, 'Submarines', sub && cap(count(sub)), sub && split(sub)]];
   const man = F.people?.countries?.[c], people = Array.isArray(F.people?.countries) ? F.people.countries.find(q => q.country === c) : man;
-  if (people?.active) top.push([1, 'Active troops', people.active.lo === people.active.hi ? num(people.active.hi) : `${num(people.active.lo)}–${num(people.active.hi)}`, people.active.lo === people.active.hi ? '' : 'Sources disagree']);
+  const parts = (people?.estimates || []).filter(e => e.kind === 'part' && e.who);
+  if (people?.active) top.push([1, 'Active troops', people.active.lo === people.active.hi ? num(people.active.hi) : `${num(people.active.lo)}–${num(people.active.hi)}`, parts.length ? `Separate forces: ${parts.map(e => `${e.who}, ${num(e.hi)}`).join('; ')}` : people.active.lo === people.active.hi ? '' : 'Sources disagree']);
   const land = F.cover?.countries?.[c], tanks = land?.tanks;
   if (tanks && tanks.hi != null) top.push([1, 'Tanks', `${tanks.unknownTypes ? 'At least ' : ''}${tanks.lo === tanks.hi ? num(tanks.hi) : `${num(tanks.lo)}–${num(tanks.hi)}`}`, '']);
   if (land?.units) top.push([1, 'Named ground units', num(land.units), `${num(land.unitsPlaced)} with a known home base`]);
