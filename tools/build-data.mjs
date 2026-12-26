@@ -23,11 +23,13 @@ const check = (r, f) => {
   let last = ''; for (const p of r.track || []) { if (p.date < last || p.date > r.asOf) e.push('track order ' + p.date); last = p.date; }
   if (e.length) bad.push(`${f} ${r.id}: ${e.join(', ')}`);
 };
+// Troops on the ground are shown as a wide area on purpose, and the record says so.
+const widen = r => { r.lat = Math.round(r.lat * 2) / 2; r.lon = Math.round(r.lon * 2) / 2; r.radiusKm = Math.max(60, r.radiusKm || 0); r.precision = 'area'; r.widened = true; };
 for (const f of ['us-surface.json', 'submarines.json', 'asia-pacific.json', 'europe-mideast.json', 'air-ground.json'])
-  for (const r of read(f)) { check(r, f); (r.kind === 'event' ? events : out).push(r); }
+  for (const r of read(f)) { if (r.kind === 'ground') widen(r); check(r, f); (r.kind === 'event' ? events : out).push(r); }
 const line = a => '[\n' + a.map(x => JSON.stringify(x)).join(',\n') + '\n]\n';
 fs.writeFileSync('data/reported.json', line(out)); fs.writeFileSync('data/events.json', line(events));
-for (const f of ['bases.json', 'sub-bases.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json'])
+for (const f of ['bases.json', 'sub-bases.json', 'buildups.json', 'assessments.json'])
   if (fs.existsSync(path.join(src, f))) fs.writeFileSync('data/' + f, line(read(f)));
 if (process.argv[4] === 'geo') {
   for (const n of ['50m', '10m']) { const t = atlas(`countries-${n}.json`); delete t.objects.land; for (const g of t.objects.countries.geometries) delete g.id; fs.writeFileSync(`site/geo/countries-${n}.json`, JSON.stringify(t)); }
