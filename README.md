@@ -35,6 +35,50 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
 - In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
 
+## Roster of aircraft
+
+`recorder/roster/` runs once a day on GitHub and keeps two separate lists, because no public source names every aircraft one by one:
+
+| File | What it holds |
+|---|---|
+| `roster/fleets.json` | How many of each type every country is reported to have, by service, from Wikipedia's inventory tables. `basis` is the year of the reference behind a count; `null` means the article gives none. `text` is the original wording when it says more than the number |
+| `roster/aircraft/<country>.json` | Every airframe that Mictronics or plane-alert-db lists as military, plus any heard flying. `last` is where it was last heard, or `null` for unknown |
+| `roster/aircraft.json` | Totals and, for each country, `published` (crewed aircraft counted), `drones`, `listed` (airframes known one by one) and `located` (heard at least once since recording began) |
+
+- `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.
+- Most fighters never broadcast to volunteer receivers, so they are in the fleet counts but rarely have a place.
+- A count can be years old, and published counts disagree. Compared on 26 December 2026 with totals quoted from FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall: within 5% for the United States, Russia, France, Turkey and Saudi Arabia, but 70% higher for China, 43% higher for North Korea and 20% lower for Egypt. Counts written as a range use the low end.
+- Drone counts leave out most small drones, which nobody publishes.
+- Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
+- Which articles are read is in `recorder/roster/articles.json`.
+
+## What is accounted for, and what is missing
+
+`recorder/accounted/` runs with every recording. It invents no positions; it compares the lists of what exists with what has a place.
+
+`accounted.json` gives, for each kind of force and each country, `known` (the full number) and four states that add up to it:
+
+| State | Meaning |
+|---|---|
+| `confirmed` | a dated place, at most 14 days old for aircraft and ships in port, 30 days for ships at sea |
+| `estimated` | no recent place, but `estimates.json` has a likely area |
+| `stale` | placed before, too long ago |
+| `never` | no public source used here has ever placed it. This is a gap in the sources, not an anomaly |
+
+- `minimum: true` means the full number is a lower limit, because a source gives no count for some of it. `waiting` names lists that don't exist yet.
+- Aircraft use the published fleet count, since the airframe lists keep retired aircraft. `onNoList` holds aircraft heard flying that no list names.
+- Nuclear warheads have a total but no states, because no government confirms where they are.
+
+`anomalies.json` holds only what is unusual against its own past. Until 21 unbroken days are recorded, `aircraft.state` is `learning` and no aircraft is listed.
+
+| Kind | When |
+|---|---|
+| `group_missing`, aircraft | aircraft of one type, or of one type around one place, show at most 40% of what was expected over 3 recorded days, less than in any earlier 3 days, with a chance below 1 in 10,000. "Expected" allows for how busy other aircraft were, so a holiday doesn't count |
+| `unit_missing`, aircraft | one regular aircraft, silent at least 7 days and 1.5 times longer than ever before, with a chance below 1 in 100,000 |
+| ships | at least 5 dated reports before, now silent for 30 days or more and twice the longest gap. Three or more from one place within 14 days become one `group_missing` |
+
+Submarines are never listed for silence alone. The chances assume aircraft fly independently, which they don't, so real false alarms are more common than the numbers say. An anomaly does not show that anything was hidden or moved on purpose; each lists ordinary explanations.
+
 ## Sensor clues
 
 `recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
@@ -91,6 +135,13 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 - Missile brigades are shown at their home bases. Where launchers are at any moment is not shown.
 - `positionFrom` says where the map position comes from; `precision: area` means only the surroundings are known.
 
+## Missiles and air defense by country
+
+- `data/missile-systems.json` lists missile and air defense systems and the countries that have them: `operators` holds a country code and the wording of the source about numbers and units, empty when it gives none. `kind` runs from `missile-defense` to `rocket-artillery`; `country` is the maker; `others` names operators that are not countries.
+- `recorder/airdefense/collect.mjs` rereads it once a week from the "Operators" sections of the systems' Wikipedia pages (CC BY-SA 4.0, credited and linked in each record; text shortened). `asOf` is the day the page was last edited, not the day the number was counted, and many counts are older. Former and possible operators are left out where the page says so.
+- Pages without such a section have their operators written by hand in `systems.mjs`; those don't update on their own.
+- A system missing for a country means the page doesn't list it, not that the country has none. Some systems are also carried by ships or aircraft, and some pages mix those in.
+
 ## Accuracy checks
 
 `checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
@@ -124,6 +175,16 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
 - Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
+## Every navy's submarines
+
+`recorder/subs/roster.mjs` reads Wikipedia's fleet lists once a day and writes `data/roster/submarines.json` after every recording: each named boat (`units`), classes known only by number (`fleets`), totals by country (`coverage`), and dated public sightings from the past year (`sightings`). `recorder/subs/navies.json` says which page and table each navy is read from.
+
+- `last` is the newest public report of where a boat was. It is not where the boat is now. `null` means no dated public sighting was found, which is the case for most boats.
+- `homePort` is where a boat is based, not a sighting. Coordinates are in `recorder/subs/ports.json`.
+- Sightings come from `data/reported.json` and `recorder/subs/older.json` (checked by hand), the US Navy reports, and Japan's Joint Staff releases. A Japanese release rarely names the boat, so those stay in `sightings` and are not given to a named one.
+- Wikipedia is edited by volunteers. A page that suddenly loses a third of its boats is not believed: the older list stays and `errors` says so.
+- North Korea is one outside estimate of about 70, and most Chinese boats are known only by class.
+
 ## Submarine-hunting patrols
 
 After every recording `recorder/subs/patrols.mjs` goes through the recorded flights of P-8, P-1, P-3 and Atlantique 2 aircraft and writes `data/patrols.json`. A flight is listed when it spent at least 20 minutes below 10,000 ft, turned through at least two full circles, and did so more than about 45 km from any land.
@@ -155,6 +216,11 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 - `taiwan`: Chinese aircraft and ships around Taiwan in the 24 hours to 6 a.m. Taiwan time each day. The defence ministry bars automated reading of its site, so this comes from an openly licensed table that copies its figures. `ships` counts navy and government ships together. `crossed` is null where the table is unclear about the median line. No position is given for any of them.
 - `closures`: sea areas that China's coastal safety offices close for live fire, other military activity or rocket launches and debris, with their corner points. `windows` holds exact start and end times; `from` and `to` are days in Beijing time. `status` is worked out when the file is written, so a map should compare `windows` with the clock. A closure says where activity is announced, not that it took place.
 - `sources` shows when each one last answered. One that fails keeps its older records and says so. `unread` lists notices that could not be read. Each site's robots.txt is followed.
+
+### China's navy
+
+- `data/bases-china-navy.json`: naval bases and outposts not listed elsewhere. Sites with `radiusKm` were measured from unnamed dots on a map in the US report, so they are somewhere inside the circle.
+- `data/china-navy.json`: how many ships of each kind China has, and which flotillas have which home base, from the US [2025 report on China's military](https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf) (public domain). A null `baseId` is a unit the report counts without saying where it is. A home base is not where the ships are now. These two files are kept by hand and change only when a new report comes out.
 
 ## Announced firing areas
 
@@ -232,13 +298,16 @@ Written by hand from published reports, each with its date, source and link. The
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Asia-Pacific reports: Japan Ministry of Defense, [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0), processed by this project; Taiwan defence ministry counts compiled by Adam Pan, [PLA tracker](https://pla-tracker.skyfaring.net/en/), CC BY 4.0. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). US military reports, counts and sites: US government works in the public domain. Country positions: [world-countries](https://github.com/mledoze/countries), ODbL 1.0. Control of places in Ukraine: [VIINA](https://github.com/zhukovyuri/VIINA), ODbL 1.0; `europe/control.json` is offered under the same licence. Equipment losses: Petro Ivaniuk and Lee Drake, MIT. Region positions in Russia and Ukraine: Natural Earth, public domain. Positions of some Russian sites: [GeoNames](https://www.geonames.org), CC BY 4.0.
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Asia-Pacific reports: Japan Ministry of Defense, [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0), processed by this project; Taiwan defence ministry counts compiled by Adam Pan, [PLA tracker](https://pla-tracker.skyfaring.net/en/), CC BY 4.0. Collected conflict reports, and missile and air defense systems by country: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). US military reports, counts and sites: US government works in the public domain. Country positions: [world-countries](https://github.com/mledoze/countries), ODbL 1.0. Control of places in Ukraine: [VIINA](https://github.com/zhukovyuri/VIINA), ODbL 1.0; `europe/control.json` is offered under the same licence. Equipment losses: Petro Ivaniuk and Lee Drake, MIT. Region positions in Russia and Ukraine: Natural Earth, public domain. Positions of some Russian sites: [GeoNames](https://www.geonames.org), CC BY 4.0.
 
 ## The map
 
 `site/` is plain HTML, CSS and JavaScript modules with no build step. `js/data.js` loads each file on its own, so one missing or broken file hides only its layer, and the browser keeps the last good copy. `js/map.js` draws with MapLibre GL, `js/timeline.js` is the scrubber, and `js/app.js` holds the panels. Libraries, fonts and country outlines are in the repository. Close-up streets and runways come from OpenFreeMap, and the map works without them.
 
+- `js/extra.js` reads the files for nuclear sites, the front in Ukraine, announced areas, clues, sightings, patrols, exercises and US troops, and decides what applied at a given time. `js/extra-views.js` holds their panels. To add a layer, give it a line in `GROUPS` in `js/app.js`; new layers use their own default even for returning visitors.
+- A nuclear site and a base at the same place share one marker. Warhead numbers are never added up by site.
 - Filled marker: a known port or a stated position. Outline: only a region is known. Fainter: an older report.
 - Troops on the ground are always drawn as an area of 60 km or more, labelled as widened on purpose.
+- After editing `site/js` or `site/app.css`, run `node tools/stamp.mjs`; a test fails otherwise. It stops browsers mixing old and new files.
 - The timeline shows only what had been reported or recorded by the chosen time. Nothing is filled in between recordings.
 - `data/reported.json` and `data/events.json` are compiled by hand from published reports; `tools/build-data.mjs` checks and merges them.
