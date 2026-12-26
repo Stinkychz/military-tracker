@@ -45,14 +45,50 @@ None of these means somebody switched a transmitter off on purpose. The data can
 | GPS interference | accuracy reported by airliners, via adsb.lol | read every 2 hours | faulty equipment, solar storms (checked against NOAA) |
 | Tremors at nuclear test sites | USGS | minutes to hours | natural earthquakes, mining |
 | Government and secret satellite launches | Launch Library 2 | read every 3 hours | launches are planned months ahead |
+| A country's main airports stop sending weather reports | NOAA Aviation Weather Center | 12 hours of silence | broken data links, Yom Kippur in Israel; it follows an attack, it does not foretell one |
 | Satellite photos of bases, latest and previous | Copernicus Sentinel-2 | days, longer under cloud | shows only things about 10 m or larger |
 
-GPS "normal" is learned from the tracker's own readings, so it reads "not known yet" for the first few days. Left out: IODA and RIPEstat internet outage data (no permission to republish), radio message logs (gaps, and no proven link to events), radar image jamming traces (need an account), orbit changes (mostly routine).
+GPS "normal" is learned from the tracker's own readings, so it reads "not known yet" for the first few days. Left out: IODA and RIPEstat internet outage data (no permission to republish), radio message logs (gaps, and no proven link to events), radar image jamming traces (need an account), orbit changes (mostly routine), city lights at night (Havana showed no change in the October 2024 blackout, because cloudy nights are filled with older data), volunteer radiation sensors (about one per city, none found near some key places).
 
 ## Conflict zones and events
 
-- `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
-- `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
+- `data/conflicts.json` and `data/conflict-events.json` were compiled by Claude, an AI, from dated news reports. `asOf` is when each was last checked. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
+- `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it. An entry with no mapped place has no position.
+- The published `conflicts.json` and `conflict-events.json` are those two files with the collected reports laid over them by the fixed rules in `recorder/conflicts/update.mjs`. No person or AI takes part. Anything a rule added carries `auto`, and `reviewed` is the date the rest was last checked.
+
+| Rule | When |
+|---|---|
+| Tension or ceasefire becomes active | force reported on 2 days by 2 outlets within a week, after the last review; it goes back 30 days after the last such report |
+| A zone is added | 2 reports of force within 40 km of each other in 14 days, outside every known zone |
+| A conflict is added | 3 reports of military force in 14 days, on 2 days and from 2 outlets, on a topic not listed |
+| An event is added to the timeline | a report of force with a mapped place, unless a reviewed event is nearby on the same or next day |
+| A Taiwan event is added | the daily count of Chinese aircraft is higher than on 90% of the 90 days before |
+| `quiet` | no report and no review for 7 days. It means nothing was collected, not that fighting stopped |
+
+A rule never declares a ceasefire or an end to a war, because missing reports do not show that. Rules match words, so they can misread a report.
+
+## Attacks on ships
+
+- `data/ship-attacks.json` lists attacks and boardings from the Gulf to the Gulf of Aden, compiled by Claude, an AI, from news that quotes the UK's shipping security desk (UKMTO). It has the shape of `conflict-events.json`, plus `warning` (UKMTO's number). `replaces` names an older record of the same event: draw only the newer one. `conflictId` is `null` where nobody knows who was behind it.
+- `ship-reports.json` is collected once an hour from shipping and regional news feeds, with no person or AI checking it. Only reports that give a distance and direction from a known port are kept. `dateExact: false` means the story gave no day, so its publication date is used. Incidents already in the first file are left out.
+- Points are worked out from wording such as "22 nautical miles north of Sohar", so `radiusKm` grows with the distance. A radius of 2 km means UKMTO published the coordinates.
+- Not every attack is here: many warnings only say "Strait of Hormuz". UKMTO's site refuses automated reading, and the EU's shipping security centre forbids republishing.
+
+## Forces in the Middle East, South Asia and Africa
+
+`data/reported-mea.json` lists ships, aircraft, ground forces and exercises at the place and date a source gave, compiled by Claude, an AI. Hide a record after its `showUntil` date, so nothing old looks current if nobody updates the file: 14 days for a ship in port, 30 for a ship at sea or an exercise, 60 for aircraft, 120 for ground forces. When a source names only a country, the circle covers the country.
+
+## Buildups and assessments
+
+`buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
+
+## Nuclear sites and warheads
+
+- `data/nuclear-sites.json` lists places known or thought to hold, make or be assigned nuclear weapons, compiled by Claude, an AI, from published estimates, mostly by the Federation of American Scientists (FAS). Each record has its source and date; some location lists are from 2014 because nothing newer is public.
+- `warheads` is a range, never a count of what is there today. `basis` is `published` when the source gives the number for that site, and `derived` when it was worked out from published launchers and warheads per missile; `how` says which. `high: null` means "at least". `meaning` is `present`, or `assigned` for warheads that may be at sea or in storage elsewhere.
+- Where nobody publishes a number, `warheads` is null and `warheadsNote` says why. Don't add the sites up: they leave out most stored warheads. National totals are in `nuclear-forces.json`, which the recording job rereads from FAS once a day.
+- Missile brigades are shown at their home bases. Where launchers are at any moment is not shown.
+- `positionFrom` says where the map position comes from; `precision: area` means only the surroundings are known.
 
 ## Accuracy checks
 
@@ -105,9 +141,21 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Asia-Pacific official reports
+
+About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and writes `data/asia/latest.json`. No one reviews it. Times are UTC unless noted.
+
+- `japan`: the Joint Staff's releases on Chinese, Russian and North Korean ships and aircraft near Japan.
+  - Each entry in `sightings` has a time (`at`, or only a date where no hour was given), a position with `radiusKm`, `heading`, and the `ships` seen there with class and hull number. The release gives a distance and direction from a named point, so the position is worked out from that.
+  - Aircraft releases give no position. `passed` names the straits they flew through, if any.
+  - `sightings: null` means the PDF has not been read yet. An empty list means it gave no position.
+- `taiwan`: Chinese aircraft and ships around Taiwan in the 24 hours to 6 a.m. Taiwan time each day. The defence ministry bars automated reading of its site, so this comes from an openly licensed table that copies its figures. `ships` counts navy and government ships together. `crossed` is null where the table is unclear about the median line. No position is given for any of them.
+- `closures`: sea areas that China's coastal safety offices close for live fire, other military activity or rocket launches and debris, with their corner points. `windows` holds exact start and end times; `from` and `to` are days in Beijing time. `status` is worked out when the file is written, so a map should compare `windows` with the clock. A closure says where activity is announced, not that it took place.
+- `sources` shows when each one last answered. One that fails keeps its older records and says so. `unread` lists notices that could not be read. Each site's robots.txt is followed.
+
 ## Announced firing areas
 
-About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space`, `hazard` or `mine` (a sea mine reported at that point; it may have been cleared since `issued`).
 
 - Countries often announce missile tests as rocket launches, so `space` areas can be either.
 - An area is an announcement. It does not show that anything was fired.
@@ -116,7 +164,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 ## Military airfields
 
-`data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+`data/bases-mea.json` (Middle East, South Asia and Africa) and `data/bases-asia.json` (East and Southeast Asia, Australia and New Zealand) list military airfields from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds them, and the `skip-` files there list what was left out and why. `add-asia.json` adds airfields the filters would miss; where the list itself does not call one military, its note says so.
 
 `data/bases-europe.json` does the same for Russia and Europe, with `skip-europe.json` for what was left out and `add-europe.json` for airfields the name rule misses and for occupied ones, where `operator` is Russia and `country` stays Ukraine.
 
@@ -127,8 +175,10 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 | File | Source | Read this first |
 |---|---|---|
 | `europe/front.json` | Ukraine's General Staff, from the public page of [its own channel](https://t.me/s/GeneralStaffZSU), hourly check, one report a day | Russian attacks per front sector, counted by a party to the war. `null` means no number was given, not zero. Circles are rough sector locations, not a front line |
-| `europe/towns.json` | [Wikipedia](https://en.wikipedia.org/wiki/Territorial_control_during_the_Russo-Ukrainian_war), CC BY-SA 4.0, every 6 hours | Who holds each town as of the row's own date, which is often old. Nobody reviews it here |
-| `europe/control.json` | [VIINA](https://github.com/zhukovyuri/VIINA), Georgetown University, ODbL | **Not running yet:** the download answered 404 on 2026-12-26, so the recording does not call `control.mjs`. Who holds each settlement by majority vote of up to five control maps, what changed hands in 30 days, and outlines of held and contested areas. As fine as the distance between villages. `agree` of `votes` says how many maps agree |
+| `europe/strikes-on-ukraine.json` | Ukraine's Air Force, from the public page of [its own channel](https://t.me/s/kpszsu), hourly check, one or two reports a day | Russian drones and missiles, how many drones were stopped, how many places were hit and the areas they came from. Counted by a party to the war |
+| `europe/strikes-on-russia.json` | Russia's defence ministry, from the public page of [its own channel](https://t.me/s/mod_russia), hourly check, two reports a day | Ukrainian drones Russia says it shot down and the regions it names. Counted by a party to the war |
+| `europe/control.json` | [VIINA](https://github.com/zhukovyuri/VIINA), Georgetown University, ODbL, every 12 hours | Who holds each settlement by majority vote of up to five control maps, what changed hands in 30 days, and outlines of held and contested areas. As fine as the distance between villages. `agree` of `votes` says how many maps agree |
+| `europe/russian-units.json` | Daily assessments by the Institute for the Study of War, published by the [Critical Threats Project](https://www.criticalthreats.org/analysis), hourly check, about one page a day | Russian brigades, regiments and divisions reported in a front sector or region, with the date and a link. Facts only, no text is copied. Areas are whole sectors, not positions, and most units are never named |
 | `europe/confirmed.json` | [Oryx, collected by Lee Drake](https://github.com/leedrake5/Russia-Ukraine), MIT, every 6 hours | Losses on both sides with a photo or video each. Real losses are higher |
 | `europe/losses.json` | Ukraine's General Staff through [Petro Ivaniuk's dataset](https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset), MIT, every 6 hours | Russian equipment losses as Ukraine claims them, not confirmed |
 
@@ -153,8 +203,9 @@ About once an hour `recorder/us/` reads official US sources into `data/us/`. Nob
 
 - `reports.json`: headlines about deployments, port visits, exercises, strikes and new or closing units, from DVIDS, navy.mil, marines.mil, af.mil and war.gov. `date` is the day the event happened on DVIDS items, and the day of publication on the others (`dateMeans`).
 - `units.json`: the last places abroad that DVIDS credited each unit from (about 50 units, each checked every five hours). That shows some of the unit was there, not all of it.
+- `deployments.json`: recent deployments checked by hand in `data/us-units.json`, each with its source. It needs no upkeep: a later DVIDS sighting is added as `later`, a record unconfirmed for 45 days is marked `old`, and it is dropped after 120 days or when the tour ends. `confidence` is `official` or `reported` (named sources or a second-hand count). Records without a position have no released place, or are on the ship named in `aboard`. Draw this file, not `data/us-units.json`.
 - `troops.json`: the Pentagon's quarterly count by country. It leaves out temporary deployments, so it is far too low for places such as Jordan and Kuwait.
-- `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia.
+- `installations.json`: official list of sites in the United States and its territories. `data/bases-us.json` adds sites abroad and in the territories, with positions from Wikipedia. Records whose source is the Congressional Research Service come from its July 2024 list of overseas bases (R48123, public domain); each says whether it is a long-term US base or a host country's site that US forces can use, and `positionSource` says where the point is from. The report's sites in Iraq, Syria and Chad are left out, because US forces have since left or closed bases there.
 
 Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
 
@@ -170,4 +221,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). US military reports, counts and sites: US government works in the public domain. Country positions: [world-countries](https://github.com/mledoze/countries), ODbL 1.0. Control of places in Ukraine: [VIINA](https://github.com/zhukovyuri/VIINA), ODbL 1.0; `europe/control.json` is offered under the same licence. Equipment losses: Petro Ivaniuk and Lee Drake, MIT.
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Asia-Pacific reports: Japan Ministry of Defense, [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0), processed by this project; Taiwan defence ministry counts compiled by Adam Pan, [PLA tracker](https://pla-tracker.skyfaring.net/en/), CC BY 4.0. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). US military reports, counts and sites: US government works in the public domain. Country positions: [world-countries](https://github.com/mledoze/countries), ODbL 1.0. Control of places in Ukraine: [VIINA](https://github.com/zhukovyuri/VIINA), ODbL 1.0; `europe/control.json` is offered under the same licence. Equipment losses: Petro Ivaniuk and Lee Drake, MIT. Region positions in Russia and Ukraine: Natural Earth, public domain.

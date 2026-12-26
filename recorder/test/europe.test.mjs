@@ -5,7 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import * as P from '../europe/parse.mjs';
 import { run } from '../europe/collect.mjs';
-import { outline, reader, summarise } from '../europe/control.mjs';
+import { outline, pointer, reader, summarise } from '../europe/control.mjs';
+import { pageUrl, run as runUnits, unitReports } from '../europe/units.mjs';
+import { airForceReport, interceptReport } from '../europe/strikes.mjs';
 
 const NOW = Date.UTC(2026, 11, 26, 12);
 const REPORT = `<p>Загалом протягом минулої доби зафіксовано 101 бойове зіткнення.</p>
@@ -38,16 +40,30 @@ test('only whole-day morning reports are used', () => {
   assert.equal(P.isMorningReport('Від початку доби відбулося 99 боїв'), false);
 });
 
-const row = (name, held, date) => `<tr><td><a href="/wiki/x" title="${name}">${name}</a></td><td>1</td><td>R</td><td>${held}</td><td>${date}</td><td>x</td></tr>`;
-const PAGE = `<table class="wikitable sortable"><tr><th>Name</th><th>Pop.</th><th>Raion</th><th>Held by</th><th>As of</th><th>More information</th></tr>`
-  + row('Pokrovsk', 'Russia<sup>[1]</sup>', '25 Feb 2026') + row('Nova Sich', 'Contested', '24 Jun 2026') + row('Nowhere', 'Ukraine?', '1 May 2026')
-  + '<tr><td colspan="3">merged</td></tr>' + [...Array(100)].map((_, i) => row('Town' + i, 'Ukraine', '24 Feb 2022')).join('') + '</table>';
-test('town table: holder, date and uncertainty; a broken page is an error', () => {
-  const t = P.townRows(PAGE);
-  assert.deepEqual(t[0], { name: 'Pokrovsk', title: 'Pokrovsk', holder: 'RU', uncertain: false, asOf: '2026-02-25' });
-  assert.equal(t[1].holder, 'contested'); assert.equal(t[2].uncertain, true);
-  assert.equal(t.length, 103);
-  assert.throws(() => P.townRows('<html></html>'));
+// Shortened from the Air Force's report of 23 December 2026 and the ministry's of 21 December 2026.
+const AIR = `<b>ЗБИТО/ПОДАВЛЕНО 238 ВОРОЖИХ ЦІЛЕЙ</b><br/>У період з 18:00 22 грудня по 14:00 23 грудня противник завдав комбінованого удару по території України із застосуванням:<br/>– балістичних (протикорабельних, зенітних) ракет Іскандер-М/С-400 із Брянської та Ростовської областей;<br/>– 36 крилатих ракет Х-101 з повітряного простору Вологодської області;<br/>– 243 ударних БпЛА типу Shahed (180 із них – реактивні) з напрямків: Орел, Брянськ – рф, Гвардійське – ТОТ АР Крим.<br/>Основний напрямок удару – Київщина.<br/>Повітряний напад відбивали авіація.<br/>За попередніми даними, станом на 14:00 збито/подавлено 33 крилаті ракети Х-101, 201 ворожий БпЛА типу Shahed (152 із них – реактивні). Зафіксовано влучання засобів повітряного нападу противника на дев’яти локаціях, а також падіння збитих на 5 локаціях.`;
+const PVO = 'В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 164 украинских беспилотных летательных аппарата самолетного типа над территориями Белгородской, Курской областей, Краснодарского края, Республики Северная Осетия-Алания, Республики Крым и над акваторией Азовского моря.';
+test('air force report: missiles, drones and areas are kept apart, unknown numbers stay unknown', () => {
+  const r = airForceReport(P.text(AIR));
+  assert.deepEqual([r.drones, r.jetDrones, r.dronesStopped, r.placesHit], [243, 180, 201, 9]);
+  assert.deepEqual(r.missiles, [{ types: ['Iskander-M', 'S-400'], count: null }, { types: ['Kh-101'], count: 36 }]);
+  assert.deepEqual(r.from.map((f) => [f.name, f.launched]), [['Oryol', 'drones'], ['Bryansk', 'drones'], ['Hvardiiske, Crimea', 'drones'], ['Bryansk', 'missiles'], ['Rostov', 'missiles'], ['Vologda', 'missiles']]);
+  assert.deepEqual(airForceReport('ЗБИТО/ПОДАВЛЕНО 1 противник атакував трьома балістичними ракетами із Воронезької області, а також 155 ударними БпЛА').missiles, [{ types: ['Ballistic, type not named'], count: 3 }]);
+  assert.equal(airForceReport('БпЛА на Черкаси.'), null);
+  assert.throws(() => airForceReport('Збито/подавлено все. Противник атакував.'), /no number/);
+});
+test('russian report: every region is placed, and a name nobody knows is listed', () => {
+  const r = interceptReport(PVO);
+  assert.equal(r.dronesClaimedShotDown, 164);
+  assert.deepEqual(r.over.map((o) => o.name).sort(), ['Autonomous Republic of Crimea', 'Belgorod', 'Krasnodar Krai', 'Kursk', 'Republic of North Ossetia-Alania']);
+  assert.deepEqual([r.seas, r.unread], [['Sea of Azov'], []]);
+  assert.deepEqual(interceptReport(PVO.replace('Курской', 'Неведомской')).unread, ['Неведомской']);
+  assert.equal(interceptReport('Расчеты ПВО отметили праздник'), null);
+});
+test('a pointer to a large file is told apart from the file', () => {
+  const oid = 'a'.repeat(64);
+  assert.deepEqual(pointer(Buffer.from(`version https://git-lfs.github.com/spec/v1\noid sha256:${oid}\nsize 42\n`)), { oid, size: 42 });
+  assert.equal(pointer(Buffer.from('PK\u0003\u0004')), null);
 });
 test('losses: change needs the exact earlier day, and old data is an error', () => {
   const l = P.losses([{ date: '2026-12-18', tank: 100 }, { date: '2026-12-25', tank: 130 }], NOW);
@@ -97,16 +113,16 @@ test('a failed source keeps its last good file and is reported', async () => {
   const fetchImpl = async (u) => {
     u = String(u);
     if (down) return { ok: false, status: 503 };
+    if (u.includes('kpszsu')) return { ok: true, text: async () => post(5, '2026-12-23T12:58:00+00:00', AIR) + post(6, '2026-12-23T13:00:00+00:00', 'БпЛА на Черкаси.') };
+    if (u.includes('mod_russia')) return { ok: true, text: async () => post(7, '2026-12-25T05:24:00+00:00', PVO) };
     if (u.includes('t.me')) return { ok: true, text: async () => CHANNEL };
     if (u.includes('byType')) return u.includes('2026-12-25') ? { ok: true, text: async () => ORYX } : { ok: false, status: 404 };
-    const j = u.includes('action=parse') ? { parse: { text: PAGE, revid: 7 } }
-      : u.includes('coordinates') ? { query: { pages: [{ title: 'Pokrovsk', coordinates: [{ lat: 48.28, lon: 37.18 }] }, { title: 'Nova Sich', coordinates: [{ lat: 10, lon: 10 }] }] } }
-      : [{ date: '2026-12-25', tank: 130 }];
+    const j = [{ date: '2026-12-25', tank: 130 }];
     return { ok: true, json: async () => j };
   };
   await run({ stateFile, out, now: NOW, fetchImpl });
   const read = (n) => JSON.parse(fs.readFileSync(path.join(out, n + '.json')));
-  assert.deepEqual(read('towns').towns.map((t) => t.name), ['Pokrovsk']); // a place outside the region is a wrong match
+  assert.deepEqual([read('strikes-on-ukraine').reports.length, read('strikes-on-russia').reports.length], [1, 1]);
   assert.equal(read('confirmed').asOf, '2026-12-25'); // today's file was not there yet
   const [r] = read('front').reports, n = Object.fromEntries(r.sectors.map((s) => [s.id, s.attacks]));
   assert.deepEqual([r.total, n.pokrovsk, n.orikhiv], [101, 12, null]); // both halves, and not the later post
@@ -114,4 +130,27 @@ test('a failed source keeps its last good file and is reported', async () => {
   await run({ stateFile, out, now: NOW + 7 * 3600e3, fetchImpl });
   assert.equal(read('front').generated, new Date(NOW).toISOString());
   assert.match(read('status').sources.front.error, /503/);
+});
+
+const ISW = '<p>Russian forces attacked but did not advance.</p>'.repeat(12)
+  + "<p>Order of Battle: Mashovets reported on December 9 that elements of the Russian 24th, 26th, and 28th motorized rifle regiments and the 81st Artillery Regiment (all part of the 70th Motorized Rifle Division, 18th Combined Arms Army [CAA]) are operating in the Slovyansk direction. ISW has previously observed elements of the Russian 24th Motorized Rifle Regiment operating in the Kupyansk direction. It is possible that elements of these units are split.</p>"
+  + '<p>Order of Battle: A Russian milblogger claimed on December 10 that elements of the Russian 25th Separate Unmanned Systems Brigade (Russian Unmanned Systems Forces) are operating in the Lyman direction.</p>';
+test('russian units: only units reported now, never their parent formation, a guess or an older sighting', () => {
+  const r = unitReports(ISW, '2026-12-10');
+  assert.deepEqual(r.map((x) => [x.unit, x.area, x.reported]), [['24th Motorized Rifle Regiment', 'Sloviansk', '2026-12-09'], ['26th Motorized Rifle Regiment', 'Sloviansk', '2026-12-09'], ['28th Motorized Rifle Regiment', 'Sloviansk', '2026-12-09'],
+    ['81st Artillery Regiment', 'Sloviansk', '2026-12-09'], ['25th Separate Unmanned Systems Brigade', 'Lyman', '2026-12-10']]);
+  assert.ok(r.every((x) => x.radiusKm >= 15));
+  assert.throws(() => unitReports('<p>Sign in</p>', '2026-12-10'), /does not read like/);
+});
+test('russian units: a missing page is not an error, and each day is read once', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'units-')), stateFile = path.join(out, 'state.json'), asked = [];
+  const fetchImpl = async (u) => { asked.push(u); return u === pageUrl('2026-12-24') ? { ok: true, status: 200, text: async () => ISW } : { ok: true, status: 200, text: async () => "We can't find any record of that here." }; };
+  await runUnits({ stateFile, out, now: NOW, fetchImpl });
+  assert.equal(asked[0], 'https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-26-2026');
+  const f = JSON.parse(fs.readFileSync(path.join(out, 'russian-units.json')));
+  assert.deepEqual(f.reports.map((r) => r.unit), ['25th Separate Unmanned Systems Brigade']); // the other report was 15 days old on that page
+  assert.equal(f.asOf, '2026-12-24');
+  asked.length = 0;
+  await runUnits({ stateFile, out, now: NOW + 36e5, fetchImpl });
+  assert.ok(!asked.includes(pageUrl('2026-12-24')) && asked.includes(pageUrl('2026-12-26')));
 });

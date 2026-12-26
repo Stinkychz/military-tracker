@@ -10,7 +10,7 @@ export const NEWS = {
 export const DVIDS = 'https://www.dvidshub.net';
 // Forces that move or sit overseas, by their DVIDS page name.
 export const UNITS = `USARCENT ASG-KU AFCENT USNF-5F 379AEW 378AEW 386AEW SOUTHCOM DMA-GTMO JTF-B CJTFHOA SETAF-AF USArmyEURAF VCorps 7ATC 21TSC 10AAMDC USAFE 173IBCT-A
-USARJ EighthArmy 2ID PACAFPA USNF-7F CSS15 III-MEF 3MD MRF-D 7ID 25ID 11MEU 13MEU 22MEU 24MEU 26MEU 31MEU
+USARJ EighthArmy 2ID PACAFPA USNF-7F CSS15 III-MEF 3MD MRF-D 7ID 25ID 11MEU 13MEU 22MEU 24MEU 26MEU 31MEU MRF-SEA
 HQ-82ABN 2BCT-82ABN 18ABN HQ-10MT HQ-1CD 1BCT-1CD 3BCT-1CD 1ID-HQ 1ABCT 3BCT-1ID HQ-1AD 1ABCT-1AD USNORTHCOM`.split(/\s+/);
 export const troopFile = (yymm) => `https://dwp.dmdc.osd.mil/dwp/api/download?fileName=DMDC_Website_Location_Report_${yymm}.xlsx&groupName=milRegionCountry`;
 export const TROOP_PAGE = 'https://dwp.dmdc.osd.mil/dwp/app/dod-data-reports/workforce-reports';
