@@ -142,6 +142,13 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 - Pages without such a section have their operators written by hand in `systems.mjs`; those don't update on their own.
 - A system missing for a country means the page doesn't list it, not that the country has none. Some systems are also carried by ships or aircraft, and some pages mix those in.
 
+## Missile bases, air defense sites and warning radars
+
+- `data/missile-sites.json` lists places outside the nuclear list, compiled by Claude, an AI, from the source linked on each record. `kind` is `missile-defense`, `air-defense`, `warning-radar`, `missile-base` or `missile-production`; `system` is the weapon or radar. It is a hand-made list and does not update on its own: `asOf` is the date of the source, or for Wikipedia the day its page was last edited.
+- `mobile: true` marks units whose launchers drive. They are drawn as a circle of at least 25 km around their home town or base; a check enforces it. Where the launchers are now is not shown.
+- It is far from complete. Countries that say little, and most air defense batteries anywhere, are missing. China's missile brigades and Moscow's missile defense are in `nuclear-sites.json`. Ukraine's units are left out because of the war.
+- North Korean bases are from CSIS Beyond Parallel, which had located 15 of an estimated 20 and gives coordinates for nine.
+
 ## Accuracy checks
 
 `checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
