@@ -22,6 +22,13 @@ An asset counts as lost only after three readings in a row without it, over at l
 
 None of these means somebody switched a transmitter off on purpose. The data can't show that.
 
+## Parked aircraft and missing positions
+
+- A parked aircraft sends nothing, so it is absent from every live feed. `last-known.json` keeps each military aircraft at the last place it was heard in the past 14 days: `p` is that position with its time, `landed` and `why` say whether it looked like a landing, and `from` is the newest earlier point more than 300 km away. It may have moved since without being heard.
+- A position with flag `o` is the feed's last fix, up to its stated time; the aircraft was heard later without one.
+- `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
+- In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
+
 ## Sensor clues
 
 `recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
@@ -65,4 +72,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
