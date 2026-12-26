@@ -142,8 +142,14 @@ test('publishing still works when nothing was ever collected', async () => {
 test('unusually busy days around Taiwan reach the timeline, ordinary ones only the latest figure', () => {
   const day = (i) => new Date(NOW - i * 864e5).toISOString().slice(0, 10);
   const rows = (first) => Array.from({ length: 120 }, (_, i) => ({ date: day(i), aircraft: i ? i % 10 : first, crossed: null, ships: 8, url: 'https://pla.example/' }));
-  const run = (n) => update([conflict({ id: 'taiwan' })], [{ id: 'e', conflictId: 'cuba', date: day(1), lat: 0, lon: 0 }], [], NOW, undefined, rows(n));
+  const run = (n) => update([conflict({ id: 'taiwan' })], [{ id: 'e', conflictId: 'cuba', date: day(1), lat: 0, lon: 0 }], [], NOW, undefined, { taiwan: rows(n) });
   assert.deepEqual(run(30).events.map((e) => e.id), [`auto-tw-${day(0)}`, 'e']);
   assert.equal(run(4).events.length, 1);
   assert.deepEqual([run(4).conflicts[0].latest.date, run(4).conflicts[0].quiet], [day(0), false]);
+});
+test('Ukraine shows the newest air attack count and whose count it is', () => {
+  const r = (published, drones) => ({ published, drones, dronesStopped: 5, url: 'https://t.me/x/1' });
+  const c = update([conflict({ id: 'ukraine', status: 'war' })], [], [], NOW, undefined, { ukraine: [r('2026-12-24T08:00:00.000Z', 9), r('2026-12-26T08:00:00.000Z', 40)] }).conflicts[0];
+  assert.match(c.latest.text, /^Ukraine’s air force said Russia attacked with 40 drones and that 5 were stopped/);
+  assert.deepEqual([c.latest.date, c.quiet, c.status], ['2026-12-26', false, 'war']);
 });

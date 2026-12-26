@@ -225,8 +225,9 @@ export async function publish({ fixed, out, now = Date.now() }) {
   const read = async (f) => JSON.parse(await readFile(f, 'utf8'));
   const [conflicts, events] = await Promise.all(['conflicts.json', 'conflict-events.json'].map((f) => read(join(fixed, f))));
   const latest = await readJson(join(out, 'latest.json'), { reports: [] });
-  const asia = await readJson(join(out, '..', 'asia', 'latest.json'), {}); // written by recorder/asia
-  const r = update(conflicts, events, latest.reports, now, undefined, asia.taiwan || []);
+  // Written by recorder/asia and recorder/europe.
+  const [asia, air] = await Promise.all(['asia/latest.json', 'europe/strikes-on-ukraine.json'].map((f) => readJson(join(out, '..', f), {})));
+  const r = update(conflicts, events, latest.reports, now, undefined, { taiwan: asia.taiwan || [], ukraine: air.reports || [] });
   await writeJson(join(out, '..', 'conflicts.json'), r.conflicts);
   await writeJson(join(out, '..', 'conflict-events.json'), r.events);
   return r;
