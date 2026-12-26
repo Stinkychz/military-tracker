@@ -9,7 +9,8 @@ import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { readJson, writeJson } from '../lib/store.mjs';
 
-const BASE = 'https://github.com/zhukovyuri/VIINA/raw/master/Data/';
+const BASE = 'https://raw.githubusercontent.com/zhukovyuri/VIINA/master/Data/';
+const STORE = 'https://github.com/zhukovyuri/VIINA.git/info/lfs/objects/batch';
 const AGENT = 'open-source-military-tracker/1.0 (automated, open source; twice a day)';
 const DAY = 864e5, MAX_AGE = 10, NEAR_KM = 30;
 const iso = (d) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
@@ -110,10 +111,26 @@ export function summarise(places, geo, now) {
   return { asOf: iso(last), counts, changes, places: near, areas: { RU: outline(groups.RU), contested: outline(groups.contested) } };
 }
 
-async function get(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(90000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+async function get(url, init = {}) {
+  const r = await fetch(url, { ...init, headers: { 'User-Agent': AGENT, ...init.headers }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
   return Buffer.from(await r.arrayBuffer());
+}
+/** Large files are kept outside the repository: it holds a short pointer, and GitHub's large-file store gives the address. */
+export function pointer(buf) {
+  const m = buf.length < 1000 && String(buf).match(/^version https:\/\/git-lfs[^]*?\noid sha256:([0-9a-f]{64})\nsize (\d+)/);
+  return m ? { oid: m[1], size: +m[2] } : null;
+}
+async function getLarge(url) {
+  const buf = await get(url), object = pointer(buf);
+  if (!object) return buf;
+  const type = 'application/vnd.git-lfs+json';
+  const answer = JSON.parse(await get(STORE, { method: 'POST', headers: { Accept: type, 'Content-Type': type }, body: JSON.stringify({ operation: 'download', transfers: ['basic'], objects: [object] }) }));
+  const o = answer.objects?.[0], link = o?.actions?.download;
+  if (!link) throw new Error(`large-file store: ${o?.error?.message || answer.message || 'no address given'}`);
+  const file = await get(link.href, { headers: link.header });
+  if (file.length !== object.size) throw new Error(`got ${file.length} of ${object.size} bytes`);
+  return file;
 }
 async function readZip(file, onLine) {
   const p = spawn('unzip', ['-p', file], { stdio: ['ignore', 'pipe', 'ignore'] });
@@ -137,7 +154,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const tmp = path.join(os.tmpdir(), `control-${process.pid}.zip`);
   try {
     const year = new Date(now).getUTCFullYear(), r = reader();
-    const [zip, geo] = await Promise.all([get(`${BASE}control_latest_${year}.zip`), get(`${BASE}gn_UA_tess.geojson`)]);
+    const [zip, geo] = await Promise.all([getLarge(`${BASE}control_latest_${year}.zip`), get(`${BASE}gn_UA_tess.geojson`)]);
     fs.writeFileSync(tmp, zip);
     await readZip(tmp, (l) => r.line(l));
     writeJson(path.join(dir, 'control.json'), { v: 1, generated: new Date(now).toISOString(), source: 'VIINA 2.0, Zhukov and Ayers, Georgetown University', url: 'https://github.com/zhukovyuri/VIINA',

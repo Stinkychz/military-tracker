@@ -85,3 +85,19 @@ test('X links', () => {
   assert.equal(classify(post('Explosions heard in Kyiv https://x.com/abc/status/1212092628029698048'), gaz).flags.includes('old-footage'), true);
   assert.equal(read('انفجار مرفأ بيروت'), 'not-military');
 });
+test('says when a siren is a drill, and keeps a ship off the coast it was seen from', () => {
+  assert.ok(read('Air raid sirens blast in Guantanamo as schoolkids practice ducking under desks').flags.includes('drill'));
+  assert.ok(!read('Air raid siren in Kyiv, drones over our area').flags.includes('drill'));
+  const ship = "A Navy ship was filmed about 7.5 miles off Cuba's coast on Christmas Eve, a warship spotted while the FAA reroutes some South Florida flights";
+  assert.equal(read(ship).place, 'Off Cuba');
+  assert.equal(read('US warship filmed about 7 miles off Las Tunas, Cuba').place, 'Las Tunas');
+  assert.equal(typeof read('Athens voiced full solidarity with Helsinki after fighter jets shot down a Russian cruise missile'), 'string');
+});
+test('the panel says who, where and why to doubt it', async () => {
+  const { ago, reportNotes, reportTitle } = await import('../../site/social/social-panel.js');
+  const i = { type: 'siren', place: 'Kyiv', authors: 7, firsthand: 1, radiusKm: 25, flags: [] };
+  assert.equal(reportTitle(i), 'Siren reported, Kyiv');
+  assert.deepEqual(reportNotes(i), ['7 separate accounts. 1 seems to have seen or heard it.', 'Placed from the words in the posts, somewhere within about 25 km.']);
+  assert.match(reportNotes({ ...i, authors: 1, firsthand: 0, flags: ['drill', 'widened'] }).join(' '), /1 account, passing on news.*wide area.*drill/);
+  assert.equal(ago('2026-12-26T19:30:00Z', NOW), '30 min ago');
+});
