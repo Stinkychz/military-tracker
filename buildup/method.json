@@ -1,64 +1,59 @@
 {
- "version": "2026-12-26.1",
+ "version": "2026-12-26.2",
  "tested": true,
- "testedNote": "Tested on 63 past buildups (24 led to force): somewhat better than always quoting the average, but that edge could still be luck; about half of its 'likely' calls were false alarms, and it missed about half of the assessments where force followed.",
  "windowDays": 90,
  "outcome": "attacker uses force on the target within 90 days",
- "intercept": -1.4,
- "weights": {
-  "air": 0.7,
-  "naval": 0.5,
-  "ground": 0.7,
-  "deadline": 0.8,
-  "evac": 0.8,
-  "legal": 0.8,
-  "recent": 0.8,
-  "disavow": -0.7,
-  "talks": -0.4,
-  "nuclear": -1.5
+ "testedNote": "Tested on 63 past buildups. Its odds were clearly closer to what happened than always quoting the usual rate, but its gain over our first method could still be luck. When it said 50% or more, force followed about half the time, and it missed about half of the assessments where force followed.",
+ "record": {
+  "about": "Fitted on 1,996 threats, shows of force and alerts in 1993-2014, coded by academics (Militarized Interstate Disputes 5.01). lnDays = ln(days since this attacker last used force on this target).",
+  "intercept": 0.6761,
+  "lnDays": -0.3906,
+  "threats": 1.3037,
+  "moves": 1.5373,
+  "minDays": 7,
+  "maxDays": 9999
  },
- "signalDefinitions": "PROTOCOL.md",
- "rawFormula": "raw = 1/(1+exp(-(intercept+sum(weight*signal))))",
- "display": [
-  {
-   "rawBelow": 0.3,
-   "show": 0.15,
-   "cameTrue": "13 of 86"
-  },
-  {
-   "rawBelow": 0.5,
-   "show": 0.3,
-   "cameTrue": "12 of 37"
-  },
-  {
-   "rawBelow": 0.7,
-   "show": 0.4,
-   "cameTrue": "11 of 28"
-  },
-  {
-   "rawBelow": 1.01,
-   "show": 0.7,
-   "cameTrue": "15 of 22"
+ "checklist": {
+  "about": "The first method's rule, unchanged.",
+  "intercept": -1.4,
+  "weights": {
+   "air": 0.7,
+   "naval": 0.5,
+   "ground": 0.7,
+   "deadline": 0.8,
+   "evac": 0.8,
+   "legal": 0.8,
+   "recent": 0.8,
+   "disavow": -0.7,
+   "talks": -0.4,
+   "nuclear": -1.5
   }
- ],
+ },
+ "moveRules": {
+  "tankers": 10,
+  "fighters": 24
+ },
+ "keepDays": {
+  "threat": 60,
+  "deadline": 60,
+  "air": 60,
+  "naval": 60,
+  "ground": 60,
+  "evac": 60,
+  "legal": 365,
+  "disavow": 60,
+  "talks": 30,
+  "nuclear": 36500
+ },
  "rules": [
-  "Show 'display.show', never the raw number",
-  "Show a range when a signal is disputed: score it both ways",
-  "Do not show a 30-day probability: the method had no skill there",
-  "A signal needs a dated source; unconfirmed anonymous reports count 0 but widen the range",
-  "disavow: 1 only if the leadership's position is no attack; 0 if the president publicly says force is being weighed, even if a spokesman calls moves training",
-  "recent: only force on the same target, not on its people elsewhere"
- ],
- "cuba20261226": {
-  "signals": {
-   "air": 1
-  },
-  "raw": 0.33,
-  "show": 0.3,
-  "range": [
-   0.15,
-   0.4
-  ],
-  "why": "30% with tankers only; 15% if the Pentagon's 'routine training' counts as a denial; 40% if the anonymous exile-or-invasion report counts as an ultimatum"
- }
+  "Show the result to the nearest 5%, with its range",
+  "threat: a named leader or the government says on the record that it may use force on this target. Anonymous reports don't count, but widen the range",
+  "deadline: an explicit 'comply or we act'. It also counts as a threat",
+  "air: 10 or more tankers (full number, not only those seen), any bombers, or 24 or more fighters sent forward",
+  "naval: two carriers, or a carrier with an amphibious group, within reach",
+  "ground: 3,000 or more troops placed where they could enter",
+  "How far a count exceeds its threshold is not used: on 63 past buildups, size did no better than quoting the average",
+  "lastForce: only force on the same target",
+  "Do not show a 30-day figure: the method had no skill there"
+ ]
 }
