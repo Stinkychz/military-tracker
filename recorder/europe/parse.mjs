@@ -17,12 +17,12 @@ export const SECTORS = [
   ['prydniprovske', 'Prydniprovske (Kherson)', /придніпровськ/i, 46.65, 32.65, 35],
 ];
 
-const UNITS = [['дев.?ят', 9], ['вісім|восьми', 8], ['сім|семи', 7], ['шіст|шести', 6], ['п.?ят', 5], ['чотир', 4], ['три|трьох|трич', 3], ['дві|два|двох|двіч', 2], ['одн|один', 1]];
+const UNITS = [['дев.?ят', 9], ['вісім|восьми', 8], ['сім|семи', 7], ['шіст|шести', 6], ['п.?ят', 5], ['чотир', 4], ['три|трьо|трич', 3], ['дві|два|двох|двом|двіч', 2], ['одн|один', 1]];
 const TEENS = [['одинадцят', 11], ['дванадцят', 12], ['тринадцят', 13], ['чотирнадцят', 14], ['п.?ятнадцят', 15], ['шістнадцят', 16], ['сімнадцят', 17], ['вісімнадцят', 18], ['дев.?ятнадцят', 19], ['десят', 10]];
 const TENS = [['двадцят', 20], ['тридцят', 30], ['сорок', 40], ['п.?ятдесят', 50], ['шістдесят', 60], ['сімдесят', 70], ['вісімдесят', 80], ['дев.?яност', 90]];
 const starts = (w, list) => list.find(([re]) => new RegExp(`^(${re})`, 'i').test(w))?.[1] ?? null;
 /** A single written-out number word, or null. Longer words are tried first: "п'ятнадцять" is 15 and not 5. */
-function word(w) {
+export function word(w) {
   return starts(w, TENS) ?? starts(w, TEENS) ?? starts(w, UNITS);
 }
 const clean = (s) => s.replace(/[\u2019\u02bc\u2018`´]/g, "'").replace(/\u00a0/g, ' ');
@@ -93,37 +93,6 @@ export function channelPosts(html) {
 
 /** The morning report covers the whole day before; evening ones cover part of a day, so counts can't be compared. */
 export const isMorningReport = (start) => /станом на 0?8[:.]00/i.test(clean(start));
-
-const HOLDER = [['contested', /contested|gr[ae]y zone|disputed/i], ['RU', /russia/i], ['UA', /ukrain/i]];
-const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
-export function day(s) {
-  const a = /(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(20\d\d)/i.exec(s), b = /([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)/i.exec(s);
-  const [d, m, y] = a ? [a[1], a[2], a[3]] : b ? [b[2], b[1], b[3]] : [];
-  const i = m ? MONTHS.indexOf(m.toLowerCase()) : -1;
-  return i < 0 ? null : `${y}-${String(i + 1).padStart(2, '0')}-${d.padStart(2, '0')}`;
-}
-const unesc = (s) => s.replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-
-/** Town rows from the rendered Wikipedia page "Territorial control during the Russo-Ukrainian war". */
-export function townRows(html) {
-  const out = [];
-  for (const [table] of html.matchAll(/<table[^>]*wikitable[\s\S]*?<\/table>/gi)) {
-    const rows = [...table.matchAll(/<tr[\s\S]*?(?=<tr|<\/table>)/gi)].map(([r]) => [...r.matchAll(/<t[hd][^>]*>([\s\S]*?)(?=<t[hd][ >]|<\/tr>|$)/gi)].map((m) => m[1]));
-    const strip = (c) => text((c || '').replace(/<sup[\s\S]*?<\/sup>/gi, '').replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, '')).replace(/\s+/g, ' ').trim();
-    const head = (rows[0] || []).map((c) => strip(c).toLowerCase());
-    const iHeld = head.findIndex((h) => h.startsWith('held by')), iDate = head.findIndex((h) => h.startsWith('as of')), iName = head.findIndex((h) => h.startsWith('name'));
-    if (iHeld < 0 || iDate < 0 || iName < 0) continue;
-    for (const c of rows.slice(1)) {
-      if (c.length !== head.length) continue; // merged cells: which column is which is not certain
-      const held = strip(c[iHeld]), link = /<a [^>]*title="([^"]+)"/i.exec(c[iName]), asOf = day(strip(c[iDate]));
-      const holder = HOLDER.find(([, re]) => re.test(held))?.[0];
-      if (!holder || !asOf || !link || /page does not exist/.test(link[1])) continue;
-      out.push({ name: strip(c[iName]), title: unesc(link[1]), holder, uncertain: /\?/.test(held), asOf });
-    }
-  }
-  if (out.length < 100) throw new Error(`only ${out.length} towns could be read`);
-  return out;
-}
 
 const LOSS = [['tank', 'Tanks'], ['APC', 'Armoured fighting vehicles'], ['field artillery', 'Artillery systems'], ['MRL', 'Rocket launchers'], ['anti-aircraft warfare', 'Air defence systems'], ['aircraft', 'Aircraft'], ['helicopter', 'Helicopters'], ['drone', 'Drones'], ['naval ship', 'Ships and boats'], ['submarines', 'Submarines']];
 /** Running totals of Russian losses as Ukraine claims them, with the change over the last 7 and 30 days. */

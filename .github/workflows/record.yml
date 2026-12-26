@@ -57,6 +57,10 @@ jobs:
         if: always() && hashFiles('recorder/europe/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe
+      - name: Read who holds each place in Ukraine
+        if: always() && hashFiles('recorder/europe/control.mjs') != ''
+        continue-on-error: true
+        run: timeout 150 node recorder/europe/control.mjs --state _live/state/europe-control.json --out _live/europe
       - name: Collect UN peacekeeping strength
         if: always() && hashFiles('recorder/peacekeepers/collect.mjs') != ''
         continue-on-error: true
