@@ -1,18 +1,22 @@
+import { classify, mayStore, NAME_SEARCHES } from '../site/ships/classify.mjs';
 const B = 'https://ais.openwaters.io', H = { 'User-Agent': 'open-source-military-tracker' };
-const raw = async (p, h = {}) => fetch(B + p, { headers: { ...H, ...h }, signal: AbortSignal.timeout(25000) });
-const o = await (await raw('/openapi.json')).json();
-const ref = (x) => x.$ref ? x.$ref.split('/').slice(1).reduce((a, k) => a[k], o) : x;
-for (const p of ['/v1/vessels', '/v1/vessels/tiles.json']) { console.log('\n###', p, o.paths[p].get.description); for (const q of o.paths[p].get.parameters.map(ref)) console.log('-', q.name, JSON.stringify(q.schema), q.description); }
-console.log('\n### info', o.info.description, JSON.stringify(o.info.license), o.info.termsOfService);
-const boxes = { gibraltar: '33,-10,43,0', channel: '48,-6,54,4', baltic: '53,9,60,24', norway: '58,3,68,13', eastmed: '30,22,40,32', florida: '22,-85,31,-75', norfolk: '33,-80,41,-70', sandiego: '30,-122,38,-115', hawaii: '18,-161,23,-154', japan: '32,129,40,141', korea: '33,124,39,132', taiwan: '20,116,28,124', hormuz: '22,50,30,60', redsea: '10,40,18,50', blacksea: '41,27,47,41', singapore: '-2,98,6,108', philippines: '8,115,18,125', pugetsound: '46,-126,50,-121', kola: '66,30,72,42', scs: '15,107,23,116' };
-const MIL = /warship|^(USS|HMS|HMCS|HMAS|HNLMS|HDMS|KNM|FNS|FGS|ITS|ESPS|TCG|JS|ROKS|INS|BNS|HS|RFS|USNS|USCGC|NRP|ORP|HSWMS|NATO|NAVY)\b|\bNAVY\b/i;
-for (const [n, b] of Object.entries(boxes)) {
-  const r = await raw('/v1/vessels?bbox=' + b); if (!r.ok) { console.log(n, r.status, (await r.text()).slice(0, 200)); continue; }
-  const f = (await r.json()).features, src = {}; for (const x of f) src[x.properties.source] = (src[x.properties.source] || 0) + 1;
-  const m = f.filter((x) => x.properties.type === 35 || MIL.test(x.properties.name || '') || /^3699/.test(x.properties.mmsi));
-  console.log(n, f.length, JSON.stringify(src), 'mil', m.length, m.map((x) => [x.properties.mmsi, x.properties.name, x.properties.type, x.properties.length, x.properties.source, x.properties.seen.slice(11, 16)].join('/')).join(' ; ').slice(0, 2500));
-  await new Promise((s) => setTimeout(s, 3100));
-}
-const t = await raw('/v1/vessels/tiles.json', { Origin: 'https://stinkychz.github.io' }); console.log('\ntiles', t.status, t.headers.get('access-control-allow-origin'), (await t.text()).slice(0, 2500));
-const v = await raw('/v1/vessels?bbox=35,-7,36,-5', { Origin: 'https://stinkychz.github.io' }); console.log('vessels cors', v.headers.get('access-control-allow-origin'), [...v.headers].filter(([k]) => /rate|limit/i.test(k)));
+let calls = 0; const T0 = Date.now();
+const get = async (p) => { calls++; const r = await fetch(B + p, { headers: H, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (await r.text()).slice(0, 150)); return r; };
+const seen = new Map(); const add = (f, via) => { for (const x of f) { const p = x.properties; if (!seen.has(p.mmsi)) seen.set(p.mmsi, { ...p, via, xy: x.geometry?.coordinates }); } };
+const pool = async (a, f, n = 6) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < a.length) { const k = a[i++]; try { await f(k); } catch (e) { console.log(e.message); } } })); };
+const cap = [];
+const sweep = async (q) => { const f = (await (await get(`/v1/vessels?q=${q}&type=35&kind=vessel&max_age=24h`)).json()).features; if (f.length >= 50 && q.length < 6) { cap.push(q); for (let d = 0; d < 10; d++) await sweep(q + d); } else add(f, 'type'); };
+await pool(Array.from({ length: 58 }, (_, i) => String(20 + i)), sweep);
+console.log('type sweep', seen.size, 'calls', calls, 'split', cap.join(), (Date.now() - T0) / 1000, 's');
+const c1 = calls; await pool(NAME_SEARCHES, async (q) => { const f = (await (await get(`/v1/vessels?q=${encodeURIComponent(q)}&kind=vessel&max_age=24h`)).json()).features; if (f.length >= 50) console.log('name full', q); add(f, 'name'); });
+console.log('name calls', calls - c1);
+const all = [...seen.values()].map((p) => ({ ...p, c: classify(p), age: (Date.now() - Date.parse(p.seen)) / 60000 })), mil = all.filter((x) => x.c);
+const n = (f) => mil.filter(f).length;
+console.log('candidates', all.length, 'military', mil.length, 'last 30 min', n((x) => x.age < 30), 'last 2 h', n((x) => x.age < 120), 'storable', n((x) => mayStore(x.source)), 'big>=90m', n((x) => x.length >= 90));
+const by = (k) => JSON.stringify(Object.fromEntries(Object.entries(mil.reduce((a, x) => { const v = k(x); a[v] = (a[v] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1])));
+console.log(by((x) => x.flag)); console.log(by((x) => x.c.category)); console.log(by((x) => x.via));
+console.log('BIG', mil.filter((x) => x.length >= 90).map((x) => [x.name, x.flag, x.type, x.length, Math.round(x.age) + 'm', x.xy?.map((v) => v.toFixed(1)).join(',')].join('/')).join(' ; '));
+console.log('REJECTED type35', all.filter((x) => !x.c && x.type === 35).slice(0, 40).map((x) => x.mmsi + ' ' + x.name + ' ' + x.length).join(' ; '));
+console.log('REJECTED name', all.filter((x) => !x.c && x.via === 'name').slice(0, 60).map((x) => x.name + '/' + x.type).join(' ; '));
+for (const z of [1, 2, 3]) { let ok = 0, bytes = 0; const t = Date.now(); const g = []; for (let x = 0; x < 2 ** z; x++) for (let y = 0; y < 2 ** z; y++) g.push([x, y]); await pool(g, async ([x, y]) => { const r = await get(`/v1/vessels/tiles/${z}/${x}/${y}?type=35&kind=vessel`); const b = await r.arrayBuffer(); if (b.byteLength) ok++; bytes += b.byteLength; }, 8); console.log('tiles z' + z, ok, 'nonempty', bytes, 'bytes', Date.now() - t, 'ms'); }
 process.exit(0);
