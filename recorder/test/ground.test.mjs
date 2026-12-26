@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as P from '../ground/parse.mjs';
+import * as R from '../ground/rosters.mjs';
 
 const n = (s) => { const c = P.count(s); return [c.n, c.stored]; };
 test('reads quantity cells', () => {
@@ -93,4 +94,45 @@ test('finds a home from plain words, but only in the right country', () => {
   assert.equal(home('[[Vilnius]] (1919–1939), [[Ciechanów]] (2022–present)'), 52.9);
   assert.equal(home('Ciechanów'), 52.9);
   assert.equal(home('Lublin'), null);
+});
+
+test('names units out of an article\'s lists, with their parent and home', () => {
+  const src = `== Cold war ==
+* 9th Motor Rifle Division ([[Tula]])
+== Component units ==
+;[[1st Guards Tank Army]] ([[Odintsovo]])
+* [[2nd Guards Motor Rifle Division]] (\u0432/\u0447 23626)<ref>x</ref> ([[Kalininets, Moscow Oblast|Kalininets]])
+** 147th Self-Propelled Artillery Regiment
+** 136th Reconnaissance Battalion
+* 29th ([[Bryansk]]) and 38th Railway Brigades of the Railway Troops
+* 47th Missile Brigade (equipped with [[9K720 Iskander|Iskander missiles]])
+* 3 motorized rifle brigades (1st, 3rd Motorized Rifle Brigades)
+* 2 infantry brigades
+=== Aerospace Forces ===
+* 4th Air Defense Brigade
+`;
+  const got = R.roster(src, { lang: 'en', page: 'Test District', country: 'RU', in: /^component units$/i, out: /aerospace/i }, 'u').map((u) => [u.name, u.partOf, u.home]);
+  assert.deepEqual(got, [['1st Guards Tank Army', 'Test District', 'Odintsovo'], ['2nd Guards Motor Rifle Division', '1st Guards Tank Army', 'Kalininets'], ['147th Self-Propelled Artillery Regiment', '2nd Guards Motor Rifle Division', null],
+    ['29th Railway Brigade', '1st Guards Tank Army', 'Bryansk'], ['38th Railway Brigade', '1st Guards Tank Army', null], ['47th Missile Brigade', '1st Guards Tank Army', null], ['1st Motor Rifle Brigade', '1st Guards Tank Army', null], ['3rd Motor Rifle Brigade', '1st Guards Tank Army', null]]);
+});
+test('reads Chinese and Korean lists', () => {
+  assert.deepEqual(['\u4e8c\u25cb\u4e8c'.replace('\u25cb', '\u3007'), '\u4e09\u5341\u4e94', '\u5341', '\u516b\u5341'].map(R.han), [202, 35, 10, 80]);
+  const zh = R.roster('*[[\u4e2d\u56fd\u4eba\u6c11\u89e3\u653e\u519b\u9646\u519b\u5408\u6210\u7b2c\u4e94\u65c5|\u5408\u6210\u7b2c\u4e94\u65c5]]\uff08\u4e24\u6816\u5c65\u5e26\u5f0f\uff09\n*<del>\u5408\u6210\u7b2c\u4e8c\u3007\u3007\u65c5</del>\n*\u70ae\u5175\u7b2c\u4e03\u5341\u4e8c\u65c5', { lang: 'zh', page: 'p', country: 'CN', partOf: '72nd Group Army' }, 'u');
+  assert.deepEqual(zh.map((u) => [u.name, u.type]), [['5th Combined Arms Brigade', 'Combined arms, amphibious'], ['72nd Artillery Brigade', null]]);
+  const ko = R.roster('=== \uad70\ub2e8 ===\n* [[\uc81c4\uad70\ub2e8 (x)|\uc81c4\uad70\ub2e8]] - [[\ud669\ud574\ub0a8\ub3c4]] [[\ud574\uc8fc\uc2dc]]', { lang: 'ko', page: 'p', country: 'KP', in: /^\uad70\ub2e8$/ }, 'u');
+  assert.deepEqual([ko[0].name, ko[0].links[0]], ['IV Corps', '\ud574\uc8fc\uc2dc']);
+});
+test('a unit in both an article and a list appears once, and an unknown home becomes a wide circle', () => {
+  const a = (name, country, x = {}) => ({ name, country, links: [], guess: [], home: null, partOf: null, url: `https://en.wikipedia.org/wiki/${name.replace(/ /g, '_')}`, ...x }), l = (name, country, x = {}) => ({ ...a(name, country), lang: 'en', own: null, parent: null, spread: 150, area: null, partOf: '75th Group Army', basis: 'list', ...x });
+  const army = l('75th Group Army', 'CN', { partOf: 'PLA' }), listed = [army, l('31st Combined Arms Brigade', 'CN'), l('75th Artillery Brigade', 'CN'), l('5th Motorized Transport Brigade', 'CN'), l('5th Combined Arms Brigade', 'CN'), ...Array.from({ length: 100 }, (_, i) => l(`${200 + i}th Test Brigade`, 'CN'))];
+  const { units, replaced } = R.merge([a('31st Motorized Infantry Division', 'CN'), a('20th Group Army', 'CN'), a('3rd Guard Division', 'CN')], listed), names = units.map((u) => u.name);
+  assert.equal(replaced, 1); assert.ok(names.includes('3rd Guard Division') && names.includes('5th Combined Arms Brigade') && names.includes('5th Motorized Transport Brigade'));
+  assert.equal(names.filter((n) => /^31st/.test(n)).length, 1);
+  for (const u of units) Object.assign(u, u.name === '75th Group Army' ? { lat: 25, lon: 102.7, radiusKm: 8, precision: 'town', baseCountry: 'CN' } : { lat: null, lon: null, precision: 'none' });
+  R.fallback(units); const art = units.find((u) => u.name === '75th Artillery Brigade');
+  assert.deepEqual([art.lat, art.radiusKm, art.precision, 'parent' in art], [25, 150, 'parent', false]);
+});
+test('reads the strength of a divided army in parts', () => {
+  assert.deepEqual(P.parts('{{Infobox national military\n| name = X\n| active = {{circa|32,000}} [[Army A]]<br>\n{{circa|90,000}} [[Army B]]\n}}').map((x) => [x.who, x.lo]), [['Army A', 32000], ['Army B', 90000]]);
+  assert.deepEqual(P.parts('{{Infobox national military\n| active = ~200,000 (2026 est.)<ref>y</ref>\n}}').map((x) => [x.lo, x.year]), [[200000, 2026]]);
 });
