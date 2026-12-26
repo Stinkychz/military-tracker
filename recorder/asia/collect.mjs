@@ -10,6 +10,8 @@ import * as P from './parse.mjs';
 
 const DAY = 86400e3, GAP = 55 * 60e3;
 const JAPAN = 'https://www.mod.go.jp/js/press/index.html', TAIWAN = 'https://pla-tracker.skyfaring.net/data/records.csv';
+// The script is what the ministry's front page shows and has the newest releases; the list page goes further back.
+const MISSILES = ['https://www.mod.go.jp/j/press/news/news_ja.js', 'https://www.mod.go.jp/j/press/news/index.html'];
 // Coastal offices only. The river offices don't cover the sea.
 export const OFFICES = {
   Liaoning: 'c8896863b1014c438705536a03eb46ff', Hebei: '93b73989d22045f9bc3270a6eba35180', Tianjin: 'bdba5fad6e5d48679f970fcf8efb8636',
@@ -19,6 +21,8 @@ export const OFFICES = {
 };
 export const CREDITS = [
   { source: 'Japan Ministry of Defense, Joint Staff', url: JAPAN, license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Titles translated, and positions worked out from the distances and directions given, by this project.' },
+  { source: 'Japan Ministry of Defense, North Korean missile releases', url: MISSILES[1], license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Translated and summarised by this project. The circle covers the named part of North Korea, not a launch site.' },
+  { source: 'Japan Coast Guard, Senkaku Islands counts', url: 'https://www.kaiho.mlit.go.jp/mission/senkaku/senkaku.html', license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Daily counts extracted from the monthly tables by this project.' },
   { source: 'Taiwan (ROC) Ministry of National Defense daily counts, compiled by Adam Pan (PLA tracker)', url: 'https://pla-tracker.skyfaring.net/en/', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/', changed: 'Second-hand copy of the ministry\'s figures. Zones translated, and unclear crossing counts left out, by this project.' },
   { source: 'China Maritime Safety Administration', url: `https://www.msa.gov.cn/${OFFICES.Guangdong}/index.jhtml`, license: 'No reuse terms found; only the facts of each public safety notice are kept, with a link', licenseUrl: null, changed: 'Areas and dates extracted by this project.' },
 ];
@@ -57,7 +61,7 @@ export function allowed(robots, pathname) {
 export async function run({ stateFile, outDir, force = false, now = Date.now(), fetchImpl = fetch, readPdf = pdfText, log = console.log }) {
   const st = readJson(stateFile, { last: 0, japan: {}, taiwan: {}, china: {}, seen: {}, sources: {} });
   if (!force && now - st.last < GAP) return { skipped: true };
-  st.cancelled ||= {};
+  st.cancelled ||= {}; st.missiles ||= {}; st.senkaku ||= {};
   const robots = {};
   async function get(url, as = 'text') {
     const u = new URL(url);
@@ -91,6 +95,30 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
         catch (e) { rec.tries = (rec.tries || 0) + 1; log(`::warning::asia: ${r.id} not read: ${String(e.message || e).slice(0, 120)}`); }
       }
     }),
+    source('missiles', async () => {
+      const list = new Map();
+      for (const u of MISSILES) for (const l of P.missileList(await get(u), u)) list.set(l.id, l);
+      let left = 20, bad = 0;
+      for (const l of [...list.values()].sort((a, b) => b.id.localeCompare(a.id))) {
+        if (st.missiles[l.id] || now - Date.parse(l.published) > 400 * DAY || left-- <= 0) continue;
+        try { st.missiles[l.id] = { ...l, ...P.missileReport(await get(l.url), l.published) }; } catch (e) { bad++; log(`::warning::asia: ${l.id} not read: ${String(e.message || e).slice(0, 120)}`); }
+      }
+      if (bad) throw new Error(`${bad} missile releases could not be read`);
+    }),
+    source('senkaku', async () => {
+      const jst = new Date(now + 9 * 3600e3), bad = [];
+      // This month and last month every time, since tables are filled in late; older months once.
+      for (let i = 0; i < 13; i++) {
+        const d = new Date(Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth() - i, 1)), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, k = `${y}-${String(m).padStart(2, '0')}`;
+        if (i > 1 && st.senkaku[k]?.complete) continue;
+        const u = P.senkakuUrl(y, m);
+        try { st.senkaku[k] = P.senkakuMonth(readPdf(Buffer.from(await get(u, 'arrayBuffer'))), y, m, u); } catch (e) {
+          if (i === 0 && jst.getUTCDate() <= 5 && /HTTP 404/.test(e.message)) continue; // the new month's table is not out yet
+          bad.push(`${k}: ${e.message}`);
+        }
+      }
+      if (bad.length) throw new Error(bad.join('; '));
+    }),
     source('taiwan', async () => {
       for (const d of P.taiwanTable(await get(TAIWAN), 'https://pla-tracker.skyfaring.net/en/')) st.taiwan[d.date] = d;
     }),
@@ -110,6 +138,8 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
 
   const before = (n) => iso(now - n * DAY).slice(0, 10);
   for (const [k, r] of Object.entries(st.japan)) if (r.published < before(400)) delete st.japan[k];
+  for (const [k, r] of Object.entries(st.missiles)) if (r.published < before(400)) delete st.missiles[k];
+  for (const k of Object.keys(st.senkaku)) if (k < before(400).slice(0, 7)) delete st.senkaku[k];
   for (const k of Object.keys(st.taiwan)) if (k < before(400)) delete st.taiwan[k];
   for (const [k, r] of Object.entries(st.china)) if (r.to < before(90)) delete st.china[k];
   for (const [k, d] of Object.entries(st.seen)) if (d < before(120)) delete st.seen[k];
@@ -128,6 +158,8 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
   writeJson(path.join(outDir, 'latest.json'), {
     v: 1, generated: iso(now), reviewed: false, credits: CREDITS, sources: st.sources, unread: st.unread || [],
     japan: Object.values(st.japan).map(({ tries, ...r }) => r).sort((a, b) => b.id.localeCompare(a.id)),
+    missiles: Object.values(st.missiles).sort((a, b) => b.id.localeCompare(a.id)),
+    senkaku: Object.values(st.senkaku).flatMap((x) => x.days).sort((a, b) => b.date.localeCompare(a.date)),
     taiwan,
     closures: Object.values(st.china).map((c) => ({ ...c, status: status(c) })).sort((a, b) => b.from.localeCompare(a.from)),
   });
