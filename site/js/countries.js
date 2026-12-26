@@ -1,7 +1,7 @@
 // One page per country: everything it is known to have, then how much of that has a place. Big files load only when a country is opened.
 import {el, link, fmtDay, dayMs, country} from './util.js';
 import {db, opt} from './data.js';
-import {X, num} from './extra.js';
+import {X, num} from './extra.js'; import {gap} from './extra-views.js';
 const p = (text, cls = '') => text ? el('p', {class: cls, text}) : null;
 const tally = rows => el('ul', {class: 'tally'}, rows.map(([a, b, c]) => el('li', {}, el('span', {text: a}), el('b', {text: b ?? ''}), c ? el('small', {text: c}) : null)));
 const cap = s => s.replace(/^./, c => c.toUpperCase()), fold = (title, n, rows) => rows.length ? el('details', {}, el('summary', {text: `${title}${n ? `, ${n}` : ''}`}), tally(rows)) : null;
@@ -58,6 +58,7 @@ export function viewCountry(x, ui) {
   if (ms.length) out.push(el('h3', {text: 'Missiles and air defense'}), ...[...kinds].map(([k, l]) => fold(systemKind(k), num(l.length), l.map(m => [m.name, '', m.operators.find(o => o.country === c).text || 'No number given']))), p('Counts how many kinds of system, not how many missiles.', 'small dim'), el('p', {class: 'small dim'}, 'Source: ', link('https://en.wikipedia.org/', 'Wikipedia'), ' (CC BY-SA 4.0), a page per system.'));
   const sites = X.nuke.filter(s => s.operator === c); if (sites.length) out.push(el('details', {}, el('summary', {text: `Nuclear sites, ${sites.length}`}), ui.many(sites)));
   const posts = X.missile.filter(s => s.operator === c); if (posts.length) out.push(el('details', {}, el('summary', {text: `Missile and air defense sites, ${posts.length}`}), ui.many(posts)));
+  const gaps = X.gaps.filter(g => g.country === c); if (gaps.length) out.push(el('h3', {text: 'Missile sites left out'}), el('ul', {class: 'past-list'}, gaps.map(gap)));
   const bases = db.bases.filter(b => b.operator === c); if (bases.length) out.push(el('details', {}, el('summary', {text: `Bases, ${bases.length}`}), ui.many(bases)));
   const seen = db.assets.filter(a => a.country === c); if (seen.length) out.push(el('details', {}, el('summary', {text: `On the map from dated reports, ${seen.length}`}), ui.many(seen.map(a => ui.find(a.id) || a))));
   return out;
