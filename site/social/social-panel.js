@@ -5,16 +5,16 @@ import { loadPosts, showX } from './social-layer.js';
 
 const KIND = { strike: 'Strike', explosion: 'Explosion', 'air-defence': 'Air defence', siren: 'Siren', aircraft: 'Military aircraft', ship: 'Warship', troops: 'Troop movement', other: 'Activity' };
 const FIRST = 4;
-const CSS = `.sr{color:var(--sr-text,#e6edf3);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.sr h2{font-size:20px;line-height:1.25;margin:0 0 4px;font-weight:600;text-wrap:balance}
-.sr p{margin:0 0 8px}.sr .sr-dim{color:var(--sr-dim,#9fb0c0);font-size:13px}
-.sr .sr-warn{color:var(--sr-warn,#f0b429)}
-.sr ul{list-style:none;margin:16px 0 0;padding:0}.sr li{border-top:1px solid var(--sr-line,#2b3947);padding:12px 0 4px}
-.sr li p{white-space:pre-line}
-.sr a,.sr button{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:15px;color:var(--sr-accent,#6cc4ff);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;touch-action:manipulation}
-.sr a:hover,.sr button:hover{text-decoration-thickness:2px}.sr button:active{opacity:.7}.sr button:disabled{cursor:default;opacity:.6}
-.sr a:focus-visible,.sr button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
-.sr .sr-wait{height:64px;border-radius:4px;background:var(--sr-line,#2b3947);opacity:.5}`;
+const CSS = `.report{color:var(--sr-text,#e6edf3);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.report h2{font-size:20px;line-height:1.25;margin:0 0 4px;font-weight:600;text-wrap:balance}
+.report p{margin:0 0 8px}.report .sr-dim{color:var(--sr-dim,#9fb0c0);font-size:13px}
+.report .sr-warn{color:var(--sr-warn,#f0b429)}
+.report ul{list-style:none;margin:16px 0 0;padding:0}.report li{border-top:1px solid var(--sr-line,#2b3947);padding:12px 0 4px}
+.report li p{white-space:pre-line}
+.report a,.report button{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:15px;color:var(--sr-accent,#6cc4ff);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;touch-action:manipulation}
+.report a:hover,.report button:hover{text-decoration-thickness:2px}.report button:active{opacity:.7}.report button:disabled{cursor:default;opacity:.6}
+.report a:focus-visible,.report button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
+.report .sr-wait{height:64px;border-radius:4px;background:var(--sr-line,#2b3947);opacity:.5}`;
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
@@ -40,7 +40,7 @@ export function reportNotes(i) {
 
 export function showReport(box, incident) {
   if (!document.getElementById('sr-css')) { const s = el('style', CSS); s.id = 'sr-css'; document.head.append(s); }
-  const root = el('div', '', 'sr'), head = el('div'), list = el('ul'), foot = el('div'); foot.setAttribute('aria-live', 'polite');
+  const root = el('div', '', 'report'), head = el('div'), list = el('ul'), foot = el('div'); foot.setAttribute('aria-live', 'polite');
   root.append(head, list, foot); box.replaceChildren(root);
   let i = incident, closed = false, busy = false, shown = FIRST;
   const got = new Map(), rows = new Set(); // post address -> post, or null when it was deleted
