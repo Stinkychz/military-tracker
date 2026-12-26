@@ -225,7 +225,8 @@ export async function publish({ fixed, out, now = Date.now() }) {
   const read = async (f) => JSON.parse(await readFile(f, 'utf8'));
   const [conflicts, events] = await Promise.all(['conflicts.json', 'conflict-events.json'].map((f) => read(join(fixed, f))));
   const latest = await readJson(join(out, 'latest.json'), { reports: [] });
-  const r = update(conflicts, events, latest.reports, now);
+  const asia = await readJson(join(out, '..', 'asia', 'latest.json'), {}); // written by recorder/asia
+  const r = update(conflicts, events, latest.reports, now, undefined, asia.taiwan || []);
   await writeJson(join(out, '..', 'conflicts.json'), r.conflicts);
   await writeJson(join(out, '..', 'conflict-events.json'), r.events);
   return r;
