@@ -25,6 +25,12 @@ const KINDS = [
 ];
 export const kindOf = (text) => KINDS.find(([, re]) => re.test(text))?.[0] || null;
 
+/** Units a headline names outright, such as "3rd Cavalry Regiment" or "1st Brigade Combat Team, 101st Airborne Division". */
+export function unitsIn(text) {
+  const one = String.raw`\d{1,4}(?:st|nd|rd|th|d)\s+(?:[A-Z][\w-]*\s+){0,5}?(?:Regiment|Brigade Combat Team|Brigade|Battalion|Squadron|Wing|Group|Division|Company|Unit|Battery|Command)\b`;
+  return [...new Set([...text.matchAll(new RegExp(`${one}(?:,\\s+${one})*`, 'g'))].map((m) => m[0].replace(/\s+/g, ' ')))];
+}
+
 // Units that write stories or run services rather than move: their location says nothing about forces.
 const DESK = /public affairs|media|broadcast|AFN\b|visual information|combat camera|recruit|talent acquisition|medical (?:center|command)|hospital|health|dental|veterinary|corps of engineers|engineer district|contracting|history|museum|band\b|school|academy|college|university|exchange service|commissary|legal|chaplain|defense logistics|marksmanship|warfare center/i;
 export const isDesk = (unit) => DESK.test(unit);
@@ -46,7 +52,7 @@ export function dvidsUnitFeed(html) {
 
 const MONTH = 'January February March April May June July August September October November December'.split(' ');
 const NAMES = { 'KOREA, REPUBLIC OF': 'KR', 'SOUTH KOREA': 'KR', 'KOREA, SOUTH': 'KR', 'CONGO, DEMOCRATIC REPUBLIC OF THE': 'CD', 'CONGO, REPUBLIC OF THE': 'CG', 'BAHAMAS, THE': 'BS', 'GAMBIA, THE': 'GM', BURMA: 'MM', 'COTE D\'IVOIRE': 'CI', 'MICRONESIA, FEDERATED STATES OF': 'FM',
-  'TIMOR-LESTE': 'TL', 'BRITISH INDIAN OCEAN TERRITORY': 'IO', 'HOLY SEE': 'VA', 'CABO VERDE': 'CV', MACEDONIA: 'MK', 'TURKIYE': 'TR', SWAZILAND: 'SZ' };
+  'TIMOR-LESTE': 'TL', 'BRITISH INDIAN OCEAN TERRITORY': 'IO', 'HOLY SEE': 'VA', 'CABO VERDE': 'CV', MACEDONIA: 'MK', 'TURKIYE': 'TR', TURKEY: 'TR', 'CONGO (BRAZZAVILLE)': 'CG', 'CONGO (KINSHASA)': 'CD', 'COTE DIVOIRE': 'CI', 'VIRGIN ISLANDS, U.S.': 'VI', SWAZILAND: 'SZ' };
 const flat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]+/g, ' ').trim();
 /** The Pentagon's quarterly count of people by duty country. It counts where people are assigned, not where they are deployed. */
 export function troops(rows, countries) {
@@ -62,7 +68,7 @@ export function troops(rows, countries) {
   for (const r of rows.slice(head + 2)) {
     if (r[0] === 'OVERSEAS') overseas = true;
     if (/^OVERSEAS TOTAL/.test(r[0] || '')) { stated = r[total(active)]; break; }
-    const name = String(r[1] ?? '').trim();
+    const name = String(r[1] ?? '').trim().replace(/^ZZ-UNKNOWN$/, 'Location not given');
     if (!overseas || !name) continue;
     const activeDuty = r[total(active)] || 0, code = byName.get(flat(name)) || null;
     sum += activeDuty;

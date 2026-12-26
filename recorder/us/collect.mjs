@@ -8,12 +8,12 @@ import { readJson, writeJson } from '../lib/store.mjs';
 import { rss } from '../official/parse.mjs';
 import * as P from './parse.mjs';
 import * as S from './sources.mjs';
-import { countries, lookupName, placed, seaOf, baseOf, undisclosed } from './places.mjs';
+import { countries, lookupName, placed, portMove, seaOf, baseOf, undisclosed } from './places.mjs';
 import { sheets } from './xlsx.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
 const stateFile = arg('state'), out = path.join(arg('out'), 'us'), force = process.argv.includes('--force');
-const now = Date.now(), DAY = 86400e3, iso = (t) => new Date(t).toISOString(), stop = now + 75e3;
+const now = Date.now(), DAY = 86400e3, iso = (t) => new Date(t).toISOString(), stop = now + 45e3;
 const st = { last: 0, sources: {}, feeds: {}, items: {}, places: {}, ...readJson(stateFile, {}) };
 if (now - st.last < 55 * 60e3 && !force) process.exit(0);
 st.last = now;
@@ -109,16 +109,19 @@ for (const [url, i] of Object.entries(st.items)) {
   if (now - Date.parse(i.date) > 45 * DAY) continue; // posted late, about something old
   const text = `${i.rawTitle}. ${i.text}`, ships = P.shipsIn(text);
   let at;
-  if (i.news) {
+  const move = ships.length ? portMove(i.rawTitle) : null;
+  if (move) at = (({ move: _, ...p }) => p)(move);
+  else if (i.news) {
     const b = bases.filter((x) => x.name.length > 9 && text.includes(x.name)).sort((x, y) => y.name.length - x.name.length)[0];
     at = b ? { place: b.name, country: b.country, lat: b.lat, lon: b.lon, radiusKm: 5, precision: 'port' } : seaOf({ place: text, country: '' }) || { place: '', country: null, lat: null, lon: null, radiusKm: null, precision: 'none' };
   } else at = placed(i, bases, st.places[lookupName(i)]);
-  const kind = P.kindOf(i.rawTitle) || P.kindOf(i.text), away = !i.news && at.country !== 'US';
+  const inText = !i.news && P.kindOf(i.text) === 'exercise' ? 'exercise' : null;
+  const kind = P.kindOf(i.rawTitle) || (ships.length && move ? 'port_visit' : inText), away = !i.news && at.country !== 'US';
   const forces = i.units.filter((u) => !P.isDesk(u));
   if (away && at.lat !== null) for (const u of forces) (units.get(u) || units.set(u, []).get(u)).push({ date: i.date, ...at, url });
   if (!kind || P.aboutPerson(i.rawTitle) || (!i.news && !forces.length && !ships.length) || (kind === 'port_visit' && !ships.length)) continue;
   if (!away && !i.news && !['deployment', 'strike', 'basing'].includes(kind)) continue;
-  reports.push({ id: 'us-' + url.split('/').filter((s) => /^\d+$/.test(s)).at(-1), title: i.rawTitle, kind, date: i.date, dateMeans: i.news ? 'published' : 'event', posted: i.posted, ...at, units: forces, ships, source: i.source, url });
+  reports.push({ id: 'us-' + url.split('/').filter((s) => /^\d+$/.test(s)).at(-1), title: i.rawTitle, kind, date: i.date, dateMeans: i.news ? 'published' : 'event', posted: i.posted, ...at, units: [...new Set([...P.unitsIn(i.rawTitle), ...forces])], move: move?.move || null, ships, source: i.source, url });
 }
 reports.sort((a, b) => b.date.localeCompare(a.date) || b.posted.localeCompare(a.posted));
 const unitList = [...units].map(([name, seen]) => {

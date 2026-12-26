@@ -61,6 +61,10 @@ jobs:
         if: always() && hashFiles('checks/check.mjs') != ''
         continue-on-error: true
         run: node checks/check.mjs --static data --live _live --out _live/checks.json
+      - name: Collect US military reports
+        if: always() && hashFiles('recorder/us/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/us/collect.mjs --state _live/state/us.json --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.

@@ -6,7 +6,6 @@ export const NEWS = {
   'af.mil': ['US Air Force', article('af.mil', 1, 1)],
   'war.gov releases': ['US Department of War', article('war.gov', 9, 945)],
   'war.gov news': ['US Department of War', article('war.gov', 1, 945)],
-  'centcom.mil': ['US Central Command', article('centcom.mil', 1, 808)],
 };
 export const DVIDS = 'https://www.dvidshub.net';
 // Forces that move or sit overseas, by their DVIDS page name.

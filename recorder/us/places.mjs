@@ -22,6 +22,21 @@ export function baseOf(loc, bases) {
   return b ? { place: b.name, country: b.country, lat: b.lat, lon: b.lon, radiusKm: 5, precision: 'port' } : null;
 }
 export const lookupName = (loc) => title(loc.place.split(',')[0].trim());
+const km = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+// Same name, wrong country is the usual mistake: trust the page's own country, or, when it gives none, a distance the country could span.
+const inside = (f, code) => f && (f.country ? f.country === code : km(f.lat, f.lon, countries[code][1], countries[code][2]) < countries[code][3] * 2.5 + 30);
+
+const PORTS = { Yokosuka: ['JP', 35.29, 139.66], Sasebo: ['JP', 33.16, 129.71], 'San Diego': ['US', 32.68, -117.13], Norfolk: ['US', 36.95, -76.33], Mayport: ['US', 30.39, -81.41], 'Pearl Harbor': ['US', 21.35, -157.95], Everett: ['US', 47.99, -122.23],
+  Bremerton: ['US', 47.56, -122.64], 'Kings Bay': ['US', 30.8, -81.52], Groton: ['US', 41.39, -72.09], 'New London': ['US', 41.39, -72.09], Guam: ['GU', 13.44, 144.65], Rota: ['ES', 36.62, -6.33], Faslane: ['GB', 56.07, -4.82], 'Souda Bay': ['GR', 35.49, 24.15],
+  'Port Klang': ['MY', 3, 101.35], Phuket: ['TH', 7.82, 98.4], 'Laem Chabang': ['TH', 13.08, 100.88], Busan: ['KR', 35.1, 129.09], Bahrain: ['BH', 26.21, 50.61], Singapore: ['SG', 1.32, 104.03], Eilat: ['IL', 29.55, 34.95], Haifa: ['IL', 32.82, 35], Limassol: ['CY', 34.65, 33.02],
+  Naples: ['IT', 40.84, 14.27], 'Diego Garcia': ['IO', -7.3, 72.4], 'Subic Bay': ['PH', 14.8, 120.27], Manila: ['PH', 14.58, 120.96], Darwin: ['AU', -12.47, 130.85], Perth: ['AU', -32.23, 115.69], 'Ponce': ['PR', 17.97, -66.62], 'San Juan': ['PR', 18.45, -66.1], 'Guantanamo Bay': ['CU', 19.92, -75.15] };
+/** "Returns to Yokosuka", "Departs Port Klang": which port a ship headline names, and which way it is going. */
+export function portMove(headline) {
+  const m = headline.match(new RegExp(`\\b(arriv\\w+|returns?|visits?|pulls|moors|departs?|leaves?|sails? from)\\b((?:(?!\\bfrom\\b).){0,40}?)\\b(${Object.keys(PORTS).join('|')})\\b`, 'i'));
+  if (!m) return null;
+  const name = Object.keys(PORTS).find((n) => n.toLowerCase() === m[3].toLowerCase()), [country, lat, lon] = PORTS[name];
+  return { move: /^(depart|leave|sail)/i.test(m[1]) ? 'departed' : 'arrived', place: name, country, lat, lon, radiusKm: 5, precision: 'port' };
+}
 /** `found` is Wikipedia's coordinate for the name, used only when it lies in the country the report gives. Towns and training areas are drawn 50 km wide. */
 export function placed(loc, bases, found) {
   if (undisclosed(loc)) return { place: 'Undisclosed location', country: null, lat: null, lon: null, radiusKm: null, precision: 'none' };
@@ -29,6 +44,6 @@ export function placed(loc, bases, found) {
   if (sure) return sure;
   const c = countries[loc.country];
   if (!c) return { place: title(loc.place || loc.country), country: null, lat: null, lon: null, radiusKm: null, precision: 'none' };
-  if (found?.country === loc.country) return { place: `${lookupName(loc)}, ${c[0]}`, country: loc.country, lat: found.lat, lon: found.lon, radiusKm: 50, precision: 'area' };
+  if (inside(found, loc.country)) return { place: `${lookupName(loc)}, ${c[0]}`, country: loc.country, lat: found.lat, lon: found.lon, radiusKm: 50, precision: 'area' };
   return { place: loc.place ? `${title(loc.place)}, ${c[0]}` : c[0], country: loc.country, lat: c[1], lon: c[2], radiusKm: Math.max(50, c[3]), precision: 'area' };
 }
