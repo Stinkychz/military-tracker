@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Posts new alerts as GitHub issues that mention one person, which GitHub turns into a phone notification or an email.
-// Usage: GITHUB_TOKEN=… node recorder/alerts/send.mjs --live _live --repo owner/name --mention login [--map URL]
-import path from 'node:path';
+// Usage: GITHUB_TOKEN=… node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo owner/name --mention login [--map URL]
 import { pathToFileURL } from 'node:url';
 import { readJson } from '../lib/store.mjs';
 import { body, marker, title } from './format.mjs';
@@ -29,7 +28,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     if (!r.ok) throw new Error(`GitHub answered ${r.status} to ${method} ${p}`);
     return r.json();
   };
-  const { alerts } = readJson(path.join(arg('live', '_live'), 'alerts.json'), { alerts: [] });
+  const { alerts } = readJson(arg('alerts'), { alerts: [] });
   const sent = await send({ alerts, now: Date.now() / 1000, api, mention: arg('mention', ''), map: arg('map', '') });
   console.log(`${sent.length} alerts sent`);
 }

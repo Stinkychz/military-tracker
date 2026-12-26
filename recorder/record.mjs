@@ -3,6 +3,7 @@
 // Usage: node recorder/record.mjs --data <dir> [--feeds adsblol,digitraffic]
 import fs from 'node:fs';
 import path from 'node:path';
+import { attribution as airframeSource, describe, loadAirframes } from './lib/airframes.mjs';
 import { newState, step } from './lib/signals.mjs';
 import { appendDaily, appendTracks, listDays, noteHeard, point, prune, readJson, writeJson } from './lib/store.mjs';
 
@@ -22,12 +23,15 @@ const reads = await Promise.all(names.map(async (feed) => {
   catch (e) { console.error(`${feed}: ${e.message}`); return { feed, ok: false, t: now, obs: [], error: e.message }; }
 }));
 
+const airframes = await loadAirframes(path.join(dir, 'state', 'airframes.json'), now);
+for (const r of reads) for (const o of r.obs) if (o.id.startsWith('ac-')) o.meta = describe(o.meta, o.id.slice(3), airframes);
+
 const events = [], coverage = [];
 for (const r of reads) {
   const out = step(state, { ...r, kind: FEEDS[r.feed].kind });
   events.push(...out.events);
   coverage.push([r.t, r.feed, out.health === 'ok', r.obs.length]);
-  if (r.ok) (state.lastSnapshot ||= {})[r.feed] = { t: r.t, assets: Object.fromEntries(r.obs.map((o) => [o.id, { ...o.meta, heard: true, p: o.pos ? point(o.pos) : null }])) };
+  if (r.ok) (state.lastSnapshot ||= {})[r.feed] = { t: r.t, assets: Object.fromEntries(r.obs.map((o) => [o.id, { ...o.meta, heard: true, p: o.pos ? point(o.pos) : null, ...(o.rough && { rough: o.rough }) }])) };
   console.log(`${r.feed}: ${out.health}, ${r.obs.length} heard, ${r.obs.filter((o) => o.pos).length} with a position, ${out.events.length} signal events`);
 }
 const added = appendTracks(dir, reads.flatMap((r) => r.obs.filter((o) => o.pos)));
@@ -44,7 +48,7 @@ for (const [feed, s] of Object.entries(state.lastSnapshot || {})) for (const [id
   const old = assets[id]; // two feeds can hear the same ship: keep the newer position
   if (!old || (a.p?.[0] ?? 0) > (old.p?.[0] ?? 0)) assets[id] = { ...a, feed, asOf: s.t };
 }
-writeJson(path.join(dir, 'live.json'), { v: 1, generated: now, feeds, assets });
+writeJson(path.join(dir, 'live.json'), { v: 1, generated: now, feeds, airframeSource, assets });
 writeJson(path.join(dir, 'index.json'), { v: 1, generated: now, days: listDays(dir), feeds });
 console.log(`${added} new positions saved`);
 if (!reads.some((r) => r.ok)) process.exitCode = 3; // recorded as a gap; the workflow still publishes it

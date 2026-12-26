@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { dayOf, hourOf } from './geo.mjs';
+import { dayOf, hourOf, isNewer } from './geo.mjs';
 
 export function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
@@ -29,7 +29,7 @@ export function appendTracks(dir, rows) {
       const a = (j.assets[id] ||= { ...meta, p: [] });
       for (const [k, v] of Object.entries(meta)) if (v) a[k] = v;
       const last = a.p.at(-1);
-      if (last && last[0] >= pos.t) continue; // same reading seen twice
+      if (last && (last[0] >= pos.t || !isNewer(pos, last[0]))) continue; // same reading seen twice
       a.p.push(point(pos)); added++;
     }
     writeJson(f, j);
