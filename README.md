@@ -70,6 +70,14 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 
 `buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
 
+## Nuclear sites and warheads
+
+- `data/nuclear-sites.json` lists places known or thought to hold, make or be assigned nuclear weapons, compiled by Claude, an AI, from published estimates, mostly by the Federation of American Scientists (FAS). Each record has its source and date; some location lists are from 2014 because nothing newer is public.
+- `warheads` is a range, never a count of what is there today. `basis` is `published` when the source gives the number for that site, and `derived` when it was worked out from published launchers and warheads per missile; `how` says which. `high: null` means "at least". `meaning` is `present`, or `assigned` for warheads that may be at sea or in storage elsewhere.
+- Where nobody publishes a number, `warheads` is null and `warheadsNote` says why. Don't add the sites up: they leave out most stored warheads. National totals are in `nuclear-forces.json`, which the recording job rereads from FAS once a day.
+- Missile brigades are shown at their home bases. Where launchers are at any moment is not shown.
+- `positionFrom` says where the map position comes from; `precision: area` means only the surroundings are known.
+
 ## Accuracy checks
 
 `checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.

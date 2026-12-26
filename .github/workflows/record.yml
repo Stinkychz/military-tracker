@@ -78,6 +78,10 @@ jobs:
         if: always() && hashFiles('recorder/peacekeepers/collect.mjs') != ''
         continue-on-error: true
         run: timeout 60 node recorder/peacekeepers/collect.mjs --state _live/state/peacekeepers.json --out _live
+      - name: Collect nuclear warhead totals
+        if: always() && hashFiles('recorder/strategic/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 60 node recorder/strategic/collect.mjs --state _live/state/strategic.json --out _live
       - name: Collect US military reports
         if: always() && hashFiles('recorder/us/collect.mjs') != ''
         continue-on-error: true
