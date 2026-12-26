@@ -284,5 +284,6 @@ Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://
 
 - Filled marker: a known port or a stated position. Outline: only a region is known. Fainter: an older report.
 - Troops on the ground are always drawn as an area of 60 km or more, labelled as widened on purpose.
+- After editing `site/js` or `site/app.css`, run `node tools/stamp.mjs`; a test fails otherwise. It stops browsers mixing old and new files.
 - The timeline shows only what had been reported or recorded by the chosen time. Nothing is filled in between recordings.
 - `data/reported.json` and `data/events.json` are compiled by hand from published reports; `tools/build-data.mjs` checks and merges them.

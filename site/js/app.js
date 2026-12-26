@@ -204,7 +204,9 @@ async function main() {
     M = await createMap($('map'), {onPick: id => { S.fromTab = false; pick(id); }, onList: ids => { close(); S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
   } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, sats() {}, zones() {}, buildups() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
   T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => pick(id, true), onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
-  await data; S.ready = true; await refresh(); T.draw();
+  await data; S.ready = true;
+  try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); }
+  T.draw();
   const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(refresh);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) { clearTimeout(main.s); main.s = setTimeout(refresh, 400); } }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });

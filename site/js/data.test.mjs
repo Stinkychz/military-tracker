@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict';
+import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
 import {fixAt, freshness, db, liveStatus, movingAt} from './data.js'; import {ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
@@ -13,3 +13,4 @@ test('a live aircraft without a position is counted but not placed', async () =>
   const s = liveStatus(1000e3); assert.equal(s.heard, 2); assert.equal(s.placed, 1);
   const m = await movingAt(1000e3, true); assert.equal(m.length, 1); assert.deepEqual([m[0].lat, m[0].lon, m[0].seen], [5, 6, 990e3]);
 });
+test('page files are stamped, so browsers never mix versions', () => { execFileSync(process.execPath, [new URL('../../tools/stamp.mjs', import.meta.url).pathname, '--check']); });
