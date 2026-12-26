@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aircraft, named, stateOf } from '../accounted/ledger.mjs';
+import { aircraft, ground, named, stateOf } from '../accounted/ledger.mjs';
 import { findMissing, overdueShips } from '../accounted/missing.mjs';
 import { lastRun } from '../accounted/build.mjs';
 
@@ -34,6 +34,13 @@ test('aircraft use the published count, and a country with more seen than publis
   assert.deepEqual([c.known, c.confirmed, c.never], [111, 2, 109]);
   assert.equal(c.moreSeenThanCounted[0].country, 'AA');
   assert.equal(c.onNoList[0].id, 'z');
+});
+test('ground forces keep their range, and a country without a figure makes the total a minimum', () => {
+  const none = { forces: true, active: null, tanks: null };
+  const [troops, tanks, units] = ground({ countries: { US: { forces: true, active: { lo: 10, hi: 12 }, tanks: { lo: 3, hi: 3, unknownTypes: 0 } }, CN: { forces: true, active: { lo: 20, hi: 20 }, tanks: { lo: 5, hi: 9, unknownTypes: 1 } }, AD: { ...none, forces: false } } }, { units: [{ country: 'US', lat: 1 }, { country: 'US', lat: null }] });
+  assert.deepEqual([troops.known, troops.high, troops.minimum, tanks.known, tanks.high, tanks.minimum], [30, 32, false, 8, 12, true]);
+  assert.deepEqual([units.known, units.homeKnown, units.withoutFigure], [2, 1, 1]);
+  assert.equal(ground({ countries: { LY: none } }, null)[0].minimum, true);
 });
 test('says it is still learning until enough days are recorded', () => assert.equal(findMissing(sky(10)).state, 'learning'));
 test('ordinary days and a holiday that empties the whole sky raise nothing', () => {
