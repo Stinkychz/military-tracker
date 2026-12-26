@@ -47,7 +47,7 @@ None of these means somebody switched a transmitter off on purpose. The data can
 
 - `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.
 - Most fighters never broadcast to volunteer receivers, so they are in the fleet counts but rarely have a place.
-- A count can be years old, and published counts disagree: the total for one country can differ by a quarter between good sources. Counts written as a range use the low end.
+- A count can be years old, and published counts disagree. Compared on 26 December 2026 with totals quoted from FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall: within 5% for the United States, Russia, France, Turkey and Saudi Arabia, but 70% higher for China, 43% higher for North Korea and 20% lower for Egypt. Counts written as a range use the low end.
 - Drone counts leave out most small drones, which nobody publishes.
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
 - Which articles are read is in `recorder/roster/articles.json`.
