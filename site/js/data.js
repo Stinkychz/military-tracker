@@ -50,16 +50,17 @@ function reindex() {
   db.allEvents = [...db.events, ...signalEvents].sort((a, b) => b.t - a.t);
   db.byId = new Map([...db.bases, ...db.allEvents, ...db.buildups.map(b => ({...b, isBuildup: true})), ...db.conflicts.map(c => ({...c, isConflict: true})), ...db.assets].map(x => [x.id, x]));
 }
-export async function loadLive() {
+// Signal changes run to thousands a day, so they load only when that layer is on.
+export async function loadLive(signals = false) {
   const [live, index] = await Promise.all([opt('live.json', true, true), opt('index.json', true, true)]);
   if (live) db.live = live;
   if (index) {
     db.index = index;
-    const days = (index.days || []).slice(-30), ev = await Promise.all(days.map(d => opt(`events/${d}.json`, d === days.at(-1))));
+    const days = (index.days || []).slice(-30), ev = signals ? await Promise.all(days.slice(-7).map(d => opt(`events/${d}.json`, d === days.at(-1)))) : [];
     const WORD = {signal_lost: 'Signal lost', signal_returned: 'Signal returned', group_lost: 'Several signals lost together'};
     const WHY = {likely_landed: 'It was low and slowing, so it most likely landed.', likely_coverage: 'It was probably out of range of receivers.', cannot_tell: 'There is not enough to say why.', unexplained: 'No landing or coverage explanation fits. That does not show it was deliberate.'};
     signalEvents = ev.flatMap(x => good(x)).map(e => ({...e, signal: true, isEvent: true, hasTime: true, cls: 'signal', t: e.t * 1000, day: dayOf(e.t * 1000), asOf: dayOf(e.t * 1000), name: `${WORD[e.type] || 'Signal change'}: ${e.name || e.asset}`, title: `${WORD[e.type] || 'Signal change'}: ${e.name || e.asset}`, note: [WHY[e.reading], ...(e.evidence || [])].filter(Boolean).join(' '), quiet: e.reading !== 'unexplained'}));
-    await Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); if (c) db.coverage.set(d, c); } }));
+    await Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); db.coverage.set(d, c || []); db.missing.delete(`coverage/${d}.json`); } }));
     reindex();
   }
 }
