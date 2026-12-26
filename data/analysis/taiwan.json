@@ -1,0 +1,363 @@
+{
+ "v": 1,
+ "conflictId": "taiwan",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "China is pressing Taiwan with coast guard and government ships more than with large military drills. A second \"law enforcement\" operation east of the island began on 24 December. Taiwan's daily counts show no buildup for a blockade or a landing. Most likely next: more patrols that make a Chinese presence look normal, with the frozen US arms sale as the main political fight.",
+ "confidence": "high",
+ "confidenceWhy": "Taiwan publishes daily counts, and they are low. A landing would need months of visible work. The weak point is a sudden drill or a partial blockade, which could start with little warning.",
+ "forces": [
+  {
+   "side": "China",
+   "items": [
+    {
+     "name": "Military flights",
+     "text": "Taiwan counted 23 aircraft on 24 December, 19 of them across the middle of the strait or in its air defense zone, then 1 on 26 December. From January to November the total was 48 percent lower than a year before.",
+     "means": "Patrols come in bursts of a day or two. That keeps Taiwan's pilots busy, but it is far below the 130 aircraft in one day during the drill of December 2025.",
+     "asOf": "2026-12-26",
+     "source": "Taiwan's defense ministry, copied by PLA Tracker",
+     "url": "https://pla-tracker.skyfaring.net/en/",
+     "more": [
+      {
+       "source": "Focus Taiwan, on the patrol",
+       "url": "https://focustaiwan.tw/politics/202612240015"
+      },
+      {
+       "source": "Zona Militar, on the yearly total",
+       "url": "https://www.zona-militar.com/en/2026/12/21/taiwan-records-a-48-drop-in-chinese-military-aircraft-sorties-near-the-island-but-detects-more-complex-air-operations"
+      }
+     ],
+     "count": {
+      "kind": "taiwan",
+      "of": "aircraft",
+      "atLeast": 45
+     }
+    },
+    {
+     "name": "Coast guard and government ships",
+     "text": "A researcher at a think tank tied to Taiwan's defense ministry says about four such ships a day now operate near Taiwan, up from fewer than one a day before June.",
+     "means": "This is the real change of 2026. These ships can claim to police the area, question merchant ships and be there every day without a shot fired.",
+     "asOf": "2026-12-26",
+     "source": "Taipei Times",
+     "url": "https://www.taipeitimes.com/News/front/archives/2026/12/26/2003870110"
+    },
+    {
+     "name": "Navy ships",
+     "text": "Taiwan detected Chinese navy ships 2,346 times from January to November, about the same as last year.",
+     "means": "A steady ring of ships that can watch and shadow. A blockade would need many more. The daily count shown here also includes government ships.",
+     "asOf": "2026-12-26",
+     "source": "Taipei Times",
+     "url": "https://www.taipeitimes.com/News/front/archives/2026/12/26/2003870110",
+     "count": {
+      "kind": "taiwan",
+      "of": "ships",
+      "atLeast": 20
+     }
+    },
+    {
+     "name": "Landing practice",
+     "text": "Satellite images showed a drill of several weeks in Dacheng Bay, Fujian, in November. Eight civilian vessels and four landing craft built and took apart a floating bridge of about 800 meters.",
+     "means": "Shows work on landing without a captured port. An Asia Times analysis notes that such unarmored ships are easy targets and that this was not a test of a full assault.",
+     "asOf": "2026-11-27",
+     "source": "Reuters via US News",
+     "url": "https://www.usnews.com/news/world/articles/2026-11-26/chinese-military-tests-new-taiwan-landing-tactics-in-coastal-drills",
+     "more": [
+      {
+       "source": "Asia Times, on the limits",
+       "url": "https://asiatimes.com/2026/11/chinas-floating-bridge-drills-dont-test-a-full-taiwan-assault/"
+      }
+     ]
+    },
+    {
+     "name": "Aircraft carriers",
+     "text": "Liaoning came home to Qingdao around 21 December after more than two months at sea. A photo of about 23 December, not verified, shows Shandong leaving dry dock after a year. Where Fujian is has not been reported lately.",
+     "means": "No carrier group is known to be placed for action around Taiwan now.",
+     "asOf": "2026-12-23",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/12/25/usni-news-western-pacific-pulse-dec-25-2026",
+     "more": [
+      {
+       "source": "South China Morning Post, on Shandong",
+       "url": "https://www.scmp.com/news/china/military/article/3379329/stealth-ready-chinas-shandong-appears-have-left-dry-dock-after-year-long-overhaul"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "side": "Taiwan",
+   "items": [
+    {
+     "name": "Coast guard",
+     "text": "Sent the cutters Cijin and Ji'an and three smaller boats to follow three Chinese government ships and a Chinese coast guard ship. The Chinese ships stayed outside restricted waters.",
+     "means": "The front line of this kind of pressure. Taiwan's fleet has to answer every visit, and that wears down ships and crews.",
+     "asOf": "2026-12-24",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/25/china-stages-second-maritime-law-enforcement-operation-east-of-taiwan/"
+    },
+    {
+     "name": "Mobile anti-ship missiles",
+     "text": "The first truck-mounted Harpoon launchers have arrived. All 100 systems are due by the end of 2028.",
+     "means": "Hard to find and dangerous to landing ships. Most of the order is still to come.",
+     "asOf": "2026-08-31",
+     "source": "Militarnyi",
+     "url": "https://militarnyi.com/en/news/taiwan-harpoon-cds-recent-received-from-us/",
+     "more": [
+      {
+       "source": "Army Recognition",
+       "url": "https://www.armyrecognition.com/news/army-news/2026/taiwan-begins-receiving-land-based-harpoon-missile-systems-for-mobile-coastal-defense"
+      }
+     ]
+    },
+    {
+     "name": "First home-built submarine",
+     "text": "Hai Kun left Kaohsiung on 24 December for its 27th sea trial.",
+     "means": "Not in service yet, so it adds nothing to defense today.",
+     "asOf": "2026-12-24",
+     "source": "Central News Agency, Taiwan",
+     "url": "https://www.cna.com.tw/news/aipl/202612240039.aspx"
+    }
+   ]
+  },
+  {
+   "side": "United States",
+   "items": [
+    {
+     "name": "Carrier in Japan",
+     "text": "USS George Washington is in port at Yokosuka after about seven months away. Two other US carriers are in the Arabian Sea.",
+     "means": "The nearest carrier would need to be made ready first. The Middle East is taking the ships that would back Taiwan.",
+     "asOf": "2026-12-21",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026"
+    },
+    {
+     "name": "Fighters on Okinawa",
+     "text": "F-22s from Alaska and F-15Cs from Louisiana were reported on temporary duty at Kadena in October. No later report of them leaving was found.",
+     "means": "US fighters that can reach Taiwan without a carrier. How many are there now is not public.",
+     "asOf": "2026-10-28",
+     "source": "Air and Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/f-22s-f-15s-rotate-in-at-kadena-to-bolster-pacific-airpower/"
+    },
+    {
+     "name": "Long-range missiles on land",
+     "text": "Typhon launchers are present in both Japan and the Philippines, Defense News understands. The number is not public.",
+     "means": "They can hit ships and land targets from far away without a carrier. Host countries would have a say in using them.",
+     "asOf": "2026-12-07",
+     "source": "Defense News",
+     "url": "https://www.defensenews.com/global/asia-pacific/2026/12/07/the-long-reach-of-the-us-armys-multi-domain-task-forces-explained/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "China can keep government ships around Taiwan every day and call it policing.",
+  "China can launch a large drill at short notice. The one in late December 2025 was announced as it began.",
+  "China can stop or question some merchant ships, which could raise shipping costs quickly.",
+  "Taiwan can follow and warn off small groups of ships, and tell merchant crews to ignore Chinese radio calls."
+ ],
+ "cannot": [
+  "China can't land an army on Taiwan from what is visible now. A landing needs far more ships and troops gathered on the coast.",
+  "China can't hold a full blockade with the 6 to 13 ships a day counted in the past week.",
+  "Taiwan can't match the Chinese coast guard ship for ship over a long time.",
+  "The US can't quickly send several carriers while two are committed to the Middle East."
+ ],
+ "missing": [
+  {
+   "text": "Ferries, landing ships and troops gathering in Fujian ports beyond training."
+  },
+  {
+   "text": "Large areas closed for live firing around the island. None is in the US ship warnings we read."
+  },
+  {
+   "text": "A named Chinese drill. Taiwan's military said on 1 December it saw no sign of one being planned."
+  },
+  {
+   "text": "Boardings of merchant ships bound for Taiwan. None was reported in the 24 December operation."
+  },
+  {
+   "text": "US advice to its citizens to leave. It is at the lowest level."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Beijing",
+   "text": "Its transport ministry says the operation tests rescue work and exercises Chinese authority. Reports tie it to talks between Japan and the Philippines on their sea border.",
+   "asOf": "2026-12-25",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/12/25/china-stages-second-maritime-law-enforcement-operation-east-of-taiwan/",
+   "more": [
+    {
+     "source": "Taipei Times",
+     "url": "https://www.taipeitimes.com/News/front/archives/2026/12/26/2003870110"
+    }
+   ]
+  },
+  {
+   "who": "Taipei",
+   "text": "Its coast guard says China has no rights in waters east of Taiwan and calls the operation a breach of international law.",
+   "asOf": "2026-12-25",
+   "source": "Taipei Times",
+   "url": "https://www.taipeitimes.com/News/front/archives/2026/12/25/2003870062"
+  },
+  {
+   "who": "Trump",
+   "text": "Said Taiwan barely came up at dinner with Xi in Miami on 15 December. A US arms package of about 14 billion dollars is still waiting for his approval.",
+   "asOf": "2026-12-18",
+   "source": "Radio Free Asia",
+   "url": "https://www.rfa.org/english/china/2026/12/18/china-trump-xi-taiwan-arms-sales/",
+   "more": [
+    {
+     "source": "The Storm Media, on the package",
+     "url": "https://world.storm.mg/articles/1191772"
+    }
+   ]
+  },
+  {
+   "who": "US State Department",
+   "text": "Said China misquoted Trump when it claimed he does not support Taiwan's leader.",
+   "asOf": "2026-12-17",
+   "source": "Political.org",
+   "url": "https://political.org/2026/12/17/state-department-says-china-inaccurately-quoted-trump-on-taiwan-after-xi-dinner/"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Making presence normal",
+   "now": true,
+   "text": "Government ships, short joint patrols and radio calls to merchant ships, now also east of the island. This is where things stand."
+  },
+  {
+   "title": "Checks on real ships",
+   "text": "The next notch would be boarding or turning back a merchant ship. It would test shippers, insurers and Washington more than Taiwan's navy."
+  },
+  {
+   "title": "A large drill",
+   "text": "A US arms sale or a trip by Taiwan's president could set one off. The last one, in December 2025, peaked at 130 aircraft in a day and about 25 ships."
+  },
+  {
+   "title": "Quarantine or partial blockade",
+   "text": "If Beijing wanted to force talks, coast guard ships could control traffic with the navy behind them. Expect closed areas, many more ships and airlines changing routes."
+  },
+  {
+   "title": "Landing",
+   "text": "The least likely step and the easiest to see coming. It would need months of moving troops, ships and supplies to the coast."
+  }
+ ],
+ "signs": [
+  {
+   "id": "aircraft",
+   "label": "60 or more Chinese aircraft in a day",
+   "major": true,
+   "means": "Higher than any day so far in 2026, when the most was 49. That points to a major drill.",
+   "rule": {
+    "kind": "taiwan",
+    "of": "aircraft",
+    "atLeast": 60,
+    "days": 7
+   }
+  },
+  {
+   "id": "ships",
+   "label": "22 or more Chinese ships in a day",
+   "major": true,
+   "means": "In the past year this happened only around the large drill of late December 2025.",
+   "rule": {
+    "kind": "taiwan",
+    "of": "ships",
+    "atLeast": 22,
+    "days": 7
+   }
+  },
+  {
+   "id": "landing",
+   "label": "A group of Chinese landing ships near Taiwan",
+   "major": true,
+   "means": "A landing or the seizure of a small island would need them. One or two are normal.",
+   "rule": {
+    "kind": "force",
+    "of": "amphib",
+    "situation": "taiwan",
+    "atLeast": 4
+   }
+  },
+  {
+   "id": "carrier",
+   "label": "A Chinese carrier within 600 km",
+   "means": "Happens on training trips. It matters more together with many aircraft.",
+   "rule": {
+    "kind": "force",
+    "of": "carrier",
+    "situation": "taiwan",
+    "atLeast": 1
+   }
+  },
+  {
+   "id": "boarding",
+   "label": "China boards or turns back a merchant ship",
+   "major": true,
+   "means": "Would move from watching to controlling traffic.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(China|Chinese)\\b.{0,100}\\b(boards?|seizes?|detains?|intercepts?|turns? back)\\b.{0,80}\\b(cargo|merchant|container|commercial|tanker|ferry|freighter|LNG)\\b",
+    "not": "Philippine|Taiwan\\w*( Coast Guard| authorities)? (boards?|seizes?|detains?|intercepts?)",
+    "days": 14
+   }
+  },
+  {
+   "id": "drill",
+   "label": "A major Chinese drill or blockade is reported",
+   "major": true,
+   "means": "The end of the quiet pattern of 2026.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(China|Chinese|People's Liberation Army|PLA)\\b.{0,120}\\b(live-fire|military exercises?|military drills?|war games|blockades?|quarantine)\\b.{0,90}\\bTaiwan\\b",
+    "not": "Han Kuang|Taiwan(ese)?( (military|army|navy|air force|armed forces))? (holds?|begins?|conducts?|starts?)|researcher|report says",
+    "days": 7
+   }
+  },
+  {
+   "id": "shipwarning",
+   "label": "Ship warnings for firing near Taiwan",
+   "means": "Areas are closed before live firing. The US list read here does not carry every Chinese notice.",
+   "rule": {
+    "kind": "notice",
+    "of": "ship_warning",
+    "situation": "taiwan"
+   }
+  },
+  {
+   "id": "gps",
+   "label": "GPS trouble for aircraft near Taiwan",
+   "means": "Close to zero now. Wide jamming would be unusual here.",
+   "rule": {
+    "kind": "gps",
+    "label": "Taiwan",
+    "atLeast": 20
+   }
+  },
+  {
+   "id": "travel",
+   "label": "US raises its travel advice for Taiwan",
+   "major": true,
+   "means": "Would show Washington expects danger to civilians.",
+   "rule": {
+    "kind": "notice",
+    "of": "travel_advice",
+    "situation": "taiwan",
+    "label": "US travel advice",
+    "match": "Level [34]|departure ordered|ordered departure"
+   }
+  }
+ ],
+ "other": [
+  "Beijing may be quiet by choice while it works on Trump. Fewer flights cost it nothing if the arms sale stays frozen.",
+  "The operation east of Taiwan may be aimed at Japan and the Philippines as much as at Taipei.",
+  "The drop in flights may reflect internal reasons, such as training plans or budgets, and not policy toward Taiwan."
+ ],
+ "unknown": [
+  "What Xi and Trump really said about Taiwan. The two governments give different accounts.",
+  "Whether Chinese ships will start to stop merchant traffic, or only talk on the radio.",
+  "Where most US and Chinese submarines are.",
+  "How many days of fuel and spare parts Taiwan could rely on in a blockade."
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "v": 1,
+ "conflictId": "thailand-cambodia",
+ "written": "2026-12-26",
+ "goodForDays": 10,
+ "bottomLine": "The ceasefire of 27 December 2025 has held for a year in the sense that matters most: no return to heavy fighting. But troops still face each other at close range, Cambodia says Thailand holds its land, and the crossings are shut. The leaders are both in Guilin, China, from 27 to 29 December. The most likely result is warm words and more talks, with the border still closed and small incidents still possible.",
+ "confidence": "medium",
+ "confidenceWhy": "Leaders' plans and the closed crossings are clear from both countries' press. Reports of build-ups and new mines come from one army about the other, and the other denies them.",
+ "forces": [
+  {
+   "side": "Thailand",
+   "items": [
+    {
+     "name": "Troops on the border",
+     "text": "The army set up a second force, Task Force 4, beside Task Force 1 near Preah Vihear temple. A Thai commander said Cambodian troops are about 500 meters away.",
+     "means": "Close enough for a patrol, a mine or one nervous soldier to start shooting. More units also mean Thailand expects to stay.",
+     "asOf": "2026-12-14",
+     "source": "The Nation Thailand",
+     "url": "https://www.nationthailand.com/news/asean/40074627"
+    },
+    {
+     "name": "Air force",
+     "text": "Nearly 40 fighter jets, F-16s among them, by a count made during the fighting of December 2025.",
+     "means": "Thailand's biggest advantage. It can hit targets behind the front, and Cambodia has no fighters to stop it.",
+     "asOf": "2025-12-08",
+     "source": "Malay Mail",
+     "url": "https://malaymail.com/news/world/2025/12/08/why-fighting-has-erupted-once-more-on-the-thailand-cambodia-border/201199"
+    },
+    {
+     "name": "New weapons money",
+     "text": "The cabinet approved an extra 3.5 billion baht in September for weapons and repairs, including 20 Israeli Rampage missiles for F-16s. These are fired from a jet well away from the target.",
+     "means": "Thailand is refilling its stocks and preparing for another round, even while it talks. The missiles will take time to arrive.",
+     "asOf": "2026-09-22",
+     "source": "The Nation Thailand",
+     "url": "https://www.nationthailand.com/news/general/40071817"
+    }
+   ]
+  },
+  {
+   "side": "Cambodia",
+   "items": [
+    {
+     "name": "Troops around Preah Vihear",
+     "text": "Thai officers told visiting reporters that Cambodia is bringing in more troops and weapons and repairing positions. They also saw no large movement of heavy weapons and no evacuation of civilians. Cambodia did not reply in that report.",
+     "means": "This looks like digging in, not getting ready to attack. Repairing positions fits a side that fears losing more ground.",
+     "asOf": "2026-12-14",
+     "source": "The Nation Thailand",
+     "url": "https://www.nationthailand.com/news/asean/40074627"
+    },
+    {
+     "name": "Rocket launchers",
+     "text": "A 2025 comparison listed about 460 mobile rocket launchers. One analyst summed it up as Cambodia being able to fire salvos over the border while Thailand owns the air.",
+     "means": "Its main way to hurt Thailand: many rockets fired at once, not very accurate, dangerous to towns near the border.",
+     "asOf": "2025-07-25",
+     "source": "Tempo",
+     "url": "https://en.tempo.co/read/2032353/thailand-vs-cambodia-a-military-strength-comparison-amid-border-clashes",
+     "more": [
+      {
+       "source": "Chiang Rai Times, for the quote",
+       "url": "https://www.chiangraitimes.com/thailand-news/cambodia-is-poking-a-tiger/"
+      }
+     ]
+    },
+    {
+     "name": "Aircraft",
+     "text": "16 helicopters and no fighter jets, in the same count from December 2025.",
+     "means": "Cambodia can't contest the air. In a long fight its troops and supply roads would be exposed.",
+     "asOf": "2025-12-08",
+     "source": "Malay Mail",
+     "url": "https://malaymail.com/news/world/2025/12/08/why-fighting-has-erupted-once-more-on-the-thailand-cambodia-border/201199"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Either army can start a local clash within minutes. They are that close.",
+  "Thailand can strike from the air on short notice, as it did in 2025.",
+  "Cambodia can fire rockets at border districts and force large evacuations.",
+  "Both can keep the present standoff going for a long time. It costs trade and displaced people more than it costs the armies."
+ ],
+ "cannot": [
+  "Cambodia can't take back the disputed places by force against Thai air power.",
+  "Thailand can't settle the border by force. Any line it holds would still need a treaty, and Cambodia's case would go on in the UN process on the sea border.",
+  "One leaders' meeting can't reopen the crossings. Thailand ties that to progress on the land and sea borders."
+ ],
+ "missing": [
+  {
+   "text": "Heavy weapons moving toward the border on either side. Thai officers said on 14 December they saw none on a large scale in Cambodia."
+  },
+  {
+   "text": "Civilians being moved away from the border."
+  },
+  {
+   "text": "Broken contacts between the armies. Officers of both sides met at the Choam and Sa Ngam crossing on 25 December."
+  },
+  {
+   "text": "On the hopeful side: a pullback of troops, ambassadors back in both capitals, or a date for reopening."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Thailand's prime minister",
+   "text": "Anutin says there have been no military clashes in the past year and doesn't expect the crossings to open in the next two or three months. Even so, the two sides blamed each other for an exchange of fire in February.",
+   "asOf": "2026-12-24",
+   "source": "The Nation Thailand",
+   "url": "https://www.nationthailand.com/news/politics/40075020",
+   "more": [
+    {
+     "source": "RTE, on February",
+     "url": "https://www.rte.ie/news/world/2026/0224/1560143-thailand-cambodia/"
+    },
+    {
+     "source": "The Star",
+     "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/24/anutin-rules-out-early-reopening-of-thai-cambodian-border-checkpoints"
+    }
+   ]
+  },
+  {
+   "who": "Cambodia's government",
+   "text": "Hun Manet said in August that Thai forces hold several places inside Cambodia and more than 20,000 people can't go home. Thailand denies occupying Cambodian land.",
+   "asOf": "2026-08-27",
+   "source": "Phnom Penh Post",
+   "url": "https://phnompenhpost.com/national/pm-takes-thai-border-dispute-to-global-parliamentary-stage-warns-of-fait-accompli-attempts/"
+  },
+  {
+   "who": "Cambodia's military",
+   "text": "Rejected Thai claims that its troops laid new mines near Preah Vihear.",
+   "asOf": "2026-12-22",
+   "source": "The Cambodia Daily",
+   "url": "https://english.cambodiadaily.com/2026/12/22/cambodia-denies-thai-claims-of-new-mines-near-preah-vihear-temple/"
+  },
+  {
+   "who": "China",
+   "text": "Offered to host three-way talks in Guilin, aimed at ending the use of force for good, Anutin said. Cambodia had not publicly confirmed them by 26 December.",
+   "asOf": "2026-12-26",
+   "source": "IntelliNews",
+   "url": "https://www.intellinews.com/thailand-and-cambodia-carry-their-border-feud-to-chinas-table-in-guilin/"
+  },
+  {
+   "who": "Border officers of both armies",
+   "text": "Held an informal meeting on 25 December on carrying out last year's ceasefire statement.",
+   "asOf": "2026-12-25",
+   "source": "Xinhua",
+   "url": "https://english.news.cn/20261225/56c7a71a1b6e47318a3229f441f09900/c.html"
+  }
+ ],
+ "steps": [
+  {
+   "title": "An armed truce",
+   "now": true,
+   "text": "No heavy fighting, closed crossings, troops dug in at close range, and quarrels over mines and positions. This is where things stand."
+  },
+  {
+   "title": "The Guilin meeting",
+   "text": "Leaders gather on 27 to 29 December. Expect a photo and a promise to keep talking. A joint text on not using force would be better than expected."
+  },
+  {
+   "title": "Slow talks on the land and sea borders",
+   "text": "Thailand wants direct talks without a binding outside ruling. Survey teams and committees may meet in the new year."
+  },
+  {
+   "title": "Small openings, if talks move",
+   "text": "The first steps would probably be ambassadors returning, or a few crossings open for goods. Anutin doesn't expect that within two or three months unless talks move."
+  },
+  {
+   "title": "Or another flare-up",
+   "text": "A mine that wounds a patrol is the most likely trigger, as in November 2025. Thailand would probably answer quickly, from the air if rockets are fired."
+  }
+ ],
+ "signs": [
+  {
+   "id": "force",
+   "label": "Several outlets report force used",
+   "major": true,
+   "means": "The ceasefire has broken and this analysis no longer applies.",
+   "rule": {
+    "kind": "raised"
+   }
+  },
+  {
+   "id": "fire",
+   "label": "Shots, shelling or air strikes on the border",
+   "major": true,
+   "means": "One exchange can be contained. Two in a week would be a bad sign.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(exchang\\w+ (of )?(gun)?fire|gunfire|clash(es|ed)?|shell(s|ed|ing)|artillery|rockets?|air ?strikes?|open(s|ed)? fire)\\b",
+    "not": "\\b(anniversary|no (military )?clashes|in 2025|last year|a year ago|commemorat\\w*)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "evacuate",
+   "label": "Civilians told to leave border districts",
+   "major": true,
+   "means": "Large numbers left the border during the fighting in 2025. New orders would mean one side expects more.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bevacuat\\w+\\b",
+    "not": "\\b(anniversary|no (military )?clashes|in 2025|last year|a year ago|commemorat\\w*)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "deal",
+   "label": "A signed deal on the border or on not using force",
+   "major": true,
+   "means": "Would be the first real step beyond the ceasefire.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(sign(s|ed)?|reach(es|ed)?|agree(s|d)?)\\b.{0,80}\\b(agreement|deal|treaty|accord|pact|declaration|demarcat\\w+|withdraw\\w*|non-use of force)\\b",
+    "not": "\\b(anniversary|no (military )?clashes|in 2025|last year|a year ago|commemorat\\w*)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "mine",
+   "label": "A soldier or villager hurt by a landmine",
+   "means": "The most likely spark. A mine blast led Thailand to suspend an earlier truce in November 2025.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bland ?mines?\\b.{0,120}\\b(injur\\w*|wound\\w*|kill\\w*|maim\\w*|los(es|t|ing))\\b|\\b(injur\\w*|wound\\w*|kill\\w*|maim\\w*|los(es|t|ing))\\b.{0,120}\\bland ?mines?\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "crossings",
+   "label": "Crossings reopen",
+   "means": "The clearest sign that both governments expect calm.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(border|crossings?|checkpoints?)\\b.{0,60}\\bre-?open(s|ed|ing)?\\b|\\bre-?open(s|ed)?\\b.{0,60}\\b(border|crossings?|checkpoints?)\\b",
+    "not": "\\b(rul(es|ed|ing) out|not|no|refus\\w*|until|unless|reject\\w*|call(s|ed)? for|urg\\w+)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "heavy",
+   "label": "Heavy weapons moved up to the border",
+   "means": "Artillery and tanks are needed for anything bigger than a skirmish.",
+   "text": "Not seen on the Cambodian side on a large scale, according to a senior Thai officer. He is speaking about the other side, and no matching report on Thai weapons was found.",
+   "asOf": "2026-12-14",
+   "source": "The Nation Thailand",
+   "url": "https://www.nationthailand.com/news/asean/40074627"
+  }
+ ],
+ "other": [
+  "Reports of a Cambodian build-up may be meant for Thai readers. They came from a press tour by the Thai army, and they help explain why the border stays shut.",
+  "Thailand may be happy with things as they are. It says its troops simply stay where they were when the ceasefire began, and Anutin has said the closure may have added to Cambodia's economic trouble.",
+  "The quiet may be deeper than it looks. Officers met on 25 December, the two leaders had met five times in a year by Anutin's count, and a senior Cambodian figure's visit this month was seen in Bangkok as a good sign."
+ ],
+ "unknown": [
+  "Whether Hun Manet will join three-way talks in Guilin.",
+  "How many troops each side has at the border.",
+  "Who laid the mines found this year, and when.",
+  "What was said in private about the places both sides claim."
+ ]
+}

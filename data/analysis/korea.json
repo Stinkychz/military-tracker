@@ -1,0 +1,319 @@
+{
+ "v": 1,
+ "conflictId": "korea",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "North Korea is showing strength, not preparing an attack that anyone can see. It fired short-range missiles on three days in December, ended a party meeting with new nuclear steps, and keeps fortifying the border. Most likely next: more missile tests around political dates while Kim weighs a meeting with Trump in 2027. The main accident risk is on the land border.",
+ "confidence": "medium",
+ "confidenceWhy": "South Korea announces launches and border crossings, and the pattern is familiar. North Korea says little about its plans, and US troop policy is now openly in doubt.",
+ "forces": [
+  {
+   "side": "North Korea",
+   "items": [
+    {
+     "name": "Short-range missiles",
+     "text": "Launches on 9, 10 and 16 December. South Korea's military said the last one included close-range ballistic missiles. Reports suggest a type with a range under 300 km.",
+     "means": "Built to hit bases and cities in South Korea, not the US. Many small launches also show that stocks and crews are ready.",
+     "asOf": "2026-12-16",
+     "source": "JoongAng Daily",
+     "url": "https://www.koreajoongangdaily.com/korea/north-korea-fires-ballistic-missiles-after-trump-xi-discuss-korean-peninsula/13027100",
+     "more": [
+      {
+       "source": "Al Jazeera, on 9 December",
+       "url": "https://www.aljazeera.com/news/2026/12/9/north-korea-fires-possible-ballistic-missile-into-the-sea"
+      }
+     ]
+    },
+    {
+     "name": "Large rocket launchers",
+     "text": "North Korea handed over 50 launchers for 600 mm rockets to combat units in February. It says the rockets can carry small nuclear warheads, which is its own claim.",
+     "means": "Fired together, they could swamp missile defenses around Seoul and nearby air bases in the first minutes of a war.",
+     "asOf": "2026-02-19",
+     "source": "Army Recognition",
+     "url": "https://www.armyrecognition.com/news/army-news/2026/north-korea-formally-hands-over-50-kn-25-600mm-rocket-systems-to-combat-units"
+    },
+    {
+     "name": "Troops working at the border",
+     "text": "North Korean soldiers crossed the border line more than 90 times from August to November while laying mines and building fences and roads, by South Korea's military count.",
+     "means": "Walls and mines are for keeping people out, or in. The work does not look like preparation to advance, but it brings armed soldiers close together.",
+     "asOf": "2026-11-27",
+     "source": "Herald Business",
+     "url": "https://mbiz.heraldcorp.com/article/10951241"
+    },
+    {
+     "name": "New ships",
+     "text": "Seoul says a nuclear-powered submarine is in its final building stages. It gave no date for service.",
+     "means": "Would let North Korea hide missiles at sea one day. It changes little this winter.",
+     "asOf": "2026-12-05",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/05/north-korea-nuclear-powered-submarine/"
+    }
+   ]
+  },
+  {
+   "side": "South Korea",
+   "items": [
+    {
+     "name": "Border forces",
+     "text": "Troops broadcast warnings when North Koreans come close and fire warning shots when they cross.",
+     "means": "A fixed routine that has kept crossings from turning into fights. It depends on both sides knowing the routine.",
+     "asOf": "2026-11-27",
+     "source": "Herald Business",
+     "url": "https://mbiz.heraldcorp.com/article/10951241"
+    },
+    {
+     "name": "New destroyer",
+     "text": "The navy received its fifth ship with the Aegis air defense system on 22 December. It still has to finish training.",
+     "means": "Adds radar and missiles against ballistic missiles, but not at once.",
+     "asOf": "2026-12-22",
+     "source": "Naval News",
+     "url": "https://www.navalnews.com/naval-news/2026/12/south-korea-kdx-iii-batch-ii-aegis-destroyer-roks-dasan-jeong-yak-yong/"
+    }
+   ]
+  },
+  {
+   "side": "United States",
+   "items": [
+    {
+     "name": "Troops in South Korea",
+     "text": "About 28,500. An armored cavalry regiment began a nine-month tour in October.",
+     "means": "Their presence means that any big attack is an attack on the US as well. That is the core of deterrence here.",
+     "asOf": "2026-12-19",
+     "source": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/19/trump-presses-south-korea-on-trade-gap-troop-costs-at-summit.html",
+     "more": [
+      {
+       "source": "US Army, on the regiment",
+       "url": "https://www.army.mil/article/296242/brave_rifles_return_3rd_cavalry_regiment_uncases_colors_reinforces_readiness_in_korea"
+      }
+     ]
+    },
+    {
+     "name": "Missile defense",
+     "text": "A Patriot unit at Camp Humphreys showed a new command network on 15 December. In March the US was reported to be moving parts of its THAAD system from Korea to the Middle East.",
+     "means": "Patriot protects bases against short-range missiles. THAAD covers a wider area. We found no report that the moved parts have come back.",
+     "asOf": "2026-12-16",
+     "source": "Stars and Stripes",
+     "url": "https://www.stripes.com/branches/army/2026-12-16/patriot-battery-ibcs-south-korea-23774889.html",
+     "more": [
+      {
+       "source": "Gulf News, on THAAD",
+       "url": "https://gulfnews.com/world/mena/thaad-missile-system-move-why-the-us-is-shifting-defences-from-korea-to-the-middle-east-1.500473608"
+      }
+     ]
+    },
+    {
+     "name": "Air exercise",
+     "text": "US F-16s and South Korean aircraft trained together from 14 to 18 December, the last such exercise of the year.",
+     "means": "Shows the two air forces still work together, even while the leaders argue about money.",
+     "asOf": "2026-12-18",
+     "source": "Seoulz",
+     "url": "https://www.seoulz.com/news/rok-us-air-forces-wrap-up-final-2026-buddy-squadron-exercise"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "North Korea can fire short-range missiles into the sea on any day, with little or no warning.",
+  "North Korea can do great harm to the Seoul area with rockets and missiles in the first hours of a war.",
+  "North Korea can stage a small clash at the land or sea border and stop there.",
+  "South Korea and the US can detect launches at once and answer a limited attack from bases already in place."
+ ],
+ "cannot": [
+  "North Korea can't use its army on a large scale without risking the end of its government. The US and South Korea would both be in the war.",
+  "South Korea can't be sure of stopping a large mixed salvo of rockets and missiles.",
+  "Talks can't remove the nuclear weapons soon. Kim calls their status irreversible.",
+  "The US can't quickly bring in much more from nearby while its carrier in Japan is in port and others are in the Middle East."
+ ],
+ "missing": [
+  {
+   "text": "Large troop or artillery movements toward the border. The reported work is building, not massing."
+  },
+  {
+   "text": "A nuclear test or a long-range missile launch. The December launches were all short range."
+  },
+  {
+   "text": "US families or embassy staff leaving Seoul."
+  },
+  {
+   "text": "A date or place for a meeting between Trump and Kim."
+  },
+  {
+   "text": "An order to withdraw US troops. Trump has only threatened it."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Kim Jong Un",
+   "text": "Told a party meeting that ended on 21 December that more steps had been taken to strengthen the nuclear forces. He gave no details.",
+   "asOf": "2026-12-21",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/21/north-korea-adopts-new-measures-to-strengthen-nuclear-arsenal",
+   "more": [
+    {
+     "source": "NPR",
+     "url": "https://www.npr.org/2026/12/22/g-s1-160808/north-korean-leader-kim-calls-for-further-expansion-of-nuclear-forces-in-2027"
+    }
+   ]
+  },
+  {
+   "who": "South Korea",
+   "text": "President Lee says both Trump and Kim feel the need to meet. He backs talks that first stop the program from growing, and keeps removal of the weapons as the long-term goal.",
+   "asOf": "2026-12-14",
+   "source": "Euronews",
+   "url": "https://www.euronews.com/2026/12/14/trump-and-kim-both-feel-the-need-to-meet-again-south-koreas-lee-says",
+   "more": [
+    {
+     "source": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/13/south-korea-president-nuclear-talks-north.html"
+    }
+   ]
+  },
+  {
+   "who": "Trump",
+   "text": "At a summit with Lee on 18 December he warned that US troops could leave over trade and costs. He also expects to meet Kim in 2027.",
+   "asOf": "2026-12-19",
+   "source": "CNBC",
+   "url": "https://www.cnbc.com/2026/12/19/trump-presses-south-korea-on-trade-gap-troop-costs-at-summit.html",
+   "more": [
+    {
+     "source": "Korea Herald",
+     "url": "https://www.koreaherald.com/article/10974551"
+    }
+   ]
+  },
+  {
+   "who": "China",
+   "text": "Xi and Trump discussed the peninsula in Miami on 15 December, state media said without details. Kim had visited China shortly before the December launches.",
+   "asOf": "2026-12-16",
+   "source": "JoongAng Daily",
+   "url": "https://www.koreajoongangdaily.com/korea/north-korea-fires-ballistic-missiles-after-trump-xi-discuss-korean-peninsula/13027100",
+   "more": [
+    {
+     "source": "The Diplomat, on the visit",
+     "url": "https://thediplomat.com/2026/12/north-korea-fires-ballistic-missiles-a-week-after-kims-china-trip/"
+    }
+   ]
+  },
+  {
+   "who": "Russia",
+   "text": "Ukrainian intelligence said in November that North Korea had paused missile and shell deliveries to Russia over Moscow's policy toward Seoul. This is not confirmed.",
+   "asOf": "2026-11-26",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/11/26/north-korea-halts-deliveries-russia/"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Tests and hard words",
+   "now": true,
+   "text": "Short launches timed to allied meetings, a promise of more nuclear weapons, and building at the border. This is where things stand."
+  },
+  {
+   "title": "New Year message",
+   "text": "The party meeting set the 2027 line on weapons but little was published about Seoul or Washington. Watch what he says about Trump and about Seoul."
+  },
+  {
+   "title": "More launches, perhaps larger",
+   "text": "Seoul linked December's launches to allied meetings, so the next summit or exercise is a likely date. A long-range missile or a satellite rocket would be a clear step up."
+  },
+  {
+   "title": "Bargaining with Washington",
+   "text": "A meeting in 2027 is possible. Kim says nuclear status is not open to talks, so the first hard question is what would be on the table."
+  },
+  {
+   "title": "If a border incident goes wrong",
+   "text": "A mine blast in September injured three South Korean soldiers. A death could bring a military reply and end the talk of meetings."
+  }
+ ],
+ "signs": [
+  {
+   "id": "force",
+   "label": "Several outlets report force used between the Koreas",
+   "major": true,
+   "means": "The standoff has broken and this analysis no longer applies.",
+   "rule": {
+    "kind": "raised"
+   }
+  },
+  {
+   "id": "launch",
+   "label": "A new North Korean missile launch",
+   "means": "Routine by itself. Several within one week suggest a campaign.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bNorth Korea\\w*\\b.{0,100}\\b(launch(es|ed)?|fires?|fired|test-fires?|tests?)\\b.{0,100}\\b(missiles?|projectiles?|rockets?)\\b",
+    "not": "Ukraine|Russia\\w* (launch|fire)",
+    "days": 7
+   }
+  },
+  {
+   "id": "big-test",
+   "label": "A nuclear test or long-range missile launch",
+   "major": true,
+   "means": "The biggest step short of an attack. It would end talk of a meeting for some time.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bNorth Korea\\w*\\b.{0,140}(\\b(conducts?|carries out|detonates?)\\b.{0,40}\\bnuclear (weapons? )?(test|device|bomb)|\\b(launch(es)?|fires?|tests?|test-fires?)\\b.{0,80}\\b(intercontinental|ICBM|Hwasong-(15|17|18|19|20)|satellite))",
+    "not": "anniversary|warns? (that|of)",
+    "days": 14
+   }
+  },
+  {
+   "id": "border",
+   "label": "Fighting or casualties at the border",
+   "major": true,
+   "means": "The likeliest place for an unplanned fight. Warning shots alone are routine and are left out.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Korean Demilitarized Zone|DMZ|Military Demarcation Line|inter-Korean border|Northern Limit Line|Yeonpyeong|Baengnyeong)\\b.{0,200}\\b(shots?|gunfire|fires?|shell\\w*|landmine|mine|killed|injur\\w+|clash\\w*)\\b|\\b(shots?|gunfire|fires?|shell\\w*|landmine|killed|injur\\w+|clash\\w*)\\b.{0,200}\\b(Korean Demilitarized Zone|DMZ|Military Demarcation Line|inter-Korean border|Northern Limit Line|Yeonpyeong|Baengnyeong)\\b",
+    "not": "wildfire|defector|anniversary|warning shots",
+    "days": 14
+   }
+  },
+  {
+   "id": "gps",
+   "label": "GPS trouble near the Korean border",
+   "means": "Jamming endangers aircraft and ships but does not mean an attack.",
+   "rule": {
+    "kind": "gps",
+    "label": "Korean border area",
+    "atLeast": 20
+   }
+  },
+  {
+   "id": "troops",
+   "label": "US orders troops out of South Korea",
+   "major": true,
+   "means": "Would weaken the main thing that deters a large war.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(United States|U\\.?S\\.?|Trump|Pentagon|Hegseth)\\b.{0,120}\\b(orders?|announces?|begins?|approves?)\\b.{0,80}\\b(withdraw\\w*|pull(s|ing)? out|reduc\\w+|cuts?)\\b.{0,100}\\bSouth Korea\\b",
+    "not": "tariff|threat|could|may\\b|denie",
+    "days": 21
+   }
+  },
+  {
+   "id": "meeting",
+   "label": "A Trump and Kim meeting is set",
+   "means": "Would lower the risk of tests for a while. Allies would worry about the terms.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bTrump\\b.{0,120}\\b(meets?|summit|visits?|agrees? to meet|announces?)\\b.{0,100}\\bKim Jong[ -][Uu]n\\b|\\bKim Jong[ -][Uu]n\\b.{0,120}\\b(meets?|summit|agrees? to meet)\\b.{0,100}\\bTrump\\b",
+    "not": "reject|refus|denie",
+    "days": 21
+   }
+  }
+ ],
+ "other": [
+  "The December launches may be sales demonstrations and factory checks as much as threats, now that supplies to Russia are in question.",
+  "The border walls may show that Kim wants to cut ties with the South for good, not to attack it.",
+  "Kim may be raising his price before a meeting with Trump, not closing the door."
+ ],
+ "unknown": [
+  "What the new nuclear measures are. No weapon, site or date was named.",
+  "How many of the 600 mm launchers are near the border and ready to fire.",
+  "Whether Trump means the threat to remove troops or is bargaining over money.",
+  "What Russia has given North Korea in return for its help in Ukraine."
+ ]
+}

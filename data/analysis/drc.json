@@ -1,0 +1,73 @@
+{
+ "v": 1,
+ "conflictId": "drc",
+ "written": "2026-12-26",
+ "goodForDays": 7,
+ "bottomLine": "Rebels led by former president Kabila and backed, by UN experts' account, by Rwandan troops are again closing in on Uvira, the main city in South Kivu still in government hands. They have the strength to take it, as M23 did a year ago. The most likely next step is more pressure on the plain north of the city, with the risk of new sanctions on Rwanda the main thing holding the rebels back.",
+ "confidence": "medium",
+ "confidenceWhy": "The advance down the Ruzizi Plain since late November is reported by many outlets. Who holds Sange is disputed, and Critical Threats' weekly tracking is paused until 8 January, so changes may show up late.",
+ "forces": [
+  {"side": "Rebels and Rwanda", "items": [
+   {"name": "FRN and M23", "text": "The FRN, formed in October under Joseph Kabila, replaced the alliance that M23 belonged to. UN experts estimated M23 at about 30,000 fighters in a report published in June.", "means": "Large enough to push toward Uvira while holding Goma, Bukavu and other fronts. Many are recent recruits, including former Congolese soldiers and police.", "asOf": "2026-06-30", "source": "Bloomberg", "url": "https://www.bloomberg.com/news/articles/2026-06-30/rwanda-backed-rebels-build-30-000-strong-force-un-experts-say", "more": [{"source": "Africanews, on who they are", "url": "https://www.africanews.com/2026/07/02/new-un-report-links-joseph-kabila-more-closely-to-afcm23/"}]},
+   {"name": "Rwandan army", "text": "UN experts put 14,000 to 18,000 Rwandan soldiers in North and South Kivu in late December 2025. Congo's army says over 3,000 more crossed at Kamanyola in mid-December this year. Rwanda denies backing the rebels.", "means": "Trained infantry, artillery and drones that let the rebels win set battles. Without them the offensive would probably slow.", "asOf": "2026-12-18", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026", "more": [{"source": "Africanews, on the UN estimate", "url": "https://www.africanews.com/2026/07/02/new-un-report-links-joseph-kabila-more-closely-to-afcm23/"}]},
+   {"name": "Push down the Ruzizi Plain", "text": "Rebels took Lubarika, Luvungi and Lemera by 1 December. Local sources say they took Sange, about 35 km north of Uvira, on 20 December. The provincial government denied it, and the army said on 22 December that neither side fully held the town.", "means": "The plain is flat with one main road, which suits the side with better artillery and drones. Little natural defense is left before the city.", "asOf": "2026-12-22", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/12/22/kabila-led-rebels-reportedly-seize-key-dr-congo-town-near-uvira", "more": [{"source": "The Rio Times, on the army's statement", "url": "https://riotimesonline.com/congo-army-says-no-one-holds-sange-town"}, {"source": "Critical Threats Project", "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf"}]},
+   {"name": "Twirwaneho fighters", "text": "This rebel ally fought government forces around Minembwe in the highlands above the plain from 12 to 15 December.", "means": "Threatens Uvira's side and the roads south, and ties down Congolese and Burundian troops.", "asOf": "2026-12-18", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026"}
+  ]},
+  {"side": "Congo and its allies", "items": [
+   {"name": "Congolese army and Wazalendo militias", "text": "A militia figure said they retook Luberizi, Mutarule and Kibirizi on 16 December, days before Sange was reported lost. Army and militia fighters have also clashed with each other at Kiliba, close to Uvira.", "means": "Can counterattack locally. Mixed commands and infighting make an orderly defense of a city hard.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026", "more": [{"source": "Afreeque, on the clash at Kiliba", "url": "https://afreeque.com/en/news/fardc-and-wazalendo-fighters-clash-in-kiliba-south-kivu"}]},
+   {"name": "Burundian troops", "text": "Fight beside Congo's army. Critical Threats put them at about 18,000 at their peak in December 2025. Security sources told Jeune Afrique that more than 6,000 were left in mid-June. SOS Médias Burundi says some fell back toward the border after Sange.", "means": "Probably the most solid part of the defense. If they leave, Uvira is very hard to hold.", "asOf": "2026-12-23", "source": "SOS Médias Burundi", "url": "https://www.sosmediasburundi.org/en/2026/12/23/drc-south-kivu-the-frn-pushes-back-burundian-and-congolese-forces-to-the-gates-of-burundi/", "more": [{"source": "Critical Threats, on the peak", "url": "https://www.criticalthreats.org/analysis/the-burundian-factor-africa-file-special-edition"}, {"source": "Wikipedia, citing Jeune Afrique", "url": "https://en.wikipedia.org/wiki/Burundi%E2%80%93Democratic_Republic_of_the_Congo_relations"}]},
+   {"name": "Drones and hired foreigners", "text": "Army drones hit Kavumu airport near Bukavu on 16 December. UN experts found that private military companies helped plan and carry out army artillery and drone attacks early this year.", "means": "Gives Kinshasa reach behind rebel lines and slows supply. It hasn't stopped the advance.", "asOf": "2026-12-18", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026", "more": [{"source": "Al Jazeera, on the contractors", "url": "https://www.aljazeera.com/news/2026/12/10/who-are-the-foreign-military-contractors-operating-in-eastern-drc"}]}
+  ]}
+ ],
+ "can": [
+  "The rebels can take Uvira if Rwanda backs the push. M23 took it in December 2025.",
+  "Congo can hit airports, roads and camps behind the lines with drones.",
+  "The rebels can stop outside the city and use the threat of taking it as leverage in talks."
+ ],
+ "cannot": [
+  "Congo's army can't retake Goma or Bukavu with what it has shown so far. It is struggling to hold one road.",
+  "The rebels can't easily keep Uvira without a cost. They left it in January under US pressure.",
+  "A march on Kinshasa is not in sight. The capital is on the other side of a huge country, and the fronts are all in the east."
+ ],
+ "missing": [
+  {"text": "Independent confirmation of who holds Sange and the villages south of it."},
+  {"text": "A Burundian order either to reinforce in strength or to leave."},
+  {"text": "Large outside reinforcements for Uvira. Volunteers are reported training near Kinshasa, but not at the front."},
+  {"text": "Agreement on the one-month humanitarian pause proposed on 19 November. The rebels accepted it, but Kinshasa wants a public promise from Rwanda, which refuses."}
+ ],
+ "reactions": [
+  {"who": "Kinshasa", "text": "Accuses Rwanda of sending troops with tanks and drones, and says the rebels have hired foreign fighters. Its officials insist Uvira will hold.", "asOf": "2026-12-18", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026", "more": [{"source": "Afreeque, on the governor", "url": "https://afreeque.com/en/news/south-kivu-governor-assures-residents-uvira-will-not-fall"}]},
+  {"who": "Kabila and the rebels", "text": "Kabila said he ordered his forces to \"pursue the enemy wherever they are\" and named Uvira, Walikale and Lubero as possible targets.", "asOf": "2026-12-03", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf"},
+  {"who": "Rwanda", "text": "Denies responsibility and points to the FDLR, a Hutu militia in Congo, as the real threat. It rejected Kinshasa's condition for the pause on 14 and 17 December.", "asOf": "2026-12-18", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026"},
+  {"who": "Burundi", "text": "The rebels say it promised to stay neutral, which would be a major shift. Its army still fights beside Congo's, and its generals were reported meeting the rebels in Goma on 13 December.", "asOf": "2026-12-18", "source": "The Defense Post", "url": "https://thedefensepost.com/2026/12/10/burundi-neutrality-congo-war/", "more": [{"source": "Critical Threats, on the Goma meeting", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026"}]},
+  {"who": "Western governments", "text": "Told the rebels to halt the advance on Uvira and Rwanda to withdraw. The US put sanctions on Rwanda's army in March, after the first fall of the city.", "asOf": "2026-12-06", "source": "The Defense Post", "url": "https://thedefensepost.com/2026/12/06/western-contact-group-tells-congo-rebels-to-halt-advance-on-uvira/", "more": [{"source": "US Treasury", "url": "https://home.treasury.gov/news/press-releases/sb0411"}]},
+  {"who": "Uganda", "text": "Its troops were reported moving further into North Kivu around 13 December, under a deal with local militias. Critical Threats could not verify how far they got.", "asOf": "2026-12-18", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-18-2026"}
+ ],
+ "steps": [
+  {"title": "Fight for the plain", "now": true, "text": "Both sides contest the towns north of Uvira, with drones and artillery, while people flee to the city and into Burundi."},
+  {"title": "Pressure on the city", "text": "Expect attacks from the highlands as well as the main road. The aim would be to cut off the defenders and make them leave without a street battle."},
+  {"title": "Burundi decides", "text": "Uvira matters to Burundi's fuel supply and sits just across the border from Bujumbura. If its troops leave or strike a deal, the city probably falls fast."},
+  {"title": "If Uvira falls", "text": "The road south toward Fizi and Kalemie opens, and pressure for more sanctions on Rwanda grows. The rebels may again trade the city for concessions."},
+  {"title": "If the push stalls", "text": "Fighting shifts back to Masisi, Walikale and Lubero in North Kivu, and the humanitarian pause becomes easier to agree."}
+ ],
+ "signs": [
+  {"id": "uvira", "label": "Rebels enter Uvira", "major": true, "means": "Congo would lose the main city it still holds in South Kivu.", "rule": {"kind": "report", "match": "\\b(M23|FRN|AFC|rebels?|Kabila-led|Front for the Refoundation)\\b[^.]{0,80}\\b(captures?|captured|recaptures?|seizes?|seized|enters?|entered|takes?( full)?( control of)?|took( control of)?) (the )?((strategic |border |port |lakeside |key )*(city|town) of )?Uvira\\b(?! territory)|\\bUvira (falls|has fallen|is captured|is seized)\\b", "not": "\\b(threat\\w*|den(y|ies|ied)|aims?|tr(y|ies|ied) to|plans? to|after)\\b", "days": 7}},
+  {"id": "burundi", "label": "Burundi's troops leave, or the war reaches Burundi", "major": true, "means": "Either would change the balance around Uvira at once.", "rule": {"kind": "report", "match": "\\bBurundi(an|'s)? (army|troops|soldiers|forces)\\b[^.]{0,60}\\b(withdraws?|withdrew|leaves?|pull(s|ed)? out|retreats?)\\b|\\b(shells?|shelled|shelling|bombs?|bombed|strikes?|struck|attacks?|attacked)\\b[^.]{0,40}\\b(in|on|into|inside|hits?|near)? ?(Burundi|Bujumbura|Gatumba)\\b", "not": "\\bflee\\w*|\\bfled\\b|\\brefugees?\\b", "days": 10}},
+  {"id": "other", "label": "Rebels capture a big town on another front", "major": true, "means": "Would show the Uvira push is part of a wider offensive.", "rule": {"kind": "report", "match": "\\b(M23|FRN|AFC|Kabila-led|Rwandan?-backed)\\b[^.]{0,80}\\b(captures?|captured|recaptures?|seizes?|seized|takes control of|took control of) (the )?((strategic |mining |key )*(city|town) of )?(Walikale|Lubero|Butembo|Beni|Kisangani|Kalemie|Fizi|Baraka)\\b(?! territory)", "days": 10}},
+  {"id": "pause", "label": "A humanitarian pause or ceasefire is agreed", "major": true, "means": "The rebels accepted a one-month pause in November. Kinshasa's condition is what holds it up.", "rule": {"kind": "report", "match": "\\b(agree(s|d)?|accept(s|ed)?|sign(s|ed)?|announces?|declares?|begins?|takes effect)\\b[^.]{0,60}\\b(cease-?fire|truce|humanitarian pause|peace (deal|agreement|accord))\\b", "not": "\\b(violat\\w+|reject\\w*|refus\\w*|despite|call(s|ed|ing)? (for|on))\\b", "days": 10}},
+  {"id": "rwanda", "label": "Rwandan troops reported moving in or out", "means": "The best early clue to whether the offensive goes on. Most such reports are claims by Congo's army.", "rule": {"kind": "report", "match": "\\bRwanda(n|'s)? (army|troops|soldiers|forces|Defen[cs]e Forces?)\\b[^.]{0,80}\\b(cross\\w*|enter\\w*|deploy\\w*|withdraw\\w*|withdrew|pull(s|ed)? out|reinforc\\w+)\\b", "days": 10}},
+  {"id": "drones", "label": "Drone or air strikes in the east", "seen": true, "means": "Now routine on both sides. A run of them near Uvira would suggest preparation for an assault.", "rule": {"kind": "report", "match": "\\b(drones?|air ?strikes?|airstrikes?|bombing)\\b", "not": "\\b(ISIL|Islamic State|Allied Democratic Forces|ADF)\\b", "days": 10}},
+  {"id": "sanctions", "label": "New sanctions on Rwanda", "means": "Outside pressure is what ended the last capture of Uvira.", "rule": {"kind": "report", "match": "\\bsanctions?\\b[^.]{0,80}\\bRwandan?\\b|\\bRwandan?\\b[^.]{0,80}\\b(sanctions|sanctioned)\\b", "not": "\\b(lift\\w*|remov\\w*|eas(e|es|ed))\\b", "days": 14}}
+ ],
+ "other": [
+  "A bargaining move. The rebels stop just short of Uvira to win concessions, because taking it brought sanctions last time.",
+  "An attempt to push Burundi out of the war. Critical Threats judged that this was part of the reason for the first Uvira offensive.",
+  "Kabila's return to national politics. He wants to be seen as a rival president, and a city helps more than villages do."
+ ],
+ "unknown": [
+  "How many Rwandan soldiers are in Congo now. The UN figure is a year old and Rwanda disputes such claims.",
+  "What Burundi and the rebels have said to each other in private.",
+  "Whether the forces defending Uvira would fight in the streets or pull out as before.",
+  "Losses on any side."
+ ]
+}

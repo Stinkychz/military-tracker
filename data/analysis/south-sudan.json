@@ -1,0 +1,75 @@
+{
+ "v": 1,
+ "conflictId": "south-sudan",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "Two kinds of violence run side by side: a war between President Kiir's army and splintered opposition forces, and local clan fighting such as this week's killings in Warrap. The army holds the main towns with Ugandan help but can't clear the countryside. The most likely next step is more fighting in the dry season before the 11 February election, which could slip again.",
+ "confidence": "medium",
+ "confidenceWhy": "The election delay, the opposition split and Uganda's role are well documented. The front lines are not: very little reporting from the fighting between the army and the opposition in December could be found.",
+ "forces": [
+  {"side": "Government and Uganda", "items": [
+   {"name": "South Sudan's army (SSPDF)", "text": "Crisis Group says recruitment swelled the army in Jonglei and Upper Nile. Government forces and their allies retook Yuai, Pathai and Pajut, and opposition fighters scattered to remote areas.", "means": "Can take towns when it masses. Holding them all at once is harder, as towns in Jonglei have changed hands more than once this year.", "asOf": "2026-11-24", "source": "International Crisis Group", "url": "https://www.crisisgroup.org/brf/africa/south-sudan/b214-stopping-south-sudan-sliding-further-war"},
+   {"name": "Ugandan troops", "text": "Between 3,000 and 4,000, by Crisis Group's estimate, paid for by Juba. UN experts recorded Ugandan tanks, armored vehicles and armed helicopters in the country as of March.", "means": "The backbone that makes a sudden fall of Juba unlikely. If Uganda left, the balance would change fast.", "asOf": "2026-11-24", "source": "International Crisis Group", "url": "https://www.crisisgroup.org/brf/africa/south-sudan/b214-stopping-south-sudan-sliding-further-war", "more": [{"source": "UN human rights commission on South Sudan", "url": "https://www.ohchr.org/sites/default/files/documents/hrbodies/hrcouncil/cohrsouthsudan/chrss-advisory-aug2026.pdf"}]},
+   {"name": "Helicopters and surveillance planes", "text": "UN experts said helicopters and surveillance aircraft were used in bombing opposition areas. An army helicopter moving wounded people from Warrap crashed on 25 December, killing all 15 aboard. Officials call it an accident.", "means": "The government's main advantage, because the opposition has no aircraft reported. Each helicopter lost also hurts supply in a country with few usable roads.", "asOf": "2026-12-26", "source": "AP via Yahoo News", "url": "https://www.yahoo.com/news/world/articles/south-sudan-military-helicopter-crashes-125101564.html", "more": [{"source": "Security Council Report, on the UN experts", "url": "https://www.securitycouncilreport.org/whatsinblue/2026/05/south-sudan-sanctions-vote-on-a-draft-resolution-3.php"}]}
+  ]},
+  {"side": "Armed opposition", "items": [
+   {"name": "Opposition army (SPLA-IO)", "text": "Loyal to Riek Machar, who has been detained since March 2025. The ceasefire monitor cited clashes with the army in Jonglei, Upper Nile, Western Bahr el Ghazal and Western and Central Equatoria.", "means": "Light infantry that can fight in many places at once and hit roads and small bases. It has taken towns this year but lost them again when the army massed against it.", "asOf": "2026-11-24", "source": "Radio Tamazuj", "url": "https://www.radiotamazuj.org/en/news/article/election-delay-puts-ceasefire-monitors-in-limbo"},
+   {"name": "A split at the top", "text": "Nathaniel Oyet and Regina Joseph Kaba both claim to lead. Machar backed Kaba on 2 November. Their forces have fought each other in Leer County, Unity State.", "means": "Every fight between them is one the army doesn't have to win. It also means there is no single opposition leader who could sign a ceasefire that holds.", "asOf": "2026-12-02", "source": "Centre for Information Resilience", "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/"},
+   {"name": "National Salvation Front", "text": "Thomas Cirillo's group stayed out of the 2018 peace deal and was left out of the talks before the vote.", "means": "A smaller second problem for the army, separate from Machar's forces.", "asOf": "2026-12-02", "source": "Centre for Information Resilience", "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/"}
+  ]},
+  {"side": "Local armed groups", "items": [
+   {"name": "Clan fighters in Warrap", "text": "Officials said at least 20 people died in Tonj North County on 22 December. Community leaders put the week's toll at 75 or more civilians and about 1,900 homes burned. That count has not been checked by others.", "means": "Not a front in the war against the opposition. But Warrap is Kiir's home state, and the fighting is deadly and pulls in security forces.", "asOf": "2026-12-26", "source": "AP via KRMG", "url": "https://krmg.com/2026/12/26/a-south-sudan-military-helicopter-crashes-on-christmas-day-killing-all-15-aboard/", "more": [{"source": "AFP via Arab News", "url": "https://www.arabnews.com/world/south-sudan-clashes-kill-at-least-20-in-warrap-state-3017464"}]}
+  ]}
+ ],
+ "can": [
+  "The army can retake towns it chooses to mass against, with air support and Ugandan backing.",
+  "The opposition can keep several states unsafe, and has repeatedly put oil sites and access roads in Unity and Upper Nile at risk.",
+  "Clan militias can kill dozens in days with little warning and little chance of outside help arriving in time."
+ ],
+ "cannot": [
+  "The army can't police the countryside. The ceasefire monitor lists fighting or ambushes in most parts of the country.",
+  "The opposition can't take Juba while Ugandan troops are there and its own leaders fight each other.",
+  "The state can't run a normal nationwide vote in areas it doesn't control, and one rights defender expects no voting in opposition areas."
+ ],
+ "missing": [
+  {"text": "Fighting in Juba itself. None was found in December reporting."},
+  {"text": "One opposition command. Without it, a coordinated national offensive is hard to picture."},
+  {"text": "Talks that include the armed opposition. The African Union, the regional bloc IGAD and the UN asked for them on 22 December."},
+  {"text": "Secure funding for the ceasefire monitors, who warned in November that they may stop work."}
+ ],
+ "reactions": [
+  {"who": "President Kiir", "text": "Dissolved the power-sharing government on 22 September and rules through a caretaker one. In mid-December he told the UN peacekeeping chief that the vote will go ahead in February.", "asOf": "2026-12-17", "source": "One Citizen Daily", "url": "https://www.onecitizendaily.com/index.php/2026/12/17/election-president-kiir-assures-un-of-2027-elections/", "more": [{"source": "Centre for Information Resilience", "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/"}]},
+  {"who": "Opposition", "text": "Main groups boycotted talks held in Juba and demand Machar's release. Even the breakaway faction that Kiir recognizes rejected the new election date.", "asOf": "2026-12-02", "source": "International Crisis Group", "url": "https://www.crisisgroup.org/brf/africa/south-sudan/b214-stopping-south-sudan-sliding-further-war", "more": [{"source": "Centre for Information Resilience", "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/"}]},
+  {"who": "African Union, IGAD and UN", "text": "A joint mission led by Tanzania's former president Kikwete told all sides to stop offensives at once and to bring armed groups into talks before the vote.", "asOf": "2026-12-22", "source": "African Union", "url": "https://peaceau.org/en/article/outcome-statement-of-the-joint-au-igad-un-taskforce-mission-to-south-sudan"},
+  {"who": "Uganda", "text": "Says its troops are there legally at Juba's invitation, and rejects a UN report that it supported air strikes that hit civilians.", "asOf": "2026-03-10", "source": "Ugandan army statement via Saba Saba Updates", "url": "https://www.sabasabaupdates.com/2026/03/10/updf-rebuts-un-human-rights-report-defends-south-sudan-mission-as-legitimate/amp"},
+  {"who": "Sudan", "text": "Formally protested in July against including the disputed Abyei area in the election. The UN chief warned that doing so could raise tensions.", "asOf": "2026-12-02", "source": "Centre for Information Resilience", "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/"}
+ ],
+ "steps": [
+  {"title": "Scattered war, no single front", "now": true, "text": "The army holds towns, the opposition fights around them and against itself, and clan violence flares in Warrap."},
+  {"title": "Dry season fighting", "text": "Roads and swamps dry out from December, so troops can move. Hunger monitors expect conflict to rise in this period."},
+  {"title": "Run-up to the vote", "text": "Candidates can register until 21 January. Expect offensives to secure voting areas, or another delay if money or security runs out."},
+  {"title": "Around 11 and 22 February", "text": "The vote and the legal end of the transition fall 11 days apart. A disputed result, or no vote, would leave Kiir with a weak claim to office."},
+  {"title": "If Kiir leaves power", "text": "There is no clear successor since he fired Benjamin Bol Mel in November 2025. A split inside the army, and so fighting in Juba, would then be the main danger."}
+ ],
+ "signs": [
+  {"id": "juba", "label": "Fighting in Juba", "major": true, "means": "A split inside the government side, which is the fastest way to full civil war.", "rule": {"kind": "report", "match": "\\b(gunfire|gun battles?|clash(es|ed)?|fighting|shelling|coup( attempt)?|explosions?)\\b[^.]{0,60}\\b(in|around|near|outside|rocks?|across) (the capital,? )?Juba\\b", "not": "\\b(officials?|government|authorities|spokes\\w+|leaders|ministers?) in Juba\\b", "days": 10}},
+  {"id": "kiir", "label": "Kiir dies, is removed or steps down", "major": true, "means": "There is no agreed successor.", "rule": {"kind": "report", "match": "\\bKiir( Mayardit)?,? (dies|has died|is (hospitali[sz]ed|ousted|overthrown|deposed|removed)|steps down|resigns)\\b|\\b(death|ouster|overthrow|resignation) of (President )?(Salva )?Kiir\\b", "days": 14}},
+  {"id": "delay", "label": "The election is delayed again", "major": true, "means": "Removes the date this text is built around.", "rule": {"kind": "report", "match": "\\b(postpon\\w+|delay(s|ed)?|cancel\\w*|suspend(s|ed)?)\\b[^.]{0,80}\\belections?\\b|\\belections?\\b[^.]{0,80}\\b(postponed|delayed|cancell?ed|suspended)\\b", "days": 14}},
+  {"id": "machar", "label": "Machar is freed or sentenced", "major": true, "means": "Release could restart talks. A heavy sentence would probably harden the war.", "rule": {"kind": "report", "match": "\\bMachar\\b[^.]{0,80}\\b(released|freed|acquitted|convicted|sentenced|found guilty|pardoned|dies|has died)\\b|\\b(releases|frees|acquits|convicts|sentences|pardons)\\b[^.]{0,60}\\bMachar\\b", "days": 14}},
+  {"id": "towns", "label": "Opposition forces capture a town or base", "means": "Shows whether they can still go on the offensive after losing ground earlier this year.", "rule": {"kind": "report", "match": "\\b(SPLA-IO|SPLM-IO|SPLM/A-IO|Sudan People's Liberation (Army|Movement)[- ]in[- ]Opposition|opposition (forces|fighters)|rebels|White Army)\\b[^.]{0,60}\\b(captures?|captured|seizes?|seized|overruns?|overran|takes? control of|took control of)\\b", "days": 10}},
+  {"id": "oil", "label": "Fighting stops oil flowing", "means": "Oil pays for the army and for Uganda's troops.", "rule": {"kind": "report", "match": "\\b(attack\\w*|seiz\\w+|shut\\w*|halt\\w*|suspend\\w*|evacuat\\w+|sabotag\\w+)\\b[^.]{0,80}\\b(oil ?fields?|oil production|oil exports?|oil pipeline)\\b|\\b(oil ?fields?|oil production|oil exports?|oil pipeline)\\b[^.]{0,80}\\b(attacked|seized|shut|halted|suspended|evacuated|sabotaged)\\b", "days": 14}},
+  {"id": "uganda", "label": "Uganda sends more troops or pulls out", "means": "The government's position rests heavily on them.", "rule": {"kind": "report", "match": "\\bUganda(n|'s)? (army|troops|soldiers|forces|military|People's Defen[cs]e Forces?)\\b[^.]{0,80}\\b(deploy\\w*|withdraw\\w*|withdrew|arriv\\w+|pull(s|ed)? out|leav\\w+|reinforc\\w+)\\b|\\bUganda (deploys|sends|withdraws|pulls out)\\b[^.]{0,60}\\b(troops|soldiers|forces|special forces|tanks|jets)\\b", "days": 14}},
+  {"id": "clan", "label": "Mass killing in clan fighting", "seen": true, "means": "The same county saw deadly clashes in July. It matters more if the army or the opposition joins in.", "rule": {"kind": "report", "match": "\\b(communal|inter-?communal|inter-?clan|ethnic|cattle raid\\w*|cattle-rustling|Tonj|Warrap)\\b[^.]{0,160}\\b(kill\\w*|dead|deaths?)\\b|\\b(kill\\w*|dead|deaths?)\\b[^.]{0,160}\\b(communal|inter-?communal|inter-?clan|cattle raid\\w*|Tonj|Warrap)\\b", "not": "\\b(helicopter|plane|aircraft|crash\\w*|flood\\w*|cholera)\\b", "days": 10}}
+ ],
+ "other": [
+  "The government is winning slowly. The opposition is split, lost its Jonglei towns and has no foreign army behind it.",
+  "It is already a full civil war that gets counted as many small ones, because it has no clear front line.",
+  "The election is mainly a way to end the 2018 power-sharing deal, so the fighting is about who is left out of it."
+ ],
+ "unknown": [
+  "How many fighters each opposition faction has. No recent, reliable count was found.",
+  "Which side holds which towns in Jonglei and Upper Nile right now.",
+  "Kiir's health and who his commanders would follow.",
+  "Whether the clan fighting in Warrap involves serving soldiers taking sides."
+ ]
+}

@@ -1,0 +1,314 @@
+{
+ "v": 1,
+ "conflictId": "lebanon",
+ "written": "2026-12-26",
+ "goodForDays": 5,
+ "bottomLine": "Israel broke a six-month pattern on 26 December by striking just south of Beirut, aiming at Hezbollah's military chief. The ceasefire of June still exists on paper, but Israel holds part of the south and Hezbollah refuses to disarm. Lebanon's own crisis over Hezbollah's weapons is boiling at the same time. The most likely next step is a limited Hezbollah answer and more Israeli strikes, short of the full war fought this spring.",
+ "confidence": "medium",
+ "confidenceWhy": "The strike and the standoff are well reported. How Hezbollah reacts is not known yet, and whether its military chief is dead was still unconfirmed when this was written.",
+ "forces": [
+  {
+   "side": "Israel",
+   "items": [
+    {
+     "name": "Troops in southern Lebanon",
+     "text": "Israel holds a large part of the south, which it calls a security zone, and keeps destroying buildings and Hezbollah sites there. It has left only one town since the June agreement.",
+     "means": "Israel already stands inside Lebanon, so a new ground push would not start from the border. Holding the area ties down soldiers every day.",
+     "asOf": "2026-12-26",
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+    },
+    {
+     "name": "Plans for a smaller presence",
+     "text": "Haaretz reports that the army wants fewer troops deep inside Lebanon, no permanent outposts there and less use of reservists. This is not a withdrawal, and nothing is approved.",
+     "means": "The army is stretched. That points to air strikes and drones as the main tool, not a wider occupation.",
+     "asOf": "2026-12-22",
+     "source": "Haaretz",
+     "url": "https://www.haaretz.com/middle-east-news/lebanonnews/2026-12-22/ty-article/.premium/israeli-army-plans-to-scale-back-its-presence-in-southern-lebanon/000001a2-9f14-da8c-a9e3-dffe60e90000",
+     "more": [
+      {
+       "source": "L'Orient Today",
+       "url": "https://today.lorientlejour.com/article/1558700/israel-strikes-several-areas-in-south-lebanon-2-strikes-target-shaara-in-bekaa.html"
+      }
+     ]
+    },
+    {
+     "name": "Air strikes",
+     "text": "On 26 December Israel hit an apartment in Dohat al-Hoss, aiming at military chief Bilal Abu Issa. It says he is likely dead. It also hit a missile plant in the Bekaa Valley on 23 December.",
+     "means": "Israel can find and hit leaders almost anywhere in Lebanon with little risk to its pilots.",
+     "asOf": "2026-12-26",
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/",
+     "more": [
+      {
+       "source": "JINSA",
+       "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+      }
+     ]
+    },
+    {
+     "name": "Drills for a new war",
+     "text": "The 91st Division ended a multi-day exercise in mid December that imagined Hezbollah attacks by air and on the ground.",
+     "means": "The army is getting ready for Hezbollah to hit back. Exercises alone don't show that an attack is coming.",
+     "asOf": "2026-12-15",
+     "source": "JINSA",
+     "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+    }
+   ]
+  },
+  {
+   "side": "Hezbollah",
+   "items": [
+    {
+     "name": "Rockets and missiles",
+     "text": "A Jerusalem Post analysis this autumn put the stock at about 20,000, with about 70 percent of its firepower damaged.",
+     "means": "Still enough to empty towns in northern Israel for a while. Too weak for the mass salvos feared before 2024.",
+     "asOf": "2026-10-03",
+     "source": "Jerusalem Post",
+     "url": "https://www.jpost.com/jerusalem-report/article-909247"
+    },
+    {
+     "name": "Attack drones",
+     "text": "The same analysis gives roughly 1,000, down from as many as 2,500. Israeli officers told Haaretz they worry about how this force is growing.",
+     "means": "The most useful weapon it has left. Small drones can slip past defenses and hit soldiers in the occupied area.",
+     "asOf": "2026-10-03",
+     "source": "Jerusalem Post",
+     "url": "https://www.jpost.com/jerusalem-report/article-909247",
+     "more": [
+      {
+       "source": "Haaretz",
+       "url": "https://www.haaretz.com/middle-east-news/lebanonnews/2026-12-22/ty-article/.premium/israeli-army-plans-to-scale-back-its-presence-in-southern-lebanon/000001a2-9f14-da8c-a9e3-dffe60e90000"
+      }
+     ]
+    },
+    {
+     "name": "Command and money",
+     "text": "Lebanese security sources told Reuters in October that the group was rebuilding its command and had received tens of millions of dollars from Iran, but had not refilled its stocks or ranks.",
+     "means": "It can plan and strike back, but a long war now would hit it while it is half rebuilt.",
+     "asOf": "2026-10-26",
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/hezbollah-rearming-for-possible-renewed-conflict-with-israel-lebanese-sources-say/"
+    }
+   ]
+  },
+  {
+   "side": "Lebanese state and UN",
+   "items": [
+    {
+     "name": "Lebanese army",
+     "text": "The Times of Israel says Lebanese forces have not enforced the disarmament deal. They have been clearing roads blocked by Hezbollah supporters, and shots were reported at Khaldeh on 26 December.",
+     "means": "It can keep roads open. It can't take Hezbollah's weapons by force without risking a split or a civil war.",
+     "asOf": "2026-12-26",
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/",
+     "more": [
+      {
+       "source": "Daily Beirut",
+       "url": "https://dailybeirut.com/en/lebanon-news/clashes-with-the-lebanese-army-hezbollah-militia-cuts-roads-and-sets-up-tents/"
+      }
+     ]
+    },
+    {
+     "name": "UN peacekeepers",
+     "text": "About 7,400 troops from 45 countries. Their mandate ends on 31 December and they leave during 2027.",
+     "means": "From January nobody neutral patrols the south. Small incidents will be harder to check and to calm.",
+     "asOf": "2026-12-22",
+     "source": "Reuters via WTVB",
+     "url": "https://wtvbam.com/2026/12/22/israeli-occupied-south-lebanon-on-edge-as-un-force-exits-after-decades/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Israel can kill commanders and hit weapons sites across Lebanon, including close to Beirut.",
+  "Israel can hold its zone in the south and push further for a short time.",
+  "Hezbollah can fire rockets and drones at northern Israel and at Israeli troops inside Lebanon.",
+  "Hezbollah can paralyze Beirut with street protests and roadblocks."
+ ],
+ "cannot": [
+  "Israel can't disarm Hezbollah from the air. Two wars since 2023 have weakened it without ending it.",
+  "Hezbollah can't drive the Israeli army out or shield its leaders from the air.",
+  "The Lebanese army can't disarm Hezbollah against its will.",
+  "The US-backed deal can't move while each side waits for the other: Israel wants weapons handed over first, and Hezbollah refuses."
+ ],
+ "missing": [
+  {
+   "text": "A statement from Hezbollah on whether Abu Issa is dead, and on what it will do."
+  },
+  {
+   "text": "Israeli evacuation orders for whole districts of Beirut, or a large call-up of reservists. No reports of either were found."
+  },
+  {
+   "text": "A new force to take over from the UN. The Security Council is due to look at options by 31 March."
+  },
+  {
+   "text": "A timetable for Israel to leave. The June agreement set no deadline."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Israel",
+   "text": "Says the chief was planning attacks and leading the rebuilding, and that it still respects the ceasefire. Its army went on alert for a response.",
+   "asOf": "2026-12-26",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+  },
+  {
+   "who": "Hezbollah",
+   "text": "Had said nothing about the strike in the first reports. Its supporters blocked all roads to Beirut airport that day in a separate protest against the government.",
+   "asOf": "2026-12-26",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/",
+   "more": [
+    {
+     "source": "France 24",
+     "url": "https://www.france24.com/en/middle-east/20261226-hezbollah-supporters-keep-up-beirut-airport-roads-blockade-in-fresh-protests"
+    }
+   ]
+  },
+  {
+   "who": "Lebanon's leaders",
+   "text": "President Aoun urged Hezbollah to choose reason over force. He offered dialogue but said the government's decisions stand. The protests began when an explosives case against the group was sent to a special court.",
+   "asOf": "2026-12-26",
+   "source": "AFP via France 24, in French",
+   "url": "https://france24.com/fr/info-en-continu/20261226-liban-le-hezbollah-bloque-l-a%C3%A9roport-de-beyrouth-apr%C3%A8s-une-tr%C3%AAve-%C3%A0-no%C3%ABl",
+   "more": [
+    {
+     "source": "Al-Monitor",
+     "url": "https://www.al-monitor.com/originals/2026/12/hezbollah-supporters-keep-beirut-airport-roads-blockade-fresh-anti-govt-protests"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "text": "Was told about the strike in advance, but not asked for approval, Israeli officials say. It runs the talks between the two armies, whose round on 10 December ended with no public result.",
+   "asOf": "2026-12-26",
+   "source": "Jerusalem Post",
+   "url": "https://www.jpost.com/israel-news/defense-news/article-919420",
+   "more": [
+    {
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+    },
+    {
+     "source": "Anadolu Agency",
+     "url": "https://aa.com.tr/en/world/lebanon-israel-conclude-new-round-of-us-mediated-military-talks/4155036"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "After the strike",
+   "now": true,
+   "text": "Israel waits for confirmation and a response. Strikes in the south go on, and Lebanon is busy with roadblocks around the airport."
+  },
+  {
+   "title": "A limited answer",
+   "text": "Hezbollah's easiest targets are Israeli soldiers inside southern Lebanon. Fire deep into Israel would risk a war it isn't ready for."
+  },
+  {
+   "title": "More strikes on leaders",
+   "text": "If the attack worked, Israel is likely to go on hunting commanders. The more it happens near Beirut, the less the ceasefire means."
+  },
+  {
+   "title": "The UN leaves",
+   "text": "From 1 January the south has Israeli troops, a thin Lebanese army and Hezbollah, with no force between them."
+  },
+  {
+   "title": "If it breaks down",
+   "text": "A deadly hit on an Israeli town, or renewed US and Israeli strikes on Iran, are the most likely triggers for full war. In March Hezbollah joined in when Iran was attacked."
+  }
+ ],
+ "signs": [
+  {
+   "id": "beirut",
+   "label": "Repeated strikes in or near Beirut",
+   "major": true,
+   "means": "One strike can be a single chance taken. Three in a week means the limits of the ceasefire are gone.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Israel|Israeli|IDF|air ?strikes?|strikes?)\\b.*\\b(Beirut|Dahiyeh|Dahieh|Dahiya|Dohat al-Hoss)\\b",
+    "not": "protest|port explosion|airport road|embassy",
+    "days": 7,
+    "atLeast": 3
+   }
+  },
+  {
+   "id": "rockets",
+   "label": "Hezbollah fires at Israel",
+   "major": true,
+   "means": "The answer Israel is waiting for. Fire at towns, not soldiers, would bring much heavier strikes.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bHezbollah\\b( \\w+){0,3} (fires?|fired|launch(es|ed)?|claims?)\\b.*\\b(rockets?|missiles?|drones?)\\b.*\\b(Israel|Galilee|Haifa|Tel Aviv|Kiryat Shmona|Metula|Nahariya)\\b|\\b(rockets?|missiles?|drones?)\\b.*\\bfrom Lebanon\\b.*\\b(Israel|Galilee|Haifa|Tel Aviv|Kiryat Shmona|Metula|Nahariya)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "ground",
+   "label": "A new Israeli ground push",
+   "major": true,
+   "means": "Would mean a return to the kind of war fought this spring.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Israel|Israeli|IDF)\\b.*\\b(ground (offensive|operation|invasion|assault)|(troops|tanks|forces) (advance|push|cross|enter))\\w*\\b.*\\b(Lebanon|Litani|Nabatieh|Tyre|Bekaa|Beqaa)\\b",
+    "not": "withdr|threat|warn|drill|exercise",
+    "days": 7
+   }
+  },
+  {
+   "id": "civil",
+   "label": "Deaths in clashes over Hezbollah inside Lebanon",
+   "major": true,
+   "means": "The greatest danger inside the country: the army or rival groups fighting Hezbollah.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Lebanese (army|Armed Forces|soldiers?|troops|security forces)|protest\\w*|gunm[ae]n|clash\\w*)\\b.*\\bHezbollah\\b.*\\bkill\\w*\\b|\\bkill\\w*\\b.*\\b(clash\\w*|protest\\w*|gunfight)\\b.*\\b(Hezbollah|Beirut|Lebanon)\\b",
+    "not": "Israel|IDF|air ?strike",
+    "days": 7
+   }
+  },
+  {
+   "id": "withdraw",
+   "label": "Israel leaves more of the south",
+   "means": "The main sign that the June agreement is alive.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Israel|Israeli|IDF)\\b.*\\b(withdraws?|withdrew|withdrawn|hands? over|handed over|pulls? out|pulled out)\\b.*\\b(Lebanon|Lebanese)\\b",
+    "not": "refus|reject|demand|urge|call(s|ed)? (on|for)|until|unless|will not|condition",
+    "days": 14
+   }
+  },
+  {
+   "id": "gps",
+   "label": "GPS trouble for aircraft around Israel and Lebanon",
+   "means": "Jamming is used against missiles and drones that steer by satellite. A rise can be an early hint of fire, and it can also come from other fronts.",
+   "rule": {
+    "kind": "gps",
+    "label": "Israel, Lebanon and Cyprus",
+    "atLeast": 10
+   }
+  },
+  {
+   "id": "confirm",
+   "label": "Hezbollah confirms its military chief is dead",
+   "means": "Confirmation usually comes with a promise about revenge, which tells how far it means to go.",
+   "text": "Not confirmed in the first reports. Israel's army said it believed he was dead and was waiting for proof.",
+   "asOf": "2026-12-26",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+  }
+ ],
+ "other": [
+  "A single chance taken. Israel spoke of an operational opportunity, so the strike may not be the start of a campaign.",
+  "A message to Lebanon. Israel warned it would act harshly if Hezbollah tried to seize state buildings, and the strike came during large protests.",
+  "Politics in Israel. The new government may want to show it is as tough as the last one."
+ ],
+ "unknown": [
+  "Whether Abu Issa is dead and who would replace him.",
+  "How many Israeli soldiers are in Lebanon now. No current number was found.",
+  "How many rockets and drones Hezbollah really has. Estimates differ widely and come mostly from Israel.",
+  "Whether Iran wants Hezbollah to answer now or to wait."
+ ]
+}

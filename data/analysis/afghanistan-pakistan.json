@@ -1,0 +1,317 @@
+{
+ "v": 1,
+ "conflictId": "afghanistan-pakistan",
+ "written": "2026-12-26",
+ "goodForDays": 7,
+ "bottomLine": "Pakistan bombs Afghan territory after militant attacks at home, and the Taliban government answers with drones and claims of strikes. December has seen two such rounds, and a funeral bombing killed at least 27 in Pakistan on 24 December. Pakistan's defence minister sees no talks ahead. The most likely next step is another round of Pakistani air strikes near the border after the next big attack, not a ground invasion.",
+ "confidence": "medium",
+ "confidenceWhy": "The strike and counterstrike pattern has repeated since February, and both governments say they will go on. Nearly every casualty figure is disputed.",
+ "forces": [
+  {
+   "side": "Pakistan",
+   "items": [
+    {
+     "name": "Air force",
+     "text": "Has 465 combat aircraft, by the figures Reuters used in February. Afghanistan has no fighter jets.",
+     "means": "Pakistan can hit almost any place in Afghanistan when it chooses, with little risk to its pilots.",
+     "asOf": "2026-02-27",
+     "source": "Reuters via Arab News",
+     "url": "https://www.arabnews.com/node/2634624/amp",
+     "more": [
+      {
+       "source": "Reuters via US News",
+       "url": "https://www.usnews.com/news/world/articles/2026-02-26/factbox-how-do-pakistan-and-taliban-afghan-militaries-stack-up-as-tensions-flare"
+      }
+     ]
+    },
+    {
+     "name": "Army",
+     "text": "About 560,000 of Pakistan's 660,000 active personnel are in the army, with thousands of armored vehicles and guns.",
+     "means": "Strong enough to seize border posts and shell across the line. Much of it faces India or fights militants inside Pakistan.",
+     "asOf": "2026-02-27",
+     "source": "Reuters via Arab News",
+     "url": "https://www.arabnews.com/node/2634624/amp",
+     "more": [
+      {
+       "source": "Reuters via US News",
+       "url": "https://www.usnews.com/news/world/articles/2026-02-26/factbox-how-do-pakistan-and-taliban-afghan-militaries-stack-up-as-tensions-flare"
+      }
+     ]
+    },
+    {
+     "name": "Strikes in Paktika",
+     "text": "Pakistan says it hit two sites in Barmal district on 23 December and killed 19 fighters. The Taliban government says at least 12 civilians died. The UN mission confirmed at least eight civilians killed.",
+     "means": "Pakistan can strike chosen sites at night when it wants to. Civilians die too, and the strikes have not stopped the attacks they are meant to punish.",
+     "asOf": "2026-12-24",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/23/afghan-taliban-says-12-killed-in-pakistani-air-strike"
+    },
+    {
+     "name": "Closed border",
+     "text": "The crossings have been largely shut since fighting broke out in October 2025.",
+     "means": "It squeezes Afghan trade without firing a shot. It has also pushed Afghan trade elsewhere: UN monitors say India is now Afghanistan's largest export market.",
+     "asOf": "2026-12-23",
+     "source": "Arab News Pakistan",
+     "url": "https://www.arabnews.pk/pakistan/pakistan-vows-further-strikes-against-militants-sees-no-prospect-of-talks-with-kabul-3010852"
+    }
+   ]
+  },
+  {
+   "side": "Afghan Taliban government",
+   "items": [
+    {
+     "name": "Ground forces",
+     "text": "About 172,000 active fighters, with plans announced for 200,000. It has old Soviet tanks and armored vehicles in unknown numbers.",
+     "means": "Skilled at raids and ambushes on home ground, which makes invading costly. It can't face Pakistan's army in the open.",
+     "asOf": "2026-02-27",
+     "source": "Reuters via Arab News",
+     "url": "https://www.arabnews.com/node/2634624/amp",
+     "more": [
+      {
+       "source": "Reuters via US News",
+       "url": "https://www.usnews.com/news/world/articles/2026-02-26/factbox-how-do-pakistan-and-taliban-afghan-militaries-stack-up-as-tensions-flare"
+      }
+     ]
+    },
+    {
+     "name": "Attack drones",
+     "text": "UN monitors counted at least 12 drone strikes by Afghan Taliban forces into Pakistan by June.",
+     "means": "Its only real way to hit back from the air. The drones are cheap and Pakistan says it has shot some down, but they reach past the border posts.",
+     "asOf": "2026-12-07",
+     "source": "Arab News Pakistan, on a UN monitors' report",
+     "url": "https://www.arabnews.pk/pakistan/afghan-taliban-continue-to-arm-ttp-militants-as-attacks-in-pakistan-surge-un-monitors-3009233"
+    },
+    {
+     "name": "Claimed strike in North Waziristan",
+     "text": "Kabul said it hit a site in Datta Khel on 23 December and that about 60 people there were killed or wounded. Pakistan called the claim baseless.",
+     "means": "Whether or not it did damage, Kabul now answers each round in public. That makes it harder for either side to stop first.",
+     "asOf": "2026-12-24",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/23/afghan-taliban-says-12-killed-in-pakistani-air-strike",
+     "more": [
+      {
+       "source": "AP via WSLS, on Pakistan's denial",
+       "url": "https://www.wsls.com/news/world/2026/12/24/afghanistan-claims-retaliatory-overnight-strikes-on-a-pakistani-intelligence-site/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "side": "Militants fighting Pakistan",
+   "items": [
+    {
+     "name": "Pakistani Taliban, the TTP",
+     "text": "UN monitors estimate 6,000 to 7,000 fighters, most of them based in Afghanistan. They counted at least 41 drone attacks since the group set up a drone unit in December 2025.",
+     "means": "This is the heart of the quarrel. Pakistan wants Kabul to shut the group down, and Kabul denies helping it.",
+     "asOf": "2026-12-07",
+     "source": "Arab News Pakistan, on a UN monitors' report",
+     "url": "https://www.arabnews.pk/pakistan/afghan-taliban-continue-to-arm-ttp-militants-as-attacks-in-pakistan-surge-un-monitors-3009233"
+    },
+    {
+     "name": "Baloch separatists",
+     "text": "Attacked the Reko Diq copper and gold mine on 4 December, killing at least eight. Pakistan says the attack was run from Afghanistan and backed by India. Kabul and Delhi reject that.",
+     "means": "It opened a second reason for strikes, far to the south in Nimroz, and stopped work at a major foreign project.",
+     "asOf": "2026-12-07",
+     "source": "Arab News Pakistan, on a UN monitors' report",
+     "url": "https://www.arabnews.pk/pakistan/afghan-taliban-continue-to-arm-ttp-militants-as-attacks-in-pakistan-surge-un-monitors-3009233",
+     "more": [
+      {
+       "source": "Mining.com, on the strikes that followed",
+       "url": "https://www.mining.com/web/afghanistan-pakistan-trade-strikes-after-barrick-mine-attack/"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Pakistan can repeat air and drone strikes at any time, near the border or deeper.",
+  "The Taliban government can send small drones over the border and attack Pakistani posts.",
+  "Militants can hit Pakistani police, soldiers and crowds often enough to keep setting off new rounds.",
+  "Either side can keep the border shut for months."
+ ],
+ "cannot": [
+  "Pakistan can't end the TTP threat from the air. Attacks in Pakistan rose 53 percent in the first eleven months of the year, by one Pakistani institute's count, despite the strikes.",
+  "The Taliban government can't defend its skies. It has no fighter jets, and nothing found shows air defenses that stop Pakistani aircraft.",
+  "Neither can expect to win a ground war. Afghanistan is outmatched in the open, and Pakistan would be holding hostile mountains with a rival at its back."
+ ],
+ "missing": [
+  {
+   "text": "A Pakistani ground force massing at the border for more than raids. None was found in December reporting."
+  },
+  {
+   "text": "Strikes on Kabul or Kandahar this month. The December targets named were in Nimroz and Paktika."
+  },
+  {
+   "text": "A date or place for new talks."
+  },
+  {
+   "text": "A step by Kabul that Pakistan accepts as action against the TTP."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Pakistan's defence minister",
+   "text": "Khawaja Asif said on 23 December that strikes will go on as long as attacks come from Afghan soil. Asked about talks: \"For now, I don't see any possibility.\"",
+   "asOf": "2026-12-23",
+   "source": "Arab News Pakistan",
+   "url": "https://www.arabnews.pk/pakistan/pakistan-vows-further-strikes-against-militants-sees-no-prospect-of-talks-with-kabul-3010852"
+  },
+  {
+   "who": "Taliban government",
+   "text": "Called the strikes an atrocity, denied sheltering militants and claimed its own strike the same day.",
+   "asOf": "2026-12-24",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/23/afghan-taliban-says-12-killed-in-pakistani-air-strike"
+  },
+  {
+   "who": "Pakistani police and the TTP",
+   "text": "A suicide bomber killed at least 27 people at a funeral in Khyber district on 24 December. Police blame the TTP and its allies. The TTP denied it, and nobody has claimed it.",
+   "asOf": "2026-12-25",
+   "source": "The Nation, Pakistan",
+   "url": "https://www.nation.com.pk/25-Dec-2026/suicide-bombing-funeral-kills-27-wounds-40-khyber",
+   "more": [
+    {
+     "source": "Clash Report, on the TTP denial",
+     "url": "https://clashreport.com/world/articles/suicide-bomber-kills-27-at-funeral-prayers-in-pakistan-s-khyber-district-nbypakoqv1c"
+    }
+   ]
+  },
+  {
+   "who": "United Nations and Russia",
+   "text": "The UN mission asked both sides for a lasting ceasefire and open talks. It counted 512 civilians killed in Afghanistan in cross-border violence in the year to September. Russia's embassy in Kabul called for a political solution.",
+   "asOf": "2026-12-24",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/23/afghan-taliban-says-12-killed-in-pakistani-air-strike",
+   "more": [
+    {
+     "source": "Arab News Pakistan, on the UN count",
+     "url": "https://www.arabnews.pk/pakistan/afghan-taliban-continue-to-arm-ttp-militants-as-attacks-in-pakistan-surge-un-monitors-3009233"
+    }
+   ]
+  },
+  {
+   "who": "China and Saudi Arabia",
+   "text": "China hosted talks in Urumqi in the spring, and Saudi Arabia hosted earlier ones. Neither round ended in a formal deal. Both condemned the funeral bombing.",
+   "asOf": "2026-12-26",
+   "source": "Council on Foreign Relations",
+   "url": "https://www.cfr.org/global-conflict-tracker/conflict/war-afghanistan",
+   "more": [
+    {
+     "source": "Arab News Pakistan, on the bombing",
+     "url": "https://www.arabnews.pk/pakistan/saudi-arabia-leads-global-condemnation-of-pakistan-suicide-blast-3010988"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Strike and answer",
+   "now": true,
+   "text": "Pakistan has struck twice this month and Kabul has claimed two answers. The funeral bombing adds pressure for a third round."
+  },
+  {
+   "title": "Another round near the border",
+   "text": "The likeliest next move is Pakistani strikes on named TTP sites in the border provinces, followed by Afghan drones or shelling."
+  },
+  {
+   "title": "Wider targets, after a very large attack",
+   "text": "A mass killing in a big Pakistani city could bring strikes on Kabul or Kandahar, as in February and March."
+  },
+  {
+   "title": "Fighting at the posts",
+   "text": "Expect clashes along the line in several places at once. Pakistan might take a post or two for a time, but a deep advance is unlikely."
+  },
+  {
+   "title": "A pause made by others",
+   "text": "Qatar, Turkey, Saudi Arabia and China have all tried. Past pauses stopped the shooting for a while and left the TTP question open."
+  }
+ ],
+ "signs": [
+  {
+   "id": "cities",
+   "label": "Pakistan strikes Kabul or Kandahar",
+   "major": true,
+   "means": "Moves from punishing militants to pressing the Taliban government itself.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Pakistan\\w*)\\b.{0,100}\\b(airstrikes?|air strikes?|strikes?|bombs?|bombed|jets|missiles?)\\b.{0,60}\\b(in|on|at|near|hit|hits|target\\w*) (the )?(city of |cities of |capital,? )?(Kabul|Kandahar|Jalalabad)\\b",
+    "not": "government in Kabul|\\bKabul (says|said|condemn|accus|den)"
+   }
+  },
+  {
+   "id": "strike",
+   "label": "New Pakistani air strikes in Afghanistan",
+   "seen": true,
+   "means": "The pattern goes on. It had already happened on 23 December.",
+   "rule": {
+    "kind": "report",
+    "match": "(?=.*\\bAfghan\\w*\\b)(?=.*\\bPakistani? (airstrikes?|air strikes?|drone strikes?|strikes?|jets|aircraft|Air Force)\\b|.*\\bPakistan (launch\\w*|carr\\w+ out|conduct\\w*|bomb\\w*|strikes)\\b)"
+   }
+  },
+  {
+   "id": "drones",
+   "label": "Afghan drones or strikes reported inside Pakistan",
+   "seen": true,
+   "means": "Kabul keeps answering. Hits on a city or an air base would be a step up.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Afghan\\w*|Taliban)\\b.{0,80}\\b(drones?|airstrikes?|air strikes?|strikes)\\b.{0,60}\\b(on|in|into|inside|against|at|hit|hits) .{0,40}\\b(Pakistan|Pakistani|Waziristan|Khyber Pakhtunkhwa|Balochistan|Peshawar|Quetta|Islamabad|Rawalpindi)\\b",
+    "not": "Pakistani (airstrike|air strike|strike|drone)|Pakistan (launch|carr|conduct|says it)"
+   }
+  },
+  {
+   "id": "ground",
+   "label": "Pakistani troops cross or posts are captured",
+   "major": true,
+   "means": "The air campaign would have become a ground war.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ground (offensive|invasion|operation|incursion))\\b|\\b(captur(e|es|ed)|seiz(e|es|ed))\\b.{0,50}\\b(border|Afghan|Pakistani)\\b.{0,20}\\b(posts?|outposts?|checkpoints?)\\b"
+   }
+  },
+  {
+   "id": "mass",
+   "label": "Mass bombing in a big Pakistani city",
+   "major": true,
+   "means": "The most likely trigger for a larger Pakistani response.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(suicide|bomb(ing|er|s)?|explosion|blast)\\b.{0,100}\\b(in|at|near) (the )?(city of |capital,? )?(Islamabad|Rawalpindi|Lahore|Karachi|Peshawar|Quetta)\\b"
+   }
+  },
+  {
+   "id": "truce",
+   "label": "A ceasefire or new talks agreed",
+   "major": true,
+   "means": "Would end this round and make this text wrong for now.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Pakistan|Taliban|Afghan\\w*)\\b.{0,100}\\b(agree\\w*|sign\\w*|announce\\w*|begin|resume|hold)\\b.{0,60}\\b(ceasefire|cease-fire|truce|talks|peace (deal|agreement))\\b",
+    "not": "call(s|ed|ing)? for|urg(e|es|ed|ing)|violat|collaps|reject|den(y|ies|ied)|refus|rul(e|es|ed) out|end of the|breach|despite|Iran|United States|India"
+   }
+  },
+  {
+   "id": "border",
+   "label": "Border crossings reopen for trade",
+   "means": "A cheap first step that both sides could sell at home.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Torkham|Chaman|Spin Boldak|border crossings?)\\b.{0,60}\\breopen\\w*|\\breopen\\w*\\b.{0,60}\\b(Torkham|Chaman|Spin Boldak|border)\\b",
+    "days": 14
+   }
+  }
+ ],
+ "other": [
+  "Pakistan may be bombing for its home audience. Strikes show action after shocking attacks even if they change little across the border.",
+  "It may be pressure for a deal. Air strikes and a shut border could be meant to force Kabul to move TTP fighters away.",
+  "Kabul may not be able to deliver. Turning on the TTP could split its own ranks, so its denials may hide weakness as well as choice."
+ ],
+ "unknown": [
+  "Who was killed in Paktika and what was at the sites. The three accounts do not match.",
+  "Whether the Afghan strike in North Waziristan took place.",
+  "Who sent the funeral bomber.",
+  "How far the Taliban leadership agrees within itself about the TTP."
+ ]
+}

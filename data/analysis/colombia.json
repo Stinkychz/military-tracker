@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "conflictId": "colombia",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "President de la Espriella dropped talks and went over to air strikes and more troops, while armed groups answered with explosive drones, about one attack a day by official count. Bombing has killed commanders, but it has not made the Venezuelan border or the south-west safer. The most likely course is more of both: strikes on camps, and drone attacks on bases, police posts and sometimes crowds.",
+ "confidence": "medium",
+ "confidenceWhy": "The strikes, the drone attacks and the government's line are widely reported. Who flew a given drone often isn't, and there is little independent checking of who dies in the air strikes.",
+ "forces": [
+  {
+   "side": "Colombia's armed forces",
+   "items": [
+    {
+     "name": "Air strikes on camps",
+     "text": "The government said a strike in Guainía on 21 December killed five people, among them Luis Miguel Ramírez, known as Doble Cero, military chief of the Segunda Marquetalia dissidents. It said another in Antioquia killed 20 on 10 December.",
+     "means": "It can reach remote jungle camps and remove leaders. It can't hold ground, and recruited children may be in the camps.",
+     "asOf": "2026-12-22",
+     "source": "Noticias SIN",
+     "url": "https://noticiassin.com/mundo/america/2026/12/22/cinco-presuntos-disidentes-de-las-farc-mueren-en-bombardeo-en-guainia-2194049/",
+     "more": [
+      {
+       "source": "El Colombiano, on Doble Cero",
+       "url": "https://www.elcolombiano.com/colombia/abatieron-alias-doble-cero-jefe-militar-disidencias-farc-muere-bombardeo-guainia-golpe-ivan-marquez-GI45180116"
+      },
+      {
+       "source": "Al Jazeera, on Antioquia",
+       "url": "https://www.aljazeera.com/news/2026/12/11/colombias-president-declares-20-farc-rebels-killed-in-gang-camp-strike"
+      }
+     ]
+    },
+    {
+     "name": "Troops in Catatumbo",
+     "text": "The president ordered more troops there after drones wounded four civilians, two of them children, around 20 December.",
+     "means": "More patrols can protect towns and roads. They are also more targets, in an area with mines and hovering drones.",
+     "asOf": "2026-12-22",
+     "source": "DroneXL, citing El Espectador",
+     "url": "https://dronexl.co/2026/12/22/colombia-catatumbo-drone-attacks-tibu-el-tarra-troops/"
+    },
+    {
+     "name": "Defenses against drones",
+     "text": "A contract for the army and navy was close to signing in early December. Colombia still has no national system.",
+     "means": "Most bases and police posts have little protection. That is the clearest gap on the government side.",
+     "asOf": "2026-12-17",
+     "source": "Latin Times",
+     "url": "https://www.latintimes.com/colombia-inza-drone-attack-anti-drone-defenses-602994"
+    },
+    {
+     "name": "Fighter jets",
+     "text": "The air force signed new contracts to keep its old Kfir jets flying while the future of the Gripens meant to replace them is decided. It expects to fall 427 flight hours short from 2026 to 2028.",
+     "means": "Enough for single strikes on camps. A long and heavy air campaign would strain them.",
+     "asOf": "2026-12-22",
+     "source": "Cambio",
+     "url": "https://cambiocolombia.com/poder/articulo/2026/12/primicia-fuerza-aerea-invertira-54000-millones-mantenimiento-kfir-boeing"
+    }
+   ]
+  },
+  {
+   "side": "Armed groups",
+   "items": [
+    {
+     "name": "ELN",
+     "text": "Colombia's military counted 7,230 members in November: 3,568 of them armed, most of the rest in support networks.",
+     "means": "A guerrilla army rooted along the Venezuelan border. It can ambush, bomb and hold sway over villages, but it avoids open battle.",
+     "asOf": "2026-11-11",
+     "source": "El Tiempo",
+     "url": "https://www.eltiempo.com/amp/justicia/conflicto-y-narcotrafico/este-es-el-mapa-de-los-grupos-armados-en-colombia-que-las-fuerzas-militares-le-presentaron-a-estados-unidos-3600097"
+    },
+    {
+     "name": "FARC dissident factions",
+     "text": "Four factions with 10,569 members in the same count. Those under Iván Mordisco and Calarcá make up more than seven in ten.",
+     "means": "They are rivals as much as allies. The 33rd Front has fought the ELN in Catatumbo since January 2025, so one deal would not end the war.",
+     "asOf": "2026-11-11",
+     "source": "El Tiempo",
+     "url": "https://www.eltiempo.com/amp/justicia/conflicto-y-narcotrafico/este-es-el-mapa-de-los-grupos-armados-en-colombia-que-las-fuerzas-militares-le-presentaron-a-estados-unidos-3600097",
+     "more": [
+      {
+       "source": "El Tiempo, on the war in Catatumbo",
+       "url": "https://www.eltiempo.com/justicia/conflicto-y-narcotrafico/nuevo-ataque-con-drones-en-tibu-habria-dejado-cuatro-muertos-en-medio-de-la-guerra-entre-el-eln-y-el-frente-3606815"
+      }
+     ]
+    },
+    {
+     "name": "Explosive drones",
+     "text": "A defense ministry document seen by AFP lists 358 attacks from January to November. It blames 157 on the ELN and 102 on Mordisco's groups.",
+     "means": "The weapon that has changed this war. Cheap drones let small teams hit guarded bases and patrols from a safe distance.",
+     "asOf": "2026-11-30",
+     "source": "GAT Report, on the AFP document",
+     "url": "https://www.gat.report/95971/colombia-358-explosive-drone-attacks-in-2026/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The armed groups can hit bases, police posts and patrols with drones week after week. Six soldiers were killed in Ábrego around 12 December.",
+  "They can reach the highest targets. The president said a drone aimed at his helicopter in Pasto on 9 December, and it killed at least one civilian.",
+  "The government can find and bomb camps in remote areas, by one report with help from US intelligence.",
+  "It can send troops quickly to a town in crisis."
+ ],
+ "cannot": [
+  "The government can't bomb its way to control of the countryside. The groups are spread over many regions and earn money from cocaine, gold and fuel theft.",
+  "It can't yet stop drones. The promised systems are mostly still on paper.",
+  "The armed groups can't take a major city or bring down the state. The military counts a few thousand armed ELN members and rival dissident factions, not one army.",
+  "US troops can't openly fight in Colombia without a fight over approval in its Congress."
+ ],
+ "missing": [
+  {
+   "text": "Working drone defenses at bases in Catatumbo, Cauca and Nariño."
+  },
+  {
+   "text": "Peace talks. No open channel with the ELN or Mordisco was found."
+  },
+  {
+   "text": "A holiday truce. The ELN declared one in December 2025. None was found for this year."
+  },
+  {
+   "text": "Confirmed US combat on Colombian soil. The rights group WOLA says it knows of no case of US personnel firing or fighting on the ground in the region's joint missions."
+  },
+  {
+   "text": "A single large ground offensive meant to retake and hold Catatumbo."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "President de la Espriella",
+   "text": "Ordered reinforcements to Catatumbo and announced the air strikes himself. He blamed Mordisco's faction for the Pasto drone. Officials say that case is still being investigated.",
+   "asOf": "2026-12-22",
+   "source": "DroneXL",
+   "url": "https://dronexl.co/2026/12/22/colombia-catatumbo-drone-attacks-tibu-el-tarra-troops/",
+   "more": [
+    {
+     "source": "Free Malaysia Today, on Pasto",
+     "url": "https://www.freemalaysiatoday.com/category/world/2026/12/10/colombian-president-says-his-helicopter-targeted-by-drone-strike-one-dead"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "text": "Rubio condemned the Pasto attack and Hegseth promised to help find those behind it. AFP quoted a military source saying US intelligence supported the Guainía strike.",
+   "asOf": "2026-12-22",
+   "source": "La Razón, carrying AFP",
+   "url": "https://larazon.bo/mundo/2026/12/22/muere-lider-de-disidencia-de-las-farc-vinculado-a-magnicidio/",
+   "more": [
+    {
+     "source": "The City Paper Bogotá, on the US pledge",
+     "url": "https://thecitypaperbogota.com/news/drone-targets-colombias-abelardo-de-la-espriella-washington-vows-retaliation/"
+    }
+   ]
+  },
+  {
+   "who": "Bogotá and Washington on joint raids",
+   "text": "The New York Times reported in November that Colombia turned down a US plan for joint combat operations for lack of votes in Congress. Both governments called the report false.",
+   "asOf": "2026-11-18",
+   "source": "Latin Times",
+   "url": "https://www.latintimes.com/colombia-us-joint-operations-drug-cartels-report-601572"
+  },
+  {
+   "who": "The armed groups",
+   "text": "No group had claimed the attacks on Ábrego, Inzá or the Tibú base when they were reported. The army pointed to the ELN for Ábrego.",
+   "asOf": "2026-12-14",
+   "source": "DroneXL",
+   "url": "https://dronexl.co/2026/12/14/colombia-eln-drone-attack-abrego-six-soldiers-killed/"
+  },
+  {
+   "who": "Ukraine",
+   "text": "De la Espriella and Zelensky discussed help with a shield against drones.",
+   "asOf": "2026-12-18",
+   "source": "Colombia One",
+   "url": "https://colombiaone.com/2026/12/18/presidents-de-la-espriella-and-zelensky-discuss-anti-drone-shield-for-colombia/"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Bombs against drones",
+   "now": true,
+   "text": "Air strikes on camps on one side, drone and bomb attacks on the other. The Tibú base was hit by several drones on 23 December. This is where things stand."
+  },
+  {
+   "title": "Reinforcement of Catatumbo",
+   "text": "More troops arrive near Tibú and El Tarra. Expect more ambushes and drone attacks on them in the first weeks."
+  },
+  {
+   "title": "Revenge attacks elsewhere",
+   "text": "After a commander is killed, groups often hit back where the state is weak: police posts in Cauca, Nariño and Arauca, or pipelines and roads."
+  },
+  {
+   "title": "Deeper US help, if Congress agrees",
+   "text": "Most likely intelligence and drone defenses first. US forces openly taking part in raids would be a much bigger step and needs political approval in Bogotá."
+  },
+  {
+   "title": "Stalemate or talks",
+   "text": "If drones keep killing soldiers and strikes don't lower the count, pressure for local truces will return. If a senior leader falls, a group may split before it talks."
+  }
+ ],
+ "signs": [
+  {
+   "id": "ustrikes",
+   "label": "US forces strike inside Colombia",
+   "major": true,
+   "means": "Would turn US help into direct combat, and could unite rival groups against it.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(United States|U\\.S\\.|US|American)( \\w+){0,5} (air ?strikes?|strikes|bombs|bombing|raids?|attacks?)\\b.{0,60}\\b(in|inside|on) Colombia\\b",
+    "not": "\\b(boat|vessel|ship|off the coast|condemn\\w*|embassy)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "crossborder",
+   "label": "Colombia strikes inside Venezuela or Ecuador",
+   "major": true,
+   "means": "Commanders are believed to shelter over the border. Hitting them there risks a clash between states.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bColombian?\\b.{0,80}\\b(air ?strikes?|strikes?|bomb\\w*|raids?)\\b.{0,80}\\b(in|inside|into) (Venezuela|Ecuador)\\b(?!n)",
+    "not": "\\b(boat|vessel)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "truce",
+   "label": "A truce or talks with an armed group",
+   "major": true,
+   "means": "Would show that one side sees no gain in going on.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ELN|National Liberation Army|dissidents?|FARC|guerrillas?|rebels?|Mordisco|Calarc[aá])\\b.{0,120}\\b(ceasefire|truce|peace talks|negotiat\\w+)\\b|\\b(ceasefire|truce|peace talks)\\b.{0,120}\\b(ELN|National Liberation Army|dissidents?|FARC|guerrillas?|rebels?)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "assassination",
+   "label": "A national leader or candidate is attacked",
+   "major": true,
+   "means": "Drones have already come close to the president. A death would bring a far harsher response.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bassassinat\\w+\\b.{0,60}\\b(president|minister|senator|governor|general)\\b|\\b(president|De la Espriella|minister|senator|governor)\\b,?( [A-Z]\\S+){0,4} (is|was) (assassinated|killed|wounded|shot|attacked)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "dronedeaths",
+   "label": "Drones kill people",
+   "means": "Shows the main weapon of the groups still gets through.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bdrones?\\b.{0,140}\\b(kill\\w*|dead|dies|died)\\b|\\bkill\\w*\\b.{0,140}\\bdrones?\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "aircraft",
+   "label": "A military aircraft or helicopter shot down",
+   "means": "Colombia's army depends on helicopters. Losing them to drones or gunfire would slow everything.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(helicopter|aircraft|warplane|military plane)\\b.{0,60}\\b(shot down|downed|brought down|struck by a drone|hit by a drone)\\b|\\b(shoots?|shot|brings?|brought) down\\b.{0,40}\\b(helicopter|aircraft|plane)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "displaced",
+   "label": "Thousands flee fighting",
+   "means": "A sign of a battle for ground, as in Catatumbo in 2025.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(displac\\w+|flee\\w*|fled)\\b.{0,60}\\b(thousands|\\d{1,3},\\d{3}|\\d{4,})\\b|\\b(thousands|\\d{1,3},\\d{3}|\\d{4,}) (people|residents|families|civilians)\\b.{0,60}\\b(displaced|flee|fled)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "shield",
+   "label": "Drone defenses reach the bases",
+   "means": "Would take away the groups' best weapon.",
+   "text": "Not yet. One contract for the army and navy was close to signing in early December, and no national system exists.",
+   "asOf": "2026-12-17",
+   "source": "Latin Times",
+   "url": "https://www.latintimes.com/colombia-inza-drone-attack-anti-drone-defenses-602994"
+  }
+ ],
+ "other": [
+  "The rise in drone attacks may show weakness as much as strength. Groups under bombardment may prefer weapons that keep them out of reach.",
+  "Much of the violence is between armed groups, over cocaine routes and stolen fuel. Some attacks that look aimed at the state may be about a rival.",
+  "The strikes may be meant for politics as well as war. They began days after the president took office in August."
+ ],
+ "unknown": [
+  "Who carried out the drone attack on the Tibú base on 23 December. The army named no group.",
+  "Whether minors or civilians were among those killed in recent air strikes.",
+  "How much the US is already doing beyond intelligence.",
+  "How many ELN commanders are in Venezuela, and what the authorities there allow."
+ ]
+}

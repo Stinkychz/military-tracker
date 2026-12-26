@@ -1,0 +1,302 @@
+{
+ "v": 1,
+ "conflictId": "ukraine",
+ "written": "2026-12-26",
+ "goodForDays": 6,
+ "bottomLine": "The Christmas truce was a pause, not a turn. Russia hit Kyiv with missiles about an hour after it ended. Russia still attacks along most of the front but gains little ground for heavy losses, while its strikes on power and water do more harm because Ukraine is short of interceptors. Most likely next: two more short truces, with strikes in between and no wider deal.",
+ "confidence": "medium",
+ "confidenceWhy": "The slow front and the strike pattern are reported by several independent sources. Loss figures, truce violations and who holds which street come mostly from the two sides, and they conflict.",
+ "forces": [
+  {
+   "side": "Russia",
+   "items": [
+    {
+     "name": "Ground attacks",
+     "text": "Ukraine counted 101 Russian attacks on Christmas Day, during the truce. On a busy day just before it, the count was 226, with most at Kostiantynivka and Pokrovsk.",
+     "means": "Pressure almost everywhere, mostly by small groups on foot. It wears defenders down but rarely breaks through.",
+     "asOf": "2026-12-25",
+     "source": "Kyiv Independent",
+     "url": "https://kyivindependent.com/russia-launches-101-attacks-on-ukrainian-forces-despite-christmas-ceasefire-general-staff-says/",
+     "more": [
+      {
+       "source": "LB.ua, on the count of 226",
+       "url": "https://en.lb.ua/news/2026/12/22/55694_226_clashes_recorded_front_line.html"
+      }
+     ],
+     "count": {
+      "kind": "groundAttacks",
+      "atLeast": 200
+     }
+    },
+    {
+     "name": "The push in Donetsk",
+     "text": "ISW saw five to six small assaults a day east of Sloviansk from 17 to 24 December, and says attacks with armor or motorbikes keep failing. One battalion-sized armored attack on 23 December did gain ground near Mala Tokmachka, in the south.",
+     "means": "The aim is the chain of fortified cities Ukraine still holds in Donetsk. ISW reads the Sloviansk effort as a rush to meet a year-end deadline.",
+     "asOf": "2026-12-24",
+     "source": "ISW and Critical Threats",
+     "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-24-2026"
+    },
+    {
+     "name": "Kostiantynivka",
+     "text": "Russia's top general claimed on 18 December to hold half of the city. ISW put it at about 5 percent.",
+     "means": "This is the southern door to the fortified cities. The gap between the two figures shows why claims of capture need a second source.",
+     "asOf": "2026-12-18",
+     "source": "Wikipedia, listing both claims",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Kostiantynivka"
+    },
+    {
+     "name": "Missiles and drones",
+     "text": "Ukraine said Russia fired 76 missiles and more than 240 attack drones on 23 December, hours before the truce. At least 17 people were killed.",
+     "means": "Attacks this size mix cheap drones with ballistic missiles, which fall steeply and very fast. Only a few defense systems can stop those.",
+     "asOf": "2026-12-23",
+     "source": "AP via Anchorage Daily News",
+     "url": "https://www.adn.com/nation-world/2026/12/23/hourslong-russian-barrage-on-eve-of-christmas-ceasefire-kills-17-in-ukraine/",
+     "count": {
+      "kind": "drones",
+      "atLeast": 300
+     }
+    },
+    {
+     "name": "Soldiers",
+     "text": "An ISW analyst puts Russian losses above 40,000 people a month, more than join. A German researcher estimates 297,000 contracts signed in ten months of 2026, down from 335,000 a year earlier.",
+     "means": "Russia can keep attacking for now but is using up people faster than it finds them. That limits a large offensive unless it calls up reservists.",
+     "asOf": "2026-12-22",
+     "source": "United24 Media, citing an ISW analyst",
+     "url": "https://united24media.com/war-in-ukraine/russia-faces-growing-manpower-shortage-as-losses-outpace-recruitment-isw-says-25442"
+    }
+   ]
+  },
+  {
+   "side": "Ukraine",
+   "items": [
+    {
+     "name": "The front line",
+     "text": "Analyst Michael Kofman says the line has stabilized and much of the initiative has passed to Ukraine.",
+     "means": "Ukraine can hold and make local counterattacks. The same analyst does not expect this alone to end the war.",
+     "asOf": "2026-12-24",
+     "source": "Interview with Michael Kofman, my.ua",
+     "url": "https://my.ua/en/articles/article/2026-12-24-military-analyst-michael-kofman-not-only-has-the-front-line-stabilised-ukraine-has-gained",
+     "more": [
+      {
+       "source": "Hvylya, on the limits of that advantage",
+       "url": "https://en.hvylya.net/interview/2976-michael-kofman-ukraine-s-frontline-advantage-does-not-guarantee-an-end-to-the-war"
+      }
+     ]
+    },
+    {
+     "name": "Air defense",
+     "text": "Zelensky says Ukraine is short of Patriot interceptors and got none from the US after September. He said only a few of 36 ballistic missiles were stopped on 23 December.",
+     "means": "This is Ukraine's biggest weakness this winter. Drones are mostly shot down, but ballistic missiles are getting through to power and water plants.",
+     "asOf": "2026-12-26",
+     "source": "LB.ua",
+     "url": "https://en.lb.ua/news/2026/12/26/56348_zelenskyy_ukraine_still_short.html"
+    },
+    {
+     "name": "Long-range drones",
+     "text": "Reuters figures show Russian refineries handling about 3.3 million barrels of crude a day in the first half of December, with about 10 major plants stopped.",
+     "means": "Ukraine can hurt fuel supply and state income far behind the front. It has not stopped the ground attacks.",
+     "asOf": "2026-12-15",
+     "source": "Kyiv Post, citing Reuters",
+     "url": "https://www.kyivpost.com/post/93366",
+     "more": [
+      {
+       "source": "Reuters via Euronext, on oil and gas income",
+       "url": "https://live.euronext.com/en/financial-news/exclusive-russias-oil-and-gas-revenue-seen-six-year-low-despite-price-surge"
+      }
+     ]
+    },
+    {
+     "name": "F-16 fighters",
+     "text": "Belgium approved sending 10 more. ISW says Ukraine's F-16s shoot down over 40 percent of Russia's jet-powered drones.",
+     "means": "They help save scarce missiles. They do not solve the ballistic missile problem.",
+     "asOf": "2026-12-24",
+     "source": "ISW and Critical Threats",
+     "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-24-2026"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Russia can keep up daily small attacks on many parts of the front and take ground slowly, village by village.",
+  "Russia can cut heat, power and water in Kyiv and other cities for days at a time while interceptors are short.",
+  "Ukraine can hold most of the line, counterattack locally and keep hitting refineries deep in Russia.",
+  "Both sides can stop long-range strikes when their leaders order it. The Christmas truce showed that."
+ ],
+ "cannot": [
+  "Russia can't break through quickly. Danish intelligence said in September it saw no prospect of a major breakthrough in the next six months.",
+  "Russia can't keep losing people at this rate for long without a new call-up, by ISW's reading.",
+  "Ukraine can't protect every city from ballistic missiles with the interceptors it has.",
+  "Ukraine has not shown the spare troops needed to win back large areas."
+ ],
+ "missing": [
+  {
+   "text": "A Russian call-up of reservists. The new decree covers 286,000 yearly conscripts, which is a different thing."
+  },
+  {
+   "text": "Large armored attacks that last for days. The armored attack of 23 December was the size of one battalion."
+  },
+  {
+   "text": "An agreed way to check a ceasefire. A US military effort was reported to have started, but the Kremlin disputed it."
+  },
+  {
+   "text": "Any sign that Putin has dropped his demand for land Ukraine still holds."
+  },
+  {
+   "text": "A delivery date for the Patriot missiles Trump promised on Christmas Eve."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Putin",
+   "text": "Still demands the rest of Donetsk, Luhansk, Zaporizhzhia and Kherson, and calls Zelensky illegitimate. The Kremlin insists on three separate truces, not one long one.",
+   "asOf": "2026-12-24",
+   "source": "ISW and Critical Threats",
+   "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-24-2026"
+  },
+  {
+   "who": "Zelensky",
+   "text": "Asked to stretch the pause to 8 January. After Moscow refused, he said the new strikes were aimed at power, water and transport.",
+   "asOf": "2026-12-26",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/russian-missile-attack-hits-kyiv-after-christmas-truce-ends-says-mayor"
+  },
+  {
+   "who": "Trump",
+   "text": "His government brokered the truces. On Christmas Eve he said Ukraine will get more Patriot missiles, paid for by NATO allies, but gave no date.",
+   "asOf": "2026-12-25",
+   "source": "Euromaidan Press",
+   "url": "https://euromaidanpress.com/2026/12/25/less-than-two-weeks-after-reportedly-signaling-no-new-patriots-trump-says-ukraine-will-get-some"
+  },
+  {
+   "who": "European leaders",
+   "text": "France, Germany, Italy and the UK backed one continuous truce on 23 December and offered to join talks with the US, Ukraine and Russia.",
+   "asOf": "2026-12-24",
+   "source": "ISW and Critical Threats",
+   "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-24-2026"
+  },
+  {
+   "who": "North Korea",
+   "text": "Ukrainian intelligence said in November that Pyongyang had paused missile and shell deliveries to Russia over a dispute about Seoul. Zelensky says Russia still gets ballistic missiles from partners.",
+   "asOf": "2026-12-26",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/11/26/north-korea-halts-deliveries-russia/",
+   "more": [
+    {
+     "source": "LB.ua",
+     "url": "https://en.lb.ua/news/2026/12/26/56348_zelenskyy_ukraine_still_short.html"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Strikes between the truces",
+   "now": true,
+   "text": "The first truce ended on 25 December and missiles returned the same night. Power and water are the main targets. This is where things stand."
+  },
+  {
+   "title": "The New Year truce",
+   "text": "Planned for 48 hours from 30 December. Long-range strikes probably stop again while fighting on the ground goes on at a lower level, with each side accusing the other."
+  },
+  {
+   "title": "The Orthodox Christmas truce",
+   "text": "Planned from 5 January. If the pattern holds, a heavy strike could come just before or just after it. A joint announcement to extend it would be a real change."
+  },
+  {
+   "title": "Winter of attrition",
+   "text": "Expect slow pressure on Kostiantynivka and Sloviansk, Russian strikes on power, and Ukrainian strikes on refineries."
+  },
+  {
+   "title": "A choice for Moscow",
+   "text": "If losses keep running ahead of recruits, Russia must call up more people, attack less or bargain. Estonia's military intelligence chief thinks that could come by spring 2027."
+  }
+ ],
+ "signs": [
+  {
+   "id": "attacks",
+   "label": "More than 250 Russian ground attacks in a day",
+   "means": "Above the busiest December days we checked. It would point to a new push. The count is Ukraine's.",
+   "rule": {
+    "kind": "groundAttacks",
+    "atLeast": 250
+   }
+  },
+  {
+   "id": "drones",
+   "label": "More than 400 drones in one reported wave",
+   "means": "Larger than any wave in Ukraine's reports from 7 to 26 December, when the most was 311. Mass waves aim to use up interceptors.",
+   "rule": {
+    "kind": "drones",
+    "atLeast": 400
+   }
+  },
+  {
+   "id": "deal",
+   "label": "An agreement to extend a truce or end the war",
+   "major": true,
+   "means": "Would break the pattern of short pauses that this analysis expects.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Russia|Ukraine|Putin|Zelensky\\w*|Kremlin|Moscow|Kyiv)\\b.{0,160}\\b(signs?|agrees?|accepts?|extends?)\\b.{0,90}\\b(ceasefire|truce|peace (deal|agreement|treaty|plan))\\b",
+    "not": "48-hour|two-day|Christmas|New Year|reject|refus|prisoner|violat|accus",
+    "days": 7
+   }
+  },
+  {
+   "id": "callup",
+   "label": "Russia orders a new call-up of reservists",
+   "major": true,
+   "means": "Would mean Moscow has chosen a longer and larger war. Its effect at the front would take months.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Russia\\w*|Putin|Kremlin)\\b.{0,120}\\b(orders?|announces?|declares?|signs?|begins?|launch(es)?)\\b.{0,80}\\b(mobili[sz]ation|call-up of reservists|reservists)\\b",
+    "not": "denie|rules? out|Ukrain\\w+ mobili|conscription|demobili",
+    "days": 14
+   }
+  },
+  {
+   "id": "city",
+   "label": "A fortified Donetsk city reported captured",
+   "major": true,
+   "means": "Kostiantynivka, Kramatorsk or Sloviansk falling would change the picture in Donetsk. A claim alone is not proof.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(captures?|seizes?|takes? (full )?control of|falls? to)\\b.{0,60}\\b(Kosti?antyni?vka|Kostyantynivka|Kramatorsk|Slov[iy]ansk|Druzhkivka)\\b",
+    "not": "Ukrain\\w+ (forces )?(re)?(captures?|takes?)|\\b(near|village|settlement|denie)",
+    "days": 7
+   }
+  },
+  {
+   "id": "belarus",
+   "label": "Attack on the ground from Belarus",
+   "major": true,
+   "means": "Would open a new front in the north and force Ukraine to move troops.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(troops|forces|soldiers|army|tanks)\\b.{0,80}\\b(cross(es)?|enters?|invades?|attacks?)\\b.{0,80}\\bfrom Belarus\\b",
+    "not": "drone|balloon|migrant",
+    "days": 7
+   }
+  },
+  {
+   "id": "patriots",
+   "label": "New US Patriot missiles arrive in Ukraine",
+   "means": "Would blunt the missile strikes that do most harm to cities.",
+   "text": "Promised on 24 December, with no delivery date. No arrival had been reported.",
+   "asOf": "2026-12-25",
+   "source": "Euromaidan Press",
+   "url": "https://euromaidanpress.com/2026/12/25/less-than-two-weeks-after-reportedly-signaling-no-new-patriots-trump-says-ukraine-will-get-some"
+  }
+ ],
+ "other": [
+  "The truces are a first step. Both sides did stop long-range strikes for two days, which shows they can when they choose to.",
+  "Russia's claims of a coming victory in Donetsk are meant for Washington, to make its demand for the rest of the region look settled.",
+  "Ukraine's stronger position could fade. It rests on drones and foreign money, and both can change within months."
+ ],
+ "unknown": [
+  "True losses on either side. Every figure here is a claim or an estimate.",
+  "How many ballistic missiles Russia has left, and how many still come from abroad.",
+  "What Washington has offered each side in private.",
+  "How many interceptors Ukraine has. It says it is short but does not publish a number."
+ ]
+}

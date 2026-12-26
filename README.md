@@ -132,6 +132,10 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 
 `buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
 
+## Written analyses
+
+Every conflict has a written analysis in `data/analysis/`: the bottom line, forces in place, what they can and can't do, what is missing, how each side reacts, likely steps and warning signs. The judgment is written by Claude, an AI, and dated. Counts, warning signs and whether the text has gone stale are filled in after each recording by fixed rules in `analysis/build.mjs`. The format and rules are in [analysis/README.md](analysis/README.md).
+
 ## Nuclear sites and warheads
 
 - `data/nuclear-sites.json` lists places known or thought to hold, make or be assigned nuclear weapons, compiled by Claude, an AI, from published estimates, mostly by the Federation of American Scientists (FAS). Each record has its source and date; some location lists are from 2014 because nothing newer is public.

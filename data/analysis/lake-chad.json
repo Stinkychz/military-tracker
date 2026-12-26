@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "conflictId": "lake-chad",
+ "written": "2026-12-26",
+ "goodForDays": 10,
+ "bottomLine": "Two rival jihadist groups are raiding armies around a lake that four countries share and no force fully covers. Boko Haram killed 56 Chadian soldiers on 24 December, one of its heaviest recent losses, by the army's own count. The most likely next step is a Chadian pursuit and air strikes around the islands, with friction over fighters hiding in Niger. Past offensives pushed the groups back but did not end the raids.",
+ "confidence": "medium",
+ "confidenceWhy": "The attack and Chad's toll are widely reported. How Chad will answer is not known yet, and enemy losses claimed by Chad and Nigeria can't be checked.",
+ "forces": [
+  {
+   "side": "Chad, Nigeria and partners",
+   "items": [
+    {
+     "name": "Chad's army in Lake Province",
+     "text": "Lost 56 dead and 145 wounded in a fight of nearly five hours near the Niger border, the army said. The area commander, a general, was among the wounded. In May it lost 23 at an island base.",
+     "means": "Losses this large show that even a patrol led by a general can be pinned down for hours by a big force, far from quick help.",
+     "asOf": "2026-12-26",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+    },
+    {
+     "name": "Nigeria's army and air force in the north-east",
+     "text": "Drove off an attack on its base at Zangula Kilba in Adamawa on 22 December. Security sources said an air strike then killed 14 fighters and that one soldier died.",
+     "means": "Planes and drones make it costly for raiders to gather or retreat. The army holds bases and towns, and much of the bush between them stays open.",
+     "asOf": "2026-12-23",
+     "source": "PRNigeria",
+     "url": "https://prnigeria.com/2026/12/23/photo-airstrikes-kill-iswap/"
+    },
+    {
+     "name": "The joint task force",
+     "text": "Nigeria, Chad, Cameroon and Benin share a force set up in 2015. Niger said in March 2025 that it was leaving.",
+     "means": "With Niger out, the northern shore is the weak side of the ring. Fighters under pressure in one country can step into the next.",
+     "asOf": "2026-12-26",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+    },
+    {
+     "name": "Pursuit pact",
+     "text": "Nigeria's defence minister said in November that troops of Nigeria, Cameroon, Chad and Niger may chase fighters up to 5 km across each other's borders.",
+     "means": "It gives Chad a legal way to follow attackers into Niger, but only a short way. No full text has been published.",
+     "asOf": "2026-11-16",
+     "source": "Military Africa",
+     "url": "https://www.military.africa/2026/11/nigeria-cameroon-chad-niger-cross-border-pursuit-pact/"
+    },
+    {
+     "name": "United States",
+     "text": "Pulled out most of the troops it sent for a joint operation that killed a top Islamic State leader in Nigeria in May. Nigeria says the US now provides training, intelligence and logistics.",
+     "means": "Intelligence still helps Nigeria find targets. The raiding force that hit leaders in May is no longer there in strength.",
+     "asOf": "2026-07-06",
+     "source": "Stars and Stripes",
+     "url": "https://www.stripes.com/theaters/africa/2026-07-06/us-troop-nigeria-africa-isis-22188142.html",
+     "more": [
+      {
+       "source": "Channels Television",
+       "url": "https://www.channelstv.com/2026/07/03/us-withdraws-some-troops-from-nigeria-after-joint-counterterrorism-operation/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "side": "Boko Haram and ISWAP",
+   "items": [
+    {
+     "name": "Boko Haram, the faction also called JAS",
+     "text": "Recent months brought a surge of kidnappings and attacks on military posts by this faction, mostly on the Niger side of the lake.",
+     "means": "The islands and marsh give it cover, and boats let it gather and vanish. Killing 56 soldiers in one fight points to a large and prepared force.",
+     "asOf": "2026-12-26",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+    },
+    {
+     "name": "ISWAP, Islamic State's West Africa branch",
+     "text": "UN reporting in August 2025 put it at 8,000 to 12,000 fighters. That is the newest UN figure found and may be out of date.",
+     "means": "The better organized of the two. It attacks army bases head on, often before dawn, and pulls back when aircraft arrive.",
+     "asOf": "2025-08-01",
+     "source": "Security Council Report",
+     "url": "https://www.securitycouncilreport.org/whatsinblue/2025/08/counter-terrorism-briefing-on-the-secretary-generals-strategic-level-report-on-isil-daesh-9.php"
+    },
+    {
+     "name": "Armed drones",
+     "text": "Fighters backed by armed drones raided a Nigerian army base in Borno in January and killed at least nine soldiers, security sources told Reuters. Nigeria's military called the drones a significant escalation.",
+     "means": "Bases with walls and trenches are no longer enough. Small drones can drop explosives on defenders just before a ground attack.",
+     "asOf": "2026-01-30",
+     "source": "Reuters via The Star",
+     "url": "https://www.thestar.com.my/news/world/2026/01/30/drone-backed-militants-attack-nigerian-army-base-several-soldiers-dead"
+    },
+    {
+     "name": "War between the two groups",
+     "text": "They keep fighting each other. Scores were reported killed when they clashed at Lake Chad in late July.",
+     "means": "It limits both, and it means a deal with one of them would not stop the other.",
+     "asOf": "2026-07-29",
+     "source": "Naija News",
+     "url": "https://www.naijanews.com/2026/07/29/scores-killed-as-boko-haram-iswap-fighters-clash-in-lake-chad/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Chad can mount a large offensive, as it did after an attack in October 2024.",
+  "Nigeria can defend most bases when aircraft arrive in time, and can hit fighters as they pull back.",
+  "Both jihadist groups can overwhelm a patrol or a small base, kidnap villagers and tax fishing and farming."
+ ],
+ "cannot": [
+  "Chad can't clear the lake alone. In February 2025 it said Boko Haram had no more sanctuary on its land, and the attacks came back.",
+  "No army can seal the borders. The lake is a maze of islands and reeds shared by four countries.",
+  "The groups can't take a big city such as Maiduguri or N'Djamena and keep it. They win by surprise and by leaving quickly."
+ ],
+ "missing": [
+  {
+   "text": "A named Chadian offensive with a set area and length. Déby said troops are in pursuit, but no such plan was found by 26 December."
+  },
+  {
+   "text": "An answer from Niger to Déby's statement that the attackers came from its territory. One outlet said it knew of no reaction."
+  },
+  {
+   "text": "Niger's return to the joint task force."
+  },
+  {
+   "text": "Independent proof of the 200 or more fighters Chad says it killed."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Chad's president",
+   "text": "Mahamat Idriss Déby visited the wounded on 26 December and said the attackers fled to Niger. \"We are pursuing them,\" he said.",
+   "asOf": "2026-12-26",
+   "source": "Reuters via ThePrint",
+   "url": "https://theprint.in/world/chad-president-deby-says-boko-haram-militants-who-killed-56-fled-to-niger/3137139/"
+  },
+  {
+   "who": "Chad's army",
+   "text": "Claims more than 200 attackers were killed, four of them senior leaders. This is its own count.",
+   "asOf": "2026-12-26",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+  },
+  {
+   "who": "African Union",
+   "text": "Condemned the attack and called for a stronger joint response in the region and more help from abroad.",
+   "asOf": "2026-12-26",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+  },
+  {
+   "who": "France and Egypt",
+   "text": "President Macron condemned the attack and Egypt offered condolences. Neither announced military help.",
+   "asOf": "2026-12-26",
+   "source": "Daily News Egypt",
+   "url": "https://dailynewsegypt.com/2026/12/26/cairo-condemns-lake-chad-attack-that-killed-56-chadian-soldiers/",
+   "more": [
+    {
+     "source": "Al Jazeera, on France",
+     "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+    }
+   ]
+  },
+  {
+   "who": "Nigeria",
+   "text": "Its military denied in November that it has a truce with Boko Haram. The New Humanitarian had reported a secret one, citing unnamed sources.",
+   "asOf": "2026-11-06",
+   "source": "allAfrica",
+   "url": "https://allafrica.com/stories/202611060084.html",
+   "more": [
+    {
+     "source": "The New Humanitarian",
+     "url": "https://www.thenewhumanitarian.org/news/2026/09/07/exclusive-nigerian-government-and-boko-haram-strike-secret-ceasefire-deal"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Pursuit after a heavy loss",
+   "now": true,
+   "text": "Chad says it is chasing the attackers toward Niger. In Nigeria, night raids on bases and air strikes go on as before."
+  },
+  {
+   "title": "A bigger Chadian operation",
+   "text": "The likely answer, going by late 2024, is a campaign of weeks or months around the lake, perhaps with new emergency rules in Lake Province as in May."
+  },
+  {
+   "title": "A test of the pact with Niger",
+   "text": "If Chad goes deep into Niger, expect either a quiet agreement or an open quarrel. The pact allows 5 km."
+  },
+  {
+   "title": "The groups spread out",
+   "text": "Under pressure they usually scatter to other islands or shores. Raids may rise in Niger, Cameroon or Nigeria's Borno instead."
+  },
+  {
+   "title": "Return to raiding",
+   "text": "When troops thin out again, attacks on patrols and posts pick up. Only lasting posts on all four shores would break that cycle."
+  }
+ ],
+ "signs": [
+  {
+   "id": "offensive",
+   "label": "Chad launches a named offensive",
+   "major": true,
+   "means": "Moves from pursuit to a campaign that could last weeks.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bChad(ian)?\\b.{0,100}\\b(launch(es|ed)?|begins?|began|starts?|started)\\b.{0,60}\\b(offensive|operation|campaign)\\b",
+    "not": "\\b(says|said) (it|the) (launched|began).{0,30}(2020|2024)"
+   }
+  },
+  {
+   "id": "niger",
+   "label": "Chad and Niger quarrel over the border",
+   "major": true,
+   "means": "An open dispute would leave the fighters a safe side of the lake.",
+   "rule": {
+    "kind": "report",
+    "match": "(?=.*\\bChad(ian)?\\b)(?=.*\\bNiger(ien)?\\b)(?=.*\\b(accus\\w+|recall\\w*|expel\\w*|summon\\w*|violat\\w+|den(y|ies|ied)|cross(es|ed) into|closes? (the|its) border)\\b)"
+   }
+  },
+  {
+   "id": "losses",
+   "label": "Twenty or more soldiers killed in one attack",
+   "seen": true,
+   "means": "Shows the groups can still mass a large force. It had already happened on 24 December.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b([2-9]\\d|[1-9]\\d\\d)\\b( \\w+){0,2} (soldiers|troops)\\b.{0,30}\\bkilled|\\bkill(s|ed|ing)\\b.{0,25}\\b([2-9]\\d|[1-9]\\d\\d)\\b( \\w+){0,2} (soldiers|troops)\\b"
+   }
+  },
+  {
+   "id": "base",
+   "label": "An army base or town overrun",
+   "means": "Raiders leave with weapons and vehicles that feed the next attack.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Boko Haram|ISWAP|Islamic State|insurgents|militants|jihadists|gunmen)\\b.{0,60}\\b(overr[ua]ns?|captur(e|es|ed)|seiz(e|es|ed))\\b.{0,60}\\b(base|barracks|outpost|garrison|town)\\b",
+    "not": "recaptur|are captured|were captured|repel"
+   }
+  },
+  {
+   "id": "maiduguri",
+   "label": "Attack in Maiduguri",
+   "major": true,
+   "means": "The main city of the north-east is the army's hub. Fighting there would mean the outer defenses are failing.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(attack|bombing|suicide|explosion|blast|rocket|mortar)\\w*\\b.{0,80}\\b(in|on|at|hit|hits) (the city of )?Maiduguri\\b"
+   }
+  },
+  {
+   "id": "us",
+   "label": "New US strikes or raids",
+   "means": "US action in May hit leaders and helped Nigeria press ISWAP.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(United States|U\\.S\\.|American|AFRICOM)\\b.{0,80}\\b(airstrikes?|air strikes?|raids?|drone strikes?)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "force",
+   "label": "Chad says it is leaving the joint task force",
+   "major": true,
+   "means": "Would break what is left of the shared defense after Niger's exit.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bChad\\b.{0,80}\\b(withdraws?|withdrew|quits?|leaves?|suspends?)\\b.{0,80}\\b(task force|MNJTF)\\b"
+   }
+  },
+  {
+   "id": "truce",
+   "label": "A truce with Boko Haram",
+   "means": "Would calm one front in Nigeria and free troops to face ISWAP.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ceasefire|cease-fire|truce|peace (deal|agreement|talks))\\b",
+    "not": "call(s|ed|ing)? for|urg(e|es|ed|ing)|violat|collaps|reject|den(y|ies|ied)|refus|rul(e|es|ed) out|end of the|breach|despite",
+    "days": 14
+   }
+  }
+ ],
+ "other": [
+  "A single disaster, not a trend. A patrol may have been caught in a bad place, and Nigeria's bases have mostly held this month by the army's account.",
+  "The groups may be moving because they are under pressure. Their own war and Nigerian air strikes push fighters toward the lake's far shores.",
+  "Politics may shape the blame. Pointing to Niger also moves attention away from Chad's own losses."
+ ],
+ "unknown": [
+  "How many fighters attacked and how many died.",
+  "How far Chadian troops have gone toward or into Niger.",
+  "Whether any truce between Nigeria and Boko Haram ever existed.",
+  "Current numbers for either group. Estimates vary widely and the newest UN one found is from 2025."
+ ]
+}
