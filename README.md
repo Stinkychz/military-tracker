@@ -62,9 +62,21 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 | A zone is added | 2 reports of force within 40 km of each other in 14 days, outside every known zone |
 | A conflict is added | 3 reports of military force in 14 days, on 2 days and from 2 outlets, on a topic not listed |
 | An event is added to the timeline | a report of force with a mapped place, unless a reviewed event is nearby on the same or next day |
+| A Taiwan event is added | the daily count of Chinese aircraft is higher than on 90% of the 90 days before |
 | `quiet` | no report and no review for 7 days. It means nothing was collected, not that fighting stopped |
 
 A rule never declares a ceasefire or an end to a war, because missing reports do not show that. Rules match words, so they can misread a report.
+
+## Attacks on ships
+
+- `data/ship-attacks.json` lists attacks and boardings from the Gulf to the Gulf of Aden, compiled by Claude, an AI, from news that quotes the UK's shipping security desk (UKMTO). It has the shape of `conflict-events.json`, plus `warning` (UKMTO's number). `replaces` names an older record of the same event: draw only the newer one. `conflictId` is `null` where nobody knows who was behind it.
+- `ship-reports.json` is collected once an hour from shipping and regional news feeds, with no person or AI checking it. Only reports that give a distance and direction from a known port are kept. `dateExact: false` means the story gave no day, so its publication date is used. Incidents already in the first file are left out.
+- Points are worked out from wording such as "22 nautical miles north of Sohar", so `radiusKm` grows with the distance. A radius of 2 km means UKMTO published the coordinates.
+- Not every attack is here: many warnings only say "Strait of Hormuz". UKMTO's site refuses automated reading, and the EU's shipping security centre forbids republishing.
+
+## Forces in the Middle East, South Asia and Africa
+
+`data/reported-mea.json` lists ships, aircraft, ground forces and exercises at the place and date a source gave, compiled by Claude, an AI. Hide a record after its `showUntil` date, so nothing old looks current if nobody updates the file: 14 days for a ship in port, 30 for a ship at sea or an exercise, 60 for aircraft, 120 for ground forces. When a source names only a country, the circle covers the country.
 
 ## Buildups and assessments
 
@@ -144,7 +156,7 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 
 ## Announced firing areas
 
-About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space`, `hazard` or `mine` (a sea mine reported at that point; it may have been cleared since `issued`).
 
 - Countries often announce missile tests as rocket launches, so `space` areas can be either.
 - An area is an announcement. It does not show that anything was fired.
@@ -167,6 +179,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 | `europe/strikes-on-ukraine.json` | Ukraine's Air Force, from the public page of [its own channel](https://t.me/s/kpszsu), hourly check, one or two reports a day | Russian drones and missiles, how many drones were stopped, how many places were hit and the areas they came from. Counted by a party to the war |
 | `europe/strikes-on-russia.json` | Russia's defence ministry, from the public page of [its own channel](https://t.me/s/mod_russia), hourly check, two reports a day | Ukrainian drones Russia says it shot down and the regions it names. Counted by a party to the war |
 | `europe/control.json` | [VIINA](https://github.com/zhukovyuri/VIINA), Georgetown University, ODbL, every 12 hours | Who holds each settlement by majority vote of up to five control maps, what changed hands in 30 days, and outlines of held and contested areas. As fine as the distance between villages. `agree` of `votes` says how many maps agree |
+| `europe/russian-units.json` | Daily assessments by the Institute for the Study of War, published by the [Critical Threats Project](https://www.criticalthreats.org/analysis), hourly check, about one page a day | Russian brigades, regiments and divisions reported in a front sector or region, with the date and a link. Facts only, no text is copied. Areas are whole sectors, not positions, and most units are never named |
 | `europe/confirmed.json` | [Oryx, collected by Lee Drake](https://github.com/leedrake5/Russia-Ukraine), MIT, every 6 hours | Losses on both sides with a photo or video each. Real losses are higher |
 | `europe/losses.json` | Ukraine's General Staff through [Petro Ivaniuk's dataset](https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset), MIT, every 6 hours | Russian equipment losses as Ukraine claims them, not confirmed |
 

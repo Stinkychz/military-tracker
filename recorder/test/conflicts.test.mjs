@@ -139,3 +139,11 @@ test('publishing still works when nothing was ever collected', async () => {
   await publish({ fixed: new URL('../../data', import.meta.url).pathname, out: join(dir, 'conflicts'), now: NOW });
   assert.ok(JSON.parse(await readFile(join(dir, 'conflicts.json'), 'utf8')).length > 20);
 });
+test('unusually busy days around Taiwan reach the timeline, ordinary ones only the latest figure', () => {
+  const day = (i) => new Date(NOW - i * 864e5).toISOString().slice(0, 10);
+  const rows = (first) => Array.from({ length: 120 }, (_, i) => ({ date: day(i), aircraft: i ? i % 10 : first, crossed: null, ships: 8, url: 'https://pla.example/' }));
+  const run = (n) => update([conflict({ id: 'taiwan' })], [{ id: 'e', conflictId: 'cuba', date: day(1), lat: 0, lon: 0 }], [], NOW, undefined, rows(n));
+  assert.deepEqual(run(30).events.map((e) => e.id), [`auto-tw-${day(0)}`, 'e']);
+  assert.equal(run(4).events.length, 1);
+  assert.deepEqual([run(4).conflicts[0].latest.date, run(4).conflicts[0].quiet], [day(0), false]);
+});
