@@ -105,7 +105,7 @@ function pairs(all, add) {
     const d = km(l[0].lat, l[0].lon, r.lat, r.lon);
     if (d > 10) add('warning', r.file, r.id, 'same-place', `"${r.place}" is ${Math.round(d)} km from where ${l[0].id} puts it.`);
   }
-  const bases = live.filter((r) => /bases\.json$/.test(r.file) && validPos(r.lat, r.lon));
+  const bases = live.filter((r) => /(^|-)bases(-\w+)?\.json$/.test(r.file) && validPos(r.lat, r.lon));
   for (let i = 0; i < bases.length; i++) for (const b of bases.slice(i + 1)) {
     const a = bases[i], d = km(a.lat, a.lon, b.lat, b.lon);
     if (a.file !== b.file && (a.id === b.id || d < 0.5)) add('warning', b.file, b.id, 'base-twice', `Also ${a.id} in ${a.file}, ${d.toFixed(1)} km away. Draw one marker.`);

@@ -9,7 +9,7 @@ An open source map of military ships, aircraft and submarines, built only from p
 | Record positions | Every 5 minutes at best; GitHub can start it late or skip it | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
 | Fill gaps from the daily archive | Once a day | Rebuilds each finished day of military flights from adsb.lol's full archive, so the 5-minute samples and early signal alerts are replaced by complete ones |
 
-Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
 ## Signal lost and returned
 
@@ -21,6 +21,13 @@ An asset counts as lost only after three readings in a row without it, over at l
 - `cannot_tell`: not enough evidence, for example a position that ground stations worked out, which often drops out by itself
 
 None of these means somebody switched a transmitter off on purpose. The data can't show that.
+
+## Parked aircraft and missing positions
+
+- A parked aircraft sends nothing, so it is absent from every live feed. `last-known.json` keeps each military aircraft at the last place it was heard in the past 14 days: `p` is that position with its time, `landed` and `why` say whether it looked like a landing, and `from` is the newest earlier point more than 300 km away. It may have moved since without being heard.
+- A position with flag `o` is the feed's last fix, up to its stated time; the aircraft was heard later without one.
+- `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
+- In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
 
 ## Sensor clues
 
@@ -67,6 +74,34 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Announced firing areas
+
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+
+- Countries often announce missile tests as rocket launches, so `space` areas can be either.
+- An area is an announcement. It does not show that anything was fired.
+- The US rewrites most foreign notices as plain "hazardous operations", so `hazard` can be a missile test, gunnery or civil work. `near` names a known test or launch site within 60 km; that is a hint about the purpose, not a statement by the notice.
+- `errors` names any list that could not be read, so a missing area is not mistaken for a quiet sea.
+
+## Military airfields
+
+`data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+
+## Alerts
+
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. Sending them to a phone is written (`send.mjs`) but not switched on.
+
+| Change | Alerts when |
+|---|---|
+| Odds | The shown probability moves 10 points or more since the last alert, or crosses 50% |
+| Conflict | An area listed as tension or ceasefire turns to fighting, or back |
+| Report of force | A collected report describes force already used in an area listed as tension. Marked as not confirmed |
+| Buildup | A new hand-checked buildup, or the buildup detector raises an alert. A group of lost signals counts only when strong |
+| Aircraft carrier | A newer dated report puts it at sea after a port, or at least 800 km away |
+| Travel advice | US or UK advice rises for a watched area |
+
+Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
@@ -75,4 +110,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

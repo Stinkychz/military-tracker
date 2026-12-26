@@ -1,6 +1,6 @@
 // Notices when an asset that was being heard stops, and when it comes back.
 // Pure functions: state in, events out. It never calls a loss deliberate.
-import { km } from './geo.mjs';
+import { isNewer, km } from './geo.mjs';
 
 export const RULES = {
   air: { misses: 3, minSilence: 15 * 60, forget: 48 * 3600, maxKt: 1400 },
@@ -49,7 +49,7 @@ export function step(state, poll) {
     if (a?.lost) events.push(returned(o, a, rule));
     const n = (state.assets[o.id] = { feed: poll.feed, meta: { ...a?.meta }, pos: a?.pos ?? null, rate: a?.rate ?? null, heardT: Math.max(o.heardT, a?.heardT || 0), miss: 0 });
     for (const [k, v] of Object.entries(o.meta)) if (v || !(k in n.meta)) n.meta[k] = v;
-    if (o.pos && (!n.pos || o.pos.t >= n.pos.t)) { n.pos = o.pos; n.rate = o.rate; }
+    if (o.pos && (!n.pos || isNewer(o.pos, n.pos.t))) { n.pos = o.pos; n.rate = o.rate; }
   }
 
   // With the feed itself down or thin, silence says nothing about any one asset.
@@ -81,6 +81,7 @@ function lost(id, a, poll) {
   let reading;
   const landed = poll.kind === 'air' && looksLanded(p, a.rate);
   if (landed) { reading = 'likely_landed'; ev.push(landed[0].toUpperCase() + landed.slice(1)); }
+  else if (a.heardT - p.t > 600) reading = 'cannot_tell'; // it was heard after that position, so it was somewhere else when it went silent
   else if (/[mt]/.test(p.flag || '')) { reading = 'cannot_tell'; ev.push('Its position was worked out or relayed by ground stations, which often drops out by itself'); }
   else {
     const near = poll.obs.filter((o) => o.pos && km(o.pos.lat, o.pos.lon, p.lat, p.lon) < RULES.nearbyKm).length;
@@ -96,12 +97,12 @@ function lost(id, a, poll) {
 function returned(o, a, rule) {
   const gap = o.heardT - a.lost.t;
   const ev = [`Heard again after ${mins(gap)}`];
-  if (o.pos && a.pos) {
+  if (o.pos && a.pos && o.pos.t > a.pos.t) {
     const d = km(a.pos.lat, a.pos.lon, o.pos.lat, o.pos.lon);
     const kt = d / 1.852 / (Math.max(60, o.pos.t - a.pos.t) / 3600);
     ev.push(`${Math.round(d)} km from where it was last seen`);
     if (kt > rule.maxKt) ev.push('Too far to have travelled in that time, so one of the positions or its identity is probably wrong');
-  } else ev.push('No position yet');
+  } else ev.push('No new position yet');
   return { id: `back-${o.id}-${o.heardT}`, t: o.heardT, type: 'signal_returned', asset: o.id, name: o.meta.name || o.meta.reg || '',
     lat: o.pos?.lat ?? null, lon: o.pos?.lon ?? null, reading: a.lost.reading, evidence: ev, pair: a.lost.id, gapSec: gap, provisional: true };
 }
