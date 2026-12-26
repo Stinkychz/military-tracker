@@ -70,6 +70,10 @@ jobs:
         if: always() && hashFiles('recorder/europe/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe
+      - name: Read who holds each place in Ukraine
+        if: always() && hashFiles('recorder/europe/control.mjs') != ''
+        continue-on-error: true
+        run: timeout 150 node recorder/europe/control.mjs --state _live/state/europe-control.json --out _live/europe
       - name: Collect UN peacekeeping strength
         if: always() && hashFiles('recorder/peacekeepers/collect.mjs') != ''
         continue-on-error: true
@@ -78,6 +82,10 @@ jobs:
         if: always() && hashFiles('recorder/shipattacks/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/shipattacks/collect.mjs --state _live/state/shipattacks.json --static data --out _live
+      - name: Collect nuclear warhead totals
+        if: always() && hashFiles('recorder/strategic/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 60 node recorder/strategic/collect.mjs --state _live/state/strategic.json --out _live
       - name: Collect US military reports
         if: always() && hashFiles('recorder/us/collect.mjs') != ''
         continue-on-error: true
