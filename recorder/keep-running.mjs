@@ -9,6 +9,7 @@ export const JOBS = {
   // were missing or doubled, this is what stops runs from starting each other without a pause.
   'record.yml': 4,
   'satellite.yml': 65,
+  'roster.yml': 26 * 60, // once a day, plus slack
   'backfill.yml': 13 * 60, // looks for a new archive day twice a day
 };
 

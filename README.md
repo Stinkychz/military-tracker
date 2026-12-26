@@ -35,6 +35,23 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
 - In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
 
+## Roster of aircraft
+
+`recorder/roster/` runs once a day on GitHub and keeps two separate lists, because no public source names every aircraft one by one:
+
+| File | What it holds |
+|---|---|
+| `roster/fleets.json` | How many of each type every country is reported to have, by service, from Wikipedia's inventory tables. `basis` is the year of the reference behind a count; `null` means the article gives none. `text` is the original wording when it says more than the number |
+| `roster/aircraft/<country>.json` | Every airframe that Mictronics or plane-alert-db lists as military, plus any heard flying. `last` is where it was last heard, or `null` for unknown |
+| `roster/aircraft.json` | Totals and, for each country, `published` (crewed aircraft counted), `drones`, `listed` (airframes known one by one) and `located` (heard at least once since recording began) |
+
+- `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.
+- Most fighters never broadcast to volunteer receivers, so they are in the fleet counts but rarely have a place.
+- A count can be years old, and published counts disagree. Compared on 26 December 2026 with totals quoted from FlightGlobal's World Air Forces 2026 (52,231 worldwide), this roster came out 9% higher overall: within 5% for the United States, Russia, France, Turkey and Saudi Arabia, but 70% higher for China, 43% higher for North Korea and 20% lower for Egypt. Counts written as a range use the low end.
+- Drone counts leave out most small drones, which nobody publishes.
+- Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
+- Which articles are read is in `recorder/roster/articles.json`.
+
 ## Sensor clues
 
 `recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
