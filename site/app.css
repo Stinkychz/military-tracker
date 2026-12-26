@@ -51,6 +51,7 @@ h2{font-size:22px;font-weight:600;line-height:1.2}h3{font-size:16px;font-weight:
 .back{min-height:44px;margin:-8px 0 4px -8px;padding:0 8px;font-weight:500;color:var(--dim)}.back:hover{color:var(--ink)}
 .fresh{margin:16px 0;padding:12px 0;border-block:1px solid var(--rule)}.fresh b{display:block;font-size:20px;font-weight:600;line-height:1.25}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:16px 0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
+.shot{margin:12px 0}.shot .photo{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#0e2831}.shot figcaption{padding-top:6px}
 .past-list li{padding:8px 0;border-bottom:1px solid #1c3a43}
 .state{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px}.state::before{content:"";width:12px;height:12px;border-radius:50%}.state.f::before{background:var(--fight)}.state.t::before{border:2px dashed var(--tension)}
 .odds{margin:12px 0}.odds div{display:flex;justify-content:space-between;gap:12px;font-weight:500}.odds .bar{height:10px;background:#0b1a1f;margin:4px 0 12px;position:relative;display:block}.bar u{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bar s{position:absolute;top:-3px;bottom:-3px;border:2px solid var(--tension);border-block:0}

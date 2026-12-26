@@ -2,7 +2,7 @@
 import {dayMs, dayOf, ageDays, DAY} from './util.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], ships: new Map(), coverage: new Map()};
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), coverage: new Map()};
 
 async function get(path, fresh) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
@@ -115,6 +115,19 @@ export function fixAt(a, t) {
   return f && {...f, index: i, latest: i === a.fixes.length - 1, precision: f.precision || 'area', age: ageDays(f.date, t)};
 }
 export function assetsAt(t) { return db.assets.flatMap(a => { const fix = fixAt(a, t); return fix ? [{...a, fix, lat: fix.lat, lon: fix.lon}] : []; }); }
+/** Seas searched by radar satellite, with every ship found on the newest pass. Areas whose turbines, platforms and reefs are not mapped yet are left out. */
+export async function loadRadar() {
+  const [f, p] = await Promise.all([opt('satellite/latest.json', true, true), opt('satellite/photos.json', true, true)]);
+  if (f) db.radar = good(f.areas).filter(a => a.shipsAt && a.fixedPasses && Array.isArray(a.box)).map(a => {
+    const id = 'radar-' + a.id, seen = Date.parse(a.shipsAt), pass = (a.passes || []).find(q => q.id === a.shipsPass) || {}, [x0, y0, x1, y1] = a.box;
+    return {...a, id, isRadarArea: true, seen, cover: pass.cover ?? null, lat: (y0 + y1) / 2, lon: (x0 + x1) / 2,
+      found: (a.ships || []).map(([lat, lon, lengthM, strength, seenBefore], i) => ({id: `${id}-${i}`, isRadar: true, name: 'Unidentified ship', lat, lon, lengthM, seenBefore, seen, area: id}))};
+  });
+  if (p) db.photos = good(p.photos).filter(x => x.corners?.length === 4).map(x => ({...x, lat: (x.corners[0][1] + x.corners[2][1]) / 2, lon: (x.corners[0][0] + x.corners[2][0]) / 2}));
+}
+export const radarAt = t => db.radar.filter(a => t >= a.seen && t - a.seen < 14 * DAY);
+/** The newest clear satellite photo that shows this base, if there is one. */
+export const photoOf = b => db.photos.map(p => ({p, d: Math.hypot(p.lat - b.lat, (p.lon - b.lon) * Math.cos(b.lat * Math.PI / 180))})).filter(x => x.d < 0.035).sort((a, b) => a.d - b.d)[0]?.p || null;
 export const freshness = age => age <= 3 ? 1 : age <= 14 ? 0.85 : age <= 45 ? 0.62 : 0.42;
 export function search(q, moving) {
   const w = q.toLowerCase().split(/\s+/).filter(Boolean);

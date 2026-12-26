@@ -17,12 +17,14 @@ from rasterio.windows import Window
 from shapely.geometry import box as rect, shape
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from common import CREDIT, S1, S2, fetch, folders, gdal, read_json, write_json
+from common import CREDIT, S1, S2, fetch, folders, gdal, metres, read_json, write_json
 from radar import find_ships
 
 HERE = pathlib.Path(__file__).parent
 LOOKBACK_DAYS = 3
 KEEP_PASSES = 60
+METHOD = 2         # raise when finds are made differently: older counts can't be compared, so they are dropped and recent passes read again
+FIXED_M = 120      # a find this close to something that never moves is not a ship
 PHOTO_DAYS = 60
 
 
@@ -49,17 +51,28 @@ def new_scenes(state, now):
     return set(names), got
 
 
-def metres(a, b):
-    return math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])))
+def split_fixed(ships, spots):
+    """(ships, how many finds were turbines, platforms, reefs and the like)"""
+    near = lambda s: any(abs(o[0] - s[0]) < 0.002 and metres(o, s) < FIXED_M for o in spots)
+    left = [s for s in ships if not near(s)]
+    return left, len(ships) - len(left)
 
 
-def radar(cfg, out, state, deadline, only):
+def radar(cfg, out, state, deadline, only, fixed_dir=None):
     now = datetime.now(timezone.utc)
+    fixed = {a["id"]: read_json(fixed_dir / f'{a["id"]}.json', {}) if fixed_dir else {} for a in cfg["seas"]}
+    fixed = {k: v if v.get("box") == next(a["box"] for a in cfg["seas"] if a["id"] == k) else {} for k, v in fixed.items()}
+    if state.get("method") != METHOD:
+        state.clear()
+        state["method"] = METHOD
+        (out / "latest.json").unlink(missing_ok=True)
     listed, infos = new_scenes(state, now)
     old = read_json(out / "latest.json", {})
     areas = {a["id"]: a for a in old.get("areas", [])}
     for a in cfg["seas"]:
-        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a}
+        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedPasses": fixed[a["id"]].get("passes", 0), "fixedSpots": len(fixed[a["id"]].get("spots", []))}
+        spots = fixed[a["id"]].get("spots", [])
+        areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots)[0]  # the list of fixed things may be newer than the pass
     areas = {a["id"]: areas[a["id"]] for a in cfg["seas"]}
     todo = {}
     for name, i in infos:
@@ -91,7 +104,7 @@ def radar(cfg, out, state, deadline, only):
             if err:
                 raise err
             for aid, cover, ships in got:
-                add_pass(areas[aid], i, cover, ships)
+                add_pass(areas[aid], i, cover, ships, fixed[aid].get("spots", []))
             done.add(name)
             state.get("tries", {}).pop(name, None)
         except Exception as e:
@@ -106,7 +119,7 @@ def radar(cfg, out, state, deadline, only):
     write_json(out / "latest.json", {
         "v": 1, "generated": iso(now), "attribution": CREDIT % now.year, "url": "https://sentinels.copernicus.eu/",
         "landMask": "ESA WorldCover 2021, CC BY 4.0",
-        "note": "Ships found by radar. Identity unknown: radar can't tell a warship from a cargo ship. Lengths are rough. Water within 300 m of land is not checked.",
+        "note": "Ships found by radar. Identity unknown: radar can't tell a warship from a cargo ship. Lengths are rough. Water within 300 m of land is not checked. A moving ship appears up to about 1 km from its true place. In areas with fixedPasses 0, turbines and platforms are still counted as ships.",
         "shipFields": ["lat", "lon", "lengthM", "strength", "seenBefore"], "areas": list(areas.values())})
     waiting = sum(n not in done for n in todo)
     delays = [(datetime.fromisoformat(i["s3Ingestion"][:19]) - datetime.fromisoformat(i["startTime"][:19])).total_seconds() / 3600 for _, i in infos]
@@ -116,13 +129,14 @@ def radar(cfg, out, state, deadline, only):
     return not (failed and failed == len(todo))
 
 
-def add_pass(area, info, cover, ships):
+def add_pass(area, info, cover, ships, spots=()):
     if ships is None:
         return
+    ships, still = split_fixed(ships, spots)
     key, t = f'{info["missionId"]}-{info["missionDataTakeId"]}', info["startTime"].rstrip("Z") + "Z"
     p = next((p for p in area["passes"] if p["id"] == key), None)
     if p is None:
-        p = {"id": key, "t": t, "published": info.get("s3Ingestion", "")[:19] + "Z", "cover": 0, "ships": 0, "over150m": 0}
+        p = {"id": key, "t": t, "published": info.get("s3Ingestion", "")[:19] + "Z", "cover": 0, "ships": 0, "over150m": 0, "fixed": 0}
         area["passes"] = sorted(area["passes"] + [p], key=lambda q: q["t"])[-KEEP_PASSES:]
     p["cover"] = round(min(1, p["cover"] + cover), 2)
     if area.get("shipsPass") == key:  # another scene of the pass already shown: neighbouring scenes overlap a little
@@ -134,6 +148,7 @@ def add_pass(area, info, cover, ships):
         area["ships"] = [s + [max([o[4] + 1 for o in before if metres(s, o) < 120], default=0)] for s in ships]
         area["shipsPass"], area["shipsAt"] = key, t
     p["ships"] += len(ships)
+    p["fixed"] += still
     p["over150m"] += sum(s[2] >= 150 for s in ships)
 
 
@@ -212,13 +227,14 @@ def main():
     a.add_argument("--out", type=pathlib.Path, required=True)
     a.add_argument("--minutes", type=float, default=12)
     a.add_argument("--only", default="")
+    a.add_argument("--fixed", type=pathlib.Path, help="folder made by fixed.py")
     a = a.parse_args()
     cfg = json.loads((HERE / "watch.json").read_text())
     start = time.time()
     state = read_json(a.out / "state.json", {})
     with gdal():
         ok = photos(cfg, a.out, start + a.minutes * 60 * 0.4)
-        ok = radar(cfg, a.out, state, start + a.minutes * 60, set(filter(None, a.only.split(",")))) and ok
+        ok = radar(cfg, a.out, state, start + a.minutes * 60, set(filter(None, a.only.split(","))), a.fixed) and ok
     write_json(a.out / "state.json", state)
     return 0 if ok else 1
 

@@ -1,5 +1,5 @@
 """Shared access to free public satellite archives on AWS. No account or key."""
-import json, re, time, urllib.parse, urllib.request
+import json, math, re, time, urllib.parse, urllib.request
 import rasterio
 
 S1 = "https://sentinel-s1-l1c.s3.eu-central-1.amazonaws.com/"
@@ -34,6 +34,10 @@ def folders(base, prefix):
         if not m:
             return out
         token = m[1]
+
+
+def metres(a, b):
+    return math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])))
 
 
 def read_json(path, default):

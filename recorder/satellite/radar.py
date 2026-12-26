@@ -16,7 +16,9 @@ STEP = 5           # land mask cells are 5 pixels, about 50 m
 SHORE_CELLS = 6    # 300 m
 SIGMA = 5.0        # how far above the surrounding water a pixel must be, in both polarisations
 MIN_PIXELS = 6
-MAX_LENGTH_M = 420 # the longest ships are 400 m; anything longer is a pier, a platform row or an artefact
+MAX_SMEAR_M = 600  # strong echoes smear, so a 400 m ship can look this long; anything longer is a pier, a platform row or an artefact
+ROWS = 2500        # rows looked at together, to save memory
+EDGE = 100         # overlap between them
 
 
 def _locator(ds):
@@ -50,17 +52,24 @@ def _is_water(lon, lat):
     return out
 
 
-def _bright(a, sea):
+def length_m(smeared):
+    """Ship length from the length of its echo, fitted to 306 ships of known length (see accuracy.md)."""
+    return int(round(min(400, max(20, 0.78 * smeared - 9)), -1))
+
+
+def _bright(a, sea, cap=None):
     """How many standard deviations each pixel stands above the water around it."""
+    if cap is None:
+        cap = np.percentile(a[sea][::7], 99.5)
     share = nd.uniform_filter(sea.astype("f4"), 81) + 1e-6
-    v = np.where(sea, np.minimum(a, np.percentile(a[sea][::7], 99.5)), 0)  # capped, so a ship doesn't hide its neighbour
+    v = np.where(sea, np.minimum(a, cap), 0)  # capped, so a ship doesn't hide its neighbour
     mean = nd.uniform_filter(v, 81) / share
     var = nd.uniform_filter(v * v, 81) / share - mean * mean
     return (a - mean) / np.sqrt(np.maximum(var, 1))
 
 
-def find_ships(path, box):
-    """Returns [[lat, lon, length_m, strength]], or None when the scene doesn't cover the box."""
+def load(path, box):
+    """The part of a scene inside the box: both polarisations, where water is checked, and how to get back to lat and lon. None when it isn't covered."""
     lon0, lat0, lon1, lat1 = box
     vv, vh = (rasterio.open(f"/vsicurl/{S1}{path}/measurement/iw-{p}.tiff") for p in ("vv", "vh"))
     where = _locator(vv)
@@ -74,30 +83,34 @@ def find_ships(path, box):
     if min(h, w) < 200:
         return None
     win = Window(c0, r0, w, h)
-    a, b = vv.read(1, window=win).astype("f4"), vh.read(1, window=win).astype("f4")
+    a, b = vv.read(1, window=win), vh.read(1, window=win)
     gr, gc = np.meshgrid(np.arange(h // STEP) * STEP + r0 + 2, np.arange(w // STEP) * STEP + c0 + 2, indexing="ij")
     lon, lat = where(gr, gc)
     in_box = (lon >= lon0) & (lon <= lon1) & (lat >= lat0) & (lat <= lat1)
     land = nd.binary_opening(~_is_water(lon, lat), iterations=1)  # single cells are usually ships in the land map itself
-    ok = ~nd.binary_dilation(land, iterations=SHORE_CELLS) & in_box
+    edge = nd.binary_dilation(nd.binary_opening(a[2::STEP, 2::STEP][:h // STEP, :w // STEP] == 0), iterations=4)  # the scene's ragged edge
+    ok = ~nd.binary_dilation(land, iterations=SHORE_CELLS) & in_box & ~edge
     sea = np.repeat(np.repeat(ok, STEP, 0), STEP, 1) & (a > 0) & (b > 0)
-    sea &= ~nd.binary_dilation(nd.binary_opening(a == 0, iterations=3), iterations=20)  # the scene's ragged edge
+    return a, b, sea, lambda rows, cols: where(rows + r0, cols + c0)
+
+
+def find_ships(path, box):
+    """Returns [[lat, lon, length_m, strength]], or None when the scene doesn't cover the box."""
+    scene = load(path, box)
+    return scene and detect(*scene)
+
+
+def detect(a, b, sea, where):
     if sea.mean() < 0.002:
         return []
-    za, zb = _bright(a, sea), _bright(b, sea)
-    hit = nd.binary_closing((za > SIGMA) & (zb > SIGMA) & sea, iterations=2)
-    label, _ = nd.label(hit, np.ones((3, 3)))
+    caps = [np.percentile(x[::3, ::3][sea[::3, ::3]], 99.5) for x in (a, b)]
     found = []
-    for i, sl in enumerate(nd.find_objects(label), 1):
-        yy, xx = np.nonzero(label[sl] == i)
-        if len(yy) < MIN_PIXELS:
-            continue
-        yy, xx = yy + sl[0].start, xx + sl[1].start
-        length = 4 * math.sqrt(max(np.linalg.eigvalsh(np.cov(np.vstack([yy, xx])))[1], 0.1)) * 10
-        if length > MAX_LENGTH_M:
-            continue
-        lo, la = where(np.array([yy.mean() + r0]), np.array([xx.mean() + c0]))
-        found.append([round(float(la[0]), 4), round(float(lo[0]), 4), int(round(length, -1)), round(float(np.minimum(za, zb)[yy, xx].max()), 1), yy.mean(), xx.mean()])
+    for top in range(0, len(a), ROWS):
+        lo, hi = max(0, top - EDGE), min(len(a), top + ROWS + EDGE)
+        for f in _patches(a[lo:hi].astype("f4"), b[lo:hi].astype("f4"), sea[lo:hi], caps):
+            if top <= f[2] + lo < top + ROWS:  # the overlap belongs to the neighbour
+                x, y = where(np.array([f[2] + lo]), np.array([f[3]]))
+                found.append([round(float(y[0]), 4), round(float(x[0]), 4), f[0], f[1], f[2] + lo, f[3]])
     # A very strong reflector throws faint copies around itself; keep only the strongest within 400 m.
     found.sort(key=lambda f: -f[3])
     keep = []
@@ -105,3 +118,21 @@ def find_ships(path, box):
         if not any(math.hypot(f[4] - k[4], f[5] - k[5]) < 40 and k[3] > 3 * f[3] for k in keep):
             keep.append(f)
     return [f[:4] for f in keep]
+
+
+def _patches(a, b, sea, caps):
+    if not sea.any():
+        return []
+    za, zb = (_bright(x, sea, c) for x, c in zip((a, b), caps))
+    hit = nd.binary_closing((za > SIGMA) & (zb > SIGMA) & sea, iterations=2)
+    label, _ = nd.label(hit, np.ones((3, 3)))
+    out = []
+    for i, sl in enumerate(nd.find_objects(label), 1):
+        yy, xx = np.nonzero(label[sl] == i)
+        if len(yy) < MIN_PIXELS:
+            continue
+        yy, xx = yy + sl[0].start, xx + sl[1].start
+        smeared = 4 * math.sqrt(max(np.linalg.eigvalsh(np.cov(np.vstack([yy, xx])))[1], 0.1)) * 10
+        if smeared <= MAX_SMEAR_M:
+            out.append((length_m(smeared), round(float(np.minimum(za, zb)[yy, xx].max()), 1), yy.mean(), xx.mean()))
+    return out

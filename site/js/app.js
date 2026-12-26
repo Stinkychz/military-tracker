@@ -1,5 +1,5 @@
 import {el, link, agoDays, agoMin, fmtDay, fmtBoth, dayMs, country, nation, DAY} from './util.js';
-import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, pathOf} from './data.js';
+import {db, loadStatic, loadLive, loadLastSeen, loadRadar, radarAt, photoOf, liveStatus, movingAt, assetsAt, fixAt, search, setShips, pathOf} from './data.js';
 import {createMap} from './map.js';
 import {createTimeline} from './timeline.js';
 import {iconPath, COLOR} from './icons.js';
@@ -7,6 +7,7 @@ import {iconPath, COLOR} from './icons.js';
 const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)');
 const LAYERS = [
   ['carrier', 'Aircraft carriers', 'carrier', 'Dated reports', true], ['ship', 'Other ships', 'surface', 'Dated reports and live signals', true],
+  ['radar', 'Ships found by satellite radar', 'contact', 'Unidentified. Zoom in to see them', true],
   ['sub', 'Submarines', 'sub', 'Last public sighting only', true], ['aircraft', 'Aircraft', 'aircraft', 'Recorded signals', true],
   ['zones', 'Conflicts and buildups', null, 'Fighting, tension, assessments', true], ['event', 'Events', 'event', 'The week before the time shown', true],
   ['unit', 'Air and ground units', 'ground', 'Dated reports', false], ['parked', 'Aircraft last seen', 'aircraft', 'Not heard now, past 14 days', false],
@@ -27,7 +28,7 @@ function zoneGlyph(kind) {
   const s = el('svg', {viewBox: '-22 -22 44 44', 'aria-hidden': 'true'});
   s.append(el('circle', {svg: true, r: 15, fill: kind === 'fight' ? COLOR.fight : 'none', 'fill-opacity': 0.35, stroke: kind === 'fight' ? COLOR.fight : kind === 'tension' ? COLOR.tension : COLOR.ink, 'stroke-width': 3, 'stroke-dasharray': kind === 'fight' ? null : kind === 'tension' ? '7 5' : '0.1 6', 'stroke-linecap': kind === 'dots' ? 'round' : 'butt'})); return s;
 }
-const mark = x => x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('dots') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : x.kind, nation(x.country), x.lastSeen || (!x.live && x.fix?.precision === 'area'));
+const mark = x => x.isRadar || x.isRadarArea ? glyph('contact', 'ink', true) : x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('dots') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : x.kind, nation(x.country), x.lastSeen || (!x.live && x.fix?.precision === 'area'));
 const fighting = c => ['war', 'active'].includes(c.status);
 const STATE = {war: 'War', active: 'Active fighting', ceasefire: 'Ceasefire', tension: 'Tension, no fighting'};
 const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maintenance: 'In maintenance', transit: 'In transit'};
@@ -35,21 +36,21 @@ const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maint
 function openPanel(on) { if (!phone.matches) return; panel.classList.toggle('open', on); }
 function pad() { return phone.matches ? {top: 60, bottom: panel.classList.contains('open') ? 220 : 0, left: 0, right: 0} : {top: 0, bottom: 0, left: 0, right: 0}; }
 function find(id) {
-  const m = S.moving.find(x => x.id === id) || S.sats.find(x => x.id === id) || db.lastSeen.find(x => x.id === id); if (m) return m;
+  const m = S.moving.find(x => x.id === id) || S.sats.find(x => x.id === id) || db.lastSeen.find(x => x.id === id) || (id.startsWith('radar-') && (db.radar.find(a => a.id === id) || db.radar.flatMap(a => a.found).find(s => s.id === id))); if (m) return m;
   const x = db.byId.get(id); if (!x) return null;
   if (x.fixes) { const fix = fixAt(x, now()); return fix ? {...x, fix, lat: fix.lat, lon: fix.lon} : {...x, fix: null, lat: NaN, lon: NaN}; }
   return x;
 }
 async function pick(id, fly) {
   const x = find(id); if (!x) return; S.sel = id; openPanel(true); render(); panel.scrollTop = 0;
-  try { history.replaceState(null, '', x.isSat || x.live ? '#' : '#' + encodeURIComponent(id)); } catch {}
+  try { history.replaceState(null, '', x.isSat || x.live || x.isRadar ? '#' : '#' + encodeURIComponent(id)); } catch {}
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) M.select(x, p); }
 }
 function drawSelection(x) { M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
 function close() { S.sel = null; M?.select(null); try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
 
-const sub = x => x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
+const sub = x => x.isRadar ? `About ${x.lengthM} m long, seen ${agoMin(x.seen, Date.now())}` : x.isRadarArea ? `${x.found.length} ships, seen ${agoMin(x.seen, Date.now())}` : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
 const row = x => el('button', {class: 'row', type: 'button', onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
 const many = (list, max = 60) => { const box = el('div', {}); const add = n => { box.append(...list.slice(box.childElementCount, n).map(row)); if (list.length > n) { const b = el('button', {class: 'btn', type: 'button', text: `Show ${Math.min(max, list.length - n)} more`, onclick: () => { b.remove(); add(n + max); }}); box.append(b); } }; add(max); return box; };
 const dl = pairs => el('dl', {}, pairs.filter(p => p[1] != null && p[1] !== '').flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {}, v instanceof Node ? v : String(v))]));
@@ -111,12 +112,33 @@ function viewEvent(e) {
     e.signal ? el('p', {class: 'small dim', text: 'A lost signal never proves that a transmitter was switched off on purpose.'}) : source(e),
     el('button', {class: 'btn', type: 'button', text: 'Show the map at this time', onclick: () => T.set(Math.min(Date.now(), e.t + 6e4))}), c ? el('h3', {text: 'Part of'}) : null, c ? row(c) : null];
 }
-const viewBase = b => [el('h2', {text: b.name}), el('p', {class: 'dim', text: `${{naval: 'Naval base', air: 'Air base', army: 'Army base', space: 'Space base', joint: 'Joint base'}[b.type] || 'Base'} in ${country(b.country)}, run by ${country(b.operator)}`}), el('p', {style: 'margin:12px 0', text: b.note}), b.boats ? el('p', {style: 'margin:12px 0', text: `Submarines: ${b.boats}`}) : null, source(b)];
+const share = v => v == null ? '' : v >= 0.95 ? 'all of it' : `about ${Math.round(v * 100)}% of it`;
+function viewRadar(s) {
+  const a = db.radar.find(x => x.id === s.area);
+  return [el('h2', {text: 'Unidentified ship'}), el('p', {class: 'dim', text: `Seen by radar in the ${a.name}`}),
+    el('div', {class: 'fresh'}, el('b', {text: `Seen ${agoMin(s.seen, Date.now())}`}), el('span', {class: 'dim', text: s.seenBefore >= 2 ? `Something was in the same spot on the ${s.seenBefore} passes before, so it is probably at anchor.` : 'It will have moved on if it was under way.'})),
+    dl([['Time', fmtBoth(s.seen)], ['Length', `About ${s.lengthM} m`], ['Position', `${Math.abs(s.lat).toFixed(3)}°${s.lat < 0 ? 'S' : 'N'} ${Math.abs(s.lon).toFixed(3)}°${s.lon < 0 ? 'W' : 'E'}`]]),
+    el('p', {class: 'small dim', text: 'Radar can’t tell a warship from a tanker. A moving ship appears up to about 1 km from its true place.'}), radarSource(), el('h3', {text: 'Found in the same search'}), row(a)];
+}
+const radarSource = () => el('p', {class: 'small'}, 'Source: ', link('https://sentinels.copernicus.eu/', 'Copernicus Sentinel-1'), '. ', link('https://github.com/Stinkychz/military-tracker/blob/main/recorder/satellite/accuracy.md', 'How accurate this is'));
+function viewRadarArea(a) {
+  const big = a.found.filter(s => s.lengthM >= 150).length, past = [...(a.passes || [])].sort((x, y) => y.t.localeCompare(x.t));
+  return [el('h2', {text: a.name}), el('p', {class: 'dim', text: 'Sea searched by radar satellite'}),
+    el('div', {class: 'fresh'}, el('b', {text: `${a.found.length} ships, ${big} of them 150 m or longer`}), el('span', {class: 'dim', text: `Seen ${agoMin(a.seen, Date.now())}. The satellite covered ${share(a.cover)}.`})),
+    el('p', {style: 'margin:12px 0', text: 'Radar works at night and through cloud, and sees ships that don’t broadcast. It can’t tell whose they are. Water within 300 m of land is not searched, and boats under 50 m are often missed.'}), radarSource(),
+    past.length ? el('h3', {text: 'Passes'}) : null, past.length ? el('ul', {class: 'past-list'}, past.slice(0, 20).map(p => el('li', {}, `${p.ships} ships, ${p.over150m} long ones`, el('div', {class: 'small dim', text: `${fmtBoth(Date.parse(p.t))}, saw ${share(p.cover)}`})))) : null];
+}
+function basePhoto(b) {
+  const p = photoOf(b); if (!p) return null;
+  const day = fmtDay(dayMs(p.asOf)), img = el('img', {src: 'data/' + p.file, alt: `Satellite photo of ${p.name}, ${day}`, loading: 'lazy', width: 500, height: 500, class: 'photo'}), box = el('figure', {class: 'shot'}, img, el('figcaption', {class: 'small dim'}, `Satellite photo, ${day}. Large ships show, small boats don’t. `, link('https://sentinels.copernicus.eu/', 'Copernicus Sentinel-2')));
+  img.addEventListener('error', () => box.remove()); return box;
+}
+const viewBase = b => [el('h2', {text: b.name}), el('p', {class: 'dim', text: `${{naval: 'Naval base', air: 'Air base', army: 'Army base', space: 'Space base', joint: 'Joint base'}[b.type] || 'Base'} in ${country(b.country)}, run by ${country(b.operator)}`}), el('p', {style: 'margin:12px 0', text: b.note}), basePhoto(b), b.boats ? el('p', {style: 'margin:12px 0', text: `Submarines: ${b.boats}`}) : null, source(b)];
 const viewSat = s => [el('h2', {text: s.name}), el('p', {class: 'dim', text: 'Military satellite'}), el('div', {class: 'fresh'}, el('b', {text: `${Math.round(s.alt).toLocaleString('en')} km up`}), el('span', {class: 'dim', text: `Calculated from its published orbit of ${fmtBoth(s.epoch)}.`})), el('p', {class: 'small'}, 'Source: ', link('https://celestrak.org/', 'CelesTrak'))];
 
 const inWeek = () => { const t = now(); return db.allEvents.filter(e => e.t <= t + DAY / 2 && e.t > t - 7 * DAY); };
 function viewLayers() {
-  const count = {carrier: S.shown.carrier, ship: S.shown.ship, sub: S.shown.sub, aircraft: isNow() && !liveStatus(Date.now()).t ? null : S.shown.aircraft, unit: S.shown.unit, event: S.shown.event, base: db.bases.length, zones: db.conflicts.length + db.buildups.length, parked: db.lastSeen.length || null, sat: S.sats.length || null};
+  const count = {carrier: S.shown.carrier, ship: S.shown.ship, sub: S.shown.sub, aircraft: isNow() && !liveStatus(Date.now()).t ? null : S.shown.aircraft, unit: S.shown.unit, event: S.shown.event, base: db.bases.length, zones: db.conflicts.length + db.buildups.length, parked: db.lastSeen.length || null, sat: S.sats.length || null, radar: S.shown.radar || null};
   const live = liveStatus(Date.now());
   const note = id => id === 'aircraft' ? !isNow() ? 'Recorded signals at this time' : !live.t ? 'Live feed not available' : `${live.placed} of ${live.heard} heard share a position` : id === 'ship' && S.ships === 'off' ? 'Dated reports. Live signals are down' : LAYERS.find(l => l[0] === id)[3];
   return [el('h2', {class: 'sr', text: 'Layers'}),
@@ -148,7 +170,7 @@ function render() {
   const focus = document.activeElement, idx = body.contains(focus) ? [...body.querySelectorAll('button')].indexOf(focus) : -1, wasSel = !!S.sel;
   let out;
   const x = S.sel && find(S.sel);
-  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); render(); if (phone.matches && !S.list && !S.q && !S.fromTab) openPanel(false); }}), ...(x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
+  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); render(); if (phone.matches && !S.list && !S.q && !S.fromTab) openPanel(false); }}), ...(x.isRadar ? viewRadar(x) : x.isRadarArea ? viewRadarArea(x) : x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
   else if (S.q) { const r = search(S.q, S.moving).map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
   else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; render(); if (phone.matches) openPanel(false); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
@@ -168,6 +190,7 @@ async function refresh() {
   const liveIds = new Set(moving.map(m => m.id)); g.parked = isNow() ? db.lastSeen.filter(m => !liveIds.has(m.id) && ok(m)) : [];
   g.event = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat)); g.base = db.bases.filter(ok);
   for (const k in g) { S.shown[k] = g[k].length; M.set(k, S.on.has(k) ? g[k] : []); }
+  const ra = radarAt(t); S.shown.radar = ra.reduce((n, a) => n + a.found.length, 0); M.radar(S.on.has('radar') ? ra : []);
   const z = S.on.has('zones') && Date.now() - t < 7 * DAY; M.zones(z ? db.conflicts : []); M.buildups(z ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
   if (S.sel) { const x = find(S.sel); if (x && !x.live) drawSelection(x); }
   if (!T.playing) render(); status(); credit();
@@ -178,6 +201,7 @@ function status() {
 }
 function credit() {
   const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
+  if (S.on.has('radar')) c.push(['https://sentinels.copernicus.eu/', `Contains modified Copernicus Sentinel data ${new Date().getUTCFullYear()}`]);
   if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
   $('credit').replaceChildren(...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t)]));
 }
@@ -198,17 +222,18 @@ function say(text) { const f = $('fail'); f.textContent = text; f.hidden = false
 
 async function main() {
   body.replaceChildren(...Array.from({length: 8}, () => el('div', {class: 'skel'})));
-  const data = Promise.allSettled([loadStatic(), loadLive()]);
+  const data = Promise.allSettled([loadStatic(), loadLive()]); const radar = loadRadar();
   try {
     M = await createMap($('map'), {onPick: id => { S.fromTab = false; pick(id); }, onList: ids => { close(); S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
-  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, sats() {}, zones() {}, buildups() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
+  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, sats() {}, zones() {}, buildups() {}, radar() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
   T = createTimeline($('timeline'), {events: () => db.allEvents || [], coverage: () => db.coverage, onEvent: id => pick(id, true), onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
   await data; S.ready = true; await refresh(); T.draw();
   const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
+  radar.then(() => { refresh(); const r = decodeURIComponent(location.hash.slice(1)); if (r.startsWith('radar-') && !S.sel) pick(r, true); });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(refresh);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) { clearTimeout(main.s); main.s = setTimeout(refresh, 400); } }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   setInterval(async () => { if (document.hidden) return; await loadLive(); if (isNow()) refresh(); T.draw(); }, 6e4);
-  setInterval(async () => { if (!document.hidden) { await loadStatic(); refresh(); } }, 15 * 6e4);
+  setInterval(async () => { if (!document.hidden) { await Promise.all([loadStatic(), loadRadar()]); refresh(); } }, 15 * 6e4);
 }
 for (const b of $('tabs').children) b.addEventListener('click', () => { const again = phone.matches && panel.classList.contains('open') && S.tab === b.dataset.tab && !S.sel && !S.list && !S.q; close(); S.list = null; S.q = $('q').value = ''; S.tab = b.dataset.tab; S.fromTab = true; openPanel(!again); render(); panel.scrollTop = 0; });
 $('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; openPanel(!!S.q); render(); });
