@@ -197,13 +197,15 @@ export function amounts(s) {
   }
   return out;
 }
+// Places with police but no armed forces, where the Factbook doesn't say so in words.
+const NO_FORCES = new Set(['DM', 'FM', 'KI', 'MH', 'SB', 'VA']);
 /** One country of the CIA World Factbook, whose last edition is from early 2026. */
 export function factbook(j) {
   const mil = j['Military and Security'] || {}, get = (re) => { const k = Object.keys(mil).find((x) => re.test(x)); return k ? factText(mil[k]) : ''; };
   const name = factText(j.Government?.['Country name']?.['conventional short form'] || '') || factText(j.Government?.['Country name']?.['conventional long form'] || '');
   const people = get(/personnel strength/i), forces = get(/^Military and security forces/i), abroad = get(/^Military deployments/i);
   const y = [...people.matchAll(/\((20\d\d)\)/g)].map((m) => +m[1]), year = y.length ? Math.max(...y) : null;
-  const none = /no regular (military|armed)|no (standing )?(military|armed forces|army)\b|^Ministry of Public Security/i.test(forces);
+  const none = NO_FORCES.has(countryIn(name)) || /no regular (military|armed)|no (standing )?(military|armed forces|army)\b|^Ministry of Public Security/i.test(forces);
   const all = amounts(people), first = all.find((a) => !/authori[sz]ed[^.;]*$/i.test(a.before)), army = all.find((a) => /^ (?:(?:in|the|Regular) )*(?:Army|Ground Forces?|Land Forces?|Ground|Land)\b/.test(a.after));
   return { name, people: !first || none ? null : { lo: first.lo, hi: first.hi, year, said: people.slice(0, 400), army: army ? { lo: army.lo, hi: army.hi } : null }, none, forces: forces.slice(0, 300), abroad: factAbroad(abroad), abroadSaid: abroad.slice(0, 600) };
 }
@@ -264,7 +266,7 @@ export function unit(title, box) {
   const c = (now > 0 ? found.filter((f) => f.at < now) : found).at(-1)?.country || countryIn(branch) || countryIn(title);
   if (!c) return { out: 'no-country' };
   const about = `${branch} ${type} ${role}`;
-  if (OTHER.test(branch) && !/army|marine|ground|land force/i.test(branch) || !GROUND.test(`${about} ${title}`) || /squadron|\bwing\b|\bfleet\b|\bband\b|\bmusic\b|cadet|adventure corps|corvette|^HM[A-Z]{1,2}S |\bV?M[A-Z]{2,4}-\d|\bHM[A-Z]*-\d|aircraft group|air (?:national guard|control|base|station|refuel|lift|group|task force)|airlift|naval|^camp |^fort /i.test(title)) return { out: 'not-ground' };
+  if (OTHER.test(branch) && !/army|marine|ground|land force/i.test(branch) || !GROUND.test(`${about} ${title}`) || /squadron|\bwing\b|\bfleet\b|\bband\b|\bmusic\b|cadet|adventure corps|corvette|^HM[A-Z]{1,2}S |\bV?M[A-Z]{1,4}-\d|\bHM[A-Z]*-\d|aircraft group|air (?:national guard|control|base|station|refuel|lift|group|task force)|airlift|naval|^camp |^fort /i.test(title)) return { out: 'not-ground' };
   // "Vilnius (1919–1939), Ciechanów (2022–present)": keep the home marked present, and drop earlier or forward ones in brackets.
   let home = (box.garrison || '').replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '');
   const kept = /(?:^|\)|\n|<br ?\/?>)([^()\n]*)\((?:[^()]*[–-]\s*)?present\)/i.exec(home)?.[1]; if (kept && /[A-Z]/.test(kept)) home = kept;
@@ -288,11 +290,15 @@ const far = (a, c) => { const r = Math.PI / 180, x = Math.sin((a.lat - c[2]) * r
 export const baseKey = (s) => plain(s).replace(/[^a-z0-9]+/g, ' ').trim();
 /** Gives a unit its home position: its own coordinates, else the first linked place that has some, else a known base or a place of that name in its own country. */
 export function place(u, at, bases = {}) {
-  const usable = (c) => c && !/^(country|adm1st|state|satellite)/.test(c.type || ''), near = (c) => far(c, COUNTRIES[u.country]) < COUNTRIES[u.country][4] * 2.5 + 300;
+  // The middle of a province is nobody's home, so those stay without a position.
+  const usable = (l) => at[l] && !/^(country|adm1st|state|satellite)/.test(at[l].type || '') && !/\b(oblast|province|governorate|region|krai|county)$/i.test(l);
+  const near = (c, times, more) => far(c, COUNTRIES[u.country]) < COUNTRIES[u.country][4] * times + more;
+  // "Kensington" for a South African unit is the wrong Kensington, unless the home names a country itself.
+  const fits = (c) => c.country || near(c, 3, 600) || countryIn(u.home || '');
   let name = null, c = u.coord ? { lat: u.coord[0], lon: u.coord[1] } : null, base = !!c;
-  for (const l of c ? [] : u.links) if (usable(at[l])) { c = at[l]; name = l; break; }
+  for (const l of c ? [] : u.links) if (usable(l) && fits(at[l])) { c = at[l]; name = l; break; }
   for (const l of c ? [] : [...u.links, ...(u.guess || [])]) if (bases[baseKey(l)]) { c = bases[baseKey(l)]; name = l; base = true; break; }
-  for (const l of c ? [] : u.guess || []) if (usable(at[l]) && (!at[l].country || at[l].country === u.country) && near(at[l])) { c = at[l]; name = l; break; }
+  for (const l of c ? [] : u.guess || []) if (usable(l) && (!at[l].country || at[l].country === u.country) && near(at[l], 2.5, 300)) { c = at[l]; name = l; break; }
   base ||= FACILITY.test(name || '') && !/^(city|adm)/.test(c?.type || '');
   Object.assign(u, c ? { lat: +c.lat.toFixed(3), lon: +c.lon.toFixed(3), radiusKm: base ? 4 : /^adm2nd/.test(c.type || '') ? 25 : 8, precision: base ? 'base' : 'town', baseCountry: c.country || null } : { lat: null, lon: null, radiusKm: null, precision: 'none', baseCountry: null });
   Object.assign(u, { status: 'active', last: null }); // last: a dated place away from home, which this source never gives

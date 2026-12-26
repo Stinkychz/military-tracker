@@ -134,7 +134,7 @@ if (parts.includes('units')) await source('units', async () => {
     more = j.continue; if (read % 2000 < 50) console.log(`units: ${read} read, ${units.length} kept`);
   } while (more); if (read < 9990) break; }
   if (units.length < 1000) throw new Error(`only ${units.length} units`);
-  const want = [...new Set(units.filter((u) => !u.coord).flatMap((u) => [...u.links, ...u.guess]))], at = {};
+  const want = [...new Set(units.filter((u) => !u.coord).flatMap((u) => [...u.links, ...u.guess]))].filter((t) => t && !/[|#<>[\]{}\n]/.test(t)), at = {};
   for (let i = 0; i < want.length; i += 50) {
     const batch = want.slice(i, i + 50), { query = {} } = await wiki({ action: 'query', prop: 'coordinates', coprop: 'type|country', colimit: 500, redirects: 1, titles: batch.join('|') });
     const to = Object.fromEntries([...(query.normalized || []), ...(query.redirects || [])].map((x) => [x.from, x.to])), c = Object.fromEntries((query.pages || []).map((p) => [p.title, p.coordinates?.[0]]));
