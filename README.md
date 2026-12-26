@@ -311,6 +311,9 @@ Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://
 
 `site/` is plain HTML, CSS and JavaScript modules with no build step. `js/data.js` loads each file on its own, so one missing or broken file hides only its layer, and the browser keeps the last good copy. `js/map.js` draws with MapLibre GL, `js/timeline.js` is the scrubber, and `js/app.js` holds the panels. Libraries, fonts and country outlines are in the repository. Close-up streets and runways come from OpenFreeMap, and the map works without them.
 
+- `js/extra.js` reads the files for nuclear sites, the front in Ukraine, announced areas, clues, sightings, patrols, exercises and US troops, and decides what applied at a given time. `js/extra-views.js` holds their panels. To add a layer, give it a line in `GROUPS` in `js/app.js`; new layers use their own default even for returning visitors.
+- `js/countries.js` shows one country at a time: the full known number first, then how much of it has a place. It reads the lists in `roster/`, `ground/`, `missile-systems.json` and `china-navy.json` only when a country is opened.
+- A nuclear site and a base at the same place share one marker. Warhead numbers are never added up by site.
 - Filled marker: a known port or a stated position. Outline: only a region is known. Fainter: an older report.
 - Troops on the ground are always drawn as an area of 60 km or more, labelled as widened on purpose.
 - After editing `site/js` or `site/app.css`, run `node tools/stamp.mjs`; a test fails otherwise. It stops browsers mixing old and new files.
