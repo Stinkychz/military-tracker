@@ -69,7 +69,7 @@ export function shipWarnings(text, now) {
     const kind = /ROCKET LAUNCH|SPACE DEBRIS|SPACE VEHICLE/.test(body) ? 'space'
       : /GUNNERY|MISSILE|LIVE[- ]FIR|\bFIRING|NAVAL EXERCISE|MILITARY EXERCISE|MILITARY OPERATIONS|BOMBING/.test(body) ? 'military'
       : /HAZARDOUS OPERATIONS/.test(body) ? 'hazard' : 'other';
-    return { id: m[4], issued: zulu(m[1], m[2], m[3]), kind, points };
+    return { id: m[4], issued: zulu(m[1], m[2], m[3]), kind, points, text: body };
   }) };
 }
 
