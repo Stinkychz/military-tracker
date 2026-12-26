@@ -2,11 +2,7 @@
 import {dayMs, dayOf, ageDays, DAY} from './util.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-<<<<<<< HEAD
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
-=======
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], ships: new Map(), coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
->>>>>>> origin/main
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
 async function get(path, fresh) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
