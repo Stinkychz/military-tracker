@@ -49,10 +49,23 @@ function front(s, ui, page) {
     !hit && c?.changes?.length ? el('h3', {text: 'Places that changed hands, past 30 days'}) : null, !hit && c?.changes?.length ? tally(c.changes.slice(0, 25).map(q => [q.name, {RU: 'Russia', UA: 'Ukraine', contested: 'Contested'}[q.to] || q.to, `${fmtDay(dayMs(q.date))}, before that ${{RU: 'Russia', UA: 'Ukraine', contested: 'contested'}[q.from] || q.from}`])) : null, !hit && c ? p(c.note, 'small dim') : null, !hit && c ? src(c) : null,
     !hit && X.units.length ? el('h3', {text: 'Russian units reported'}) : null, ...(hit ? [] : X.units.map(ui.row)), war ? el('h3', {text: 'Part of'}) : null, war ? ui.row(war) : null];
 }
-const VIEW = {nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
+const pct = p => `${Math.round(p * 100)}%`;
+function est(e, ui) {
+  const seen = e.from, unit = db.byId.get(e.unit), list = e.air ? e.fields : e.seas;
+  return [...head(e.name, [e.hull !== e.name && e.hull, e.class, country(e.country)].filter(Boolean).join(', ')),
+    el('div', {class: 'fresh'}, el('b', {text: 'Estimated, not seen here'}), el('span', {text: `Probably within ${num(e.radiusKm)} km of here, ${pct(e.p)} chance.`})),
+    list?.length ? el('h3', {text: e.air ? 'Likely airfields' : 'Likely seas'}) : null, list?.length ? tally(list.map(s => [e.air ? s.name : s.sea, pct(s.p)])) : null,
+    el('h3', {text: 'Based on'}), e.basis === 'home port' ? p('No sighting this year. Only its home port is known.') : null,
+    seen ? p(`${e.basis === 'home port' ? 'Home port' : e.air ? 'Last signal' : 'Last sighting'}: ${e.air ? '' : seen.place}${seen.asOf ? `${e.air ? '' : ', '}${days(String(seen.asOf).slice(0, 10))}` : ''}`) : null, p(e.method, 'gap'), p(e.tested || 'Not tested.', 'small dim'), src(e),
+    unit ? el('h3', {text: 'Last report'}) : null, unit ? ui.row(ui.find(e.unit)) : null];
+}
+/** One thing the missile list leaves out, and why. */
+export const gap = g => el('li', {}, g.country ? el('b', {text: `${country(g.country)}. `}) : null, g.note.replace('missile-systems.json', 'the list of systems').replace('missile-sites.json', 'the list of sites'), g.url ? el('div', {class: 'small'}, link(g.url, g.source || 'link')) : null);
+const VIEW = {est, nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
 export const viewExtra = (x, ui) => VIEW[x.x](x, ui);
 export function subExtra(x) {
   if (x.x === 'nuke') return x.count ? `${x.count} warheads, ${country(x.operator)}` : `${KIND[x.kind] || 'Nuclear site'}, ${country(x.operator)}`;
+  if (x.x === 'est') return `Estimated, ${pct(x.p)} chance within ${num(x.radiusKm)} km`;
   if (x.x === 'missile') return `${SITE[x.kind] || 'Missile site'}${x.system ? `, ${x.system}` : ''}, ${country(x.operator)}`;
   if (x.x === 'firing') return `${x.place ? x.place + ', until' : 'Until'} ${fmtBoth(x.until)}`;
   if (x.x === 'clue') return `${x.value}${x.kind === 'launch' ? `, ${fmtBoth(x.t)}` : ''}`;
@@ -75,7 +88,8 @@ const learning = () => X.anomaly?.aircraft?.state === 'learning' ? p(`Learning w
 /** The page behind a layer's name: totals and notes that don't fit on the map. The list of what is drawn follows it. */
 export function pageExtra(id, ui) {
   if (id === 'nuke') return [p(`Nine countries hold about ${num(X.forces.reduce((n, f) => n + f.total, 0))} warheads. All numbers are outside estimates. Governments don’t confirm them.`), X.forces.length ? tally(X.forces.map(force)) : null, X.forces[0] ? src(X.forces[0]) : null];
-  if (id === 'missile') return [p('Bases, fixed launch sites, warning radars and plants that public sources name. This is not every site. Each country’s page lists the systems it has.'), p('Circles are home bases of launchers that move. A list made by hand on the date shown at each site.', 'small dim')];
+  if (id === 'est' || id === 'estair') return X.estView ? [p('Calculated, not seen. Nobody has reported these units at these places.'), p(id === 'est' ? X.estView.data.limits : 'Likely landing places of aircraft whose signal stopped in flight.', 'small dim'), el('p', {class: 'small dim'}, 'Based on: ', ...(X.estView.data.credits || []).flatMap((c, i) => [i ? ', ' : '', link(c.url, c.source), ` (${c.license})`]))] : [p('Estimates are not available right now, or are still loading.')];
+  if (id === 'missile') return [p('Bases, fixed launch sites, warning radars and plants that public sources name. This is not every site. Each country’s page lists the systems it has.'), p('Circles are home bases of launchers that move. A list made by hand on the date shown at each site.', 'small dim'), X.gaps.length ? el('h3', {text: 'What is left out'}) : null, X.gaps.length ? items([...X.gaps].sort((a, b) => (b.why === 'withheld') - (a.why === 'withheld')).map(gap)) : null];
   if (id === 'clue') return [X.clue.length ? null : p('Nothing unusual was measured in the latest readings.'), learning(), ui.fold('Other readings, not shown to be unusual', X.other), ui.fold('Planned launches', X.planned)];
   if (id === 'firing') return [p('Areas that governments announced for firing, launches or other hazards. The notices are plans, not events.'), creditsOf(/Safety/)];
   if (id === 'patrol') return [p('Submarine-hunting aircraft that circled low over open sea in the past week. It does not mean a submarine was found.')];

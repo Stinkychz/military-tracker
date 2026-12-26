@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {warheadText, rings, extraAt, X, linkBases} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
+import {warheadText, rings, extraAt, X, linkBases, likelyNow} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
   assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
@@ -21,4 +21,9 @@ test('a nuclear site shares the marker of the base at the same place, but not of
 });
 test('our own rough range never reads like a published one', () => {
   assert.equal(warheadText({low: 180, high: 950, basis: 'modelled'}), 'roughly 180–950'); assert.equal(warheadText({low: 40, high: 40, basis: 'modelled'}), 'roughly 40'); assert.equal(warheadText({low: 40, high: null, basis: 'modelled'}), 'at least roughly 40');
+});
+test('an estimate gives way to a live signal and to a report from the same place', () => {
+  const e = (unit, more) => ({unit, lat: 36.9, lon: -76.3, radiusKm: 60, ...more}), at = (id, precision) => ({id, lat: 36.95, lon: -76.33, fix: {precision}});
+  const left = likelyNow([e('live'), e('port'), e('region'), e('far', {lat: 10}), e('wide', {radiusKm: 1000}), e('new')], [{id: 'x', ref: 'live'}], [at('port', 'port'), at('region', 'area'), at('far', 'port'), at('wide', 'port')]);
+  assert.deepEqual(left.map(q => q.unit), ['region', 'far', 'wide', 'new']);
 });

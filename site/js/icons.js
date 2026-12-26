@@ -27,7 +27,7 @@ export function drawIcon(id) {
   g.strokeStyle = '#071317'; g.lineWidth = 5.5; g.stroke(p);
   if (kind === 'nuke') { g.fillStyle = '#071317'; g.beginPath(); g.arc(0, 0, 18.5, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.fillStyle = col; if (fill === 'solid') g.fill(p); else { g.lineWidth = 1.4; g.stroke(p); } return g.getImageData(0, 0, s, s); }
   if (fill === 'solid') { g.fillStyle = col; g.fill(p); g.strokeStyle = '#071317'; g.lineWidth = 1; g.stroke(p); g.lineWidth = 1.7; }
-  else { g.fillStyle = '#0b1a1f'; g.fill(p); g.strokeStyle = col; g.lineWidth = 2.4; g.stroke(p); g.lineWidth = 1.6; }
+  else { g.fillStyle = '#0b1a1f'; g.fill(p); g.strokeStyle = col; g.lineWidth = 2.4; if (fill === 'dots') g.setLineDash([0.1, 4]); g.stroke(p); g.setLineDash([]); g.lineWidth = 1.6; if (fill === 'dots') return g.getImageData(0, 0, s, s); }
   if (DETAIL[kind]) g.stroke(new Path2D(DETAIL[kind]));
   if (kind === 'heli') { g.strokeStyle = col; g.lineWidth = 2; g.stroke(new Path2D('M-13-14 L13 8 M13-14 L-13 8')); }
   return g.getImageData(0, 0, s, s);
