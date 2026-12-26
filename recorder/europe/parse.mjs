@@ -81,8 +81,18 @@ export function frontReport(body) {
   return { total: total ? +total[1].replace(/ /g, '') : null, sectors };
 }
 
+/** The posts on a public Telegram channel page, oldest first. */
+export function channelPosts(html) {
+  const out = html.split(/data-post="/).slice(1).flatMap((part) => {
+    const id = /^[\w/]+/.exec(part)?.[0], body = /js-message_text[^>]*>([\s\S]*?)<\/div>/.exec(part)?.[1], time = Date.parse(/<time[^>]*datetime="([^"]+)"/.exec(part)?.[1]);
+    return id && body && time ? [{ url: `https://t.me/${id}`, time, text: text(body) }] : [];
+  });
+  if (!out.length) throw new Error('no posts could be read from the page');
+  return out.sort((a, b) => a.time - b.time);
+}
+
 /** The morning report covers the whole day before; evening ones cover part of a day, so counts can't be compared. */
-export const isMorningReport = (title) => /08:00|станом на 8:00|(?:минул|протягом|упродовж|за)\S*\s+доб/i.test(clean(title)) && !/від початку доби|з початку доби|22:00|16:00/i.test(clean(title));
+export const isMorningReport = (start) => /станом на 0?8[:.]00/i.test(clean(start));
 
 const HOLDER = [['contested', /contested|gr[ae]y zone|disputed/i], ['RU', /russia/i], ['UA', /ukrain/i]];
 const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
