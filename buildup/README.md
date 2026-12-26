@@ -29,3 +29,6 @@ odds.mjs averages two methods, using method.json for every number. No person or 
 - Based there: the middle between the number heard and the number the unit officially has (watch.json, `home`). A home aircraft missing from `regs` that returns from abroad can be mistaken for an arrival.
 - Fighters and bombers seldom broadcast, so they get no estimate. Ships take theirs from data/estimates.json when it has a row for the situation.
 - Hand-checked evidence shows its age after 14 days and drops out after 60. A hand count (`hand`) is used only until that day's full record is in the archive.
+
+## Likely outcomes of every situation
+`outlook/` writes outlook.json: for each entry in conflicts.json, all outcomes over 90 days, adding to 1. deaths.mjs checks UCDP once a day for new monthly death records; outlook.mjs turns them into odds. What was tested and what was not: outlook/RESULTS.md. A new situation needs an entry in outlook/config.json, and until then shows "No odds yet". For tensions, `lastForce` is entered by hand; a conflict raised by reports uses the date of those reports.

@@ -2,7 +2,7 @@
 import {dayMs, dayOf, ageDays, DAY} from './util.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], ships: new Map(), coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], ships: new Map(), coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
 async function get(path, fresh) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
@@ -26,7 +26,7 @@ function eventClass(e) {
   return 'fight';
 }
 export async function loadStatic() {
-  const [rep, bases, subBases, ev, conf, cev, bu, as, bUs, bMea, bEu, bAs, repMea, repEu, bRu, bCn, un, checks, attacks, usUnits] = await Promise.all(['reported.json', 'bases.json', 'sub-bases.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'bases-us.json', 'bases-mea.json', 'bases-europe.json', 'bases-asia.json', 'reported-mea.json', 'reported-europe.json', 'bases-russia.json', 'bases-china-navy.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json'].map(f => opt(f, true, true)));
+  const [rep, bases, subBases, ev, conf, cev, bu, as, bUs, bMea, bEu, bAs, repMea, repEu, bRu, bCn, un, checks, attacks, usUnits, look] = await Promise.all(['reported.json', 'bases.json', 'sub-bases.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'bases-us.json', 'bases-mea.json', 'bases-europe.json', 'bases-asia.json', 'reported-mea.json', 'reported-europe.json', 'bases-russia.json', 'bases-china-navy.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json', 'outlook.json'].map(f => opt(f, true, true)));
   const today = dayOf(Date.now()), list = f => good(Array.isArray(f) ? f : f?.units || f?.records || f?.deployments);
   db.assets = [...new Map([...good(rep), ...good(repMea), ...good(repEu), ...good(un), ...list(usUnits)].map(a => [a.id, a])).values()].filter(a => a.asOf && !(a.showUntil && a.showUntil < today)).map(a => a.kind === 'ground' && Number.isFinite(a.lat) && a.group !== 'United Nations' ? {...a, lat: Math.round(a.lat * 2) / 2, lon: Math.round(a.lon * 2) / 2, radiusKm: Math.max(60, a.radiusKm || 0), precision: 'area', widened: true} : a).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
   const sb = good(subBases), b = [...good(bases), ...good(bUs), ...good(bMea), ...good(bEu), ...good(bAs), ...good(bRu), ...good(bCn)].map(x => ({...x})), SAME = {'us-kitsap-bangor': 'us-kitsap', 'us-guam': 'us-naval-base-guam'};
@@ -45,7 +45,7 @@ export async function loadStatic() {
   ];
   db.events.forEach(e => e.cls = eventClass(e));
   db.hold = new Set((checks?.hold || []).map(h => h?.id || h));
-  db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as);
+  db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as); db.outlook = good(look?.items);
   reindex();
 }
 let signalEvents = [];

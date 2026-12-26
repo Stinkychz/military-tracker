@@ -1,0 +1,35 @@
+# Likely outcomes: what is tested and what is not, 2026-12-26
+Error is the Brier sum over all outcomes. Lower is better.
+
+| Kind | Tested on | This method | Quoting the usual shares |
+|---|---|---|---|
+| War under way | 8,500 forecasts, 2012-2025, trained on earlier years | **0.608** | 0.727 |
+| Tension between states | 1,722 forecasts, 2005-2014, trained on earlier years | **0.422** | 0.545 |
+| US buildup (Cuba): force or not | see ../backtest/RESULTS-v2.md | tested | |
+| US buildup (Cuba): which kind | not tested | base rate only | |
+
+War gain: 95% interval 0.097 to 0.142. Tension gain: 0.078 to 0.164.
+
+## Is a stated chance right? (top pick, wars)
+| Said about | Came true | Forecasts |
+|---|---|---|
+| 36% | 34% | 1,380 |
+| 45% | 43% | 2,150 |
+| 56% | 59% | 3,542 |
+| 64% | 59% | 673 |
+| 78% | 74% | 755 |
+
+## Limits
+- War odds know only recorded deaths, up to the end of the latest month UCDP has published, 3 to 8 weeks ago. They don't know about truces, talks or offensives. No formal ceasefire odds are given.
+- History used final death records; the live odds use early ones, which are usually lower.
+- Situations on the map can group several UCDP conflicts; the test used single ones.
+- Tension odds rest on one number, the time since force was last used. When they said "no force" about 60% of the time, it came true 46%. The records end in 2014, so later dates are entered by hand. Russia and NATO are treated as one pair, though the test used pairs of countries.
+- US strikes on boats have no odds.
+
+## How the US buildups ended (Claude's reading of the case notes)
+- Strikes only: Iraq 1993, Bosnia 1995, Iraq 1998, Serbia 1999, Libya 2011, ISIS 2014, Iranian Guard sites 2023, Houthis 2024, Iran 2025, Iran 2026.
+- Raid: Venezuela 2025-26 (after 90 days). Ground campaign: Iraq 1990-91 (after 90 days), Afghanistan 2001, Iraq 2003.
+- Deal or the target gave way in 90 days: Iraq 1992, Somalia 1993, Haiti 1994, Iraq 1994, Serbia 1998, Liberia 2003, Syria 2013.
+- Forces went home: Iraq 1995, China 1996, Iraq 1996, North Korea 2010 (twice), Iran and Yemen 2015, Cuba May 2026.
+- Still dragging on after 90 days: Iraq 1990, Iraq 1997, North Korea 2003, Iran 2007, Iran 2012, North Korea 2017, Iran 2019, Russia 2022, Iran 2024, Venezuela 2025.
+One is added to each count, so nothing is given a zero chance.

@@ -94,6 +94,10 @@ jobs:
         if: always() && hashFiles('recorder/airdefense/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/airdefense/collect.mjs --state _live/state/airdefense.json --out _live
+      - name: Collect recorded war deaths # once a day; UCDP publishes monthly
+        if: always() && hashFiles('buildup/outlook/deaths.mjs') != ''
+        continue-on-error: true
+        run: timeout 100 node buildup/outlook/deaths.mjs --state _live/state/ucdp.json --out _live
       - name: Collect US military reports
         if: always() && hashFiles('recorder/us/collect.mjs') != ''
         continue-on-error: true
@@ -139,6 +143,10 @@ jobs:
       - name: Look for buildups
         continue-on-error: true
         run: timeout 120 node buildup/detect.mjs --data _site/data
+      - name: Work out the likely outcomes of every situation # needs the assessments from the step above
+        if: always() && hashFiles('buildup/outlook/outlook.mjs') != ''
+        continue-on-error: true
+        run: timeout 30 node buildup/outlook/outlook.mjs --data _site/data
       - name: Work out what is accounted for and what is missing # reads the finished lists, tracks and estimates in _site
         if: always() && hashFiles('recorder/accounted/build.mjs') != ''
         continue-on-error: true
