@@ -1,68 +1,58 @@
-#!/usr/bin/env node
-// Published fleet counts for every country's military aircraft, from the "in service" tables in Wikipedia's articles. Read once a week.
-// Writes <out>/roster/fleets.json. Usage: node recorder/roster/fleets.mjs --state <file> --out <dir> [--force]
-import fs from 'node:fs';
-import path from 'node:path';
-import { UA } from '../lib/http.mjs';
-import { readJson, writeJson } from '../lib/store.mjs';
+// Published fleet counts for every country, from the inventory tables in the Wikipedia articles listed in articles.json.
 import { fleetRows } from './wikitable.mjs';
 
-const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
-const stateFile = arg('state'), file = path.join(arg('out'), 'roster', 'fleets.json'), force = process.argv.includes('--force');
-const now = Date.now(), st = readJson(stateFile, { last: 0, tried: 0 });
-if (!force && (now - st.last < 7 * 86400e3 || now - st.tried < 6 * 3600e3)) process.exit(0);
-writeJson(stateFile, { ...st, tried: now });
+const KINDS = [ // the first that fits wins; the row's own role is tried before the heading it stands under
+  ['drone', /\buavs?\b|\bucavs?\b|unmanned|uncrewed|drones?\b/i], ['tanker', /tanker|refuel/i], ['early warning', /aew|awacs|early warning|airborne warning/i],
+  ['maritime patrol', /maritime|\basw\b|anti-submarine|\bmpa\b/i], ['reconnaissance', /reconn|surveil|sigint|elint|\bisr\b|electronic|\bew\b|intelligence|command and control/i],
+  ['trainer', /train/i], ['bomber', /^(?:strategic |heavy |stealth )*bomber|strategic bomber/i], ['fighter', /fighter|multi-?role|interceptor|air superiority|\bstrike\b/i], ['helicopter', /helicopter|rotor|tiltrotor/i],
+  ['attack', /attack|close air support|\bcas\b|counter-insurgency|\bcoin\b|gunship/i], ['transport', /transport|airlift|cargo|vip|utility|liaison|presidential|executive/i], ['search and rescue', /search|rescue|\bsar\b|medevac/i]];
+const HELICOPTER = /helicopter|rotor|\b(?:Mi-\d|Ka-\d|[ACEHKMNOSTU]{1,2}H-\d|AW\d|AB[ -]?\d|NH-?90|EC ?\d{3}|H1\d\d|H2\d\d|AS ?[35]\d\d|SA[ -]?3\d|Z-(?:8|9|10|11|18|19|20)\b|Bell |Apache|Black Hawk|Chinook|Puma|Alouette|Lynx|Gazelle|Merlin|Dhruv|Chetak|Cheetah|MD ?5\d\d|Mil |Kamov )/i;
+// Well-known types, because articles file two-seat fighters under trainers and multi-purpose aircraft under any one of their roles.
+const BY_NAME = [['tanker', /\bKC-|\bIl-78|\bYY-20|MRTT|Voyager/], ['early warning', /\bE-[237]\b|\bE-[23][A-Z]|\bKJ-\d|\bA-50\b|GlobalEye|Wedgetail/], ['reconnaissance', /\bEA-|\bRC-|\bU-2/], ['maritime patrol', /\bC?P-(?:3|8|1|140)\b|\bP-[38][A-Z]|Atlanti/],
+  ['fighter', /\b(?:F\/A|F|CF|EF|AT-F)-(?:4|5|14|15|16|18|22|35)\b|\bF(?:\/A)?-(?:4|5|15|16|18|22|35)[A-Z]|\bF-2\b|Eurofighter|Typhoon|Rafale|Gripen|Kfir|Tejas|\bMiG-(?:21|23|25|29|31|35)\b|\bSu-(?:27|30|33|35|57)\b|\bJ-(?:7|8|10|11|15|16|20|35)\b|\bJF-17|Mirage (?:F1|III|2000)|\bF-7\b|F-CK-1/],
+  ['bomber', /\bB-(?:1|2|21|52)\b|\bB-\d+[A-Z]|\bIl-28\b|\bTu-(?:22|95|160)|Xian H-6/], ['attack', /\bA-10|\bSu-2[245]\b|Harrier|\bAC-130|\bAMX\b/], ['transport', /A400M|\bC-(?:17|130|5|27|295|390)\b|\bIl-76|\bY-20\b|\bV-22|[MC]V-22/]];
+export function kindOf(r) {
+  if (r.uncrewed) return 'drone';
+  const what = `${r.type} ${r.variant}`, under = `${r.group} ${r.section}`;
+  for (const [k, re] of BY_NAME) if (re.test(r.type) || (/^(?:tanker|reconnaissance)$/.test(k) && re.test(r.variant))) return k;
+  if (HELICOPTER.test(what) || /helicopter|rotor/i.test(r.role) || /helicopter|rotor/i.test(r.group)) return 'helicopter';
+  for (const s of [r.role, under]) for (const [k, re] of KINDS) if (re.test(s)) return k;
+  return 'other';
+}
+const SERVICE = [[/army/i, 'Army'], [/marine corps/i, 'Marine Corps'], [/coast guard/i, 'Coast Guard'], [/nav(?:y|al)|fleet air arm/i, 'Navy'], [/national guard|national republican/i, 'National Guard'], [/carabinieri|guardia|gendarm|police/i, 'Police'], [/space force/i, 'Space Force'], [/air force|air and space/i, 'Air Force']];
+const serviceOf = (section) => SERVICE.find(([re]) => re.test(section))?.[1] || section.split(' / ')[0];
 
-const ALIAS = { 'united states of america': 'US', 'uk': 'GB', 'russian federation': 'RU', 'republic of china': 'TW', 'taiwan': 'TW', "people's republic of china": 'CN', 'china': 'CN', 'south korea': 'KR', 'north korea': 'KP',
-  'czech republic': 'CZ', 'turkey': 'TR', 'türkiye': 'TR', 'ivory coast': 'CI', "côte d'ivoire": 'CI', 'democratic republic of the congo': 'CD', 'republic of the congo': 'CG', 'eswatini': 'SZ', 'swaziland': 'SZ', 'north macedonia': 'MK',
-  'the gambia': 'GM', 'cape verde': 'CV', 'east timor': 'TL', 'myanmar': 'MM', 'burma': 'MM', 'vatican city': 'VA', 'the bahamas': 'BS', 'usa': 'US', 'republic of ireland': 'IE', 'laos': 'LA', 'vietnam': 'VN', 'syria': 'SY', 'brunei': 'BN', 'moldova': 'MD' };
-const byName = { ...Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(new URL('../us/countries.json', import.meta.url)))).map(([k, v]) => [v[0].toLowerCase(), k])), ...ALIAS };
-const isoOf = (s) => byName[s.trim().toLowerCase()] || (/^[A-Z]{2}$/.test(s.trim()) ? s.trim() : '');
-
-async function api(params) {
-  const u = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: 2, action: 'query', maxlag: 5, ...params });
-  for (let i = 1; ; i++) {
-    try {
-      const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const j = await r.json(); if (j.error) throw new Error(j.error.code); return j;
-    } catch (e) { if (i === 3) throw e; await new Promise((s) => setTimeout(s, i * 3000)); }
+/** Raise when the reading rules change, so corrected figures are not mistaken for a sudden edit. */
+const RULES = 1;
+/** Reads one country's articles. Returns { rows, sources, missing }. */
+export function readCountry(list, pages, thisYear) {
+  const rows = [], sources = [], missing = [];
+  for (const [title, service, only] of list) {
+    const p = pages[title];
+    if (!p) { missing.push(title); continue; }
+    const url = `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(p.title.replace(/ /g, '_'))}&oldid=${p.rev}`;
+    sources.push({ title: p.title, url, edited: p.edited });
+    for (const r of fleetRows(p.text, only ? new RegExp(only, 'i') : null)) {
+      if (r.shared) continue; // its count is on the row above
+      const kind = kindOf(r);
+      // `basis` is the year of the reference behind the count. Without one the count is only as good as the article's last edit.
+      rows.push({ operator: service || serviceOf(r.section), type: r.type.slice(0, 80), variant: r.variant.slice(0, 80), kind, crewed: kind !== 'drone', count: r.count, ...(r.raw && r.raw !== String(r.count) && { text: r.raw }), basis: r.year ? Math.min(r.year, thisYear) : null, source: sources.length - 1 });
+    }
   }
+  return { rows, sources, missing, key: `${RULES}:${JSON.stringify(list)}` };
 }
-/** Text and last-edit time of each title, following redirects. */
-async function pages(titles) {
-  const out = {};
-  for (let i = 0; i < titles.length; i += 25) {
-    const batch = titles.slice(i, i + 25);
-    let cont = {}; const to = {}, got = {};
-    do {
-      const j = await api({ prop: 'revisions', rvprop: 'content|timestamp', rvslots: 'main', redirects: 1, titles: batch.join('|'), ...cont });
-      for (const x of [...(j.query.normalized || []), ...(j.query.redirects || [])]) to[x.from] = x.to;
-      for (const p of j.query.pages) if (p.revisions) got[p.title] = { title: p.title, text: p.revisions[0].slots.main.content, edited: p.revisions[0].timestamp };
-      cont = j.continue || null;
-    } while (cont);
-    for (const t of batch) { let k = t; for (let h = 0; h < 4 && to[k]; h++) k = to[k]; if (got[k]) out[t] = got[k]; }
-  }
-  return out;
-}
+export const total = (rows, crewed = true) => rows.reduce((s, r) => s + (r.crewed === crewed ? r.count || 0 : 0), 0);
 
-const index = (await pages(['List of air forces']))['List of air forces'];
-const found = {}; // country -> article titles
-let country = '';
-for (const line of index.text.split('\n')) {
-  const f = line.match(/\{\{\s*(?:flag(?:country|icon|deco|u)?|flagicon image|air force|flagcountry)\s*\|\s*([^|}]+)/i);
-  if (f && isoOf(f[1])) country = isoOf(f[1]);
-  if (/^=+/.test(line)) country = isoOf(line.replace(/[=\[\]]/g, '')) || country;
-  for (const m of line.matchAll(/\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]/g)) if (country && /air|aviation|naval|navy|coast guard|army|flying|defen[cs]e/i.test(m[1]) && !/^(file|image|category|list of)/i.test(m[1])) (found[country] ||= new Set()).add(m[1].trim());
+/**
+ * Anyone can edit Wikipedia, and nobody checks this file by hand. So a country whose total jumps, or whose table vanishes,
+ * keeps its last good figures until the new ones have stood for HOLD_DAYS.
+ */
+export const HOLD_DAYS = 7;
+export function settle(old, next, pending, now) {
+  if (!old || !old.rows.length || (old.key !== next.key && !next.missing.length)) return { use: next, pending: null };
+  const a = total(old.rows), b = total(next.rows);
+  const jump = next.missing.length || !next.rows.length || Math.abs(b - a) > Math.max(10, a * 0.2);
+  if (!jump) return { use: next, pending: null };
+  const p = pending && pending.total === b ? pending : { total: b, since: now };
+  return now - p.since >= HOLD_DAYS * 86400 && next.rows.length ? { use: next, pending: null } : { use: old, pending: p };
 }
-if (process.argv.includes('--show')) console.log(index.text.slice(0, 2500), '\n...\n', index.text.slice(20000, 21500), '\nCOUNTRIES', Object.keys(found).length, JSON.stringify(Object.fromEntries(Object.entries(found).map(([k, v]) => [k, [...v]]))).slice(0, 5000));
-const lists = (await api({ list: 'search', srsearch: 'intitle:"military aircraft" intitle:"list of"', srlimit: 200, srnamespace: 0 })).query.search.map((x) => x.title);
-console.log('LISTS', lists.join(' ; '));
-const all = [...new Set([...Object.values(found).flatMap((s) => [...s]), ...lists.filter((t) => /active|current/i.test(t))])];
-const text = await pages(all);
-const res = {};
-for (const t of all) { const p = text[t]; if (!p) continue; const r = fleetRows(p.text); res[t] = { n: r.length, sum: r.reduce((s, x) => s + (x.count || 0), 0), no: r.filter((x) => x.count === null).length, eg: r.slice(0, 2), tables: (p.text.match(/^\s*\{\|/gm) || []).length }; }
-console.log('PAGES', all.length, 'read', Object.keys(text).length, 'with rows', Object.values(res).filter((x) => x.n).length);
-for (const [t, r] of Object.entries(res)) console.log(`${t}: rows ${r.n}, sum ${r.sum}, no count ${r.no}, tables ${r.tables}`);
-console.log(JSON.stringify(Object.entries(res).slice(0, 6), null, 1));
-writeJson(file, { v: 1, generated: Math.floor(now / 1000) });

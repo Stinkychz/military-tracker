@@ -21,7 +21,7 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for b in data archive satellite; do
+          for b in data archive satellite roster; do
             d=_$([ $b = data ] && echo live || echo $b)
             # A failed look-up must stop the run: carrying on would overwrite the history with an empty one.
             found=$(git ls-remote --heads origin "refs/heads/$b")
@@ -78,7 +78,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
           rm -rf .git
       - name: Build the published folder
-        run: rm -f _archive/.git _satellite/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --out _site && du -sh _site
+        run: rm -f _archive/.git _satellite/.git _roster/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --roster _roster --out _site && du -sh _site
       - name: Find submarine-hunting patrols # reads the assembled tracks, so archive days count too
         if: always() && hashFiles('recorder/subs/patrols.mjs') != ''
         continue-on-error: true
