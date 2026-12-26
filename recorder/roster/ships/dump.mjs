@@ -71,7 +71,8 @@ export async function readPages(day, titles, where) {
       const r = spawnSync('bzip2', ['-dc'], { input: buf, maxBuffer: 1 << 30 });
       if (r.status !== 0) throw new Error('a dump block could not be unpacked');
       const pages = parseBlock(r.stdout.toString('utf8'));
-      for (const t of ts) if (pages[t]) out[t] = pages[t];
+      // A piece cut from a string keeps the whole string in memory, so each kept page is copied. Without this a full run needs over 4 GB.
+      for (const t of ts) if (pages[t]) out[t] = JSON.parse(JSON.stringify(pages[t]));
     }
   }));
   return out;
