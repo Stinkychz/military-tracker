@@ -1,0 +1,17 @@
+name: Start the next recording
+# Backup for GitHub's timer. Every recording starts this; it waits 5 minutes, then starts whatever is due.
+# The wait is the "wait timer" of the environment recording-timer (Settings > Environments). No machine runs meanwhile.
+# If that timer is missing, the script finds nothing due and stops, and only GitHub's own timer is left.
+on:
+  workflow_dispatch:
+concurrency: { group: next, cancel-in-progress: true } # a newer recording restarts the wait
+permissions: { contents: read, actions: write }
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: recording-timer, deployment: false }
+    steps:
+      - uses: actions/checkout@v7
+      - run: node recorder/keep-running.mjs --repo "$GITHUB_REPOSITORY"
+        env: { GITHUB_TOKEN: '${{ github.token }}' }

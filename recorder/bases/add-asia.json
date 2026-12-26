@@ -1,0 +1,219 @@
+{
+ "CN-0003": {},
+ "CN-0004": {},
+ "CN-0006": {},
+ "CN-0013": {},
+ "CN-0014": {},
+ "CN-0015": {},
+ "CN-0016": {},
+ "CN-0018": {},
+ "CN-0020": {},
+ "CN-0021": {},
+ "CN-0022": {},
+ "CN-0025": {},
+ "CN-0026": {},
+ "CN-0030": {},
+ "CN-0041": {},
+ "CN-0043": {},
+ "CN-0045": {},
+ "CN-0048": {},
+ "CN-0049": {},
+ "CN-0053": {},
+ "CN-0055": {},
+ "CN-0056": {},
+ "CN-0057": {},
+ "CN-0063": {},
+ "CN-0069": {},
+ "CN-0071": {},
+ "CN-0072": {},
+ "CN-0074": {},
+ "CN-0076": {},
+ "CN-0080": {},
+ "CN-0083": {},
+ "CN-0085": {},
+ "CN-0090": {},
+ "CN-0092": {},
+ "CN-0094": {},
+ "CN-0095": {},
+ "CN-0096": {},
+ "CN-0097": {},
+ "CN-0106": {},
+ "CN-0111": {},
+ "CN-0114": {},
+ "CN-0121": {
+  "type": "naval"
+ },
+ "CN-0123": {},
+ "CN-0125": {},
+ "CN-0127": {},
+ "CN-0132": {},
+ "CN-0133": {},
+ "CN-0134": {},
+ "CN-0135": {},
+ "CN-0136": {},
+ "CN-0137": {},
+ "CN-0138": {},
+ "CN-0140": {},
+ "CN-0146": {},
+ "CN-0147": {},
+ "CN-0149": {},
+ "CN-0152": {},
+ "CN-0158": {},
+ "CN-0163": {},
+ "CN-0165": {},
+ "CN-0169": {},
+ "CN-0182": {},
+ "CN-0185": {},
+ "CN-0190": {
+  "name": "Dingxin (Shuangchengzi) Air Base"
+ },
+ "CN-0191": {},
+ "CN-0192": {},
+ "CN-0197": {},
+ "CN-0198": {},
+ "CN-0201": {},
+ "CN-0204": {},
+ "CN-0208": {},
+ "CN-0209": {},
+ "CN-0210": {},
+ "CN-0290": {},
+ "CN-0344": {},
+ "CN-0345": {},
+ "CN-JNZ": {},
+ "CN-0029": {
+  "name": "Fiery Cross Reef (Yongshu Jiao) Air Base",
+  "note": "Chinese-built airfield on an artificial island in the Spratly Islands, which several countries claim."
+ },
+ "CN-0108": {
+  "name": "Subi Reef (Zhubi Jiao) Air Base",
+  "note": "Chinese-built airfield on an artificial island in the Spratly Islands, which several countries claim."
+ },
+ "CN-0110": {
+  "name": "Mischief Reef (Meiji Jiao) Air Base",
+  "note": "Chinese-built airfield on an artificial island in the Spratly Islands, which several countries claim."
+ },
+ "XP-0003": {
+  "name": "Woody Island (Yongxing Dao) Air Base",
+  "country": "CN",
+  "operator": "CN",
+  "note": "Chinese-held airfield in the Paracel Islands, which Taiwan and Vietnam also claim."
+ },
+ "VN-0005": {
+  "name": "Spratly Island (Truong Sa) airfield",
+  "note": "Vietnamese-held airfield in the Spratly Islands, which several countries claim. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "RCSP": {
+  "name": "Taiping Island (Itu Aba) airfield",
+  "note": "Taiwanese-held airfield in the Spratly Islands, which several countries claim. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "RCLM": {
+  "name": "Dongsha (Pratas) Island airfield",
+  "note": "Taiwanese-held airfield in the northern South China Sea. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "RCQC": {
+  "name": "Penghu Magong Airport",
+  "note": "Civil airport in the Taiwan Strait also used by the military. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "LAC": {
+  "name": "Layang-Layang (Swallow Reef) airfield",
+  "type": "naval",
+  "note": "Malaysian-held airfield in the Spratly Islands, which several countries claim. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0006": {
+  "name": "Taechon airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0018": {
+  "name": "Kaechon airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "ZKUJ": {
+  "name": "Uiju airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "ZKSD": {
+  "name": "Sondok airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0031": {
+  "name": "Panghyon airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0019": {
+  "name": "Hyon-ni airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0005": {
+  "name": "Taetan airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0013": {
+  "name": "Kuum-ni airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "ZKHM": {
+  "name": "Orang airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "ZKWS": {
+  "name": "Wonsan Kalma airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0002": {
+  "name": "Haeju airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "KP-0076": {
+  "name": "Onchon underground airfield",
+  "note": "North Korean airfield. The airfield list does not label it military; that part is general knowledge, not a cited source."
+ },
+ "YAMB": {},
+ "YBSG": {},
+ "YCIN": {},
+ "YGIG": {},
+ "YMES": {},
+ "YMPC": {},
+ "YPEA": {},
+ "YPED": {},
+ "YSRI": {},
+ "NZOH": {},
+ "NZWP": {},
+ "YBTL": {
+  "note": "Civil airport shared with a military base."
+ },
+ "YPDN": {
+  "note": "Civil airport shared with a military base."
+ },
+ "YWLM": {
+  "name": "RAAF Base Williamtown (Newcastle Airport)",
+  "note": "Civil airport shared with a military base."
+ },
+ "YSWG": {
+  "name": "RAAF Base Wagga (Wagga Wagga Airport)",
+  "note": "Civil airport shared with a military base."
+ },
+ "YPLM": {
+  "name": "RAAF Learmonth (Learmonth Airport)",
+  "note": "Civil airport shared with a military base."
+ },
+ "RJCS": {},
+ "RJOF": {},
+ "RJTK": {
+  "type": "army"
+ },
+ "RJOE": {
+  "type": "army"
+ },
+ "RJDM": {
+  "type": "army"
+ },
+ "RJSU": {
+  "type": "army"
+ },
+ "RJCA": {
+  "type": "army"
+ },
+ "RJAK": {
+  "type": "army"
+ }
+}
