@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeLastKnown } from './lib/lastknown.mjs';
+import { countryOf } from './lib/country.mjs';
 import { listDays, readJson, writeJson } from './lib/store.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
@@ -24,6 +25,7 @@ for (const d of archived) {
     const h = String(i).padStart(2, '0') + '.json', f = path.join(dst, 'tracks', d, h);
     const a = readJson(path.join(arch, 'tracks', d, h), null), l = readJson(f, null);
     if (!a) continue;
+    for (const [id, x] of Object.entries(a.assets)) x.country ||= countryOf(id.slice(3)); // days built before a country was known here
     writeJson(f, { ...a, assets: { ...Object.fromEntries(Object.entries(l?.assets || {}).filter(([id]) => !isAir(id))), ...a.assets } });
   }
   const f = path.join(dst, 'events', d + '.json');
