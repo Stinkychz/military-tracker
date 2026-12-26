@@ -1,0 +1,179 @@
+# "?" keeps only ships whose own article says they still serve, for lists that include past ships. "[only: x]" reads only sections about x.
+# country | who runs the ships | Wikipedia articles that list them, "+" between them. A leading "~" also reads bullet lists.
+US | United States Navy | List of current ships of the United States Navy
+US | United States Coast Guard | ?~List of United States Coast Guard cutters + List of equipment of the United States Coast Guard
+RU | Russian Navy | List of active Russian Navy ships
+RU | Russian Border Guard Coast Guard | ~Coast Guard of the FSB Border Service
+CN | People's Liberation Army Navy | List of ships of the People's Liberation Army Navy
+CN | China Coast Guard | List of ships of the China Coast Guard
+GB | Royal Navy | List of active Royal Navy ships
+GB | Royal Fleet Auxiliary | ~Royal Fleet Auxiliary
+GB | Border Force | Border Force
+FR | French Navy | List of active French Navy ships + List of active French Navy landing craft
+FR | Maritime Gendarmerie | Maritime Gendarmerie
+DE | German Navy | List of active German Navy ships
+DE | German Federal Coast Guard | ~German Federal Coast Guard
+IT | Italian Navy | List of active Italian Navy ships
+IT | Italian Coast Guard | List of Italian Coast Guard vessels
+ES | Spanish Navy | List of active Spanish Navy ships
+IN | Indian Navy | List of active Indian Navy ships
+IN | Indian Coast Guard | List of equipment of the Indian Coast Guard
+PK | Pakistan Navy | List of active Pakistan Navy vessels
+PK | Pakistan Maritime Security Agency | Pakistan Maritime Security Agency
+JP | Japan Maritime Self-Defense Force | List of active Japan Maritime Self-Defense Force ships
+JP | Japan Coast Guard | List of Japan Coast Guard vessels and aircraft
+KR | Republic of Korea Navy | List of active Republic of Korea Navy ships
+KR | Korea Coast Guard | ~Korea Coast Guard
+KP | Korean People's Navy | List of active ships of the Korean People's Navy
+TW | Republic of China Navy | List of Republic of China Navy ships
+TW | Coast Guard Administration | ~Coast Guard Administration (Taiwan)
+TR | Turkish Naval Forces | ~List of active ships of the Turkish Naval Forces
+TR | Turkish Coast Guard | ~Turkish Coast Guard Command
+IR | Islamic Republic of Iran Navy | List of current ships of the Islamic Republic of Iran Navy
+IR | Islamic Revolutionary Guard Corps Navy | List of equipment of the Islamic Revolutionary Guard Corps Navy
+ID | Indonesian Navy | List of active Indonesian Navy ships
+ID | Indonesian Maritime Security Agency | Indonesian Maritime Security Agency
+ID | Indonesian Sea and Coast Guard Unit | Indonesian Sea and Coast Guard Unit
+GR | Hellenic Navy | List of active Hellenic Navy ships
+GR | Hellenic Coast Guard | ~Hellenic Coast Guard
+BR | Brazilian Navy | List of active Brazilian Navy ships
+CA | Royal Canadian Navy | List of current ships of the Royal Canadian Navy
+CA | Canadian Coast Guard | List of equipment of the Canadian Coast Guard
+AU | Royal Australian Navy | List of active Royal Australian Navy ships
+AU | Australian Border Force | ~Marine Unit (Australian Border Force)
+NZ | Royal New Zealand Navy | List of active Royal New Zealand Navy ships
+EG | Egyptian Navy | List of ships of the Egyptian Navy
+VN | Vietnam People's Navy | List of equipment of the Vietnam People's Navy
+VN | Vietnam Coast Guard | Vietnam Coast Guard
+TH | Royal Thai Navy | List of equipment of the Royal Thai Navy
+NL | Royal Netherlands Navy | List of active Royal Netherlands Navy ships [not: KNRM]
+NO | Royal Norwegian Navy | List of active Royal Norwegian Navy ships
+PL | Polish Navy | List of ships of the Polish Navy
+UA | Ukrainian Navy | List of active Ukrainian Navy ships
+UA | Ukrainian Sea Guard | ~Ukrainian Sea Guard
+IL | Israeli Navy | Israeli Navy
+SG | Republic of Singapore Navy | List of ships of the Republic of Singapore Navy
+SG | Police Coast Guard | Police Coast Guard
+MY | Royal Malaysian Navy | List of equipment of the Royal Malaysian Navy
+MY | Malaysian Maritime Enforcement Agency | List of equipment of the Malaysian Maritime Enforcement Agency
+PH | Philippine Navy | List of equipment of the Philippine Navy
+PH | Philippine Coast Guard | Philippine Coast Guard
+AR | Argentine Navy | List of active Argentine Navy ships
+AR | Argentine Naval Prefecture | ~Argentine Naval Prefecture
+CL | Chilean Navy | List of active ships of the Chilean Navy
+PE | Peruvian Navy | Peruvian Navy
+MX | Mexican Navy | List of ships of the Mexican Navy
+CO | Colombian National Navy | List of active ships of the Colombian Navy
+VE | Bolivarian Navy of Venezuela | ~Bolivarian Navy of Venezuela
+EC | Ecuadorian Navy | ~Ecuadorian Navy
+UY | National Navy of Uruguay | National Navy of Uruguay
+PY | Paraguayan Navy | ~Paraguayan Navy
+BO | Bolivian Navy | ~Bolivian Navy
+SE | Swedish Navy | List of active Swedish Navy ships
+SE | Swedish Coast Guard | ~Swedish Coast Guard
+FI | Finnish Navy | List of active Finnish Navy ships
+FI | Finnish Border Guard | ~Finnish Border Guard
+DK | Royal Danish Navy | List of active Royal Danish Navy ships
+PT | Portuguese Navy | List of active Portuguese Navy ships
+BE | Belgian Navy | ~Belgian Navy
+IE | Irish Naval Service | Template:Active Irish Naval Service Vessels + ~List of Irish state vessels [only: naval service]
+IS | Icelandic Coast Guard | Icelandic Coast Guard
+EE | Estonian Navy | List of active Estonian Navy ships
+LV | Latvian Naval Forces | ~Latvian Naval Forces
+LT | Lithuanian Naval Force | ~Lithuanian Naval Force
+HR | Croatian Navy | List of active Croatian Navy ships
+SI | Slovenian Navy | ~Slovenian Navy
+ME | Montenegrin Navy | ~Montenegrin Navy
+AL | Albanian Naval Force | ~Albanian Naval Force
+BG | Bulgarian Navy | ~Bulgarian Navy
+RO | Romanian Naval Forces | List of equipment of the Romanian Armed Forces + ~Romanian Naval Forces
+GE | Coast Guard of Georgia | ~Coast Guard of Georgia
+CY | Cyprus Naval Command | Cyprus Naval Command
+CY | Cyprus Port and Marine Police | Cyprus Port and Marine Police
+MT | Maritime Squadron of the Armed Forces of Malta | ~Maritime Squadron of the Armed Forces of Malta
+SA | Royal Saudi Navy | Royal Saudi Naval Forces
+AE | United Arab Emirates Navy | ~United Arab Emirates Navy
+QA | Qatari Emiri Navy | ~Qatari Emiri Navy
+KW | Kuwait Naval Force | ~Kuwait Naval Force
+BH | Royal Bahrain Naval Force | ~Royal Bahrain Naval Force
+OM | Royal Navy of Oman | ~Royal Navy of Oman
+YE | Yemeni Navy | ~Yemeni Navy
+IQ | Iraqi Navy | ~Iraqi Navy
+SY | Syrian Navy | ~Syrian Navy
+LB | Lebanese Navy | ~Lebanese Navy
+JO | Royal Jordanian Navy | ~Royal Jordanian Navy
+DZ | Algerian National Navy | Algerian National Navy
+MA | Royal Moroccan Navy | Royal Moroccan Navy
+TN | Tunisian National Navy | ~Tunisian Navy
+LY | Libyan Navy | Libyan Navy
+SD | Sudanese Navy | ~Sudanese Navy
+ZA | South African Navy | List of active South African Navy ships
+NG | Nigerian Navy | ~Nigerian Navy
+GH | Ghana Navy | ~Ghana Navy
+SN | Senegalese Navy | ~Senegalese Navy + Armed Forces of Senegal
+CI | Ivorian Navy | Armed Forces of the Republic of Ivory Coast
+CM | Cameroon Navy | ~Cameroon Navy + ~Cameroonian Armed Forces
+CG | Congolese Navy | Armed Forces of the Republic of the Congo
+CD | Navy of the Democratic Republic of the Congo | ~Navy of the Democratic Republic of the Congo
+GA | Gabonese Navy | ~Gabonese Navy + ~Armed Forces of Gabon
+GQ | Equatorial Guinea Navy | ~Armed Forces of Equatorial Guinea
+AO | Angolan Navy | ~Angolan Navy
+NA | Namibian Navy | ~Namibian Navy
+MZ | Mozambique Naval Command | Mozambique Defence Armed Forces
+TZ | Tanzania Naval Command | ~Tanzania Naval Command
+KE | Kenya Navy | ~Kenya Navy
+DJ | Djiboutian Navy | ~Djiboutian Navy
+DJ | Djiboutian Coast Guard | Djiboutian Coast Guard
+ER | Eritrean Navy | ~Eritrean Navy
+ET | Ethiopian Navy | ~Ethiopian Navy
+SO | Somali Navy | ~Somali Navy
+MG | Madagascar Navy | ~Madagascar People's Armed Forces
+MU | National Coast Guard | ~National Coast Guard of Mauritius
+SC | Seychelles Coast Guard | ~Seychelles People's Defence Force
+CV | Cape Verdean Coast Guard | ~Cape Verdean Armed Forces
+TG | Togolese Navy | Togolese Armed Forces
+BJ | Benin Navy | ~Benin Armed Forces
+GM | Gambian Navy | ~Gambian Navy
+GN | Guinean Navy | ~Republic of Guinea Armed Forces
+GW | Navy of Guinea-Bissau | ~Revolutionary Armed Forces of the People
+SL | Sierra Leone Navy | ~Sierra Leone Navy
+LR | Liberian National Coast Guard | ~Liberian National Coast Guard
+MR | Mauritanian Navy | ~Mauritanian Navy + ~Armed Forces of Mauritania
+MW | Malawian Navy | ~Malawian Defence Force [only: marit]
+BD | Bangladesh Navy | List of active Bangladesh Navy ships
+BD | Bangladesh Coast Guard | List of ships of the Bangladesh Coast Guard
+LK | Sri Lanka Navy | List of active ships of the Sri Lanka Navy
+LK | Sri Lanka Coast Guard | Sri Lanka Coast Guard
+MV | Maldivian Coast Guard | ~Maldivian Coast Guard + ~Maldives National Defence Force
+MM | Myanmar Navy | List of equipment in the Myanmar Navy
+MM | Myanmar Coast Guard | ~Myanmar Coast Guard
+KH | Royal Cambodian Navy | ~Royal Cambodian Navy
+LA | Lao People's Navy | Lao People's Navy
+BN | Royal Brunei Navy | List of Royal Brunei Navy ships
+TL | Timor Leste Defence Force Naval Component | ~Timor Leste Defence Force
+PG | Papua New Guinea Maritime Element | ~Papua New Guinea Defence Force
+FJ | Republic of Fiji Navy | ~Republic of Fiji Navy
+TO | Tongan Maritime Force | ~His Majesty's Armed Forces (Tonga)
+KZ | Kazakh Naval Forces | ~Kazakh Naval Forces
+AZ | Azerbaijani Navy | ~Azerbaijani Navy
+TM | Turkmen Naval Forces | ~Turkmen Naval Forces
+CU | Cuban Revolutionary Navy | List of equipment of the Cuban Revolutionary Armed Forces [only: nav] + ~Cuban Revolutionary Navy
+DO | Dominican Navy | ~Navy of the Dominican Republic
+HT | Haitian Coast Guard | Haitian Coast Guard
+JM | Jamaica Coast Guard | ~Jamaica Defence Force
+BS | Royal Bahamas Defence Force | Royal Bahamas Defence Force [only: equipment]
+BB | Barbados Coast Guard | ~Barbados Coast Guard + ~Barbados Defence Force
+TT | Trinidad and Tobago Coast Guard | Trinidad and Tobago Defence Force
+AG | Antigua and Barbuda Coast Guard | ~Antigua and Barbuda Defence Force
+KN | Saint Kitts and Nevis Coast Guard | ~Saint Kitts and Nevis Defence Force
+VC | Saint Vincent and the Grenadines Coast Guard | Saint Vincent and the Grenadines Coast Guard
+KY | Cayman Islands Coast Guard | Cayman Islands Coast Guard
+GY | Guyana Coast Guard | ~Guyana Defence Force
+SR | Suriname Navy | ~Suriname National Army
+BZ | Belize Coast Guard | Belize Coast Guard
+GT | Guatemalan Navy | ~Guatemalan Navy [only: nav]
+HN | Honduran Navy | ~Honduran Navy + ~Armed Forces of Honduras
+SV | Navy of El Salvador | ~Navy of El Salvador + ~Armed Forces of El Salvador
+NI | Nicaraguan Navy | ~Nicaraguan Armed Forces
+CR | Costa Rican Coast Guard | ~Costa Rican Civil Guard
+PA | National Aeronaval Service | National Aeronaval Service
