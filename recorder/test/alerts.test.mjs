@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { load } from '../alerts/check.mjs';
 import { findChanges, isNight, newState, release } from '../alerts/rules.mjs';
 import { body, plain, title } from '../alerts/format.mjs';
 import { send } from '../alerts/send.mjs';
@@ -45,6 +49,22 @@ test('a carrier alerts for a real move, not for a correction, a small move or st
   assert.match(got[0].title, /left Norfolk/);
   assert.equal(findChanges(s, { ships: [ship({ ...sea, lat: 24, asOf: '2026-12-26' })] }, NOW).length, 0);
   assert.equal(findChanges(s, { ships: [ship({ ...sea, lat: 40, lon: 10, asOf: '2026-12-26' })] }, NOW + 20 * 24 * H).length, 0);
+});
+test('a Navy headline about a carrier alerts once, and the checked file does not repeat it', () => {
+  const s = newState(), us = (o) => ({ id: 'us-1', title: 'USS Test Departs Norfolk', date: '2026-12-26', move: 'departed', place: 'Norfolk', lat: 36.9, lon: -76.3, radiusKm: 5, ships: [{ hull: 'CVN-1', name: 'USS Test' }], source: 'US Navy', url: 'https://example.org/n', ...o });
+  const carrier = (o) => ship({ id: 'us-cvn-1', ...o });
+  findChanges(s, { ships: [carrier()], usReports: [us({ id: 'us-0' })] }, NOW);
+  const got = findChanges(s, { ships: [carrier()], usReports: [us(), us({ id: 'us-2', ships: [{ hull: 'DDG-1', name: 'USS Other' }] })] }, NOW);
+  assert.deepEqual(got.map((i) => i.title), ['USS Test left Norfolk']);
+  assert.equal(findChanges(s, { ships: [carrier({ asOf: '2026-12-27', status: 'underway', lat: 36, lon: -74, radiusKm: 200 })], usReports: [us()] }, NOW + H).length, 0);
+});
+test('carriers are found in any top-level file, and the newest dated copy wins', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'alerts-')), put = (f, j) => fs.writeFileSync(path.join(dir, f), JSON.stringify(j));
+  put('a-fleet.json', [ship({ asOf: '2026-12-25' }), ship({ id: 'dd', kind: 'destroyer' })]); put('b-old.json', [ship()]); put('index.json', { v: 1 });
+  fs.writeFileSync(path.join(dir, 'broken.json'), '{');
+  const { data, bad } = load(dir);
+  assert.deepEqual(data.ships.map((s) => s.asOf), ['2026-12-25']); assert.equal(bad.length, 1);
+  assert.equal(load(path.join(dir, 'missing')).data.ships, null);
 });
 test('a continuing surge alerts once, again only if it grows by half', () => {
   const s = newState(); findChanges(s, { findings: [surge({ state: 'learning' })] }, NOW);

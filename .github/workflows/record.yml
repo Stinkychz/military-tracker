@@ -61,6 +61,10 @@ jobs:
         if: always() && hashFiles('recorder/europe/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe
+      - name: Collect UN peacekeeping strength
+        if: always() && hashFiles('recorder/peacekeepers/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 60 node recorder/peacekeepers/collect.mjs --state _live/state/peacekeepers.json --out _live
       - name: Keep the last good copy of anything this run broke
         run: node recorder/guard.mjs --before _before --after _live
       - name: Check the new data
@@ -79,6 +83,10 @@ jobs:
           rm -rf .git
       - name: Build the published folder
         run: rm -f _archive/.git _satellite/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --out _site && du -sh _site
+      - name: Find submarine-hunting patrols # reads the assembled tracks, so archive days count too
+        if: always() && hashFiles('recorder/subs/patrols.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/subs/patrols.mjs --data _site/data
       - name: Check for big changes # must stay after anything that writes buildups or assessments into _site
         id: alerts
         continue-on-error: true
@@ -95,7 +103,10 @@ jobs:
         if: steps.alerts.outcome == 'success'
         continue-on-error: true
         env: { GITHUB_TOKEN: '${{ github.token }}' }
-        run: node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" ${{ inputs.test_alert && '--test' || '' }}
+        run: |
+          # Alerts link to the map only once there is a page to open.
+          [ -f _site/index.html ] && map="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" || map=
+          node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" --map "$map" ${{ inputs.test_alert && '--test' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish

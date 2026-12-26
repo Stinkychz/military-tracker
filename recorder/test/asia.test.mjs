@@ -33,7 +33,6 @@ test('Japanese list: a short page is a failure', () => {
   assert.equal(l.length, 25); assert.equal(l[0].published, '2026-12-01'); assert.equal(l[0].url, 'https://www.mod.go.jp/js/pdf/2026/p20261201_01.pdf');
   assert.throws(() => P.japanReleases('<html>maintenance</html>', 'https://www.mod.go.jp/'));
 });
-const TW = '<div>一、日期:中華民國115年12月23日</div><p>截至今（２３）日0600時止，偵獲共機17架次（其中14架次逾越中線進入北部、中部、西南及東部空域）、共艦6艘及公務船1艘，持續在臺海周邊活動。</p>';
 test('sightings are placed from the distance and direction given', () => {
   const s = P.japanSightings('１２月１８日（金）午後２時頃、海上自衛隊は、喜界島（鹿児島県）の東約２００ｋｍの海域において、同海域を西進する中国海軍ルーヤンⅢ級ミサイル駆逐艦１隻（艦番号「１２１」）及びフユ級高速戦闘支援艦１隻（艦番号「９０１」）を確認した。', '2026-12-21');
   assert.deepEqual(s.hulls, ['121', '901']);
@@ -44,13 +43,42 @@ test('sightings are placed from the distance and direction given', () => {
   assert.equal(P.japanSightings('12月31日(木)午後11時頃、宗谷岬の北東約40kmの海域', '2027-01-04').sightings[0].at, '2026-12-31T14:00Z');
   assert.deepEqual(P.japanSightings('対馬海峡を北上した。', '2026-12-21').sightings, []);
 });
-test('Taiwanese daily report', () => {
-  const r = P.taiwanReport(TW);
-  assert.deepEqual([r.aircraft, r.ships, r.official], [17, 6, 1]);
-  assert.deepEqual(r.areas, ['northern', 'central', 'southwestern', 'eastern']);
-  assert.equal(P.taiwanReport('<p>偵獲共艦6艘，持續在臺海周邊活動</p>').aircraft, 0);
-  assert.throws(() => P.taiwanReport('<p>系統維護中</p>'));
-  assert.deepEqual(P.taiwanList('<a href="/news/plaact/88573">115.12.25 中共解放軍臺海周邊海、空域動態</a>', 'https://www.mnd.gov.tw/news/plaactlist'), [{ url: 'https://www.mnd.gov.tw/news/plaact/88573', date: '2026-12-25' }]);
+// Wording from the releases of 21 December, 2 December and 4 December 2026.
+test('a second sighting on "the same day" keeps its own time and its own ships', () => {
+  const s = P.japanSightings(`令和８年１２月２１日 統合幕僚監部（お知らせ） 中国海軍艦艇の動向について
+ 令和８年１２月１８日（金）午後８時頃、海上自衛隊は、宮古島（沖縄県）の東約
+１５０ｋｍの海域において、同海域を北西進する中国海軍ルーヤンⅢ級ミサイル駆逐
+艦（艦番号「１２３」）を確認した。
+ その後、当該艦艇が、沖縄本島と宮古島との間の海域を北西進し、東シナ海へ向け
+て航行したことを確認した。
+ また、同日、午後１１時頃、海上自衛隊は、宮古島の東約１５０ｋｍの海域におい
+て、同海域を北西進する中国海軍クズネツォフ級空母「遼寧」
+                           （艦番号「１６」）及び
+レンハイ級ミサイル駆逐艦２隻（艦番号「１０３」「１０４」）の計３隻を確認した。
+ なお、これらの艦艇は、１０月１４日（水）に沖縄本島と宮古島の間の海域を南東進したものと同一である。`, '2026-12-21');
+  assert.deepEqual(s.sightings.map((x) => x.at), ['2026-12-18T11:00Z', '2026-12-18T14:00Z']);
+  assert.deepEqual(s.sightings[0].ships, [{ class: 'Luyang III-class (Type 052D) destroyer', hull: '123' }]);
+  assert.deepEqual(s.sightings[1].ships.map((x) => `${x.class} ${x.hull}`), ['aircraft carrier Liaoning 16', 'Renhai-class (Type 055) destroyer 103', 'Renhai-class (Type 055) destroyer 104']);
+  assert.equal(s.sightings[1].heading, 'northwest');
+});
+test('earlier sightings and map labels in a release are not new ones', () => {
+  const s = P.japanSightings('１２月２３日（水）午前３時頃、海上自衛隊は、与那国島（沖縄県）の南約６０ｋｍの海域において、同海域を北東進するロシア海軍ウダロイⅢ級駆逐艦（艦番号「５４３」）を確認した。なお、これらの艦艇は、９月１１日（金）、龍飛崎の西約３８０ｋｍの海域を東進したものと同一である。行 動 概 要 ウダロイⅠ級駆逐艦（艦番号「５６４」）', '2026-12-23');
+  assert.equal(s.sightings.length, 1); assert.deepEqual(s.hulls, ['543']);
+});
+test('aircraft releases name the straits flown through', () => {
+  const s = P.japanSightings('中国軍の哨戒機（Ｙ－９）×１機が東シナ海から飛来し、沖縄本島と宮古島の間を通過して太平洋を南進した。また、同日午前から午後にかけて、無人機（ＴＢ－００１）×１機が、与那国島と台湾の間を通過して太平洋に至った。', '2026-12-04');
+  assert.deepEqual(s.passed.map((x) => x.place), ['Miyako Strait, between Okinawa and Miyako Island', 'Between Yonaguni Island and Taiwan']);
+  assert.deepEqual(s.sightings, []);
+});
+test('Taiwan table: unclear crossing counts stay unknown', () => {
+  const head = 'date,aircraft_total,median_line_cross,cross_rate,aircraft_type,ships_total,activity_start,activity_end,special_event\n';
+  const real = '2026-12-24,23,19,82.6,Manned,11,,,逾越中線進入北部、中部、西南及東部空域(19架次)\n2026-12-25,7,7,100.0,Manned,13,,,西南空域(7架次)\n2026-12-26,1,0,0,Manned,9,,,\n';
+  const old = [...Array(100)].map((_, i) => `2025-${String(1 + (i / 28 | 0)).padStart(2, '0')}-${String(1 + i % 28).padStart(2, '0')},0,0,,Zero,6,,,`).join('\n');
+  const t = P.taiwanTable(head + real + old, 'https://x/');
+  assert.deepEqual(t.slice(0, 3).map((r) => [r.date, r.aircraft, r.crossed, r.ships]), [['2026-12-26', 1, 0, 9], ['2026-12-25', 7, null, 13], ['2026-12-24', 23, 19, 11]]);
+  assert.deepEqual(t[2].areas, ['northern', 'central', 'southwestern', 'eastern']);
+  assert.throws(() => P.taiwanTable(head + real, 'https://x/'));
+  assert.throws(() => P.taiwanTable('<html>maintenance</html>', 'https://x/'));
 });
 const SQUARE = '21-10.5N 111-20.0E、21-10.5N 111-40.0E、20-50.0N 111-40.0E、20-50.0N 111-20.0E';
 test('Chinese notices: areas and dates', () => {
@@ -62,6 +90,23 @@ test('Chinese notices: areas and dates', () => {
   assert.deepEqual(P.chinaDays('12月22日至24日每日0800时至1700时', '2026-12-20'), { from: '2026-12-22', to: '2026-12-24' });
   assert.deepEqual(P.chinaDays('12月30日0800时至1月2日1800时', '2026-12-29'), { from: '2026-12-30', to: '2027-01-02' });
 });
+const notice = (body, published = '2026-12-22') => P.chinaNotice(`<div>发布时间：${published} 15:21</div><p>${body}</p>`, { title: '军事任务—辽航警540/26', published });
+test('Chinese notices give exact windows in UTC', () => {
+  const a = notice('辽航警540/26，黄海北部，自12月23日2000时至24日1200时在38-45.5N121-15.8E、38-45.5N121-39.4E、38-31.0N121-39.4E、38-31.0N121-15.8E诸点连线范围内执行军事任务。禁止驶入。');
+  assert.deepEqual(a.windows, [{ start: '2026-12-23T12:00Z', end: '2026-12-24T04:00Z' }]);
+  assert.deepEqual([a.from, a.to, a.hours], ['2026-12-23', '2026-12-24', []]);
+  const b = notice('辽航警544/26，自2026年12月27日1600时至2027年1月10日1600时在38-51.7N121-38.2E、38-34.2N121-38.2E、38-33.9N121-07.9E诸点连线范围内执行军事任务。', '2026-12-25');
+  assert.deepEqual(b.windows, [{ start: '2026-12-27T08:00Z', end: '2027-01-10T08:00Z' }]);
+  assert.deepEqual(notice('12月22日至24日每日0800时至1700时在38-51.7N121-38.2E、38-34.2N121-38.2E、38-33.9N121-07.9E').hours, ['08:00-17:00']);
+});
+test('numbered corners make one area, and a circle keeps its radius', () => {
+  const a = notice('冀航警932/26，渤海，12月27日0000时30日0000时在下列四点连线海域范围内开展军事活动:（1）39-44.00N 119-42.00E；（2）39-44.00N 119-48.00E；（3）39-36.00N 119-48.00E；（4）39-36.00N 119-42.00E。禁止驶入。');
+  assert.equal(a.areas.length, 1); assert.equal(a.areas[0].points.length, 4);
+  assert.deepEqual(a.windows, [{ start: '2026-12-26T16:00Z', end: '2026-12-29T16:00Z' }]);
+  const b = notice('12月26日0830时至27日1000时，在以36-37.86N 121-11.88E为中心，2千米为半径的圆形水域内和由36-37.86N 121-11.88E、36-36.70N 121-14.93E、36-35.48N 121-13.50E三点连线围成的区域内进行火箭发射。');
+  assert.deepEqual(b.areas.map((x) => [x.points.length, x.radiusKm]), [[1, 2], [3, null]]);
+  assert.deepEqual(P.cancelled('撤销粤航警403/26 撤销 粤航警937/26 取消琼航警281/26'), ['粤航警403/26', '粤航警937/26', '琼航警281/26']);
+});
 test('Chinese list keeps military notices and skips cancellations', () => {
   const row = (t, i) => `<li><a href="/html/cnmsa/hxaq/article/2026/a${i}.html" title="${t}">${t}</a><span>2026-12-25</span></li>`;
   const l = P.chinaList(['实弹射击—粤航警1/26', '撤销实弹射击—粤航警2/26', '海上风电场警告—粤航警3/26', '沉船—粤航警4/26', '火箭残骸—琼航警5/26'].map(row).join(''), 'https://www.msa.gov.cn/x/index.jhtml');
@@ -70,6 +115,8 @@ test('Chinese list keeps military notices and skips cancellations', () => {
 test('robots.txt rules are followed', () => {
   assert.equal(allowed('User-agent: *\nDisallow: /en/', '/news/plaact/1'), true);
   assert.equal(allowed('User-agent: *\nDisallow: /en/', '/en/news/plaact/1'), false);
+  // Taiwan's defence ministry lets in one search engine and no one else.
+  assert.equal(allowed('User-agent: Googlebot\nDisallow: /search\n\nUser-agent: *\nDisallow: /', '/news/plaactlist'), false);
   assert.equal(allowed('User-agent: bad\nDisallow: /\n\nUser-agent: *\nAllow: /', '/x'), true);
   assert.equal(allowed('User-agent: *\nDisallow: /\nAllow: /news/', '/news/a'), true);
 });
@@ -87,6 +134,6 @@ test('a source that fails is reported, and what was already recorded stays', asy
   await run({ ...opt, fetchImpl, now: Date.UTC(2026, 11, 26, 22) });
   const j = JSON.parse(fs.readFileSync(path.join(dir, 'latest.json')));
   assert.equal(j.japan.length, 25); assert.equal(j.sources.japan.error, 'HTTP 403'); assert.equal(j.sources.japan.lastOk, '2026-12-26T20:00:00.000Z');
-  assert.equal(j.japan.filter((r) => r.sightings).length, 15); // the most read in one run; the site was down for the next
+  assert.equal(j.japan.filter((r) => r.sightings).length, 25);
   assert.equal(j.sources.taiwan.lastOk, null);
 });

@@ -49,10 +49,12 @@ const CLASSES = [
   ['ジャンウェイⅡ', 'Jiangwei II-class frigate'], ['ジャンダオ', 'Jiangdao-class corvette'], ['ドンディアオ', 'Dongdiao-class intelligence ship'],
   ['フユ', 'Fuyu-class (Type 901) replenishment ship'], ['フチ', 'Fuchi-class (Type 903) replenishment ship'], ['ユージャオ', 'Yuzhao-class (Type 071) landing ship'],
   ['ユーシェン', 'Yushen-class (Type 075) landing ship'], ['シュパン', 'Shupang-class survey ship'], ['ダラオ', 'Dalao-class submarine rescue ship'],
-  ['ウダロイⅢ', 'modernised Udaloy-class frigate (Udaloy III)'], ['ウダロイⅠ', 'Udaloy I-class destroyer'], ['ステレグシチー', 'Steregushchiy-class corvette'], ['スラバ', 'Slava-class cruiser'],
+  ['ウダロイⅢ', 'modernised Udaloy-class frigate (Udaloy III)'], ['ウダロイⅠ', 'Udaloy I-class destroyer'], ['ステレグシチーⅢ', 'Steregushchiy III-class (Gremyashchiy) frigate'], ['ウダロイ', 'Udaloy-class destroyer'], ['ステレグシチー', 'Steregushchiy-class corvette'], ['スラバ', 'Slava-class cruiser'],
   ['グリシャ', 'Grisha-class corvette'], ['ヴィシニャ', 'Vishnya-class intelligence ship'], ['キロ', 'Kilo-class submarine'], ['アリゲーター', 'Alligator-class landing ship'], ['ロプチャ', 'Ropucha-class landing ship'],
+  ['タランタルⅢ', 'Tarantul III-class missile corvette'], ['アムガ', 'Amga-class missile support ship'], ['バルク', 'ocean-going tug (バルク class)'], ['イゴリ・ベロウソフ', 'Igor Belousov-class submarine rescue ship'], ['アルタイ改', 'Altay-class tanker'], ['マルシャル・ネデリン', 'Marshal Nedelin-class missile range ship'],
   ['バルザム', 'Balzam-class intelligence ship'], ['バクラザン', 'Baklazan-class tug'], ['ドゥブナ', 'Dubna-class tanker'], ['ボリス・チリキン', 'Boris Chilikin-class tanker'], ['ナンチャク', 'Nanuchka-class corvette'],
 ];
+const CARRIERS = { 遼寧: 'Liaoning', 山東: 'Shandong', 福建: 'Fujian' };
 const isoDate = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 export function japanTitle(title) {
@@ -67,8 +69,8 @@ export function japanTitle(title) {
   const inner = [...t.matchAll(/\(([^()]*)\)/g)].map((m) => m[1].split('/')[0]).join('、');
   const what = [];
   const carrier = /空母「([^」]+)」/.exec(t)?.[1];
-  if (carrier) what.push(`aircraft carrier ${{ 遼寧: 'Liaoning', 山東: 'Shandong', 福建: 'Fujian' }[carrier] || carrier}`);
-  for (const [ja, en] of CLASSES) if (t.includes(narrow(ja))) what.push(en);
+  if (carrier) what.push(`aircraft carrier ${CARRIERS[carrier] || carrier}`);
+  for (const [ja, en] of CLASSES) if (new RegExp(narrow(ja).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![ⅠⅡⅢ])').test(t)) what.push(en);
   if (!ship) for (const m of inner.matchAll(/\b(?:Y|H|J|KJ|Z|TB|BZK|WZ|GJ|Tu|Il|Su|MiG|Ka)-?\d+\w*/g)) if (!what.includes(m[0])) what.push(m[0]);
   if (/無人機/.test(t) && !what.some((w) => /^(TB|BZK|WZ|GJ)/.test(w))) what.push('suspected drone');
   if (/ヘリ/.test(t)) what.push('ship-borne helicopter');
@@ -95,7 +97,8 @@ export function japanReleases(html, base) {
 // Named points the releases measure from.
 const LANDMARKS = {
   宗谷岬: ['Cape Soya', 45.52, 141.94], 礼文島: ['Rebun Island', 45.37, 141.03], 知床岬: ['Cape Shiretoko', 44.34, 145.33], 納沙布岬: ['Cape Nosappu', 43.39, 145.82], 襟裳岬: ['Cape Erimo', 41.92, 143.25],
-  竜飛崎: ['Cape Tappi', 41.26, 140.34], 尻屋崎: ['Cape Shiriya', 41.43, 141.46], 奥尻島: ['Okushiri Island', 42.16, 139.45], 隠岐諸島: ['the Oki Islands', 36.2, 133.2], 上対馬: ['northern Tsushima', 34.6, 129.4], 下対馬: ['southern Tsushima', 34.2, 129.25], 対馬: ['Tsushima Island', 34.4, 129.33],
+  竜飛崎: ['Cape Tappi', 41.26, 140.34], 龍飛崎: ['Cape Tappi', 41.26, 140.34], 犬吠埼: ['Cape Inubo', 35.71, 140.87], 御蔵島: ['Mikura Island', 33.87, 139.6], 尻屋崎: ['Cape Shiriya', 41.43, 141.46], 奥尻島: ['Okushiri Island', 42.16, 139.45], 隠岐諸島: ['the Oki Islands', 36.2, 133.2], 上対馬: ['northern Tsushima', 34.6, 129.4], 下対馬: ['southern Tsushima', 34.2, 129.25], 対馬: ['Tsushima Island', 34.4, 129.33],
+  五島列島: ['the Goto Islands', 32.86, 128.97], 草垣群島: ['the Kusagaki Islands', 30.85, 129.44], 都井岬: ['Cape Toi', 31.36, 131.35], 南硫黄島: ['Minami Iwo Jima', 24.23, 141.46],
   福江島: ['Fukue Island', 32.7, 128.75], 男女群島: ['the Danjo Islands', 32.02, 128.38], 佐多岬: ['Cape Sata', 30.99, 130.66], 種子島: ['Tanegashima', 30.6, 130.98], 屋久島: ['Yakushima', 30.34, 130.51], 口永良部島: ['Kuchinoerabu Island', 30.45, 130.22], 口之島: ['Kuchinoshima', 29.97, 129.92], 諏訪之瀬島: ['Suwanose Island', 29.64, 129.71],
   奄美大島: ['Amami Oshima', 28.3, 129.4], 横当島: ['Yokoate Island', 28.8, 129.0], 喜界島: ['Kikai Island', 28.32, 129.97], 徳之島: ['Tokunoshima', 27.78, 128.95], 沖永良部島: ['Okinoerabu Island', 27.37, 128.6], 沖縄本島: ['Okinawa', 26.5, 127.95], 沖縄島: ['Okinawa', 26.5, 127.95], 久米島: ['Kume Island', 26.35, 126.77],
   宮古島: ['Miyako Island', 24.78, 125.32], 石垣島: ['Ishigaki Island', 24.42, 124.19], 西表島: ['Iriomote Island', 24.33, 123.82], 波照間島: ['Hateruma Island', 24.06, 123.79], 与那国島: ['Yonaguni Island', 24.45, 122.99], 魚釣島: ['Uotsuri Island', 25.74, 123.47], 大正島: ['Taisho Island', 25.92, 124.56],
@@ -109,57 +112,71 @@ export function offset(lat, lon, km, bearing) {
   const lo = lon * r + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(a), Math.cos(d) - Math.sin(a) * Math.sin(la));
   return [+(la / r).toFixed(3), +(lo / r).toFixed(3)];
 }
-/** Sightings in a release's text: when, how far and in which direction from a named point, and any hull numbers. */
+const PASSAGES = [
+  [/沖縄本島(?:\([^)]*\))?と宮古島/, STRAITS[5]], [/与那国島(?:\([^)]*\))?と台湾/, STRAITS[7]], [/奄美大島(?:\([^)]*\))?と横当島/, STRAITS[4]],
+  [/与那国島(?:\([^)]*\))?と西表島/, STRAITS[6]], [/対馬海峡/, STRAITS[0]], [/大隅海峡/, STRAITS[1]], [/津軽海峡/, STRAITS[2]], [/宗谷海峡/, STRAITS[3]],
+];
+/** Ships named in a sentence, each with its class and hull number where one was read. */
+function shipsIn(s) {
+  const at = [];
+  for (const [ja, en] of CLASSES) for (let i = s.indexOf(narrow(ja) + '級'); i >= 0; i = s.indexOf(narrow(ja) + '級', i + 1)) at.push([i, en]);
+  for (const m of s.matchAll(/空母「([^」]+)」/g)) at.push([m.index, `aircraft carrier ${CARRIERS[m[1]] || m[1]}`]);
+  at.sort((a, b) => a[0] - b[0]);
+  return at.flatMap(([i, name], n) => {
+    const own = s.slice(i, at[n + 1]?.[0]);
+    const hulls = [...own.matchAll(/艦番号((?:「\d+」(?:、|,|・|及び|と)*)+)/g)].flatMap((m) => m[1].match(/\d+/g));
+    return hulls.length ? hulls.map((hull) => ({ class: name, hull })) : [{ class: name, hull: null }];
+  });
+}
+/** What a release's text says: where and when ships were seen, which ships, and which straits aircraft flew through. */
 export function japanSightings(raw, published) {
-  const t = narrow(raw).replace(/\s+/g, '');
+  // Only the announcement itself. After it come earlier sightings of the same ships, the Japanese units involved, and map labels.
+  const t = narrow(raw).replace(/\s+/g, '').split('行動概要')[0].split(/なお、|防衛省・自衛隊は|これ(?:ら)?に対し/)[0];
   const names = Object.keys(LANDMARKS).sort((a, b) => b.length - a.length).join('|');
   const dirs = Object.keys(BEARING).sort((a, b) => b.length - a.length).join('|');
   const spot = new RegExp(`(${names})(?:\\([^)]*\\))?(?:の|から)?(${dirs})(?:の|へ|に|方)?(?:約)?([\\d,]+)(km|キロメートル|キロ|㎞|海里)`, 'gi');
-  const times = [...t.matchAll(/(?:(\d{1,2})月)?(\d{1,2})日(?:\([月火水木金土日]\))?,?、?(?:(午前|午後)?(\d{1,2})時(?:(\d{1,2})分)?)?/g)];
   const y = +published.slice(0, 4), pm = +published.slice(5, 7), pd = +published.slice(8, 10);
-  const out = [];
-  for (const m of t.matchAll(spot)) {
+  // A later sentence may say only "the same day" or leave the month out, so each time carries on from the one before.
+  let month = pm, day = null;
+  const times = [...t.matchAll(/(?:(?:(\d{1,2})月)?(\d{1,2})日(?:\([月火水木金土日]\))?|同日),?、?(?:(午前|午後)?(\d{1,2})時(?:(\d{1,2})分)?)?/g)].map((x) => {
+    if (x[2]) { month = +(x[1] || month); day = +x[2]; }
+    return { index: x.index, month, day, hour: x[4] === undefined ? null : x[3] ? +x[4] % 12 + (x[3] === '午後' ? 12 : 0) : +x[4], min: +(x[5] || 0) };
+  });
+  const out = [], spots = [...t.matchAll(spot)];
+  spots.forEach((m, n) => {
     const [name, lat, lon] = LANDMARKS[m[1]], km = +m[3].replace(/,/g, '') * (m[4] === '海里' ? 1.852 : 1), b = BEARING[m[2]];
     let when = null;
-    const i = times.findLastIndex((x) => x.index < m.index && m.index - x.index < 160);
-    if (i >= 0) {
-      const x = times[i], month = +(x[1] || times.slice(0, i).findLast((z) => z[1])?.[1] || pm), day = +x[2];
-      let year = y; if (month > pm || (month === pm && day > pd)) year--; // never after publication
-      const hour = x[4] === undefined ? null : +x[4] % (x[3] ? 12 : 24) + (x[3] === '午後' ? 12 : 0);
-      when = hour === null ? isoDate(year, month, day) : new Date(Date.UTC(year, month - 1, day, hour - 9, +(x[5] || 0))).toISOString().slice(0, 16) + 'Z'; // Japan is UTC+9
+    const x = times.findLast((z) => z.index < m.index && m.index - z.index < 160);
+    if (x?.day) {
+      const year = x.month > pm || (x.month === pm && x.day > pd) ? y - 1 : y; // never after publication
+      when = x.hour === null ? isoDate(year, x.month, x.day) : new Date(Date.UTC(year, x.month - 1, x.day, x.hour - 9, x.min)).toISOString().slice(0, 16) + 'Z'; // Japan is UTC+9
     }
     const [la, lo] = offset(lat, lon, km, b);
+    const rest = t.slice(m.index + m[0].length, spots[n + 1]?.index), said = rest.slice(0, rest.search(/確認した|。/) + 1 || undefined);
+    const h = /(北東|北西|南東|南西|北|南|東|西)[進上下]/.exec(said)?.[1];
     // Rounded distances measured from an island's shore, so the circle grows with distance.
-    if (!out.some((o) => o.lat === la && o.lon === lo && o.at === when)) out.push({ at: when, lat: la, lon: lo, radiusKm: Math.max(15, Math.round(km * 0.2)), from: `about ${Math.round(km)} km ${COMPASS[Math.round(b / 22.5)]} of ${name}` });
-  }
-  const hulls = [...new Set([...t.matchAll(/艦番号[「『\[]?([\d、,・「」]+)/g)].flatMap((m) => m[1].match(/\d+/g) || []))];
-  return { sightings: out, hulls };
+    out.push({ at: when, lat: la, lon: lo, radiusKm: Math.max(15, Math.round(km * 0.2)), from: `about ${Math.round(km)} km ${COMPASS[Math.round(b / 22.5)]} of ${name}`, heading: h ? HEADING[h] : null, ships: shipsIn(said) });
+  });
+  return { sightings: out, hulls: [...new Set(out.flatMap((o) => o.ships.map((x) => x.hull)).filter(Boolean))],
+    passed: PASSAGES.filter(([re]) => re.test(t)).map(([, [, place, lat, lon, radiusKm]]) => ({ place, lat, lon, radiusKm })) };
 }
 
-// ---- Taiwan Ministry of National Defense: the daily count of Chinese aircraft and ships ----
-export function taiwanList(html, base) {
-  const out = [];
-  for (const l of links(html, base)) {
-    if (!/\/news\/plaact\/\d+$/.test(l.url)) continue;
-    const m = /(1\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec([l.label, l.title, l.before, l.after].join(' '));
-    if (m && !out.some((o) => o.url === l.url)) out.push({ url: l.url, date: isoDate(+m[1] + 1911, m[2], m[3]) });
-  }
-  if (!out.length) throw new Error('Taiwan report list not recognised');
-  return out;
-}
-const num = (re, t) => { const m = re.exec(t); return m ? +m[1] : null; };
+// ---- Taiwan: the defence ministry's daily count, from an openly licensed table ----
+// The ministry's own site bars automated reading (robots.txt, 2026-12-26), so this is a second-hand copy and is labelled as one.
 const AREAS = { 北部: 'northern', 中部: 'central', 西南: 'southwestern', 東部: 'eastern', 東南: 'southeastern', 西北: 'northwestern' };
-export function taiwanReport(html) {
-  const t = narrow(text(html)).replace(/\s+/g, '');
-  const start = t.search(/(偵獲|共機|共艦)\D{0,6}\d+(架次|艘)/);
-  if (start < 0) throw new Error('Taiwan report wording not recognised');
-  const s = t.slice(start, start + 400);
-  const ships = num(/共艦(?:計)?(\d+)艘/, s);
-  if (ships === null) throw new Error('Taiwan report has no ship count');
-  const zone = /(?:逾越|進入)[^0-9]*?空域/.exec(s)?.[0] || '';
-  return { aircraft: num(/共機(?:計)?(\d+)架次/, s) ?? 0, crossed: num(/逾越[^0-9]*?(\d+)架次/, s) ?? num(/(\d+)架次逾越/, s),
-    entered: num(/進入[^0-9]*?空域\D{0,2}(\d+)架次/, s), ships, official: num(/公務船(?:計)?(\d+)艘/, s) ?? 0, balloons: num(/(?:空飄)?氣球(\d+)顆/, s) ?? 0,
-    areas: Object.entries(AREAS).filter(([k]) => zone.includes(k)).map(([, v]) => v) };
+export function taiwanTable(csv, url) {
+  const [head, ...rows] = csv.replace(/^\ufeff/, '').trim().split(/\r?\n/).map((l) => l.split(','));
+  const col = (n) => { const i = head.indexOf(n); if (i < 0) throw new Error(`Taiwan table has no ${n} column`); return i; };
+  const [d, a, c, s, e] = ['date', 'aircraft_total', 'median_line_cross', 'ships_total', 'special_event'].map(col);
+  const n = (v) => (/^\d+$/.test(v ?? '') ? +v : null);
+  const out = rows.filter((r) => /^20\d\d-\d\d-\d\d$/.test(r[d]) && n(r[a]) !== null).map((r) => {
+    const said = r.slice(e).join(',');
+    // Some rows give a crossing count although the quoted report names only the zone entered. Those stay unknown.
+    const crossed = n(r[c]);
+    return { date: r[d], aircraft: n(r[a]), crossed: crossed && !/逾越/.test(said) ? null : crossed, ships: n(r[s]), areas: Object.entries(AREAS).filter(([k]) => said.includes(k)).map(([, v]) => v), url };
+  });
+  if (out.length < 100) throw new Error('Taiwan table not recognised');
+  return out.sort((x, z) => z.date.localeCompare(x.date));
 }
 
 // ---- China Maritime Safety Administration: sea areas closed for firing and other military activity ----
@@ -176,6 +193,8 @@ export function chinaList(html, base) {
   }
   return out;
 }
+/** Notice numbers that a page of notices withdraws, such as "撤销粤航警403/26". */
+export const cancelled = (s) => [...narrow(s).matchAll(/(?:撤销|取消)\s*([\u4e00-\u9fa5]{1,4}航警)\s*(\d+\/\d+)/g)].map((m) => m[1] + m[2]);
 const COORD = /(\d{1,2})[-°](\d{1,2}(?:\.\d+)?)(?:[-′'](\d{1,2}(?:\.\d+)?))?[′'″"]*\s*N[\s/,，、]*(\d{2,3})[-°](\d{1,2}(?:\.\d+)?)(?:[-′'](\d{1,2}(?:\.\d+)?))?[′'″"]*\s*E/g;
 const deg = (d, m, s) => +(+d + m / 60 + (s || 0) / 3600).toFixed(4);
 export function chinaAreas(raw) {
@@ -188,8 +207,11 @@ export function chinaAreas(raw) {
     cur.points.push([deg(m[1], m[2], m[3]), deg(m[4], m[5], m[6])]);
     end = m.index + m[0].length; cur.tail = end;
   }
+  // "(1) point; (2) point; ..." numbers the corners of one area, not separate areas.
+  if (areas.length >= 3 && areas.every((a) => a.points.length === 1) && !/半径/.test(t)) areas.splice(0, areas.length, { points: areas.flatMap((a) => a.points), tail: end });
   return areas.map(({ points, tail }) => {
-    const r = points.length === 1 && /半径(?:为)?\s*([\d.]+)\s*(海里|公里|千米|米)/.exec(t.slice(Math.max(0, tail - 80), tail + 60));
+    const near = t.slice(tail, tail + 60);
+    const r = points.length === 1 && (/半径(?:为)?\s*([\d.]+)\s*(海里|公里|千米|米)/.exec(near) || /([\d.]+)\s*(海里|公里|千米|米)为半径/.exec(near) || /半径(?:为)?\s*([\d.]+)\s*(海里|公里|千米|米)/.exec(t.slice(Math.max(0, tail - 80), tail)));
     return { points, radiusKm: r ? +(r[1] * { 海里: 1.852, 公里: 1, 千米: 1, 米: 0.001 }[r[2]]).toFixed(2) : null };
   }).filter((a) => a.points.length >= 3 || a.radiusKm).filter((a) => a.points.every(([la, lo]) => la > 0 && la < 45 && lo > 100 && lo < 135));
 }
@@ -207,11 +229,23 @@ export function chinaDays(raw, published) {
   days.sort();
   return days.length ? { from: days[0], to: days.at(-1) } : null;
 }
+/** Exact windows, for notices that give a start and an end time. Notices use Beijing time, UTC+8. */
+export function chinaWindows(raw, published) {
+  const t = narrow(raw).replace(/\s+/g, ''), y = +published.slice(0, 4), pubMonth = +published.slice(5, 7);
+  if (/每日|每天/.test(t)) return [];
+  const utc = (yr, mo, d, hm) => new Date(Date.UTC(yr, mo - 1, d, +hm.slice(0, 2) - 8, +hm.slice(-2))).toISOString().slice(0, 16) + 'Z';
+  return [...t.matchAll(/(?:(20\d\d)年)?(\d{1,2})月(\d{1,2})日(\d\d:?\d\d)时?(?:至|-|~)?(?:(20\d\d)年)?(?:(\d{1,2})月)?(?:(\d{1,2})日)?(\d\d:?\d\d)时/g)].map((m) => {
+    const y1 = m[1] ? +m[1] : pubMonth >= 11 && +m[2] <= 2 ? y + 1 : y, mo = +(m[6] || m[2]), y2 = m[5] ? +m[5] : mo < +m[2] ? y1 + 1 : y1;
+    return { start: utc(y1, +m[2], +m[3], m[4]), end: utc(y2, mo, +(m[7] || m[3]), m[8]) };
+  }).filter((w) => w.end > w.start);
+}
 export function chinaNotice(html, item) {
   const t = text(html);
   const no = /([\u4e00-\u9fa5]{1,4}航警\s*\d+\/\d+)/.exec(item.title)?.[1] || /([\u4e00-\u9fa5]{1,4}航警\s*\d+\/\d+)/.exec(t)?.[1] || '';
   const areas = chinaAreas(t), days = chinaDays(t.replace(/(发布时间|发布日期|日期)[::]?\s*[\d年月日:\- ]+/g, ''), item.published);
   if (!areas.length || !days) throw new Error('no area or date found');
-  const hours = [...new Set([...narrow(t).matchAll(/(\d{2}):?(\d{2})时?\s*(?:至|-|~)\s*(?:\d{1,2}日)?(\d{2}):?(\d{2})时/g)].map((m) => `${m[1]}:${m[2]}-${m[3]}:${m[4]}`))];
-  return { number: no.replace(/\s/g, ''), areas, ...days, hours };
+  const windows = chinaWindows(t, item.published);
+  // Daily hours only where the notice says the area is closed at the same hours each day.
+  const hours = !/每日|每天/.test(t) ? [] : [...new Set([...narrow(t).matchAll(/(\d{2}):?(\d{2})时?\s*(?:至|-|~)\s*(?:\d{1,2}日)?(\d{2}):?(\d{2})时/g)].map((m) => `${m[1]}:${m[2]}-${m[3]}:${m[4]}`))];
+  return { number: no.replace(/\s/g, ''), areas, ...days, windows, hours };
 }

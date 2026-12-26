@@ -9,7 +9,7 @@ import { readJson, writeJson } from '../lib/store.mjs';
 import * as P from './parse.mjs';
 
 const DAY = 86400e3, GAP = 55 * 60e3;
-const JAPAN = 'https://www.mod.go.jp/js/press/index.html', TAIWAN = 'https://www.mnd.gov.tw/news/plaactlist';
+const JAPAN = 'https://www.mod.go.jp/js/press/index.html', TAIWAN = 'https://pla-tracker.skyfaring.net/data/records.csv';
 // Coastal offices only. The river offices don't cover the sea.
 export const OFFICES = {
   Liaoning: 'c8896863b1014c438705536a03eb46ff', Hebei: '93b73989d22045f9bc3270a6eba35180', Tianjin: 'bdba5fad6e5d48679f970fcf8efb8636',
@@ -19,11 +19,11 @@ export const OFFICES = {
 };
 export const CREDITS = [
   { source: 'Japan Ministry of Defense, Joint Staff', url: JAPAN, license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Titles translated, and positions worked out from the distances and directions given, by this project.' },
-  { source: 'Taiwan (ROC) Ministry of National Defense', url: TAIWAN, license: 'Open Government Data License 1.0', licenseUrl: 'https://data.gov.tw/license', changed: 'Counts extracted from the daily report by this project.' },
+  { source: 'Taiwan (ROC) Ministry of National Defense daily counts, compiled by Adam Pan (PLA tracker)', url: 'https://pla-tracker.skyfaring.net/en/', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/', changed: 'Second-hand copy of the ministry\'s figures. Zones translated, and unclear crossing counts left out, by this project.' },
   { source: 'China Maritime Safety Administration', url: `https://www.msa.gov.cn/${OFFICES.Guangdong}/index.jhtml`, license: 'No reuse terms found; only the facts of each public safety notice are kept, with a link', licenseUrl: null, changed: 'Areas and dates extracted by this project.' },
 ];
 
-const PDFS_PER_RUN = 15;
+const PDFS_PER_RUN = 40;
 let reader; // whether pdftotext is there; looked up once
 export function pdfText(buf) {
   const read = () => execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', '-', '-'], { input: buf, encoding: 'utf8', timeout: 15000, maxBuffer: 8e6 });
@@ -57,6 +57,7 @@ export function allowed(robots, pathname) {
 export async function run({ stateFile, outDir, force = false, now = Date.now(), fetchImpl = fetch, readPdf = pdfText, log = console.log }) {
   const st = readJson(stateFile, { last: 0, japan: {}, taiwan: {}, china: {}, seen: {}, sources: {} });
   if (!force && now - st.last < GAP) return { skipped: true };
+  st.cancelled ||= {};
   const robots = {};
   async function get(url, as = 'text') {
     const u = new URL(url);
@@ -91,13 +92,13 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
       }
     }),
     source('taiwan', async () => {
-      const list = P.taiwanList(await get(TAIWAN), TAIWAN);
-      for (const l of list) if (!st.taiwan[l.date]) st.taiwan[l.date] = { ...l, ...P.taiwanReport(await get(l.url)) };
+      for (const d of P.taiwanTable(await get(TAIWAN), 'https://pla-tracker.skyfaring.net/en/')) st.taiwan[d.date] = d;
     }),
     ...Object.entries(OFFICES).map(([office, id]) => source(`china-${office}`, async () => {
       const url = `https://www.msa.gov.cn/${id}/index.jhtml`;
-      const unread = [];
-      for (const item of P.chinaList(await get(url), url)) {
+      const unread = [], page = await get(url);
+      for (const no of P.cancelled(P.text(page))) st.cancelled[no] ??= iso(now).slice(0, 10);
+      for (const item of P.chinaList(page, url)) {
         if (st.seen[item.url] || now - Date.parse(item.published) > 30 * DAY) continue;
         const html = await get(item.url);
         try { st.china[item.url] = { ...item, office, ...P.chinaNotice(html, item) }; } catch (e) { unread.push(`${item.title}: ${e.message}`); }
@@ -109,19 +110,26 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
 
   const before = (n) => iso(now - n * DAY).slice(0, 10);
   for (const [k, r] of Object.entries(st.japan)) if (r.published < before(400)) delete st.japan[k];
-  for (const k of Object.keys(st.taiwan)) if (k < before(800)) delete st.taiwan[k];
+  for (const k of Object.keys(st.taiwan)) if (k < before(400)) delete st.taiwan[k];
   for (const [k, r] of Object.entries(st.china)) if (r.to < before(90)) delete st.china[k];
   for (const [k, d] of Object.entries(st.seen)) if (d < before(120)) delete st.seen[k];
+  for (const [k, d] of Object.entries(st.cancelled)) if (d < before(120)) delete st.cancelled[k];
   st.last = now;
 
   // Notices give Beijing time, so "today" there decides whether one is in force.
   const today = iso(now + 8 * 3600e3).slice(0, 10);
+  const status = (c) => {
+    if (st.cancelled[c.number]) return 'cancelled';
+    const from = c.windows?.length ? c.windows.map((w) => w.start).sort()[0] : null, to = c.windows?.length ? c.windows.map((w) => w.end).sort().at(-1) : null, t = iso(now).slice(0, 16) + 'Z';
+    if (from) return to <= t ? 'ended' : from > t ? 'announced' : 'in force';
+    return c.to < today ? 'ended' : c.from > today ? 'announced' : 'in force';
+  };
   const taiwan = Object.values(st.taiwan).sort((a, b) => b.date.localeCompare(a.date));
   writeJson(path.join(outDir, 'latest.json'), {
     v: 1, generated: iso(now), reviewed: false, credits: CREDITS, sources: st.sources, unread: st.unread || [],
     japan: Object.values(st.japan).map(({ tries, ...r }) => r).sort((a, b) => b.id.localeCompare(a.id)),
     taiwan,
-    closures: Object.values(st.china).map((c) => ({ ...c, status: c.to < today ? 'ended' : c.from > today ? 'announced' : 'in force' })).sort((a, b) => b.from.localeCompare(a.from)),
+    closures: Object.values(st.china).map((c) => ({ ...c, status: status(c) })).sort((a, b) => b.from.localeCompare(a.from)),
   });
   writeJson(stateFile, st);
   return { skipped: false, ok: Object.values(st.sources).filter((s) => !s.error).length, total: Object.keys(st.sources).length };
