@@ -31,7 +31,7 @@ async function get(url, as = 'json') {
 }
 // One request at a time, spaced out to stay well under the limit.
 let last = 0;
-const wiki = async (q) => { await wait(Math.max(0, last + PACE - Date.now())); last = Date.now(); const j = await get(`${WIKI}?${new URLSearchParams({ format: 'json', formatversion: 2, maxlag: 5, ...q })}`); if (j.error?.code === 'maxlag') { await wait(6000); return wiki(q); } if (j.error) throw new Error(j.error.info); return j; };
+const wiki = async (q, tries = 0) => { await wait(Math.max(0, last + PACE - Date.now())); last = Date.now(); const j = await get(`${WIKI}?${new URLSearchParams({ format: 'json', formatversion: 2, maxlag: 5, ...q })}`); if (/maxlag|too-busy|ratelimited|readonly/.test(j.error?.code || '') && tries < 10) { await wait(Math.min(60000, 6000 * (tries + 1))); return wiki(q, tries + 1); } if (j.error) throw new Error(j.error.info); return j; };
 /** Article sources by the title asked for: {title: {title, src, url}}. Missing pages are left out. */
 async function sources(titles) {
   const out = {};
