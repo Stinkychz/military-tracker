@@ -2,15 +2,16 @@
 """Find what never moves: wind turbines, oil platforms, reefs, buoys and fish farms all look like ships to the radar.
 
 Usage: python recorder/satellite/fixed.py --area <id> --out <dir> [--before 2026-12-05]
-Looks at passes from the past months, at least a week apart, and writes <dir>/<id>.json: the spots where something stood
-in most of them. A ship can lie at anchor for a week, but not in the same 100 m on most passes over several months.
+Looks at passes from the past months, at least a week apart, and writes everything found on them to <dir>/<id>.json.
+collect.py then uses standing() to tell what was there again and again. A ship can lie at anchor for a week, but
+seldom in the same few metres on several passes over months.
 """
 import argparse, json, pathlib, sys, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 from shapely import contains_xy
-from shapely.geometry import shape
+from shapely.geometry import Polygon, shape
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import gdal, metres, write_json
@@ -80,6 +81,10 @@ def standing(looks):
     return out
 
 
+def spots_from(saved):
+    return standing([([Polygon(f) for f in k["feet"]], k["finds"]) for k in saved.get("looks", [])])
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--area", required=True)
@@ -104,15 +109,14 @@ def main():
                 finds += got
                 feet.append(foot)
         if feet:
-            looks.append((feet, finds))
+            looks.append((day, feet, finds))
         print(f"{a.area} {day}: {len(scenes)} scenes, {len(finds)} finds, {time.time() - t:.0f} s", flush=True)
     if len(looks) < 3:
         print(f"{a.area}: only {len(looks)} passes, too few to tell what is fixed", file=sys.stderr)
         return 1
-    spots = standing(looks)
-    write_json(a.out / f"{a.area}.json", {"v": 1, "area": a.area, "box": box, "upTo": str(end), "passes": len(looks), "failed": failed,
-                                          "fields": ["lat", "lon", "timesSeen", "passesCovering"], "spots": spots})
-    print(f"{a.area}: {len(spots)} fixed spots from {len(looks)} passes")
+    write_json(a.out / f"{a.area}.json", {"v": 1, "area": a.area, "box": box, "upTo": str(end), "failed": failed, "looks": [
+        {"day": d, "feet": [[[round(x, 3), round(y, 3)] for x, y in f.exterior.coords] for f in feet], "finds": finds} for d, feet, finds in looks]})
+    print(f"{a.area}: {len(standing([k[1:] for k in looks]))} fixed spots from {len(looks)} passes")
     return 0
 
 

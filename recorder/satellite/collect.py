@@ -18,6 +18,7 @@ from shapely.geometry import box as rect, shape
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import CREDIT, S1, S2, fetch, folders, gdal, metres, read_json, write_json
+from fixed import spots_from
 from radar import find_ships
 
 HERE = pathlib.Path(__file__).parent
@@ -62,6 +63,7 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
     now = datetime.now(timezone.utc)
     fixed = {a["id"]: read_json(fixed_dir / f'{a["id"]}.json', {}) if fixed_dir else {} for a in cfg["seas"]}
     fixed = {k: v if v.get("box") == next(a["box"] for a in cfg["seas"] if a["id"] == k) else {} for k, v in fixed.items()}
+    spots = {k: spots_from(v) for k, v in fixed.items()}
     if state.get("method") != METHOD:
         state.clear()
         state["method"] = METHOD
@@ -70,9 +72,8 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
     old = read_json(out / "latest.json", {})
     areas = {a["id"]: a for a in old.get("areas", [])}
     for a in cfg["seas"]:
-        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedPasses": fixed[a["id"]].get("passes", 0), "fixedSpots": len(fixed[a["id"]].get("spots", []))}
-        spots = fixed[a["id"]].get("spots", [])
-        areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots)[0]  # the list of fixed things may be newer than the pass
+        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedPasses": len(fixed[a["id"]].get("looks", [])), "fixedSpots": len(spots[a["id"]])}
+        areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots[a["id"]])[0]  # the list of fixed things may be newer than the pass
     areas = {a["id"]: areas[a["id"]] for a in cfg["seas"]}
     todo = {}
     for name, i in infos:
@@ -104,7 +105,7 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
             if err:
                 raise err
             for aid, cover, ships in got:
-                add_pass(areas[aid], i, cover, ships, fixed[aid].get("spots", []))
+                add_pass(areas[aid], i, cover, ships, spots[aid])
             done.add(name)
             state.get("tries", {}).pop(name, None)
         except Exception as e:

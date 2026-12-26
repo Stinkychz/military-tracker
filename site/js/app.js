@@ -7,7 +7,7 @@ import {iconPath, COLOR} from './icons.js';
 const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)');
 const LAYERS = [
   ['carrier', 'Aircraft carriers', 'carrier', 'Dated reports', true], ['ship', 'Other ships', 'surface', 'Dated reports and live signals', true],
-  ['radar', 'Ships found by satellite radar', 'contact', 'Unidentified. Zoom in to see them', true],
+  ['radar', 'Ships seen by radar', 'contact', 'By satellite, unidentified. Zoom in', true],
   ['sub', 'Submarines', 'sub', 'Last public sighting only', true], ['aircraft', 'Aircraft', 'aircraft', 'Recorded signals', true],
   ['zones', 'Conflicts and buildups', null, 'Fighting, tension, assessments', true], ['event', 'Events', 'event', 'The week before the time shown', true],
   ['unit', 'Air and ground units', 'ground', 'Dated reports', false], ['parked', 'Aircraft last seen', 'aircraft', 'Not heard now, past 14 days', false],
