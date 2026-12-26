@@ -51,8 +51,33 @@ const fighting = c => ['war', 'active'].includes(c.status);
 const STATE = {war: 'War', active: 'Active fighting', ceasefire: 'Ceasefire', tension: 'Tension, no fighting'};
 const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maintenance: 'In maintenance', transit: 'In transit'};
 
-function openPanel(on) { if (!phone.matches) return; panel.classList.toggle('open', on); }
-function pad() { return phone.matches ? {top: 60, bottom: panel.classList.contains('open') ? 220 : 0, left: 0, right: 0} : {top: 0, bottom: 0, left: 0, right: 0}; }
+// On a phone the panel is a sheet over the map, and the phone's Back button steps out of it: detail, then list, then map.
+const hasList = () => !!(S.q || S.list || S.page || S.fromTab);
+const depth = () => !panel.classList.contains('open') ? 0 : 1 + !!S.page + !!(S.sel && hasList());
+function openPanel(on) {
+  if (!phone.matches) return;
+  panel.classList.toggle('open', on); if (!on) panel.classList.remove('tall');
+  syncBack();
+}
+// Stepping back in history finishes later, so wait for it and then match the history to what is on screen by that time.
+let stepping = false;
+function syncBack() {
+  if (stepping) return;
+  const want = depth(), have = history.state?.sheet || 0;
+  for (let i = have + 1; i <= want; i++) history.pushState({sheet: i}, '');
+  if (want < have) { stepping = true; history.go(want - have); }
+}
+function shutSheet() { close(); S.list = null; S.page = null; openPanel(false); render(); }
+addEventListener('popstate', e => {
+  if (stepping) { stepping = false; syncBack(); return; }
+  if (!phone.matches || !panel.classList.contains('open')) return;
+  const at = e.state?.sheet || 0;
+  if (!at) return shutSheet();
+  if (depth() > at && S.sel) close();
+  if (depth() > at) S.page = null;
+  render();
+});
+function pad() { return phone.matches ? {top: 60, bottom: panel.classList.contains('open') ? Math.max(0, $('timeline').getBoundingClientRect().bottom - $('timeline').offsetHeight - innerHeight + $('tabs').offsetHeight + panel.offsetHeight) : 0, left: 0, right: 0} : {top: 0, bottom: 0, left: 0, right: 0}; }
 function find(id) {
   const m = S.moving.find(x => x.id === id) || S.sats.find(x => x.id === id) || db.lastSeen.find(x => x.id === id) || S.social.find(x => x.id === id) || (post?.x.id === id ? post.x : null); if (m) return m;
   if (id.startsWith('country-')) return countryList().find(c => c.id === id) || null;
@@ -62,12 +87,12 @@ function find(id) {
 }
 async function pick(id, fly) {
   const x = find(id); if (!x) return; S.sel = id; openPanel(true); render(); panel.scrollTop = 0;
-  try { history.replaceState(null, '', x.isSat || x.live || x.isSocial ? '#' : '#' + encodeURIComponent(id)); } catch {}
+  try { history.replaceState(history.state, '', x.isSat || x.live || x.isSocial ? '#' : '#' + encodeURIComponent(id)); } catch {}
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) M.select(x, p); }
 }
 function drawSelection(x) { M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
-function close() { S.sel = null; M?.select(null); try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
+function close() { S.sel = null; M?.select(null); try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
 const sub = x => x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
 const row = x => el('button', {class: 'row', type: 'button', onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
@@ -205,12 +230,16 @@ function render() {
   if (x?.isSocial && post?.x.id === x.id && post.box.isConnected) { if (JSON.stringify(x) !== JSON.stringify(post.x)) { post.x = x; post.view.update(x); } return; }
   post?.view.close(); post = null;
   if (x?.isSocial) { const box = el('div'); post = {x, box, view: reports.show(box, x)}; }
-  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); render(); if (phone.matches && !S.list && !S.q && !S.page && !S.fromTab) openPanel(false); }}), ...(x.isSocial ? [post.box] : x.x === 'country' ? viewCountry(x, ui) : x.x && x.x !== 'site' ? viewExtra(x, ui) : x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
+  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); openPanel(hasList()); render(); }}), ...(x.isSocial ? [post.box] : x.x === 'country' ? viewCountry(x, ui) : x.x && x.x !== 'site' ? viewExtra(x, ui) : x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
   else if (S.q) { const w = S.q.toLowerCase(), r = [...countryList().filter(c => c.name.toLowerCase().includes(w)), ...search(S.q, [...S.moving, ...S.social])].map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
-  else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; render(); if (phone.matches) openPanel(false); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
-  else if (S.page) out = [el('button', {class: 'back', type: 'button', text: '‹ Layers', onclick: () => { S.page = null; render(); }}), ...viewPage()];
+  else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; openPanel(false); render(); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
+  else if (S.page) out = [el('button', {class: 'back', type: 'button', text: '‹ Layers', onclick: () => { S.page = null; openPanel(true); render(); }}), ...viewPage()];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
-  body.replaceChildren(...out.flat().filter(n => n != null && n !== false));
+  // Live updates redraw this often. Leaving an unchanged panel alone keeps a tap, an opened section or a longer list from being lost.
+  out = out.flat().filter(n => n != null && n !== false);
+  const html = x?.isSocial ? null : out.map(n => n.outerHTML ?? n).join('');
+  if (!html || html !== render.last) body.replaceChildren(...out);
+  render.last = html;
   for (const b of $('tabs').children) b.setAttribute('aria-current', String(b.dataset.tab === S.tab && !S.q && (!phone.matches || panel.classList.contains('open'))));
   if (idx >= 0) (body.querySelectorAll('button')[wasSel ? 0 : idx] || body).focus({preventScroll: true});
 }
@@ -269,12 +298,13 @@ function drawAreas(e) {
 }
 function status() {
   const s = liveStatus(Date.now()), n = $('live');
-  n.textContent = !isNow() ? 'Looking back in time' : !s.t ? 'Live aircraft not available, reports still shown' : `Aircraft updated ${agoMin(s.t, Date.now())}${S.ships === 'live' ? ', ships live' : ''}`;
+  n.textContent = !isNow() ? 'Looking back in time' : !S.tried ? 'Loading aircraft' : !s.t ? 'Live aircraft not available, reports still shown' : `Aircraft updated ${agoMin(s.t, Date.now())}${S.ships === 'live' ? ', ships live' : ''}`;
 }
 function credit() {
   const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
   if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); if (S.on.has('social')) c.push(['https://bsky.app/', 'Bluesky'], ['https://www.geonames.org/', 'GeoNames (CC BY)']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
-  $('credit').replaceChildren(...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t)]));
+  const open = $('credit').classList.contains('open');
+  $('credit').replaceChildren(el('button', {type: 'button', 'aria-expanded': String(open), text: 'Data sources', onclick: e => e.currentTarget.setAttribute('aria-expanded', String($('credit').classList.toggle('open')))}), el('span', {}, ...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t.replace(/^Data: /, ''))])));
 }
 let satJob;
 async function startSats() {
@@ -293,14 +323,17 @@ function say(text) { const f = $('fail'); f.textContent = text; f.hidden = false
 
 async function main() {
   body.replaceChildren(...Array.from({length: 8}, () => el('div', {class: 'skel'})));
-  const data = Promise.allSettled([loadStatic(), loadLive(S.on.has('signal'))]);
+  history.replaceState(null, '', location.href);
+  // Reports come first and are drawn at once. Live aircraft join when they arrive.
+  const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; });
   try {
-    M = await createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = null; pick(id); }, onList: ids => { close(); S.page = null; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
+    M = await createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = null; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
   } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, social() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
-  T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => pick(id, true), onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
-  await data; S.ready = true;
+  T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => { S.fromTab = false; S.page = null; pick(id, true); }, onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
+  await dated; S.ready = true;
   try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); }
   T.draw();
+  live.then(() => { refresh(); T.draw(); db.coverageReady?.then(() => T.draw()); });
   const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
   const open = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && !S.sel && find(h)) pick(h, true); };
   loadExtra().then(async () => { if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); await refresh(); T.draw(); open(); });
@@ -311,7 +344,15 @@ async function main() {
   setInterval(async () => { if (!document.hidden) { await loadStatic(); await loadExtra(); refresh(); } }, 15 * 6e4);
 }
 for (const b of $('tabs').children) b.addEventListener('click', () => { const again = phone.matches && panel.classList.contains('open') && S.tab === b.dataset.tab && !S.sel && !S.list && !S.q && !S.page; close(); S.list = null; S.page = null; S.q = $('q').value = ''; S.tab = b.dataset.tab; S.fromTab = true; openPanel(!again); render(); panel.scrollTop = 0; });
-$('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; openPanel(!!S.q); render(); });
+$('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; S.page = null; openPanel(!!S.q); render(); });
+$('q').addEventListener('focus', () => { if (S.q && !panel.classList.contains('open')) { openPanel(true); render(); } });
+$('shut').onclick = shutSheet;
+// Drag the top of the sheet: up for the full list, down to shrink it, down again to close.
+{ const grip = $('grip'); let y0 = null;
+  grip.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointermove', e => { if (y0 != null) { panel.style.transition = 'none'; panel.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; } });
+  const end = e => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; panel.style.transition = panel.style.transform = ''; if (e.type === 'pointercancel') return; if (d < -30) panel.classList.add('tall'); else if (d > 60) panel.classList.contains('tall') ? panel.classList.remove('tall') : shutSheet(); };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end); }
 $('zin').onclick = () => M.map.zoomIn?.(); $('zout').onclick = () => M.map.zoomOut?.();
 $('flat').onclick = e => { const on = e.currentTarget.textContent !== 'Globe'; e.currentTarget.textContent = on ? 'Globe' : 'Flat map'; M.flat(on); };
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); } if (e.key === 'Escape') { if (S.sel) close(); else if (S.list) S.list = null; else if (S.q) S.q = $('q').value = ''; else if (S.page) S.page = null; else openPanel(false); render(); } });

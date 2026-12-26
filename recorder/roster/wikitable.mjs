@@ -1,14 +1,16 @@
 // Reads the aircraft inventory tables that Wikipedia's air arm articles share.
 const CITE = /\{\{(?:efn|refn|sfn|cn|citation needed|cite|ref|r|dubious|clarify|when|update inline|better source needed|unreliable source)\b[^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*\}\}/gi;
-const strip = (s) => s
+export const strip = (s) => s
   .replace(CITE, '')
-  .replace(/\[\[(?:File|Image):(?:[^\[\]]|\[\[[^\]]*\]\])*\]\]/gi, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1')
+  .replace(/\[\[(?:File|Image|Datei):(?:[^\[\]]|\[\[[^\]]*\]\])*\]\]/gi, '').replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1')
   .replace(/\[https?:\S+ ([^\]]*)\]/g, '$1').replace(/<sup>[\s\S]*?<\/sup>/gi, '').replace(/<hr\s*\/?>|-{4,}/gi, ' ¦ ').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
   .replace(/\{\{(?:nowrap|nobr|small|nobold|center|sort|sortname|flatlist|plainlist|ubl)\|(?:[^{}|]*\|)?([^{}|]*)\}\}/gi, '$1')
   .replace(/\{\{(?:nts|number table sorting|formatnum:?)\|?([\d,]+)[^{}]*\}\}/gi, '$1')
   .replace(/\{\{(?:flag|flagu|flagcountry)\|([^{}|]*)[^{}]*\}\}/gi, '$1').replace(/\{\{[^{}]*\}\}/g, '').replace(/\{\{[^{}]*\}\}/g, '').replace(/'{2,}/g, '')
   .replace(/&nbsp;/g, ' ').replace(/&ndash;/g, '–').replace(/&amp;/g, '&').replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim();
 
+/** The article titles a piece of wikitext links to. */
+export const linksIn = (s) => [...s.matchAll(/\[\[(?!File:|Image:|Datei:|Category:)([^\]|#]+)/gi)].map((m) => m[1].trim().replace(/_/g, ' '));
 /** Splits on a separator that is not inside [[ ]] or {{ }}. */
 function split(s, sep) {
   const out = []; let depth = 0, from = 0;
@@ -41,7 +43,7 @@ function grid(block) {
   for (const r of rows.filter((x) => x.length)) {
     const g = []; let c = 0;
     const fill = () => { while (held[c]?.left > 0) { held[c].left--; g[c] = { ...held[c].cell, carried: true }; c++; } };
-    for (const x of r) { fill(); for (let k = 0; k < x.col; k++) { const cell = { head: x.head, text: strip(x.text).replace(MARK, '').replace(/\s+/g, ' ').trim(), year: Math.max(0, ...[...x.text.matchAll(MARK)].map((m) => +m[1])) || null, wide: x.col }; g[c] = cell; held[c] = { left: x.row - 1, cell }; c++; } }
+    for (const x of r) { fill(); for (let k = 0; k < x.col; k++) { const cell = { head: x.head, text: strip(x.text).replace(MARK, '').replace(/\s+/g, ' ').trim(), year: Math.max(0, ...[...x.text.matchAll(MARK)].map((m) => +m[1])) || null, links: linksIn(x.text), wide: x.col }; g[c] = cell; held[c] = { left: x.row - 1, cell }; c++; } }
     fill(); out.push(g);
   }
   return out;
@@ -95,12 +97,13 @@ const COUNT = [/^(?:number |no\.? |quantity |total )?in (?:active )?(?:service|i
 /**
  * Rows of { section, group, type, role, variant, count, note } from tables of aircraft now in use.
  * `only` limits it to headings that match, for articles that list a whole army's equipment.
+ * `since` is for articles that file aircraft still flying under a heading such as "Previous": the heading is ignored and only rows with a reference from that year or later count.
  */
-export function fleetRows(wikitext, only = null, skip = null) {
+export function fleetRows(wikitext, only = null, skip = null, since = 0) {
   const out = [];
   for (const { path, grid: g } of sections(wikitext)) {
     const where = path.join(' / ');
-    if (path.some((p) => GONE.test(p) && !/current/i.test(p)) || path.some((p) => NOT_AIRCRAFT.test(p) && !AIR.test(p))) continue;
+    if ((!since && path.some((p) => GONE.test(p) && !/current/i.test(p))) || path.some((p) => NOT_AIRCRAFT.test(p) && !AIR.test(p))) continue;
     if ((only && !only.test(where)) || skip?.test(where)) continue;
     const h = g.findIndex((r) => new Set(r.map((c) => c?.text)).size > 2 && r.some((c) => c && COUNT.some((re) => re.test(c.text.toLowerCase()))));
     if (h < 0) continue;
@@ -123,9 +126,10 @@ export function fleetRows(wikitext, only = null, skip = null) {
       if (type && v(n) === type) { group = type; continue; } // a heading row without a colspan that covers the table
       if (!/[a-z\d]/i.test(type) || r[at.type].text.toLowerCase() === names[at.type] || /^total/i.test(type)) continue;
       if (GONE.test(group) || (NOT_AIRCRAFT.test(group) && !AIR.test(group)) || NOT_AIRCRAFT.test(role) && !/attack|patrol|fighter|warning|transport|reconn/i.test(role)) continue;
+      if (since && !(r[n]?.year >= since)) continue;
       // A count that spans several variant rows belongs to them together, so it is counted once.
       const shared = !!r[n]?.carried;
-      out.push({ section: where, group, type, role, variant: v(at.variant) === type ? '' : v(at.variant), uncrewed: /^un/i.test(v(at.control)) || UAV.test(`${group} ${role}`) || path.some((p) => UAV.test(p) && !/\band\b/i.test(p)), shared, count: shared ? null : count(r[n]?.text || ''), year: r[n]?.year || null, raw: v(n).slice(0, 60), note: v(at.note).slice(0, 200) });
+      out.push({ section: where, group, type, links: r[at.type].links, role, variant: v(at.variant) === type ? '' : v(at.variant), uncrewed: /^un/i.test(v(at.control)) || UAV.test(`${group} ${role}`) || path.some((p) => UAV.test(p) && !/\band\b/i.test(p)), shared, count: shared ? null : count(r[n]?.text || ''), year: r[n]?.year || null, raw: v(n).slice(0, 60), note: v(at.note).slice(0, 200) });
     }
   }
   return out;
