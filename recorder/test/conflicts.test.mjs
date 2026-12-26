@@ -73,7 +73,7 @@ test('run writes, skips when recent, and keeps old data on failure', async () =>
   assert.equal(after.lastOk, first.lastOk);
 });
 
-test('hand-checked conflict files are complete and consistent', async () => {
+test('compiled conflict files are complete and consistent', async () => {
   const load = async (f) => JSON.parse(await readFile(new URL(`../../data/${f}`, import.meta.url), 'utf8'));
   const conflicts = await load('conflicts.json'), events = await load('conflict-events.json');
   const ids = new Set(conflicts.map((c) => c.id));
