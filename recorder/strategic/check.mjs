@@ -46,7 +46,8 @@ export const checkSites = (list, today = now()) => common(list, today, (r, say, 
     return;
   }
   if (!whole(w.low) || (w.high !== null && !(whole(w.high) && w.low <= w.high))) say('warheads needs whole numbers, low to high (high may be null for "at least")');
-  if (!['published', 'derived'].includes(w.basis)) say('warheads basis must be published or derived');
+  if (!['published', 'derived', 'modelled'].includes(w.basis)) say('warheads basis must be published, derived or modelled');
+  if (w.likely !== undefined && !(whole(w.likely) && w.low <= w.likely && w.likely <= w.high)) say('warheads likely must lie in its range');
   if (!['present', 'assigned'].includes(w.meaning)) say('warheads meaning must be present or assigned');
   if (!text(w.how)) say('warheads needs how the number was reached');
   sourced(w, say, 'warheads ');
