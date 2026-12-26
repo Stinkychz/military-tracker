@@ -115,7 +115,7 @@ export async function createMap(node, {onPick, onList, onZoneless}) {
   const feat = x => pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, cls: x.cls || '', ...markerOf(x)});
   return {
     map, calm,
-    set(id, list) { map.getSource(id).setData(fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
+    set(id, list) { map.getSource(id)?.setData(fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
     sats(list) { map.getSource('sat').setData(fc(list.map(s => pt(s.lon, s.lat, {id: s.id, name: s.name, icon: 'sat|ink|open', op: 1})))); },
     zones(conflicts) {
       const z = conflicts.flatMap(c => (c.zones?.length ? c.zones : [{lat: c.lat, lon: c.lon, radiusKm: 150}]).map(q => ({c, q, fighting: ['war', 'active'].includes(q.status || c.status)})));
