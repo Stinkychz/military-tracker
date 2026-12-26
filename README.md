@@ -55,8 +55,25 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 ## Known limits
 
 - Aircraft that don't broadcast, or that no volunteer receiver can hear, are missing.
-- Free live ship data covers few areas, and many warships don't broadcast. Most ship positions come from dated reports.
+- Many warships don't broadcast while at sea, and Russian and Chinese warships almost never do. Their positions come from dated reports.
+- Live ship signals are heard by receivers on shore, so the open ocean is mostly empty.
 - Submarine positions are only what was publicly reported.
+
+## Ships
+
+| Layer | Where it comes from | Saved? |
+|---|---|---|
+| Live ships | `site/ships/live-ships.mjs` reads Open Waters AIS worldwide in the viewer's browser | No. Most of it is AISHub data, which may be shown but not passed on |
+| Recorded ships | `recorder/feeds/openwaters.mjs` and `digitraffic.mjs`, openly licensed positions only | Yes |
+| Satellite finds | `recorder/satellite/`, hourly | Yes |
+
+`site/ships/classify.mjs` decides which ships count as military, from the name and type the crew typed in. It is what the ship says it is, not proof.
+
+**Satellite finds.** `.github/workflows/satellite.yml` reads new Sentinel-1 radar passes over the seas in `recorder/satellite/watch.json` and keeps the newest clear Sentinel-2 photo of each naval base. Results are on the `satellite` branch and published as `data/satellite/latest.json`, `photos.json` and `photos/`.
+
+- Radar shows that a ship is there and its rough length. It can't tell a warship from a tanker, so finds are always "unidentified".
+- Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
+- Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
 ## Official notices
 
@@ -104,4 +121,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0; [Open Waters AIS](https://openwaters.io/ais/) volunteer receivers, CC0; Norwegian Coastal Administration and BarentsWatch, [NLOD 2.0](https://data.norge.no/nlod/en/2.0). Live ships shown on the map, not saved: [AISHub contributors](https://www.aishub.net). Ship finder land mask: ESA WorldCover 2021, CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

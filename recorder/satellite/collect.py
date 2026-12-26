@@ -125,16 +125,16 @@ def add_pass(area, info, cover, ships):
         p = {"id": key, "t": t, "published": info.get("s3Ingestion", "")[:19] + "Z", "cover": 0, "ships": 0, "over150m": 0}
         area["passes"] = sorted(area["passes"] + [p], key=lambda q: q["t"])[-KEEP_PASSES:]
     p["cover"] = round(min(1, p["cover"] + cover), 2)
-    p["ships"] += len(ships)
-    p["over150m"] += sum(s[2] >= 150 for s in ships)
-    latest = area.get("shipsPass")
-    if latest == key:
-        area["ships"] += [s + [0] for s in ships if not any(metres(s, o) < 200 for o in area["ships"])]
+    if area.get("shipsPass") == key:  # another scene of the pass already shown: neighbouring scenes overlap a little
+        ships = [s for s in ships if not any(metres(s, o) < 200 for o in area["ships"])]
+        area["ships"] += [s + [0] for s in ships]
     elif p["t"] >= max(q["t"] for q in area["passes"]):
         # seenBefore: passes in a row with something in the same spot, so an anchored ship or a fixed platform stands out
         before = area["ships"]
         area["ships"] = [s + [max([o[4] + 1 for o in before if metres(s, o) < 120], default=0)] for s in ships]
         area["shipsPass"], area["shipsAt"] = key, t
+    p["ships"] += len(ships)
+    p["over150m"] += sum(s[2] >= 150 for s in ships)
 
 
 def photo(base, have, now):

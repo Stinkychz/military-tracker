@@ -4,7 +4,7 @@
 const NAME_NAVY = /\bWAR ?SHIP|\bNAVY\b|\bNAVAL (VESSEL|SHIP|UNIT|AUXILIARY)\b|^USS |^US[ _]?NAVY/;
 const NAME_GOV = /^(US|U\.S\.)[ _]?(GOV|GOVT|GOVERNMENT)\b|^US_GOVT|\bGOV(T|ERNMENT)?[ _](VSL|VESSEL)\b/;
 const NAME_SUPPORT = /^(USNS|RFA) /;
-const NAME_COASTGUARD = /^(USCGC?|CGC|CG|KV|KBV) ?\S|\bCOAST ?GUARD\b/;
+const NAME_COASTGUARD = /^(USCGC?|CGC|CG|KV|KBV)( \S|\d)|\bCOAST ?GUARD\b/;
 // Prefixes navies use but private owners also like, so they count only when the ship type doesn't say otherwise.
 const NAME_WEAK = /^(HMS|HMCS|HMAS|HMNZS|HNLMS|ZRMS|HDMS|KNM|HNOMS|FGS|FNS|HSWMS|ORP|NRP|ESPS|ITS|TCG|BNS|JS|JDS|ROKS|INS|PNS|KRI|KD|BRP|RSS|HTMS|SAS|LE|FS|ROS|BAP|ARA|ARC) \S/;
 const CIVIL_TYPE = (t) => (t >= 30 && t <= 34) || t === 36 || t === 37 || t === 52 || (t >= 60 && t <= 89);
