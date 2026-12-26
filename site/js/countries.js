@@ -51,14 +51,24 @@ export function viewCountry(x, ui) {
     out.push(el('h3', {text: title}), ...[...classes].sort((a, b) => b[1].length - a[1].length).map(([k, l]) => fold(k, num(l.length), l.map(u => [`${u.name}${u.hull ? ` (${u.hull})` : ''}`, '', u.last ? `Last placed ${fmtDay(typeof u.last.t === 'number' ? u.last.t * 1000 : Date.parse(u.last.t))}${u.last.place ? `, ${u.last.place}` : ''}` : `Never placed${u.homePort ? `. Based at ${u.homePort.name}` : ''}`]))),
       groups.length ? tally(groups.map(g => [g.class || g.type, g.count == null ? g.countText || 'No number' : num(g.count)])) : null, groups.length ? p('Classes without a list of names are known only as a number.', 'small dim') : null, src((units[0] || groups[0]), F[key].licence));
   }
-  if (c === 'CN' && F.china) out.push(el('h3', {text: 'Navy, by kind of ship'}), tally(F.china.totals.rows.map(r => [r.kind, num(r.china)])), p(F.china.totals.note, 'small dim'), src(F.china));
+  if (c === 'CN' && F.china) out.push(el('h3', {text: 'Navy, by kind of ship'}), tally(F.china.totals.rows.map(r => [r.kind, num(r.china)])), p(chinaNote(F), 'small dim'), src(F.china));
   const eq = F.equipment?.countries?.[c];
   if (eq?.totals && Object.keys(eq.totals).length) out.push(el('h3', {text: 'Ground weapons'}), tally(Object.entries(eq.totals).map(([k, t]) => [cap(F.equipment.categories?.[k]?.label || (typeof F.equipment.categories?.[k] === 'string' ? F.equipment.categories[k] : k.replace(/([A-Z])/g, ' $1').toLowerCase())), t.n == null ? 'No number' : `${t.unknown ? 'At least ' : ''}${num(t.n)}`, t.stored ? `${num(t.stored)} more in storage` : ''])), p(eq.caveat, 'warn small'), src({url: eq.url, source: 'Wikipedia'}, 'CC BY-SA 4.0'));
   const ms = (Array.isArray(F.missiles) ? F.missiles : []).filter(m => m.operators?.some(o => o.country === c)), kinds = new Map(); for (const m of ms) kinds.set(m.kind, [...(kinds.get(m.kind) || []), m]);
-  if (ms.length) out.push(el('h3', {text: 'Missiles and air defense'}), ...[...kinds].map(([k, l]) => fold(cap(k.replace(/-/g, ' ')), num(l.length), l.map(m => [m.name, '', m.operators.find(o => o.country === c).text || 'No number given']))), p('Counts how many kinds of system, not how many missiles.', 'small dim'), el('p', {class: 'small dim'}, 'Source: ', link('https://en.wikipedia.org/', 'Wikipedia'), ' (CC BY-SA 4.0), a page per system.'));
+  if (ms.length) out.push(el('h3', {text: 'Missiles and air defense'}), ...[...kinds].map(([k, l]) => fold(systemKind(k), num(l.length), l.map(m => [m.name, '', m.operators.find(o => o.country === c).text || 'No number given']))), p('Counts how many kinds of system, not how many missiles.', 'small dim'), el('p', {class: 'small dim'}, 'Source: ', link('https://en.wikipedia.org/', 'Wikipedia'), ' (CC BY-SA 4.0), a page per system.'));
   const sites = X.nuke.filter(s => s.operator === c); if (sites.length) out.push(el('details', {}, el('summary', {text: `Nuclear sites, ${sites.length}`}), ui.many(sites)));
   const bases = db.bases.filter(b => b.operator === c); if (bases.length) out.push(el('details', {}, el('summary', {text: `Bases, ${bases.length}`}), ui.many(bases)));
   const seen = db.assets.filter(a => a.country === c); if (seen.length) out.push(el('details', {}, el('summary', {text: `On the map from dated reports, ${seen.length}`}), ui.many(seen.map(a => ui.find(a.id) || a))));
   return out;
+}
+const SYSTEMS = {'long-air-defense': 'Long-range air defense', 'medium-air-defense': 'Medium-range air defense', 'short-air-defense': 'Short-range air defense', 'anti-ship-missile': 'Anti-ship missiles', 'ballistic-missile': 'Ballistic missiles', 'cruise-missile': 'Cruise missiles'};
+export const systemKind = k => SYSTEMS[k] || cap(k.replace(/-/g, ' '));
+// The two sources for China's submarines disagree, so the page says so instead of leaving two totals side by side.
+export function chinaNote(F) {
+  const live = u => u.country === 'CN' && !['retired', 'building'].includes(u.status);
+  const report = F.china.totals.rows.filter(r => /submarine/i.test(r.kind)).reduce((n, r) => n + r.china, 0);
+  const list = (F.subs?.units || []).filter(live).length + (F.subs?.fleets || []).filter(live).reduce((n, g) => n + (g.count || 0), 0);
+  const kept = 'This count leaves out minelayers, minesweepers and support ships.';
+  return report && list && report !== list ? `The sources disagree on submarines: this US report counts ${num(report)}, and the class list from Wikipedia above counts ${num(list)}. ${kept}` : kept;
 }
 const src = (x, licence) => x?.url ? el('p', {class: 'small dim'}, 'Source: ', link(x.url, x.source || 'link'), licence ? ` (${licence})` : '', x.asOf ? `, ${fmtDay(dayMs(String(x.asOf).slice(0, 10)))} ${String(x.asOf).slice(0, 4)}` : '') : null;
