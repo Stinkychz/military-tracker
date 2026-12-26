@@ -3,7 +3,7 @@ import {drawIcon, isHeli, COLOR} from './icons.js';
 import {freshness} from './data.js';
 const SEA = '#0e2831', LAND = '#28474f', FONT = ['Saira Semi Condensed'];
 const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15, -28, 1], ['North Pacific Ocean', -160, 32, 1], ['South Pacific Ocean', -125, -28, 1], ['Indian Ocean', 78, -22, 1], ['Arctic Ocean', 0, 84, 1], ['Mediterranean Sea', 18, 35, 3], ['Black Sea', 34.5, 43.2, 3], ['Red Sea', 38, 20, 3], ['Arabian Sea', 65, 14, 2.5], ['Persian Gulf', 51.5, 27, 4], ['Gulf of Oman', 59, 24.6, 4.5], ['Gulf of Aden', 48, 12.2, 4], ['Bay of Bengal', 88, 14, 3], ['South China Sea', 113.5, 12, 2.5], ['East China Sea', 125.5, 29, 3.5], ['Yellow Sea', 123, 35.8, 4], ['Sea of Japan', 135, 40, 3.2], ['Philippine Sea', 132, 19, 2.5], ['Sea of Okhotsk', 149, 54, 3], ['Bering Sea', -178, 58, 3], ['Baltic Sea', 19.5, 57, 4], ['North Sea', 3, 56.5, 3.5], ['Norwegian Sea', 2, 67.5, 3], ['Barents Sea', 40, 74.5, 3], ['Caribbean Sea', -75, 15, 2.8], ['Gulf of Mexico', -90, 25, 3], ['Coral Sea', 154, -17, 3]];
-const CLUSTERED = ['parked', 'ship', 'sub', 'unit', 'event', 'carrier'];
+const CLUSTERED = ['parked', 'signal', 'ship', 'sub', 'unit', 'event', 'carrier'];
 
 function nightRing(t) {
   // Solar position good to about half a degree, which is finer than the shading.
@@ -58,8 +58,8 @@ export async function createMap(node, {onPick, onList, onZoneless}) {
     src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : 34, clusterMaxZoom: 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
     icon(s, s, s === 'carrier' ? grow(0.78, 1) : grow(0.6, 0.85), {at: s === 'carrier' ? 1.6 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
     icon(s + '-many', s, s === 'carrier' ? grow(0.78, 1) : grow(0.6, 0.85), {}, 1, ['has', 'point_count']);
-    const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', parked: 'aircraft'}[s];
-    map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : `${kind}|ink|open`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-allow-overlap', true); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
+    const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft'}[s];
+    map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : s === 'signal' ? 'event|tension|open' : `${kind}|ink|open`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-allow-overlap', true); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
   }
   src('aircraft'); icon('aircraft', 'aircraft', grow(0.5, 0.8), {at: 4.5});
   src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 19, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 2}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
@@ -83,7 +83,7 @@ export async function createMap(node, {onPick, onList, onZoneless}) {
   map.on('zoom', closeUp);
   map.on('error', () => {}); // a failed tile or image must never stop the page
 
-  const TAP = ['aircraft', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'unit', 'unit-many', 'parked', 'parked-many', 'sat', 'base'];
+  const TAP = ['aircraft', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'signal', 'signal-many', 'unit', 'unit-many', 'parked', 'parked-many', 'sat', 'base'];
   const AREA = ['social', 'zone-fill'];
   const near = (p, layers, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers});
   const best = (p, r) => {
@@ -114,7 +114,7 @@ export async function createMap(node, {onPick, onList, onZoneless}) {
   const feat = x => pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, cls: x.cls || '', ...markerOf(x)});
   return {
     map, calm,
-    set(id, list) { map.getSource(id).setData(fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
+    set(id, list) { map.getSource(id)?.setData(fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
     sats(list) { map.getSource('sat').setData(fc(list.map(s => pt(s.lon, s.lat, {id: s.id, name: s.name, icon: 'sat|ink|open', op: 1})))); },
     zones(conflicts) {
       const z = conflicts.flatMap(c => (c.zones?.length ? c.zones : [{lat: c.lat, lon: c.lon, radiusKm: 150}]).map(q => ({c, q, fighting: ['war', 'active'].includes(q.status || c.status)})));
