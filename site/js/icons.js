@@ -12,6 +12,8 @@ const P = {
   ground: 'M-14-9 L14-9 L14 9 L-14 9Z',
   base: 'M-7-7 L7-7 L7 7 L-7 7Z',
   event: 'M0-12 L12 0 L0 12 L-12 0Z',
+  nuke: 'M-2.2 -3.9 L-7.5 -13.0 A15 15 0 0 1 7.5 -13.0 L2.3 -3.9 A4.5 4.5 0 0 0 -2.2 -3.9Z M4.5 0.0 L15.0 0.0 A15 15 0 0 1 7.5 13.0 L2.3 3.9 A4.5 4.5 0 0 0 4.5 0.0Z M-2.2 3.9 L-7.5 13.0 A15 15 0 0 1 -15.0 0.0 L-4.5 0.0 A4.5 4.5 0 0 0 -2.2 3.9Z M0-2.6 A2.6 2.6 0 1 1 0 2.6 A2.6 2.6 0 1 1 0-2.6Z',
+  patrol: 'M-15 0 A15 15 0 1 1 0 15 M0 15 L5 10 M0 15 L5 20',
   sat: 'M-4-6 L4-6 L4 6 L-4 6Z M-17-4 L-6-4 L-6 4 L-17 4Z M6-4 L17-4 L17 4 L6 4Z',
 };
 const DETAIL = {carrier: 'M-3 16 L2-17 M5-3 L8-3 L8 3 L5 3Z', sub: 'M0-9 L0-2', surface: 'M0-6 L0 8', amphib: 'M-3 6 L3 6 L3 14 L-3 14Z', support: 'M-3 5 L3 5 M0 2 L0 8', ground: 'M-14-9 L14 9 M14-9 L-14 9'};
@@ -21,6 +23,7 @@ export function drawIcon(id) {
   const g = c.getContext('2d'); g.translate(s / 2, s / 2); g.scale(2, 2); g.lineJoin = 'round'; g.lineCap = 'round';
   const p = new Path2D(P[kind] || P.surface), col = COLOR[tone] || COLOR.other;
   g.strokeStyle = '#071317'; g.lineWidth = 5.5; g.stroke(p);
+  if (kind === 'nuke') { g.fillStyle = '#071317'; g.beginPath(); g.arc(0, 0, 18.5, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); g.fillStyle = col; if (fill === 'solid') g.fill(p); else { g.lineWidth = 1.4; g.stroke(p); } return g.getImageData(0, 0, s, s); }
   if (fill === 'solid') { g.fillStyle = col; g.fill(p); g.strokeStyle = '#071317'; g.lineWidth = 1; g.stroke(p); g.lineWidth = 1.7; }
   else { g.fillStyle = '#0b1a1f'; g.fill(p); g.strokeStyle = col; g.lineWidth = 2.4; g.stroke(p); g.lineWidth = 1.6; }
   if (DETAIL[kind]) g.stroke(new Path2D(DETAIL[kind]));
