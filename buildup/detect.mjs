@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assess } from './odds.mjs';
 import { pathToFileURL } from 'node:url';
+import { warningSigns } from './signs.mjs';
 import { aircraftRows, shipRows, asSignal, ageEvidence, handCounts } from './estimate.mjs';
 
 const DAY = 86400;
@@ -199,9 +200,13 @@ export function run({ data, out, watch, situations, curated, weights = path.join
   if (!m) throw new Error('weights file not found: ' + weights);
   const assessments = read(situations, []).map(s => assess(s, m, now, forces)), buildups = addClues(mergeBuildups(withForces(ageEvidence(checked, now), forces), findings, W), ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), now);
   fs.mkdirSync(out, { recursive: true });
+  const from = f => read(path.join(data, f), {});
+  const signs = warningSigns(W, { now, forces, assets, ships: [...seen.values()], clues: ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), sensors: from('sensor-status.json'), official: from('official-status.json'), readings: from('sign-readings.json') });
+  for (const g of signs) if (g.state === 'seen') buildups.find(b => b.id === 'buildup-' + g.situation)?.signals.push({ label: g.label, observed: `${g.text} ${g.limits}`, baseline: '', supports: true, lat: null, lon: null, asOf: g.time, source: g.source, url: g.url });
+  save(path.join(out, 'warning-signs.json'), { v: 1, generated: iso(now), signs });
   save(path.join(out, 'buildups.json'), buildups); save(path.join(out, 'assessments.json'), assessments);
   save(path.join(out, 'buildup-checks.json'), { v: 1, generated: iso(now), findings, forces });
-  return { findings, forces, assessments, buildups };
+  return { findings, forces, signs, assessments, buildups };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
@@ -211,6 +216,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const now = o.now ? Date.parse(o.now) / 1000 : Math.floor(Date.now() / 1000);
   const r = run({ data: o.data, out: o.out || o.data, watch: o.watch || here('watch.json'), situations: o.situations || here('situations.json'), curated: o.curated || here('buildups.curated.json'), weights: o.weights || here('method.json'), known: o.known || here('known-landings.json'), now });
   for (const f of r.findings) console.log(f.state.padEnd(16), f.kind.padEnd(17), f.situation || '', f.place || '', f.title || f.why || `count ${f.count}`);
+  for (const g of r.signs) console.log('sign', g.id, g.state, g.text);
   for (const f of r.forces) if (f.count || f.estimate) console.log('force', f.situation, f.kind, f.place, `count ${f.count}`, `full ${f.estimate} (${f.low}-${f.high})`, f.total ? JSON.stringify(f.total) : '');
   for (const s of r.assessments) console.log(s.id, JSON.stringify(s.outcomes), JSON.stringify(s.range));
 }

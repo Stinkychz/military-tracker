@@ -32,3 +32,6 @@ odds.mjs averages two methods, using method.json for every number. No person or 
 
 ## Likely outcomes of every situation
 `outlook/` writes outlook.json: for each entry in conflicts.json, all outcomes over 90 days, adding to 1. deaths.mjs checks UCDP once a day for new monthly death records; outlook.mjs turns them into odds. What was tested and what was not: outlook/RESULTS.md. A new situation needs an entry in outlook/config.json, and until then shows "No odds yet". For tensions, `lastForce` is entered by hand; a conflict raised by reports uses the date of those reports.
+
+## Warning signs
+`warning-signs.json` has one row per sign listed under `signs` in watch.json: `id`, `situation`, `label`, `state` (seen, not_seen, no_data), `time`, `text`, `limits`, `source`, `url`. The rules are in signs.mjs; recorder/signs/collect.mjs takes the hourly internet and air traffic readings. A sign that is seen also joins the buildup's evidence. Signs never change the odds.
