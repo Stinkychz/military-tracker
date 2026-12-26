@@ -51,8 +51,19 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 
 ## Conflict zones and events
 
-- `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
-- `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
+- `data/conflicts.json` and `data/conflict-events.json` were compiled by Claude, an AI, from dated news reports. `asOf` is when each was last checked. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
+- `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it. An entry with no mapped place has no position.
+- The published `conflicts.json` and `conflict-events.json` are those two files with the collected reports laid over them by the fixed rules in `recorder/conflicts/update.mjs`. No person or AI takes part. Anything a rule added carries `auto`, and `reviewed` is the date the rest was last checked.
+
+| Rule | When |
+|---|---|
+| Tension or ceasefire becomes active | force reported on 2 days by 2 outlets within a week, after the last review; it goes back 30 days after the last such report |
+| A zone is added | 2 reports of force within 40 km of each other in 14 days, outside every known zone |
+| A conflict is added | 3 reports of military force in 14 days, on 2 days and from 2 outlets, on a topic not listed |
+| An event is added to the timeline | a report of force with a mapped place, unless a reviewed event is nearby on the same or next day |
+| `quiet` | no report and no review for 7 days. It means nothing was collected, not that fighting stopped |
+
+A rule never declares a ceasefire or an end to a war, because missing reports do not show that. Rules match words, so they can misread a report.
 
 ## Accuracy checks
 
