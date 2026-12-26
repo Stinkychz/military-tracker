@@ -63,14 +63,21 @@ function taiwanCounts(days, from, R) {
   };
 }
 
-export function update(conflicts, events, reports, now = Date.now(), R = RULES, taiwan = []) {
+/** The newest count of a Russian air attack on Ukraine, by Ukraine's air force. A side's own claim, so the text says whose it is. */
+function airAttack(reports) {
+  const r = reports.filter((x) => Number.isFinite(x.drones) && x.published).sort((a, b) => b.published.localeCompare(a.published))[0];
+  return r && { text: `Ukraine’s air force said Russia attacked with ${r.drones} drones${Number.isFinite(r.dronesStopped) ? ` and that ${r.dronesStopped} were stopped` : ''}. This is an early count by one side.`,
+    source: 'Air Force of the Armed Forces of Ukraine', url: r.url, date: r.published.slice(0, 10) };
+}
+
+export function update(conflicts, events, reports, now = Date.now(), R = RULES, { taiwan = [], ukraine = [] } = {}) {
   const from = events.reduce((m, e) => (e.date > m ? e.date : m), '');
-  const counts = taiwanCounts(taiwan, from, R);
+  const counts = taiwanCounts(taiwan, from, R), figures = { taiwan: counts.latest, ukraine: airAttack(ukraine) };
   const age = (day) => (now - at(day)) / DAY;
   const all = reports.filter((r) => r.sources?.length).sort((a, b) => b.date.localeCompare(a.date));
   const out = conflicts.map((c) => {
     const mine = all.filter((r) => r.conflictId === c.id), force = mine.filter(isForce);
-    const last = mine[0], count = c.id === 'taiwan' ? counts.latest : null;
+    const last = mine[0], count = figures[c.id];
     const newest = [last?.date, count?.date].filter(Boolean).sort().at(-1);
     const res = { ...c, reviewed: c.asOf, auto: [], quiet: age(c.asOf) > R.quietDays && !(newest && age(newest) <= R.quietDays) };
     if (last) res.latest = { text: last.text, ...cite(last) };
