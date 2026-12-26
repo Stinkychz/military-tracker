@@ -27,9 +27,9 @@ export function readArticle(text, today) {
     const starts = service.map((x) => Math.max(year(say(x.commissioned)), year(say(x.in_service)), year(say(x.recommissioned))));
     const active = st.some((s) => /\b(active|in (?:active )?service|in commission|operational|commissioned|in use)\b/i.test(s) && !/\b(in|not |un)active|decommission|former|museum|retired|scrap|sunk\b/i.test(s));
     const over = (s) => /decommission|retired|scrap|museum|sunk|stricken|inactive|laid up|hulk|disposed|broken up|out of (?:service|commission)|awaiting disposal/i.test(s);
-    sure = active || starts.some((y) => y >= 1980);
+    sure = starts.some((y) => y >= 1960) || (active && !starts.some(Boolean));
     // A ship sold abroad serves under a new name there, which says nothing about the fleet that sold it.
-    if (active && service.length > 1) as = say(service[st.findIndex((s) => /\b(active|in (?:active )?service|in commission|operational|commissioned|in use)\b/i.test(s))]?.name);
+    if (active && service.length > 1) as = say(service[st.findIndex((s) => /\b(active|in (?:active )?service|in commission|operational|commissioned|in use)\b/i.test(s))]?.name) || 'another name';
     if (st.some((s) => /under construction|on order|fitting out|planned|sea trials|launched|awaiting commission/i.test(s)) && !active && !starts.some((y) => y && y <= now)) state = 'building';
     else if (active) state = 'active';
     else if (service.every((x, i) => ends[i] && ends[i] <= now && !(starts[i] > ends[i]) || over(st[i]))) { state = 'retired'; ended = Math.max(...ends); }

@@ -110,9 +110,9 @@ const SUB = /submarine|\bssn\b|\bssbn\b|\bssk\b|\bu-boot|midget sub|submersible/
 const NOT_SUB = /anti-?submarine|submarine[ -](rescue|tender|support|chaser|hunter)|deep[- ]submergence|submarine and|and submarine/i;
 export const isSub = (s) => SUB.test(s) && !NOT_SUB.test(s);
 const GONE = /\b(decommissioned|retired|sunk|scrapped|stricken|destroyed|lost|wrecked|written off|sold|museum|broken up|foundered|laid up for disposal|under construction|on order|ordered|planned|fitting[- ]out|sea trials?|launched|building|laid down|transferred to|out of service|no longer|expended|hulk(?:ed)?|cancelled)\b/i;
-const SOON = /\b(to be|will be|planned|expected|scheduled|due|before|until|being|replac|plans?|was to)\b/i;
+const SOON = /\b(to be|will be|planned|expected|scheduled|due|before|until|being|replac|plans?|was to)\b|\breplac/i;
 /** True when a note says the ship is gone or not in service yet, and not that this may happen later or happened to another ship. */
-export function gone(note) { const n = plain(note); if (n.length > 160) return /^(decommissioned|retired|sunk|scrapped|destroyed)\b/i.test(n); const m = n.match(GONE); return !!m && !SOON.test(n.slice(Math.max(0, m.index - 60), m.index)) && !/\b(sister|replac|ex-|formerly|from|class)\b/i.test(n.slice(0, m.index)); }
+export function gone(note) { const n = plain(note); if (n.length > 160) return /^(decommissioned|retired|sunk|scrapped|destroyed)\b/i.test(n); const m = n.match(GONE); return !!m && !SOON.test(n.slice(Math.max(0, m.index - 60), m.index)) && !/\b(sister|replac\w*|ex-|formerly|from|class)\b/i.test(n.slice(0, m.index)); }
 
 const num = (s) => { const t = plain(s).replace(/(\d),(\d{3})/g, '$1$2'); if (/^\D{0,3}\d+\s*(?:on order|ordered|planned|under)/i.test(t)) return null; const m = t.match(/^(?:at least |about |approx\S* |up to )?[~≈c.+×x\s]{0,4}(\d{1,4})(?:\+|\b)(?!\s*(?:–|-)|\s?(?:t|tons?|m|ft)\b)/i); return m && !(m[1] >= 1900 && m[1] <= 2100) ? +m[1] : null; };
 const HULL = /^(?:[A-ZÅÄÖČŠĐÉ]{0,5}[- .]?\d{1,5}[A-Z]{0,2}|[A-Z]{1,5}[- ][A-Z]?\d{1,4}(?:[-/]\d+)?|№ ?\d+)$/;

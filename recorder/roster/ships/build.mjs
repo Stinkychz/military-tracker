@@ -47,6 +47,7 @@ export function lone(cls) {
   if (m) return { name: m[1].trim(), hull: m[2] };
   return /^[A-Z]{2,6} \p{Lu}/u.test(cls.replace(/^\|\s*/, '')) && PREFIX.test(slug(cls).replace(/-/g, ' ')) ? { name: cls.replace(/^\|\s*/, '').slice(0, 60), hull: '' } : null;
 }
+const flat = (h) => slug(h || '').replace(/-/g, '');
 /** Turns what the pages say into one row per ship. `art` gives readArticle's result for an article title. */
 export function assemble(rows, art, today) {
   const units = [], fleets = [], seen = new Map(), doubt = [], dropped = { sub: 0, retired: 0, unchecked: 0, junk: 0, twice: 0 };
@@ -69,8 +70,8 @@ export function assemble(rows, art, today) {
         status: building ? 'building' : reserve ? 'reserve' : /refit|overhaul|\brcoh\b|dry dock/i.test(u.note) ? 'maintenance' : 'active',
         mmsi: a?.mmsi || '', imo: a?.imo || '', homePort: (u.port || a?.port || '').replace(/^\W+/, '').slice(0, 70), home: null, article: a ? u.article : '', page, last: null, estimate: null, portLink: u.portLink,
       };
-      const keys = [hull && `${country}|${operator}|${slug(hull)}|${bare(name)}`, `${country}|${operator}|${bare(name)}|${hull ? slug(hull) : ''}`, u.article && a && `${country}|${u.article}`, !/^\d+$/.test(name) && `${country}|${operator}|${bare(name)}|*`].filter(Boolean);
-      const old = keys.map((k) => seen.get(k)).find((o) => o && (!o.hull || !hull || slug(o.hull) === slug(hull) || (row.article && o.article === row.article)));
+      const keys = [hull && `${country}|${operator}|${flat(hull)}|${bare(name)}`, `${country}|${operator}|${bare(name)}|${flat(hull)}`, u.article && a && `${country}|${u.article}`, !/^\d+$/.test(name) && `${country}|${operator}|${bare(name)}|*`].filter(Boolean);
+      const old = keys.map((k) => seen.get(k)).find((o) => o && (!o.hull || !hull || flat(o.hull) === flat(hull) || (row.article && o.article === row.article)));
       if (old) { for (const k of ['hull', 'type', 'class', 'mmsi', 'imo', 'homePort', 'article', 'portLink']) old[k] ||= row[k]; dropped.twice++; for (const k of keys) seen.set(k, old); continue; }
       for (const k of keys) seen.set(k, row);
       units.push(row);
