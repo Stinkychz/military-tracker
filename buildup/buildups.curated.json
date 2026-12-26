@@ -1,15 +1,114 @@
 [
- {"id":"buildup-cuba","title":"US forces gathering near Cuba","lat":21.8,"lon":-79.5,"radiusKm":650,"place":"Cuba and the Florida Straits","countries":["US","CU"],"asOf":"2026-12-26","confidence":"medium",
-  "confidenceNote":"High that tankers moved to Florida. Low on why. Medium overall.",
-  "signals":[
-   {"label":"Refueling tankers sent to Florida","observed":"16 had arrived by 10:00 UTC on 26 December, of up to 20 planned. AFP counted 19 moved in 24 hours.","baseline":"About 17 were already at MacDill, a permanent tanker base with 26 assigned.","supports":true,"lat":27.849,"lon":-82.521,"asOf":"2026-12-26","source":"UK Defence Journal","url":"https://ukdefencejournal.org.uk/u-s-air-force-surges-air-force-tanker-aircraft-near-cuba/"},
-   {"label":"Sea base ship off Cuba's north coast","observed":"USS Hershel \"Woody\" Williams was filmed about 12 km off Playa Covarrubias on 24 December with helicopters aboard. Reuters verified the video.","baseline":"One ship, from Mayport, Florida.","supports":true,"lat":null,"lon":null,"asOf":"2026-12-24","source":"Reuters via Defense News","url":"https://www.defensenews.com/news/2026/12/26/us-navy-ship-spotted-off-cuba-as-fears-of-military-strike-mount/"},
-   {"label":"Training near Guantanamo Bay","observed":"US Southern Command confirmed maritime and amphibious training. Several hundred troops, mostly Marines, are reported bound for the base.","baseline":"The history test counts 3,000 or more troops as a ground buildup, so this is well short.","supports":true,"lat":19.9,"lon":-75.15,"asOf":"2026-12-26","source":"Miami Herald via NewsBreak","url":"https://www.newsbreak.com/miami-herald-1592483/5092297135373-air-force-tankers-land-in-florida-as-trump-weighs-military-action-against-cuba"},
-   {"label":"Military airspace opened north of Havana","observed":"FAA notices 12/873 and 12/892 activate warning area W-174C on 26 and 27 December.","baseline":"The notices give no purpose, and activating this area does not close it to all flights.","supports":true,"lat":null,"lon":null,"asOf":"2026-12-26","source":"CiberCuba","url":"https://en.cibercuba.com/noticias/2026-12-26-u1-e207888-s27061-nid349196-eeuu-emite-nuevos-notam-al-norte-habana-posibles"},
-   {"label":"Carriers and landing groups","observed":"None in the Caribbean on 21 December. Kearsarge was back in Norfolk.","baseline":"A carrier group was there before the January raid in Venezuela.","supports":false,"lat":null,"lon":null,"asOf":"2026-12-21","source":"All Things Florida Keys, citing USNI","url":"https://www.atfkw.com/p/drills-off-cuba-but-no-landing-force"},
-   {"label":"US order for embassy staff to leave Havana","observed":"None found. The travel advisory is still Level 2.","baseline":"Level 2 since May 2025.","supports":false,"lat":23.146,"lon":-82.388,"asOf":"2026-12-26","source":"US State Department","url":"https://travel.state.gov/en/international-travel/travel-advisories/cuba.html"}],
-  "reading":"The tanker flights are large and unusual enough to matter. They would fit preparation for strikes or a raid, or a show of force to pressure Havana. The pieces of a larger invasion are not visible.",
-  "alternatives":["A show of force to push Havana in talks, with no attack planned","The announced training near Guantanamo Bay","Support for long-range flights elsewhere: an earlier 2026 tanker surge into Florida supported bomber flights toward South America","Routine moves, since MacDill is a permanent tanker base"],
-  "notFound":["41 tankers moved to Florida. The highest count of newly moved aircraft I found is 19 to 20. Totals of 33 to 36 include about 17 already based there.","\"All\" US ships heading to Cuba. One warship is confirmed close by. A second, possibly USS Minneapolis-Saint Paul, is unconfirmed. USNS Comfort is on an announced medical mission to Panama and beyond.","Bombers or extra fighter jets moving with the tankers.","Army special operations Black Hawks on the sea base: claimed online, not confirmed.","An official link between Miami's rerouted flights and Cuba. One analyst ties them to the president's stay in Palm Beach."],
-  "assets":["us-t-ah-20","us-lcs-21"]}
+ {
+  "id": "buildup-cuba",
+  "title": "US forces gathering near Cuba",
+  "lat": 21.8,
+  "lon": -79.5,
+  "radiusKm": 650,
+  "place": "Cuba and the Florida Straits",
+  "countries": [
+   "US",
+   "CU"
+  ],
+  "asOf": "2026-12-26",
+  "confidence": "medium",
+  "confidenceNote": "High that tankers moved to Florida. Low on why. Medium overall.",
+  "signals": [
+   {
+    "label": "Refueling tankers sent to Florida",
+    "observed": "16 counted one by one from raw aircraft signals: 8 KC-135s from Fairchild, Washington at MacDill, and 8 KC-46s from California, Kansas and New Jersey at or on final approach to Cecil Airport, Jacksonville. 15 came overnight on 25 to 26 December (UTC) and one at 20:01 UTC on the 26th. AFP counted 19.",
+    "baseline": "9 other KC-135s were last heard at MacDill, their permanent base, between 19 and 25 December.",
+    "supports": true,
+    "lat": 27.849,
+    "lon": -82.521,
+    "asOf": "2026-12-26",
+    "source": "adsb.lol raw tracks",
+    "url": "https://www.adsb.lol/"
+   },
+   {
+    "label": "Tankers by AFP's count",
+    "observed": "19 tankers moved to MacDill and Cecil in 24 hours.",
+    "baseline": "AFP used ADS-B Exchange, which is a different receiver network.",
+    "supports": true,
+    "lat": 30.219,
+    "lon": -81.877,
+    "asOf": "2026-12-26",
+    "source": "AFP via Arab News",
+    "url": "https://www.arabnews.com/world/us-military-repositions-key-aircraft-near-cuba-afp-analysis-3017870"
+   },
+   {
+    "label": "Sea base ship off Cuba's north coast",
+    "observed": "USS Hershel \"Woody\" Williams was filmed about 12 km off Playa Covarrubias on 24 December with helicopters aboard. Reuters verified the video.",
+    "baseline": "One ship, from Mayport, Florida.",
+    "supports": true,
+    "lat": null,
+    "lon": null,
+    "asOf": "2026-12-24",
+    "source": "Reuters via Defense News",
+    "url": "https://www.defensenews.com/news/2026/12/26/us-navy-ship-spotted-off-cuba-as-fears-of-military-strike-mount/"
+   },
+   {
+    "label": "Training near Guantanamo Bay",
+    "observed": "US Southern Command confirmed maritime and amphibious training. Several hundred troops, mostly Marines, are reported bound for the base.",
+    "baseline": "The history test counts 3,000 or more troops as a ground buildup, so this is well short.",
+    "supports": true,
+    "lat": 19.9,
+    "lon": -75.15,
+    "asOf": "2026-12-26",
+    "source": "Miami Herald via NewsBreak",
+    "url": "https://www.newsbreak.com/miami-herald-1592483/5092297135373-air-force-tankers-land-in-florida-as-trump-weighs-military-action-against-cuba"
+   },
+   {
+    "label": "Military airspace opened north of Havana",
+    "observed": "FAA notices 12/873 and 12/892 activate warning area W-174C on 26 and 27 December.",
+    "baseline": "The notices give no purpose, and activating this area does not close it to all flights.",
+    "supports": true,
+    "lat": null,
+    "lon": null,
+    "asOf": "2026-12-26",
+    "source": "CiberCuba",
+    "url": "https://en.cibercuba.com/noticias/2026-12-26-u1-e207888-s27061-nid349196-eeuu-emite-nuevos-notam-al-norte-habana-posibles"
+   },
+   {
+    "label": "Carriers and landing groups",
+    "observed": "None in the Caribbean on 21 December. Kearsarge was back in Norfolk.",
+    "baseline": "A carrier group was there before the January raid in Venezuela.",
+    "supports": false,
+    "lat": null,
+    "lon": null,
+    "asOf": "2026-12-21",
+    "source": "All Things Florida Keys, citing USNI",
+    "url": "https://www.atfkw.com/p/drills-off-cuba-but-no-landing-force"
+   },
+   {
+    "label": "US order for embassy staff to leave Havana",
+    "observed": "None found. The travel advisory is still Level 2.",
+    "baseline": "Level 2 since May 2025.",
+    "supports": false,
+    "lat": 23.146,
+    "lon": -82.388,
+    "asOf": "2026-12-26",
+    "source": "US State Department",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/cuba.html"
+   }
+  ],
+  "reading": "The tanker flights are large and unusual enough to matter. They would fit preparation for strikes or a raid, or a show of force to pressure Havana. The pieces of a larger invasion are not visible.",
+  "alternatives": [
+   "A show of force to push Havana in talks, with no attack planned",
+   "The announced training near Guantanamo Bay",
+   "Support for long-range flights elsewhere: an earlier 2026 tanker surge into Florida supported bomber flights toward South America",
+   "Routine moves, since MacDill is a permanent tanker base"
+  ],
+  "notFound": [
+   "41 tankers in Florida. Raw signals show 25: 16 new arrivals and 9 already at MacDill. Published totals of 33 to 36 also include tankers based there. Planes that sent no signal, or that no free receiver heard, are missing from this count.",
+   "\"All\" US ships heading to Cuba. One warship is confirmed close by. A second, possibly USS Minneapolis-Saint Paul, is unconfirmed. USNS Comfort is on an announced medical mission to Panama and beyond.",
+   "Bombers or extra fighter jets moving with the tankers.",
+   "Army special operations Black Hawks on the sea base: claimed online, not confirmed.",
+   "An official link between Miami's rerouted flights and Cuba. One analyst ties them to the president's stay in Palm Beach."
+  ],
+  "assets": [
+   "us-t-ah-20",
+   "us-lcs-21"
+  ]
+ }
 ]
