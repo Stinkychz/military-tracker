@@ -28,6 +28,16 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Free live ship data covers few areas, and many warships don't broadcast. Most ship positions come from dated reports.
 - Submarine positions are only what was publicly reported.
 
+## Official notices
+
+About once an hour `recorder/official/` reads US and UK travel advice, US ship warnings, US flight restrictions, US warnings about foreign airspace, and White House actions. It writes `data/official-signals.json` (the clues) and `data/official-status.json` (which sources answered).
+
+- A clue counts as unusual only against an earlier reading. Counts need 14 recorded days before anything can be called above normal.
+- A source that fails or changes shape is reported as failed, never as "nothing happening".
+- Records a person checked by hand are in `recorder/official/checked.json`. Everything expires after 7 days.
+
+Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
