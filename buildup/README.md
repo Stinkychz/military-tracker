@@ -32,3 +32,6 @@ odds.mjs averages two methods, using method.json for every number. No person or 
 
 ## Likely outcomes of every situation
 `outlook/` writes outlook.json: for each entry in conflicts.json, all outcomes over 90 days, adding to 1. deaths.mjs checks UCDP once a day for new monthly death records; outlook.mjs turns them into odds. What was tested and what was not: outlook/RESULTS.md. A new situation needs an entry in outlook/config.json, and until then shows "No odds yet". For tensions, `lastForce` is entered by hand; a conflict raised by reports uses the date of those reports.
+
+## How serious, beside how likely
+`gravity`, `compare` and each outcome's `harm` in outlook.json come from outlook/gravity.mjs by fixed rules. They never feed the odds. Rules and past cases: outlook/SEVERITY.md.

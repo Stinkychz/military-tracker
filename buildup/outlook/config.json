@@ -114,7 +114,52 @@
      8
     ]
    ],
-   "note": "Whether force is used comes from the tested method. The split between kinds of outcome does not: it is how 36 comparable US buildups went and has not been tested. Force followed in 14, two of them later than 90 days. An invasion usually followed a much larger ground force than is reported near Cuba now. The US block on oil shipments already exists, so it counts as part of the standoff."
+   "note": "Whether force is used comes from the tested method. The split between kinds of outcome does not: it is how 36 comparable US buildups went and has not been tested. Force followed in 14, two of them later than 90 days. An invasion usually followed a much larger ground force than is reported near Cuba now. The US block on oil shipments already exists, so it counts as part of the standoff.",
+   "harm": {
+    "strikes": {
+     "low": 0,
+     "high": 3546,
+     "cases": 5,
+     "text": "Past US strikes: from none recorded to 3,546 deaths in the first 90 days, over 5 cases. The middle case had 73."
+    },
+    "raid": {
+     "low": 81,
+     "high": 81,
+     "cases": 1,
+     "text": "The one past raid, in Venezuela, had 81 recorded deaths."
+    },
+    "invasion": {
+     "low": 842,
+     "high": 21295,
+     "cases": 4,
+     "text": "Past US ground campaigns: 842 to 21,295 recorded deaths in the first 90 days, over 4 cases."
+    }
+   },
+   "peers": {
+    "about": "The 36 past US buildups in ../backtest/cases, by how many of the three kinds of force reached their mark at any check: [force within 90 days of the last check, buildups].",
+    "byKinds": [
+     [
+      2,
+      8
+     ],
+     [
+      5,
+      16
+     ],
+     [
+      4,
+      9
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "manyTankers": {
+     "mark": 20,
+     "text": "20 or more tankers were reported in 5 of 36 past US buildups. The US used force after all 5, in 4 of them within 90 days. All 5 also had carriers or bombers in place, and tanker counts were seldom published for quieter cases, so this is a warning sign and not proof."
+    }
+   }
   }
  },
  "situations": {

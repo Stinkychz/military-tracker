@@ -131,10 +131,14 @@ function viewLive(x) {
 const chance = p => p > 0 && p < 0.05 || p === 0 ? 'under 5%' : `${Math.round(p * 100)}%`;
 function likely(o) {
   if (!o) return [];
-  const src = o.url ? [' ', link(o.url, o.source)] : [];
-  return [el('h3', {text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
+  const src = o.url ? [' ', link(o.url, o.source)] : [], g = o.gravity;
+  return [g ? el('h3', {text: g.asOf ? 'How serious it is' : 'How serious it is now'}) : null,
+    g ? el('div', {class: 'odds'}, el('div', {}, el('b', {text: g.word}), el('span', {style: 'flex:none', text: `level ${g.level} of ${g.of}${g.asOf ? `, to ${fmtDay(dayMs(g.asOf))}` : ''}`})), el('div', {style: 'gap:3px', role: 'img', 'aria-label': `Level ${g.level} of ${g.of}`}, Array.from({length: g.of}, (_, i) => el('span', {class: 'bar', style: 'flex:1'}, i < g.level ? el('u', {style: 'width:100%'}) : null)))) : null,
+    o.compare ? el('p', {class: 'small', text: o.compare}) : null,
+    g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
+    el('h3', {text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
-    o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`}))])) : null,
+    o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
     o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null];
 }
 function odds(a) {
