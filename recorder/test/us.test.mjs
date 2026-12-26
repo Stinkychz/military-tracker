@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import * as P from '../us/parse.mjs';
-import { countries, placed, portMove, seaOf } from '../us/places.mjs';
+import { countries, namedCountry, placed, portMove, seaOf } from '../us/places.mjs';
 import { sheets } from '../us/xlsx.mjs';
+import { deployments } from '../us/deployments.mjs';
 
 test('ships are read with their hull numbers, submarines included', () => {
   assert.deepEqual(P.shipsIn('Virginia-class submarine USS Delaware (SSN 791) and USS Delbert D. Black (DDG 119) left; USCGC Harriet Lane (WMEC 903) too'),
@@ -18,6 +19,8 @@ test('kinds', () => {
   assert.equal(P.kindOf('10th AAMDC welcomes soldiers from CENTCOM deployment'), 'deployment');
   assert.equal(P.kindOf('394th Bomb Squadron reactivates to support B-21 onboarding'), 'basing');
   assert.equal(P.kindOf('Womack Celebrates Graduation'), null);
+  assert.equal(P.kindOf('Coast Guard rescues 2 teenagers from disabled vessel in Sandusky Bay'), null);
+  assert.equal(P.kindOf('U.S. Forces Disable Non-Compliant Oil Tanker in Gulf of Oman'), 'strike');
 });
 test('units named in a headline', () => {
   assert.deepEqual(P.unitsIn('603rd Military Police Company, 342nd Military Police Company hold transfer of authority'), ['603rd Military Police Company, 342nd Military Police Company']);
@@ -73,4 +76,21 @@ test('xlsx cells', () => {
   const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt16LE(2, 10); end.writeUInt32LE(at, 16);
   assert.deepEqual(sheets(Buffer.concat([...local, ...central, end])), [[['A & B', null, 3]]]);
   assert.throws(() => sheets(Buffer.from('Internal Server Error page, not a spreadsheet')));
+});
+test('a headline naming one country gets its name, never a position', () => {
+  assert.deepEqual(namedCountry('USS Boxer Amphibious Ready Group Arrives in Thailand'), { place: 'Thailand', country: 'TH' });
+  assert.deepEqual(namedCountry('USS Delaware Visits Scotland for Scheduled Maintenance'), { place: 'Scotland', country: 'GB' });
+  assert.deepEqual(namedCountry('Navy Trains With Japan and Australia'), {});
+  assert.deepEqual(namedCountry('New Strategy Positions Cyber'), {});
+});
+
+test('checked deployments: a later sighting is added and remembered, old ones are marked, then dropped', () => {
+  const rec = [{ id: 'a', asOf: '2026-12-01', dvids: ['24th Marine Expeditionary Unit'] }, { id: 'b', asOf: '2026-12-01', endsBy: '2027-01-31', dvids: [] }];
+  const seen = {}, at = (d) => Date.parse(d), sight = [{ name: '24TH MARINE EXPEDITIONARY UNIT', latest: { date: '2026-12-20', place: 'Puerto Rico' } }];
+  let d = deployments(rec, sight, seen, at('2026-12-26'));
+  assert.deepEqual(d.map((x) => [x.lastSeen, x.state, x.later?.place]), [['2026-12-20', 'recent', 'Puerto Rico'], ['2026-12-01', 'recent', undefined]]);
+  d = deployments(rec, [], seen, at('2027-02-10')); // the sighting has left units.json, and b's tour is over
+  assert.deepEqual(d.map((x) => [x.id, x.lastSeen, x.state]), [['a', '2026-12-20', 'old']]);
+  assert.equal(deployments(rec, [], seen, at('2027-05-01')).length, 0);
+  deployments([rec[1]], [], seen, at('2026-12-26')); assert.deepEqual(seen, {});
 });

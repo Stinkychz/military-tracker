@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reads official US military sources about once an hour. Nobody reviews the result, so it is kept apart from the hand-checked files.
-// Writes <out>/us/{reports,units,troops,installations}.json. Usage: node recorder/us/collect.mjs --state <file> --out <dir> [--force]
+// Writes <out>/us/{reports,units,deployments,troops,installations}.json. Usage: node recorder/us/collect.mjs --state <file> --out <dir> [--force]
 import path from 'node:path';
 import fs from 'node:fs';
 import { UA } from '../lib/http.mjs';
@@ -8,8 +8,9 @@ import { readJson, writeJson } from '../lib/store.mjs';
 import { rss } from '../official/parse.mjs';
 import * as P from './parse.mjs';
 import * as S from './sources.mjs';
-import { countries, lookupName, placed, portMove, seaOf, baseOf, undisclosed } from './places.mjs';
+import { countries, lookupName, namedCountry, placed, portMove, seaOf, baseOf, undisclosed } from './places.mjs';
 import { sheets } from './xlsx.mjs';
+import { deployments } from './deployments.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
 const stateFile = arg('state'), out = path.join(arg('out'), 'us'), force = process.argv.includes('--force');
@@ -51,8 +52,8 @@ async function wikipedia(names) {
 const fresh = new Map();
 const addFeed = (items) => { for (const i of items) if (now - Date.parse(i.date) < 21 * DAY && /^https:\/\/www\.dvidshub\.net\/(news|image|video)\/\d+/.test(i.link)) fresh.set(i.link, i); };
 await source('dvids news', async () => addFeed(rss(await get(`${S.DVIDS}/rss/news`))));
-const turn = S.UNITS.filter((_, n) => n % 3 === (st.turn || 0) % 3); // a third of the units each hour
-st.turn = ((st.turn || 0) + 1) % 3;
+const turn = S.UNITS.filter((_, n) => n % 5 === (st.turn || 0) % 5); // a fifth of the units each hour
+st.turn = ((st.turn || 0) + 1) % 5;
 let unitOk = 0, unitErr = '';
 await each(turn, async (u) => {
   try { st.feeds[u] ||= P.dvidsUnitFeed(await get(`${S.DVIDS}/unit/${u}`)); addFeed(rss(await get(st.feeds[u]))); unitOk++; }
@@ -118,7 +119,7 @@ for (const [url, i] of Object.entries(st.items)) {
   if (move) at = (({ move: _, ...p }) => p)(move);
   else if (i.news) {
     const b = bases.filter((x) => x.name.length > 9 && text.includes(x.name)).sort((x, y) => y.name.length - x.name.length)[0];
-    at = b ? { place: b.name, country: b.country, lat: b.lat, lon: b.lon, radiusKm: 5, precision: 'port' } : seaOf({ place: text, country: '' }) || { place: '', country: null, lat: null, lon: null, radiusKm: null, precision: 'none' };
+    at = b ? { place: b.name, country: b.country, lat: b.lat, lon: b.lon, radiusKm: 5, precision: 'port' } : seaOf({ place: text, country: '' }) || { place: '', country: null, ...namedCountry(i.rawTitle), lat: null, lon: null, radiusKm: null, precision: 'none' };
   } else at = placed(i, bases, st.places[lookupName(i)]);
   const inText = !i.news && P.kindOf(i.text) === 'exercise' ? 'exercise' : null;
   const kind = P.kindOf(i.rawTitle) || (ships.length && move ? 'port_visit' : inText), away = !i.news && at.country !== 'US';
@@ -139,6 +140,8 @@ if (Object.keys(st.items).length) {
   writeJson(path.join(out, 'reports.json'), { ...head, reports });
   writeJson(path.join(out, 'units.json'), { ...head, source: 'DVIDS', units: unitList });
 }
+const checked = readJson(dataDir + 'us-units.json', []);
+if (checked.length) writeJson(path.join(out, 'deployments.json'), { generated: iso(now), note: 'Checked by hand on each record\'s own date, then aged automatically. "later" is a newer official sighting of part of the unit.', deployments: deployments(checked, unitList, (st.seen ||= {}), now) });
 writeJson(stateFile, st);
 console.log(`us: ${Object.keys(st.items).length} items, ${todo.length} new, ${pagesOk} pages read, ${reports.length} reports, ${unitList.length} units abroad`);
 if (!Object.values(st.sources).some((s) => s.lastOk === iso(now))) process.exitCode = 1;

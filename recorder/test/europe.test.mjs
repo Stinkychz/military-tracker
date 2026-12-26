@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import * as P from '../europe/parse.mjs';
 import { run } from '../europe/collect.mjs';
+import { outline, reader, summarise } from '../europe/control.mjs';
 
 const NOW = Date.UTC(2026, 11, 26, 12);
 const REPORT = `<p>Загалом протягом минулої доби зафіксовано 101 бойове зіткнення.</p>
@@ -53,6 +54,43 @@ test('losses: change needs the exact earlier day, and old data is an error', () 
   assert.deepEqual(l.items, [{ label: 'Tanks', total: 130, last7Days: 30, last30Days: null }]);
   assert.throws(() => P.losses([{ date: '2026-10-01', tank: 1 }], NOW), /newest/);
 });
+const TYPES = ['Tanks', 'Armoured Fighting Vehicles', 'Infantry Fighting Vehicles', 'Towed Artillery', 'Aircraft', 'Surface-To-Air Missile Systems\n'];
+const ORYX = '"","country","equipment_type","destroyed","abandoned","captured","damaged","type_total","row_id","Date"\n'
+  + ['Russia', 'Ukraine'].flatMap((c) => TYPES.map((t, i) => `"${i}","${c}","${t}",10,2,3,1,16,1,"2026-12-25"`)).join('\n');
+test('photo-confirmed losses: both sides, also when a name holds a line break', () => {
+  const r = P.photoLosses(ORYX, '2026-12-25'), sam = r.items.find((x) => x.label === 'Air defence missile systems');
+  assert.deepEqual(sam.UA, { total: 16, destroyed: 10, damaged: 1, abandoned: 2, captured: 3 });
+  assert.equal(P.photoLosses(ORYX, '2026-12-26'), null);
+});
+
+const sq = (x, y) => [[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]];
+test('outline drops the edge two cells share, and keeps separate groups apart', () => {
+  const o = outline([sq(30, 47), sq(31, 47), sq(35, 47)]);
+  assert.equal(o.length, 2);
+  assert.deepEqual(o.map((r) => r.length).sort(), [5, 7]);
+  assert.ok(o.every((r) => String(r[0]) === String(r.at(-1))));
+});
+test('control: newest status, date it changed, nearby places only, stale data refused', () => {
+  const day = (d) => new Date(Date.UTC(2026, 11, d)).toISOString().slice(0, 10).replaceAll('-', '');
+  const feed = () => {
+    const r = reader();
+    r.line('geonameid,date,status_wiki,status_boost,status_dsm,status_isw,status_ucm,distfront_ucm,status');
+    for (let id = 1; id <= 60; id++) for (let d = 25; d >= 5; d--) { // newest first, as the real order is not promised
+      const st = id === 1 && d >= 20 ? 'RU' : id === 2 ? 'CONTESTED' : 'UA';
+      r.line(`${id},${day(d)},${st},${st},UA,${st},,${id === 1 ? 2 : 90},${st}`);
+    }
+    return r.done();
+  };
+  const geo = { features: [...Array(60)].map((_, i) => ({ properties: { geonameid: i + 1, asciiname: 'P' + (i + 1), latitude: 48, longitude: 37 }, geometry: { type: 'Polygon', coordinates: sq(i, 47) } })) };
+  const s = summarise(feed(), geo, NOW);
+  assert.equal(s.asOf, '2026-12-25');
+  assert.deepEqual(s.counts, { UA: 58, RU: 1, contested: 1 });
+  assert.deepEqual(s.changes, [{ name: 'P1', lat: 48, lon: 37, from: 'UA', to: 'RU', date: '2026-12-20' }]);
+  assert.deepEqual(s.places.map((p) => [p.name, p.holder, p.agree, p.votes]), [['P1', 'RU', 3, 4], ['P2', 'contested', 3, 4]]);
+  assert.equal(s.areas.RU.length, 1);
+  assert.throws(() => summarise(feed(), geo, NOW + 30 * 864e5), /newest control data/);
+  assert.throws(() => reader().line('a,b'), /no "geonameid" column/);
+});
 test('a failed source keeps its last good file and is reported', async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eu-')), stateFile = path.join(out, 'state.json');
   let down = false;
@@ -60,6 +98,7 @@ test('a failed source keeps its last good file and is reported', async () => {
     u = String(u);
     if (down) return { ok: false, status: 503 };
     if (u.includes('t.me')) return { ok: true, text: async () => CHANNEL };
+    if (u.includes('byType')) return u.includes('2026-12-25') ? { ok: true, text: async () => ORYX } : { ok: false, status: 404 };
     const j = u.includes('action=parse') ? { parse: { text: PAGE, revid: 7 } }
       : u.includes('coordinates') ? { query: { pages: [{ title: 'Pokrovsk', coordinates: [{ lat: 48.28, lon: 37.18 }] }, { title: 'Nova Sich', coordinates: [{ lat: 10, lon: 10 }] }] } }
       : [{ date: '2026-12-25', tank: 130 }];
@@ -68,6 +107,7 @@ test('a failed source keeps its last good file and is reported', async () => {
   await run({ stateFile, out, now: NOW, fetchImpl });
   const read = (n) => JSON.parse(fs.readFileSync(path.join(out, n + '.json')));
   assert.deepEqual(read('towns').towns.map((t) => t.name), ['Pokrovsk']); // a place outside the region is a wrong match
+  assert.equal(read('confirmed').asOf, '2026-12-25'); // today's file was not there yet
   const [r] = read('front').reports, n = Object.fromEntries(r.sectors.map((s) => [s.id, s.attacks]));
   assert.deepEqual([r.total, n.pokrovsk, n.orikhiv], [101, 12, null]); // both halves, and not the later post
   down = true;

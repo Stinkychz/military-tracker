@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// Starts every repeating job that is due. GitHub's own timer often starts runs late or not at all; this is the backup.
+// Run by .github/workflows/next.yml. Usage: GITHUB_TOKEN=... node recorder/keep-running.mjs --repo owner/name
+import { pathToFileURL } from 'node:url';
+
+/** Longest a job may go without a new run, in minutes. */
+export const JOBS = {
+  // Below the 5-minute wait, so a wait that ran its course always finds this due. Never lower it: if the wait
+  // were missing or doubled, this is what stops runs from starting each other without a pause.
+  'record.yml': 4,
+  'satellite.yml': 65,
+  'backfill.yml': 13 * 60, // looks for a new archive day twice a day
+};
+
+/** Whether to start a job, given its newest run on main (null if it never ran). */
+export function due(run, minutes, now) {
+  if (!run) return true;
+  const age = (now - Date.parse(run.created_at)) / 60000;
+  if (age < minutes) return false;
+  // A run still going gets time to finish. One that hangs past 6 hours, GitHub's own limit for a job, is not waited for.
+  return run.status === 'completed' || minutes < 10 || age > Math.max(minutes, 360);
+}
+
+const pause = (s) => new Promise((ok) => setTimeout(ok, s * 1000));
+
+/** Starts the jobs that are due. Returns { started, failed }. One job's failure doesn't stop the others. */
+export async function keepRunning({ repo, token, now = Date.now(), fetcher = fetch, waits = [5, 15, 40] }) {
+  const call = async (path, body) => {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetcher(`https://api.github.com/repos/${repo}/actions/workflows/${path}`, {
+          method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), signal: AbortSignal.timeout(20000),
+          headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
+        });
+        if (!r.ok) throw new Error(`${path}: GitHub answered ${r.status}`);
+        return r.status === 204 ? null : await r.json();
+      } catch (e) { if (i >= waits.length) throw e; await pause(waits[i]); }
+    }
+  };
+  const started = [], failed = [];
+  for (const [file, minutes] of Object.entries(JOBS)) {
+    try {
+      const { workflow_runs: [run = null] } = await call(`${file}/runs?branch=main&per_page=1`);
+      if (!due(run, minutes, now)) continue;
+      await call(`${file}/dispatches`, { ref: 'main' });
+      started.push(file);
+    } catch (e) { failed.push(`${file}: ${e.message}`); }
+  }
+  return { started, failed };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const repo = process.argv[process.argv.indexOf('--repo') + 1];
+  const { started, failed } = await keepRunning({ repo, token: process.env.GITHUB_TOKEN });
+  console.log(started.length ? `Started: ${started.join(', ')}` : 'Nothing was due.');
+  for (const f of failed) console.log(`::warning::${f}`);
+  if (failed.length) process.exitCode = 1;
+}

@@ -137,3 +137,17 @@ export function losses(list, now) {
   const diff = (k, n) => { const a = num(last, k), b = num(back(n), k); return a === null || b === null ? null : a - b; };
   return { asOf: last.date, items: LOSS.filter(([k]) => num(last, k) !== null).map(([k, label]) => ({ label, total: last[k], last7Days: diff(k, 7), last30Days: diff(k, 30) })) };
 }
+
+const PHOTO = [['Tanks', /^tanks?\b/i], ['Armoured fighting vehicles', /^armou?red fighting vehicles/i], ['Infantry fighting vehicles', /^infantry fighting vehicles/i], ['Armoured personnel carriers', /^armou?red personnel carriers/i], ['Self-propelled artillery', /^self-propelled artillery/i], ['Towed artillery', /^towed artillery/i], ['Rocket and missile artillery', /^rocket and missile artillery/i], ['Air defence missile systems', /^surface-to-air missile systems/i], ['Aircraft', /^aircraft/i], ['Helicopters', /^helicopters/i], ['Ships and boats', /^naval ships/i]];
+/** Losses with a photo or video behind each one, for both sides. Returns null for a day that holds nothing usable. */
+export function photoLosses(csv, date) {
+  // Some names hold a line break inside their quotes.
+  const rows = csv.replace(/"[^"]*"/g, (q) => q.replace(/\s+/g, ' ')).split('\n').map((l) => [...l.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] ?? m[2]).trim()));
+  const h = rows[0] || [], c = Object.fromEntries(['country', 'equipment_type', 'destroyed', 'abandoned', 'captured', 'damaged', 'type_total', 'Date'].map((k) => [k, h.indexOf(k)]));
+  if (Object.values(c).some((i) => i < 0)) return null;
+  const items = PHOTO.map(([label, re]) => {
+    const side = (name) => { const r = rows.find((x) => x[c.country] === name && x[c.Date] === date && re.test(x[c.equipment_type])); return r ? Object.fromEntries([['total', 'type_total'], ['destroyed', 'destroyed'], ['damaged', 'damaged'], ['abandoned', 'abandoned'], ['captured', 'captured']].map(([k, f]) => [k, +r[c[f]] || 0])) : null; };
+    return { label, RU: side('Russia'), UA: side('Ukraine') };
+  }).filter((x) => x.RU || x.UA);
+  return items.length >= 6 ? { asOf: date, items } : null;
+}
