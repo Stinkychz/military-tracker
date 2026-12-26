@@ -22,6 +22,13 @@ An asset counts as lost only after three readings in a row without it, over at l
 
 None of these means somebody switched a transmitter off on purpose. The data can't show that.
 
+## Parked aircraft and missing positions
+
+- A parked aircraft sends nothing, so it is absent from every live feed. `last-known.json` keeps each military aircraft at the last place it was heard in the past 14 days: `p` is that position with its time, `landed` and `why` say whether it looked like a landing, and `from` is the newest earlier point more than 300 km away. It may have moved since without being heard.
+- A position with flag `o` is the feed's last fix, up to its stated time; the aircraft was heard later without one.
+- `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
+- In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
+
 ## Sensor clues
 
 `recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
@@ -47,19 +54,6 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 - Free live ship data covers few areas, and many warships don't broadcast. Most ship positions come from dated reports.
 - Submarine positions are only what was publicly reported.
 
-## Reports from the public (social layer)
-
-`site/social/social-layer.js` reads Bluesky's public stream, which needs no account. An open map sees posts within seconds; on touch screens it checks about once a minute to save data. `recorder/social/collect.mjs` fills in what happened while nobody watched.
-
-- Everything is **unverified**. Places come from the words in a post, so a report covers a town or wider unless the post gives coordinates.
-- `authors` counts independent accounts. Copies of the same wording, link or picture count once.
-- `old-footage` means a date, wording or reused picture points to older material. A re-saved copy of an old video is not caught.
-- The time shown is when it was posted, not when it happened.
-- Posts that give away where soldiers are right now are shown as a wider area (`widened`).
-- Recorded files hold post addresses only, no text or usernames. Text is fetched when shown, so deleted posts disappear.
-- X charges for reading posts, so X can't be watched automatically here. A post on X is included when a Bluesky post links to it, or when someone sends it in: open an issue titled `Report:` with the link. The owner's count at once; others wait for the label `accepted`. X's own embed shows the post.
-- Bluesky has far fewer eyewitnesses than X or Telegram, whose terms or prices rule them out. No report does not mean nothing happened.
-
 ## Official notices
 
 About once an hour `recorder/official/` reads US and UK travel advice, US ship warnings, US flight restrictions, US warnings about foreign airspace, and White House actions. It writes `data/official-signals.json` (the clues) and `data/official-status.json` (which sources answered).
@@ -70,6 +64,18 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Announced firing areas
+
+About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space` or `hazard`.
+
+- Countries often announce missile tests as rocket launches, so `space` areas can be either.
+- An area is an announcement. It does not show that anything was fired.
+- `errors` names any list that could not be read, so a missing area is not mistaken for a quiet sea.
+
+## Military airfields
+
+`data/bases-mea.json` lists military airfields in the Middle East, South Asia and Africa from [OurAirports](https://ourairports.com/data/) (public domain, edited by volunteers). It says where an airfield is, not who is there now. `recorder/bases/from-ourairports.mjs` rebuilds it, and `recorder/bases/skip-mea.json` lists what was left out and why.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
@@ -78,6 +84,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-Place names: [GeoNames](https://www.geonames.org/), CC BY 4.0.
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Operators and extra military airframes: [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), ODbL 1.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Heat: NASA FIRMS. Tremors: USGS. Solar storms: NOAA SWPC. Launches: The Space Devs. Satellite photos: contains modified Copernicus Sentinel data. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
