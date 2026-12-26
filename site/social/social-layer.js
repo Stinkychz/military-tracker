@@ -17,6 +17,7 @@ const clean = t => t.normalize('NFKC').replace(/https?:\/\/\S+|\b[\w-]+(\.[\w-]+
 // ---------- what happened ----------
 // Order matters: the first match names the report.
 const EVENTS = [
+  ['aircraft', /(fighter )?jets?( have)? (scrambl\w+|intercept\w*)( \S+){0,4} (aircraft|plane|jet|bomber)s?\b/iu],
   ['siren', /air[- ]?raid (siren|alert|alarm|warning)s?|sirens? (are |is )?(sounding|sound|blaring|going off|wailing)|missile alert|повітрян\S* тривог|тривога|воздушн\S* тревог|ракетн\S* опасност|צבע אדום|אזעק(ה|ות)|صفارات ال?[اإ]نذار|آژیر|alarma antia[eé]rea/iu],
   ['air-defence', /air[- ]?defen[cs]e\S*( \S+){0,4} (active|activated|activity|working|firing|engag\w+|operating|responding|respond\w*|intercept\w*|countering|repelling|in action)|air[- ]?defen[cs]es? (is|are|was|were) \w+ing|(missile|drone|rocket)s?( \S+){0,3} (intercepted|shot down|downed)|(intercept(ed|ing)|shot down|shooting down|downed)( \S+){0,4} (missile|drone|uav|jet|aircraft|helicopter|shahed)s?|interceptions? (over|heard|seen|in)|(працю\S+|чути|робот\S+) ппо|ппо (працю|чути)|(работа\S*|слышн\S*) пво|пво (работа|отраб)|پدافند\S*( \S+){0,3} (فعال|شلیک|درگیر)|الدفاعات الجوی\S*|الدفاعات الجوي\S*|اعتراض (صاروخ|صواریخ|صواريخ|مسی|مسي|طائر)|יירוט/iu],
   ['strike', /(air ?strike|missile strike|drone strike|rocket fire|shelling|bombardment)s?\b|(missile|rocket|drone|shahed|uav|bomb)s?( \S+){0,3} (hit|struck|strike|strikes|slammed|landed|attack(ed|ing)?|target(ed|ing)?|over|overhead|incoming|flying|inbound)\b|(ballistic|cruise) missiles?|under (missile |drone |ballistic |air )?attack|приліт|прильот|влучан|шахед|обстріл|прил[её]т|удар(ил)?\S* (по|бпла|дрон|ракет)|атак\S*( \S+){0,2} (дрон|бпла|беспилот|безпілот)|(дрон|бпла|беспилот|безпілот)\S*( \S+){0,2} атак|обстрел|غار[ةه]|غارات|قصف|حمله (هوایی|پهپادی|موشکی)|موشک\S* .{0,20}(اصابت|شلیک)|ataque (a[eé]reo|con drones|con misiles)|bombardeo/iu],
@@ -59,7 +60,7 @@ export function looksOld(text, links, now) {
 // Places GeoNames cities lack: seas, regions, small states, bases. [name, country, lat, lon, radiusKm, names]
 const EXTRA = [
   ['Gaza Strip', 'PS', 31.42, 34.36, 25, 'gaza strip|غزه|قطاع غزه|רצועת עזה|עזה|сектор газа'], ['West Bank', 'PS', 32.0, 35.25, 60, 'west bank|الضفه الغربیه'],
-  ['Kuwait', 'KW', 29.3, 47.8, 80, 'kuwait|الکویت|کویت|кувейт'], ['Bahrain', 'BH', 26.07, 50.55, 25, 'bahrain|البحرین|بحرین'], ['Qatar', 'QA', 25.3, 51.2, 80, 'qatar|قطر'],
+  ['Doha al-Hoss, Aramoun', 'LB', 33.766, 35.477, 5, 'doha el hoss|doha al hoss|doha al hus|aramoun|دوحه الحص|عرمون'], ['Kuwait', 'KW', 29.3, 47.8, 80, 'kuwait|الکویت|کویت|кувейт'], ['Bahrain', 'BH', 26.07, 50.55, 25, 'bahrain|البحرین|بحرین'], ['Qatar', 'QA', 25.3, 51.2, 80, 'qatar|قطر'],
   ['Crimea', 'UA', 45.3, 34.4, 130, 'crimea|крим|крым|криму|крыму'], ['Kerch Bridge', 'UA', 45.31, 36.51, 10, 'kerch bridge|crimean bridge|керченський міст|кримський міст|крымский мост'],
   ['Southern Lebanon', 'LB', 33.3, 35.4, 40, 'south lebanon|southern lebanon|جنوب لبنان|الجنوب اللبنانی'], ['Tyre', 'LB', 33.27, 35.2, 10, 'tyre'], ['Dahiyeh, Beirut', 'LB', 33.85, 35.51, 5, 'dahiyeh|dahieh|الضاحیه'],
   ['Strait of Hormuz', 'XZ', 26.55, 56.4, 90, 'strait of hormuz|hormuz|مضیق هرمز|تنگه هرمز|هرمز'], ['Red Sea', 'XZ', 20.0, 38.5, 600, 'red sea|البحر الاحمر|دریای سرخ'], ['Bab el-Mandeb', 'XZ', 12.6, 43.3, 60, 'bab el mandeb|bab al mandab|باب المندب'],
@@ -115,10 +116,10 @@ export class Gazetteer {
     const cc = Object.keys(COUNTRY_RE).filter(c => COUNTRY_RE[c].test(unify(text)));
     const scored = this.find(text).map(h => {
       const inCountry = h.options.filter(o => cc.includes(o.cc)), pool = (inCountry.length ? inCountry : h.options).slice().sort((x, y) => (WAR.has(y.cc) - WAR.has(x.cc)) * 3 + ((key(y.name) === key(h.raw)) - (key(x.name) === key(h.raw))) * 1.5 + Math.log10(y.pop / x.pop));
-      const p = pool[0], unclear = !inCountry.length && pool.length > 1 && !WAR.has(p.cc);
+      const p = pool[0], unclear = !inCountry.length && p.cc !== 'XZ' && (cc.length > 0 || (pool.length > 1 && !WAR.has(p.cc)));
       let s = 0;
       if (PLACE_PREP.test(text.slice(Math.max(0, h.a - 40), h.a))) s += 3;
-      if (inCountry.length) s += 1;
+      if (inCountry.length) s += 1; else if (cc.length && p.cc !== 'XZ') s -= 1;
       if (text[h.a - 1] === '#') s -= 0.5;
       if (/^['’]s\b|^\s+(says?|said|warns?|claims?|accus\w+|denounc\w+|vow\w*|announc\w+|correspondent)/i.test(text.slice(h.z, h.z + 20))) s -= p.r > 60 ? 0 : 3; // "Kuwait says its defences..." is about Kuwait; "Moscow says" often is not about Moscow
       if (/(from|president|minister of|based in|correspondent in|من|з|із|из)\s+$/iu.test(text.slice(Math.max(0, h.a - 20), h.a))) s -= 2;
@@ -168,10 +169,15 @@ export function classify(post, gaz, why = {}) {
   if (/\?\s*$/.test(text) && !first) return no('question');
   const loc = gaz.locate(text, at, type); if (!loc) return no('no-place');
   if (!WAR.has(loc.cc) && !STRONG.test(text)) return no('civil');
+  // Some posts give coordinates. Trust them when they agree with the place named.
+  const c = /(-?\d{1,2}\.\d{3,})\s*°?\s*[NS]?[,;\s]+\s*(-?\d{1,3}\.\d{3,})/.exec(text), at2 = c && { lat: +c[1], lon: +c[2] };
+  if (at2 && Math.abs(at2.lat) <= 90 && Math.abs(at2.lon) <= 180 && km(at2, loc) < Math.max(150, loc.radiusKm * 2)) Object.assign(loc, at2, { radiusKm: 2, ambiguous: false });
+  else if (type === 'ship') loc.radiusKm = Math.max(loc.radiusKm, 40); // "off" a town, not in it
   const created = Date.parse(rec.createdAt) || post.time;
   if (post.time - created > 6 * HOUR) return no('late-import'); // written long before the network saw it
   const ext = rec.embed?.external?.uri || rec.embed?.media?.external?.uri || '';
   const links = [ext, ...(rec.facets || []).flatMap(f => f.features || []).map(f => f.uri)].filter(Boolean);
+  if ([...text.matchAll(/\b1[89]\d\d\b/g)].length) return no('history');
   const flags = [];
   if (looksOld(text, links, post.time)) flags.push('old-footage');
   if (loc.ambiguous) flags.push('place-ambiguous');
@@ -206,7 +212,7 @@ export class Incidents {
     if (!best) {
       best = { id: 'bsky-' + hash(r.uri).toString(36) + (r.time % 1e6).toString(36), type: r.type, lat: r.lat, lon: r.lon, radiusKm: r.radiusKm, place: r.place, country: r.country, _first: r.time, _last: r.time, _p: [] };
       this.open.set(best.id, best);
-    } else if (r.radiusKm < best.radiusKm && !best._p.some(p => p.flags.includes('widened')) && !r.flags.includes('place-ambiguous')) Object.assign(best, { lat: r.lat, lon: r.lon, radiusKm: r.radiusKm, place: r.place, country: r.country });
+    } else if (r.radiusKm < best.radiusKm && !best._p.some(p => p.flags.includes('widened')) && r.type !== 'ship' && !r.flags.includes('place-ambiguous')) Object.assign(best, { lat: r.lat, lon: r.lon, radiusKm: r.radiusKm, place: r.place, country: r.country });
     best._p.push(r); this.byUri.set(r.uri, best.id); this.#sum(best); return best;
   }
   remove(uri) { const id = this.byUri.get(uri); if (!id) return null; this.byUri.delete(uri); const i = this.open.get(id); if (!i) return null; i._p = i._p.filter(p => p.uri !== uri); if (i._p.length) this.#sum(i); else this.open.delete(id); return id; }

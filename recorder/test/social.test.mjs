@@ -64,3 +64,10 @@ test('published data holds no text and no username', () => {
   const inc = new Incidents(); inc.add(classify(post('Explosions heard in Kyiv SECRETWORD'), gaz));
   assert.ok(!JSON.stringify(inc.list()).includes('SECRETWORD')); assert.ok(!JSON.stringify(inc.toState()).includes('SECRETWORD'));
 });
+test('uses coordinates in the text, and is not fooled by a namesake abroad', () => {
+  const r = read('Israeli airstrike struck Aramoun near Beirut (33.7660385, 35.4773895)');
+  assert.equal(r.radiusKm, 2); assert.equal(r.country, 'LB');
+  assert.equal(read('BREAKING: An Israeli airstrike has targeted an apartment in Doha El-Hoss, Mount Lebanon').country, 'LB');
+  assert.equal(read('Polish fighter jets intercept Russian aircraft over Baltic Sea').type, 'aircraft');
+  assert.equal(read('USS Lexington off Long Beach, California, 17 September 1936'), 'history');
+});
