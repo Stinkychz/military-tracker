@@ -38,15 +38,17 @@ export function createTimeline(root, {onTime, onEvent, events, coverage}) {
   // A fingertip covers several marks, so a tap picks the nearest event within reach. A tap on the dates below sets the time.
   const eventAt = e => {
     const box = plot.getBoundingClientRect(), y = e.clientY - box.top; if (y > box.height - 18) return null;
-    const reach = e.pointerType === 'touch' ? 16 : 7; let id = null, best = reach;
+    const reach = touch ? 16 : 7; let id = null, best = reach;
     for (const m of plot.querySelectorAll('[data-id]')) { const b = m.getBoundingClientRect(), d = Math.hypot(b.x + b.width / 2 - e.clientX, b.y + b.height / 2 - e.clientY); if (d <= best) { best = d; id = m.dataset.id; } }
     return id;
   };
-  let down = null;
-  plot.addEventListener('pointerdown', e => { stop(true); down = {moved: false}; plot.setPointerCapture(e.pointerId); });
+  let down = null, touch = false, dragged = false;
+  plot.addEventListener('pointerdown', e => { stop(true); down = {moved: false}; touch = e.pointerType === 'touch'; dragged = false; plot.setPointerCapture(e.pointerId); });
   const px = e => e.clientX - plot.getBoundingClientRect().left;
   plot.addEventListener('pointermove', e => { if (!down) return; if (!down.moved && Math.abs(px(e) - (down.px ??= px(e))) < 4) return; down.moved = true; set(at(px(e))); });
-  plot.addEventListener('pointerup', e => { if (down && !down.moved) { const id = eventAt(e); if (id) onEvent(id); else set(at(px(e))); } down = null; });
+  plot.addEventListener('pointerup', () => { dragged = !!down?.moved; down = null; });
+  // Acting on the click, not on lifting the finger, stops the same tap from also landing on the sheet it opens.
+  plot.addEventListener('click', e => { if (dragged) return; const id = eventAt(e); if (id) onEvent(id); else set(at(px(e))); });
   plot.addEventListener('pointercancel', () => down = null);
   plot.addEventListener('keydown', e => { const s = {ArrowLeft: -1, ArrowRight: 1, PageDown: -7, PageUp: 7}[e.key]; if (s) { e.preventDefault(); set(Math.max(start(), (t || now()) + s * DAY)); } if (e.key === 'End') { e.preventDefault(); set(null); } if (e.key === 'Home') { e.preventDefault(); set(start()); } });
   new ResizeObserver(draw).observe(plot);
