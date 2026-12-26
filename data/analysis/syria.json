@@ -1,0 +1,302 @@
+{
+ "v": 1,
+ "conflictId": "syria",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "Syria is not in full war, but it is not safe either. The government is hunting ISIS cells across the north and east, bombs still go off in Damascus, and Israeli troops hold ground in the south. Israel and the US have agreed to restart talks with Damascus. The most likely course is the same low-level violence, with slow talks that don't move Israeli troops soon.",
+ "confidence": "medium",
+ "confidenceWhy": "The raids, the bombings and the Israeli presence are well reported. Who is behind the Damascus bombs is not, and accounts of the Israeli talks contradict each other.",
+ "forces": [
+  {
+   "side": "Syrian government",
+   "items": [
+    {
+     "name": "Army",
+     "text": "Still being built out of former rebel groups. Enab Baladi counted 21 divisions, while other media give 20 to 25, and a second round of rebuilding has begun.",
+     "means": "It can control cities and main roads. Units differ a lot in training and loyalty, so using it against minorities is risky.",
+     "asOf": "2026-11-30",
+     "source": "Enab Baladi",
+     "url": "https://english.enabbaladi.net/archives/2026/11/from-factions-to-a-unified-force-what-army-is-syria-building/"
+    },
+    {
+     "name": "Special forces against ISIS",
+     "text": "In mid December they raided Aleppo, Raqqa and Hasakah provinces in one weekend, one of their largest operations so far.",
+     "means": "They can break up cells they know about. Analysts say they lack the intelligence and technology the US-led coalition had.",
+     "asOf": "2026-12-14",
+     "source": "The National",
+     "url": "https://www.thenationalnews.com/news/mena/2026/12/14/syria-isis-aleppo/",
+     "more": [
+      {
+       "source": "Enab Baladi",
+       "url": "https://english.enabbaladi.net/archives/2026/12/the-challenges-of-stability-and-counterterrorism-syrias-fight-against-isis/"
+      }
+     ]
+    },
+    {
+     "name": "Kurdish-led fighters joining the state",
+     "text": "A research group cited by the Alma Center says the merger is only partial and that thousands were turned away in checks. The target was the end of 2026.",
+     "means": "If it works, the state gains experienced fighters in the east. If it stalls, trained fighters stay outside it.",
+     "asOf": "2026-12-14",
+     "source": "Alma Center",
+     "url": "https://israel-alma.org/the-turkish-axis-monthly-review-military-buildup-syria-lebanon-hamas-and-the-regional-arena-november-21-to-december-20-2026/"
+    }
+   ]
+  },
+  {
+   "side": "ISIS",
+   "items": [
+    {
+     "name": "Fighters",
+     "text": "A UN report in August counted up to 3,000, mostly in Syria, and said it may be more because of prison escapes and recruiting.",
+     "means": "Too few to hold towns. Enough for bombings, killings of soldiers and attacks on fuel trucks.",
+     "asOf": "2026-08-10",
+     "source": "UN monitoring team report, copy",
+     "url": "https://www.ftlsomalia.com/wp-content/uploads/2026/08/UN-Report.pdf",
+     "more": [
+      {
+       "source": "House of Commons Library",
+       "url": "https://commonslibrary.parliament.uk/research-briefings/cbp-10430/"
+      }
+     ]
+    },
+    {
+     "name": "Attacks this year",
+     "text": "The National counted 30 known attacks from Aleppo to Hasakah by mid December.",
+     "means": "A steady insurgency, not a comeback. The worry is what it does in cities.",
+     "asOf": "2026-12-14",
+     "source": "The National",
+     "url": "https://www.thenationalnews.com/news/mena/2026/12/14/syria-isis-aleppo/"
+    }
+   ]
+  },
+  {
+   "side": "Israel",
+   "items": [
+    {
+     "name": "Troops in the south",
+     "text": "Israel has held the UN buffer zone and the Syrian side of Mount Hermon since December 2024. Its patrols went into Quneitra province again on 26 December.",
+     "means": "The mountain is high ground that overlooks the area. The force is meant to hold a strip, not to march on the capital.",
+     "asOf": "2026-12-26",
+     "source": "A News",
+     "url": "https://www.anews.com.tr/world/2026/12/26/israeli-army-stages-fresh-incursion-into-southern-syria",
+     "more": [
+      {
+       "source": "Jerusalem Post",
+       "url": "https://www.jpost.com/israel-news/defense-news/article-919392"
+      }
+     ]
+    },
+    {
+     "name": "Equipment for the Druze area",
+     "text": "In October The National reported that Israel was flying radars and other equipment into Sweida, home of the Druze minority.",
+     "means": "It lets Israel act as protector there and limits where the Syrian army can go.",
+     "asOf": "2026-10-22",
+     "source": "The National",
+     "url": "https://www.thenationalnews.com/news/mena/2026/10/22/syria-druze-israel/"
+    }
+   ]
+  },
+  {
+   "side": "Outside forces",
+   "items": [
+    {
+     "name": "United States",
+     "text": "Handed over its last major base in April.",
+     "means": "Raids and air strikes against ISIS now depend much more on Damascus. The US can still strike from outside.",
+     "asOf": "2026-04-16",
+     "source": "Al-Monitor",
+     "url": "https://www.al-monitor.com/originals/2026/04/us-troops-depart-syria-ending-decade-presence-fight-against-isis"
+    },
+    {
+     "name": "Turkey",
+     "text": "Its defense minister and top general spoke with their Syrian counterparts on 10 December about building up the Syrian army.",
+     "means": "Turkey is the main military partner of Damascus. The stronger that tie grows, the more it worries Israel.",
+     "asOf": "2026-12-10",
+     "source": "Alma Center",
+     "url": "https://israel-alma.org/the-turkish-axis-monthly-review-military-buildup-syria-lebanon-hamas-and-the-regional-arena-november-21-to-december-20-2026/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The government can raid ISIS cells across the north and east.",
+  "ISIS can carry out bombings and ambushes, including in big cities.",
+  "Israel can strike and patrol in the south almost at will.",
+  "Damascus and Israel can sign a limited security deal if Washington pushes hard."
+ ],
+ "cannot": [
+  "The Syrian army can't force Israel out of the south.",
+  "ISIS can't take and hold cities with the numbers the UN reports.",
+  "The government can't yet protect every checkpoint and embassy street in Damascus.",
+  "Israel can't easily leave: it wants guarantees and a zone without heavy weapons first, and it has promised to protect the Druze."
+ ],
+ "missing": [
+  {
+   "text": "A claim of responsibility for the Damascus car bomb of 24 December."
+  },
+  {
+   "text": "A date or format for the talks between Israel and Syria."
+  },
+  {
+   "text": "Syrian heavy weapons moving toward the Israeli-held area. None were found in reports."
+  },
+  {
+   "text": "ISIS holding any town openly."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Israel",
+   "text": "Agreed with Washington on 22 December to resume talks. Eisenkot says Israel has no claim to Syrian land but won't leave without security arrangements. A deputy minister said on 26 December that no withdrawal is planned.",
+   "asOf": "2026-12-26",
+   "source": "Enab Baladi",
+   "url": "https://english.enabbaladi.net/archives/2026/12/israel-denies-agreeing-to-withdraw-from-southern-syria/",
+   "more": [
+    {
+     "source": "JINSA",
+     "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "text": "Trump said he expects Israel to return land to Syria, without saying which. His envoy says leaving Mount Hermon first is not a condition for talks.",
+   "asOf": "2026-12-22",
+   "source": "JINSA",
+   "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf",
+   "more": [
+    {
+     "source": "Jerusalem Post",
+     "url": "https://www.jpost.com/middle-east/article-918179"
+    }
+   ]
+  },
+  {
+   "who": "Syrian government",
+   "text": "The foreign minister wants Israel out of everything it took after 8 December 2024, but says the terms can be settled in talks.",
+   "asOf": "2026-12-19",
+   "source": "Arab News",
+   "url": "https://www.arabnews.com/middle-east/does-a-new-government-in-israel-mean-a-withdrawal-from-syrian-territory-is-back-on-the-table-3016744"
+  },
+  {
+   "who": "Turkey",
+   "text": "Calls Israeli strikes in the south unacceptable. In November its foreign minister warned of a possible large Israeli operation in Syria.",
+   "asOf": "2026-12-10",
+   "source": "Alma Center",
+   "url": "https://israel-alma.org/the-turkish-axis-monthly-review-military-buildup-syria-lebanon-hamas-and-the-regional-arena-november-21-to-december-20-2026/"
+  },
+  {
+   "who": "United Nations",
+   "text": "Lost four Nepalese peacekeepers when an Israeli shell hit their post on 16 December. Israel said it went off target and opened an inquiry.",
+   "asOf": "2026-12-16",
+   "source": "UN",
+   "url": "https://media.un.org/unifeed/en/asset/d370/d3706589"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Raids, bombs and patrols",
+   "now": true,
+   "text": "Security forces hunt ISIS cells, a car bomb kills three in Damascus, and Israeli patrols set up checkpoints in the south."
+  },
+  {
+   "title": "Talks restart",
+   "text": "A first round between Israel and Syria with the US in the room is the next likely event. Agreement on small things, such as a hotline or patrol rules, is easier than a withdrawal."
+  },
+  {
+   "title": "More attacks in cities",
+   "text": "Pressure in the desert and the north tends to push cells toward soft targets. Damascus, Aleppo and minority areas are the most exposed."
+  },
+  {
+   "title": "A limited deal, or a clash",
+   "text": "A deal would trade a pullback in stages for a zone without heavy weapons. A clash is most likely over Sweida or a deadly Israeli raid."
+  },
+  {
+   "title": "If the centre weakens",
+   "text": "A stalled Kurdish merger, new killings of minorities or an attack on the president would matter more than any single bomb."
+  }
+ ],
+ "signs": [
+  {
+   "id": "deal",
+   "label": "Israel and Syria sign a security deal",
+   "major": true,
+   "means": "The biggest change available. It would fix where Israeli troops stay.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Israel|Israeli)\\b.*\\b(Syria|Syrian|Damascus)\\b.*\\b(sign(s|ed)?|reach(es|ed)?|agree(s|d)? (to|on))\\b.*\\b(deal|agreement|accord|pact|withdraw\\w*)\\b|\\b(Syria|Syrian|Damascus)\\b.*\\bIsrael\\b.*\\b(sign(s|ed)?|reach(es|ed)?)\\b.*\\b(deal|agreement|accord|pact)\\b",
+    "not": "reject|den(y|ies|ied)|violat|1974|Lebanon",
+    "days": 14
+   }
+  },
+  {
+   "id": "israelclash",
+   "label": "Israeli strikes on Damascus or on the Syrian army",
+   "major": true,
+   "means": "Would end the talks and could draw Turkey closer.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Israel|Israeli|IDF)\\b.*\\b(air ?strikes?|strikes?|struck|bomb(s|ed)|attack(s|ed)?|clash\\w*)\\b.*\\b(Damascus|Syrian (army|soldiers?|troops|military|government|forces)|Homs|Sweida|Suwayda)\\b",
+    "not": "ISIS|Islamic State|condemn|Hezbollah|Lebanon",
+    "days": 14
+   }
+  },
+  {
+   "id": "bombing",
+   "label": "A bombing in Damascus",
+   "seen": true,
+   "means": "Already happened. More in a short time would show a network at work, not one cell.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(bomb|bombing|car bomb|explosion|explosive|suicide)\\w*\\b.*\\bDamascus\\b|\\bDamascus\\b.*\\b(bomb|explosion|suicide)\\w*\\b",
+    "not": "Israel",
+    "days": 14
+   }
+  },
+  {
+   "id": "isis",
+   "label": "ISIS attack that kills ten or more",
+   "means": "Its attacks have mostly been small. A mass killing would show it has recovered strength.",
+   "rule": {
+    "kind": "report",
+    "match": "(\\b(Islamic State|ISIS|ISIL|IS)\\b.*\\bkill\\w*\\s+(at least |about |more than )?(ten|eleven|twelve|[1-9]\\d)\\b|(?<![\\d,])\\b(ten|eleven|twelve|[1-9]\\d)\\s+(people|soldiers|civilians|worshippers|security personnel|Syrian soldiers)\\b.*\\bkilled\\b.*\\b(Islamic State|ISIS|ISIL|IS)\\b)",
+    "not": "\\b(militants|fighters|terrorists|members) (are|were) killed|since|Iraq|Nigeria|raid",
+    "days": 14
+   }
+  },
+  {
+   "id": "kurds",
+   "label": "Fighting with Kurdish-led forces or the Druze",
+   "major": true,
+   "means": "The most dangerous fault lines inside the country.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Syrian|government|security|transitional)\\b.*\\b(clash\\w*|fighting|offensive|attack\\w*|shell\\w*)\\b.*\\b(Kurdish|SDF|Syrian Democratic Forces|Druze|Sweida|Suwayda|Alawite)\\b|\\b(Druze|Kurdish|SDF|Alawite)\\b.*\\b(clash\\w*|kill\\w*)\\b.*\\b(Syria|Syrian|government|security forces)\\b",
+    "not": "Turkey|Iraq|Iran|Lebanon",
+    "days": 14
+   }
+  },
+  {
+   "id": "un",
+   "label": "UN peacekeepers hit again in the south",
+   "means": "A second case would make it harder to use the UN to watch over a deal.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(UN|U\\.N\\.|United Nations|UNDOF|peacekeep\\w+)\\b.*\\b(kill\\w*|wound\\w*|injur\\w*|hit|struck|shell\\w*)\\b",
+    "not": "Lebanon|UNIFIL|Sudan|Congo|2024",
+    "days": 7
+   }
+  }
+ ],
+ "other": [
+  "The bombs may not be ISIS. No one claimed the one in Mezzeh, and former regime loyalists or foreign agents could also want Damascus to look unsafe.",
+  "Israel may only be going along with Trump. Talks cost it little, and it can keep its troops in place while they last.",
+  "More raids can mean better policing as much as a growing ISIS."
+ ],
+ "unknown": [
+  "Who planted the car bomb in Mezzeh.",
+  "How many Israeli soldiers are in Syria now. No current number was found.",
+  "How large the Syrian army is, and how many units would obey an unpopular order.",
+  "What Israel would accept in return for leaving Mount Hermon."
+ ]
+}

@@ -1,0 +1,284 @@
+{
+ "v": 1,
+ "conflictId": "sahel",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "Mali and Burkina Faso are fighting insurgents who move freely in the countryside and squeeze towns by cutting roads. Mali retook Kidal in October and fuel still reaches Bamako under escort, but neither side can finish the war. The most likely next step is more of the same: blockades of smaller towns, attacks on convoys and bases, army air strikes, and civilians killed by both sides.",
+ "confidence": "medium",
+ "confidenceWhy": "The pattern of blockades and escorted convoys is well documented up to early December. Reporting from late December is thin, both armies say little, and many losses are known only from one side's claim.",
+ "forces": [
+  {
+   "side": "Mali, Burkina Faso and Russia",
+   "items": [
+    {
+     "name": "Mali's army and drones",
+     "text": "Mali flies Turkish TB2 drones and the larger Akinci. A new batch of Akincis was reported at Sévaré air base on 30 July.",
+     "means": "Drones let the army watch roads and hit groups of vehicles far from its bases. They can't hold a road or a town, and they did not stop the April offensive.",
+     "asOf": "2026-07-30",
+     "source": "Military Africa",
+     "url": "https://www.military.africa/2026/08/mali-acquires-additional-akinci-drones-from-turkey/"
+    },
+    {
+     "name": "Russia's Africa Corps in Mali",
+     "text": "It left several northern bases after the April offensive, among them Kidal, Aguelhok, Labbezanga and Tessit. In September its men were escorting fuel trucks into Bamako beside Malian soldiers.",
+     "means": "Escorts and air support that Mali's army leans on. Every unit guarding fuel is one that isn't taking ground elsewhere.",
+     "asOf": "2026-12-22",
+     "source": "Africa Defense Forum, published by US Africa Command",
+     "url": "https://adf-magazine.com/2026/12/malis-roads-of-life-under-attack/"
+    },
+    {
+     "name": "Kidal, back under army control",
+     "text": "Malian and Russian forces entered the northern town on 6 October, after air strikes. The FLA said it left without a direct fight to save its forces. Analysts called the win mostly symbolic.",
+     "means": "The army can retake a town when it gathers planes and troops for one. The fighters who left are still out there.",
+     "asOf": "2026-12-15",
+     "source": "Africa Defense Forum, published by US Africa Command",
+     "url": "https://adf-magazine.com/2026/12/kidal-changes-hands-again-as-malian-forces-retake-town/",
+     "more": [
+      {
+       "source": "Al Jazeera",
+       "url": "https://www.aljazeera.com/news/2026/10/6/tuareg-rebels-withdraw-from-strategic-town-of-kidal-in-northern-mali"
+      }
+     ]
+    },
+    {
+     "name": "Burkina Faso's army and its civilian volunteers",
+     "text": "The army fights with a large force of armed civilians, the VDP. Human Rights Watch says government claims of regained land are contradicted by the spread of JNIM.",
+     "means": "Volunteers put armed men in many villages, but they are lightly armed and become targets. They also draw whole communities into revenge killings.",
+     "asOf": "2026-04-02",
+     "source": "Human Rights Watch",
+     "url": "https://www.hrw.org/report/2026/04/02/none-can-run-away/war-crimes-and-crimes-against-humanity-in-burkina-faso-by-all"
+    },
+    {
+     "name": "Joint force of Mali, Burkina Faso and Niger",
+     "text": "The three allied governments announced a shared force of 5,000 with its headquarters in Niamey. Its real strength, money and rules for fighting have not been made public.",
+     "means": "On paper it could chase fighters across borders. So far there is little public sign of it changing the war.",
+     "asOf": "2026-12-23",
+     "source": "Sahel Watch",
+     "url": "https://sahel.watch/en/aes-summit-ouagadougou-december-2026-decisions/"
+    }
+   ]
+  },
+  {
+   "side": "JNIM, the FLA and Islamic State",
+   "items": [
+    {
+     "name": "JNIM, al-Qaeda's branch in the Sahel",
+     "text": "UN monitors put it at 7,000 to 8,000 members, almost half of them in Mali. They also linked a ransom of about 50 million dollars to paying for its offensive in Mali.",
+     "means": "Enough to raid, lay mines and cut roads in several places at once. Far too few to take and run a capital city by force.",
+     "asOf": "2026-08-10",
+     "source": "UN sanctions monitors, report S/2026/651",
+     "url": "https://www.ecoi.net/en/file/local/2143431/n2617100.pdf"
+    },
+    {
+     "name": "FLA, the Tuareg-led separatists in northern Mali",
+     "text": "It took Kidal together with JNIM on 25 April and left in October. It calls the exit temporary.",
+     "means": "It knows the desert and can hit convoys there. It wants the north, not Bamako, so its alliance with JNIM has limits.",
+     "asOf": "2026-12-15",
+     "source": "Africa Defense Forum, published by US Africa Command",
+     "url": "https://adf-magazine.com/2026/12/kidal-changes-hands-again-as-malian-forces-retake-town/"
+    },
+    {
+     "name": "Small armed drones",
+     "text": "UN monitors found JNIM using altered shop-bought drones such as the DJI Mavic 3. The FLA used drones flown by video link against Russian positions.",
+     "means": "A cheap way to hit bases and vehicles that used to be safe behind walls.",
+     "asOf": "2026-08-10",
+     "source": "UN sanctions monitors, report S/2026/651",
+     "url": "https://www.ecoi.net/en/file/local/2143431/n2617100.pdf",
+     "more": [
+      {
+       "source": "Military Africa, on FLA drones",
+       "url": "https://www.military.africa/2026/12/africas-drone-deliveries-hit-record-while-rebels-win-with-fpvs/"
+      }
+     ]
+    },
+    {
+     "name": "Islamic State in the Sahel",
+     "text": "It claimed in October to have killed more than 230 JNIM fighters in northern Burkina Faso. An analyst at the conflict data group ACLED called it the deadliest clash between the two since December 2022.",
+     "means": "The two groups wear each other down. That helps the armies a little, but civilians are caught between three forces.",
+     "asOf": "2026-12-15",
+     "source": "Africa Defense Forum, published by US Africa Command",
+     "url": "https://adf-magazine.com/2026/12/terror-deaths-drop-in-burkina-faso-but-threat-remains-high/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Insurgents can cut off towns, burn fuel trucks and overrun single army camps in Mali.",
+  "Mali and its Russian partners can push escorted fuel convoys through. The government counted 756 tankers arriving in Bamako in one night in November.",
+  "Mali can retake one chosen town when it masses air power and troops, as it did in Kidal.",
+  "JNIM can shift effort between Mali and Burkina Faso. Analysts tie this year's drop in deaths in Burkina Faso partly to its focus on Mali."
+ ],
+ "cannot": [
+  "JNIM can't easily hold Bamako or Ouagadougou. It has several thousand fighters spread over three countries, and its strength is roads and villages.",
+  "The two armies can't secure the countryside. Troops tied to escorts, camps and big towns leave the space between them open.",
+  "Drones and air strikes alone can't end a blockade, because mines and threats close a road without anyone standing on it."
+ ],
+ "missing": [
+  {
+   "text": "A massed attack on the capital area like the one of 25 April. None was found in December reporting."
+  },
+  {
+   "text": "Confirmed national talks between Mali's rulers and JNIM. Only local deals over fuel were reported, in late 2025."
+  },
+  {
+   "text": "A large new Russian force. No reinforcement was found in public reporting."
+  },
+  {
+   "text": "An official account of the killings near Fada N'Gourma on 21 December."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "JNIM",
+   "text": "Told people in Tonka, in Mali's Timbuktu region, to leave, then blockaded the town from 28 November after Malian and Russian troops arrived there. The army says it carried out air strikes in the area.",
+   "asOf": "2026-12-12",
+   "source": "Sahel Watch",
+   "url": "https://sahel.watch/en/west-africa-geopolitical-economic-security-overview-december-2026/"
+  },
+  {
+   "who": "Villagers in eastern Burkina Faso",
+   "text": "At least 30 civilians were killed near Fada N'Gourma on 21 December, local sources told AFP. Some survivors blame soldiers and volunteers, others fighters dressed as soldiers. RFI's sources gave a toll near 50 in two villages.",
+   "asOf": "2026-12-24",
+   "source": "Africanews, with AFP",
+   "url": "https://www.africanews.com/2026/12/24/at-least-30-civilians-killed-by-armed-men-in-eastern-burkina-faso-local-sources-say/",
+   "more": [
+    {
+     "source": "Afreeque, on the attack",
+     "url": "https://afreeque.com/en/news/armed-attack-kills-at-least-30-civilians-in-eastern-burkina-faso"
+    }
+   ]
+  },
+  {
+   "who": "Mali, Burkina Faso and Niger",
+   "text": "Their leaders met in Ouagadougou on 23 December. Niger's ruler took over the chair of their alliance for a year.",
+   "asOf": "2026-12-23",
+   "source": "The Gazette, Nigeria",
+   "url": "https://thegazette.ng/nigers-tchiani-takes-over-aes-leadership-from-burkina-fasos-traore/"
+  },
+  {
+   "who": "Algeria",
+   "text": "Began sending soldiers to Arlit in northern Niger in early November, after its parliament approved it. Their number and orders are not public.",
+   "asOf": "2026-12-12",
+   "source": "Sahel Watch",
+   "url": "https://sahel.watch/en/west-africa-geopolitical-economic-security-overview-december-2026/"
+  },
+  {
+   "who": "Human Rights Watch",
+   "text": "Said in April that the army, its militias and jihadist groups had killed more than 1,800 civilians in Burkina Faso since 2023, and that all sides committed war crimes.",
+   "asOf": "2026-04-02",
+   "source": "Human Rights Watch",
+   "url": "https://www.hrw.org/report/2026/04/02/none-can-run-away/war-crimes-and-crimes-against-humanity-in-burkina-faso-by-all"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Blockade and escort",
+   "now": true,
+   "text": "Insurgents cut roads to towns such as Tonka, and the armies answer with escorts and air strikes. This is where things stand."
+  },
+  {
+   "title": "Pressure on a new weak point",
+   "text": "Expect the next blow where troops are thin: a camp in central Mali, a fuel route from the coast, or a district town in Burkina Faso."
+  },
+  {
+   "title": "A bad month for fuel",
+   "text": "If several convoys are burned in a row, shortages could return to Bamako and push the government toward local deals."
+  },
+  {
+   "title": "Another joint offensive, if JNIM and the FLA choose it",
+   "text": "April showed they can hit many towns on one day. It would likely aim again at the north and at bases near Bamako at the same time."
+  },
+  {
+   "title": "Trouble inside the governments",
+   "text": "The capitals are more likely to change hands through a split in the army than through an insurgent march. Repeated defeats would raise that danger."
+  }
+ ],
+ "signs": [
+  {
+   "id": "capital",
+   "label": "Attack in or next to Bamako",
+   "major": true,
+   "means": "The war would be back at the capital, as in April.",
+   "rule": {
+    "kind": "report",
+    "match": "(attack|assault|explosion|blast|gunfire|gunfight|clash|bombing)\\w*\\b.{0,50}\\b(in|on|near|at|outside|around|hit|hits) (the )?(Malian )?(capital,? )?(of |city of )?(Bamako|Kati|S[ée]nou)\\b",
+    "not": "convoy|tanker|road to|bound for"
+   }
+  },
+  {
+   "id": "town",
+   "label": "A major town reported captured",
+   "major": true,
+   "means": "Insurgents would be holding towns again, not only the roads between them.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(captur(e|es|ed)|seiz(e|es|ed)|overr[ua]ns?|takes? control|took control)\\b.{0,80}\\b(Gao|Timbuktu|Mopti|S[ée]var[ée]|M[ée]naka|Sikasso|Kayes|Kidal|Djibo|Ouahigouya|Fada N.Gourma)\\b(?! (region|cercle|province|district))",
+    "not": "recaptur|retak|retook|(village|camp|base|post|outpost) (in|near|outside)"
+   }
+  },
+  {
+   "id": "coup",
+   "label": "A coup or mutiny",
+   "major": true,
+   "means": "Changes who commands the army and who the insurgents would deal with.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(coup|coup attempt|mutiny|mutinous|mutineers)\\b",
+    "not": "anniversary|coup leader|since (the|a|its|his)|(took|came to|seized) power|\\b(2012|2020|2021|2022|2023)\\b|April"
+   }
+  },
+  {
+   "id": "russia",
+   "label": "Russian troops leave or grow in number",
+   "major": true,
+   "means": "The escorts that keep Bamako supplied depend on them.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Africa Corps|Russian (forces|troops|soldiers|fighters|mercenaries))\\b.{0,80}\\b(withdr[ae]w\\w*|pull(s|ed|ing)? out|evacuat\\w+|leav(e|es|ing)|left|reinforce\\w*)\\b"
+   }
+  },
+  {
+   "id": "fuel",
+   "label": "Fuel convoy attacked or fuel shortage",
+   "means": "The quickest way to hurt Bamako without fighting for it.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bfuel\\b.{0,80}\\b(attack\\w*|ambush\\w*|burn\\w*|destroy\\w*|shortage\\w*|blockade\\w*)\\b|\\b(attack\\w*|ambush\\w*|blockade)\\b.{0,60}\\b(fuel|tanker trucks?)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "talks",
+   "label": "A truce or peace talks",
+   "means": "Local deals have eased blockades before. A national deal would be new.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ceasefire|cease-fire|truce|peace (talks|deal|agreement|accord))\\b",
+    "not": "call(s|ed|ing)? for|urg(e|es|ed|ing)|violat|collaps|reject|den(y|ies|ied)|refus|rul(e|es|ed) out|end of the|breach|despite",
+    "days": 14
+   }
+  },
+  {
+   "id": "massacre",
+   "label": "Thirty or more civilians killed in one attack",
+   "seen": true,
+   "means": "Shows the war on civilians is widening. It had already happened on 21 December.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b([3-9]\\d|[1-9]\\d\\d)\\b( \\w+){0,2} (civilians|villagers|residents)\\b.{0,50}\\bkilled|\\bkill(s|ed|ing)\\b.{0,25}\\b([3-9]\\d|[1-9]\\d\\d)\\b( \\w+){0,2} (civilians|villagers|residents)\\b",
+    "days": 14
+   }
+  }
+ ],
+ "other": [
+  "The armies are slowly recovering. Kidal is back, fuel is arriving, and deaths in Burkina Faso are down this year.",
+  "A pause before the next offensive. JNIM and the FLA may be resting and rearming, as the FLA said when it left Kidal.",
+  "The insurgents may not want the capitals now. Taxing roads and forcing local deals gives them money and influence without the burden of governing a city."
+ ],
+ "unknown": [
+  "How many Russian troops are in Mali now. Published estimates date from spring and disagree.",
+  "Who carried out the killings near Fada N'Gourma.",
+  "JNIM says it killed more than 40 Africa Corps men in two weeks in November. No independent count was found.",
+  "Whether secret talks between Bamako and JNIM are going on."
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "conflictId": "ethiopia",
+ "written": "2026-12-26",
+ "goodForDays": 7,
+ "bottomLine": "Ethiopia's army won Tigray's cities in October but not the war. It now faces Tigrayan fighters in the hills near Eritrea, Fano militias in Amhara and clashes with Eritrea's own troops, while Sudan accuses it of hosting the RSF. The most likely course is a long, spread-out fight of ambushes and drone strikes. A full invasion of Eritrea, or by it, looks unlikely soon.",
+ "confidence": "medium",
+ "confidenceWhy": "The broad picture is well tracked. Most December battle reports come from the warring sides or from online trackers, during communications blackouts, and few are confirmed.",
+ "forces": [
+  {"side": "Ethiopian government", "items": [
+   {"name": "Federal army in Tigray", "text": "Took Mekelle in early October with the allied Tigray Peace Force, after Tigrayan forces withdrew. It has since been trying to clear fighters from mountain areas and push them toward the Eritrean border.", "means": "Strong enough to take any city it chooses. Every city and road it holds then needs guards, which is what the ambushes are aimed at.", "asOf": "2026-12-08", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026", "more": [{"source": "Al Jazeera, on Mekelle", "url": "https://www.aljazeera.com/news/2026/10/5/ethiopias-forces-retake-mekelle-amid-renewed-tigray-fighting"}]},
+   {"name": "Drones and jets", "text": "A Canada-based community group reported army artillery and drone strikes in the Irob district on 16, 17 and 21 December. Wazema Radio reported a drone strike on Girana market in Amhara on 17 December.", "means": "The army's biggest advantage, and one that Ethiopia now builds at home in quantity. It hits gatherings and convoys well and hidden small groups poorly, and it kills civilians.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"},
+   {"name": "Units on the move", "text": "A tracker reported army forces leaving Mekelle toward Afar and Alamata, and some leaving Rama for Adwa. Rebel supporters call it a broad withdrawal. Critical Threats could not confirm that.", "means": "Could be a shift to protect supply roads or to send troops to Amhara. If it really is a pullback, Tigray's north opens up.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"}
+  ]},
+  {"side": "Tigrayan forces", "items": [
+   {"name": "Tigray Defense Forces", "text": "Left the cities and now fight near the border and by ambush. They claimed two ambushes in mid-December that killed 16 soldiers in all. ACLED reported fighters coming back into north-west Tigray from Eritrea.", "means": "A guerrilla force with a safe area behind it. It can bleed the army, but it hasn't shown it can take back Mekelle.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348", "more": [{"source": "Critical Threats, 15 December review", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review"}]}
+  ]},
+  {"side": "Amhara Fano militias", "items": [
+   {"name": "Amhara Fano National Movement", "text": "Attacked the army's Birsheleko training center in West Gojjam on 21 December. It claimed heavy army losses, and a tracker reported a colonel killed. Pro-government sources say the attack was beaten back.", "means": "Fano threatens the roads that supply Tigray, above all the highway through Dessie and Woldia. That ties down troops the army wants in the north.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"}
+  ]},
+  {"side": "Eritrea", "items": [
+   {"name": "Eritrean army", "text": "Critical Threats describes a border war with Ethiopia since November, mostly around Badme, and says Eritrea has far fewer planes and heavy weapons and relies on Soviet-era equipment. It is reported to be calling up more people, partly by force.", "means": "Built to defend prepared lines and to shelter Tigrayan fighters. Not equipped for a deep push into Ethiopia.", "asOf": "2026-12-15", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf", "more": [{"source": "Critical Threats, 15 December review", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review"}]}
+  ]}
+ ],
+ "can": [
+  "The army can hold Tigray's main cities and strike almost anywhere in the north with drones.",
+  "Tigrayan and Fano fighters can cut roads, ambush convoys and raid bases across a very wide area.",
+  "Ethiopia and Eritrea can trade artillery and drone fire along the border without either crossing in force."
+ ],
+ "cannot": [
+  "The army can't secure Tigray, Amhara and two tense borders at the same time without thinning out somewhere.",
+  "Tigrayan forces can't retake and keep the cities while the army controls the air.",
+  "Neither Ethiopia nor Eritrea looks able to invade the other soon. Critical Threats points to limits in capacity and the need for foreign support."
+ ],
+ "missing": [
+  {"text": "A large movement toward Assab, the Eritrean port Ethiopia talks about. Digging and vehicle tracks near Bure were seen on both sides of the border, with no confirmed cause."},
+  {"text": "Proof of joint operations by Tigrayan and Fano forces. They signed an alliance in September, but how far they coordinate is unclear."},
+  {"text": "A confirmed large army withdrawal from Tigray."},
+  {"text": "Any announced peace talks between the government and the TPLF, Tigray's former ruling party."}
+ ],
+ "reactions": [
+  {"who": "Prime Minister Abiy", "text": "Told parliament on 26 November that Ethiopia won't invade Eritrea for access to the sea, but warned it faces \"destruction\" if it keeps backing rebels.", "asOf": "2026-12-03", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf", "more": [{"source": "Africa Briefing", "url": "https://africabriefing.com/abiy-rules-out-red-sea-invasion/"}]},
+  {"who": "Eritrea", "text": "Its information minister dismissed that speech as lies and said Ethiopia arms Eritrean opposition groups. An unnamed official later said Eritrea is open to talks if Ethiopia changes course. Ties were cut on 1 October.", "asOf": "2026-12-03", "source": "Daily News Egypt", "url": "https://africa.dailynewsegypt.com/eritrea-abiy-red-sea-access/"},
+  {"who": "Sudan", "text": "Called the RSF attack at Gallabat on 25 December a declaration of war by Ethiopia, which denies any role. Fano fighters say they too will target the RSF near that border.", "asOf": "2026-12-26", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border", "more": [{"source": "Critical Threats, on Fano", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"}]},
+  {"who": "Egypt", "text": "Met Sudan and Eritrea in Cairo on 15 December, where the three condemned an unnamed neighbor for hosting RSF bases. That lines up three of Ethiopia's rivals.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"},
+  {"who": "United Arab Emirates", "text": "An independent analyst tracked 78 flights to Ethiopia in November that he links to the UAE, about 70 percent above the August and September average. What they carry is not confirmed.", "asOf": "2026-12-08", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026"},
+  {"who": "United States", "text": "Its ambassador visited Mekelle from 15 to 17 December and met interim officials. The embassy's message stressed rebuilding and elections.", "asOf": "2026-12-22", "source": "Critical Threats Project", "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"}
+ ],
+ "steps": [
+  {"title": "Cities held, countryside contested", "now": true, "text": "The army sits in Tigray's towns while ambushes, drone strikes and border clashes go on, and Fano attacks in Amhara."},
+  {"title": "The army shifts troops", "text": "Trouble in Amhara and on the Sudan border pulls units south and west. Watch whether garrisons in northern Tigray shrink."},
+  {"title": "Tigrayan forces test the gaps", "text": "If garrisons thin out, expect attacks on smaller towns and the main roads first, not on Mekelle."},
+  {"title": "If the border war grows", "text": "The likely places are Badme, Zalambessa and the road to Assab. An openly declared Ethiopian strike deep in Eritrea would be the turning point."},
+  {"title": "If the wars merge", "text": "Fighting between Ethiopia and Sudan would join three conflicts into one, with Egypt and Eritrea on one side and the UAE tied to the other."}
+ ],
+ "signs": [
+  {"id": "eritrea", "label": "Ethiopia or Eritrea invades the other", "major": true, "means": "Turns border clashes into a war between states.", "rule": {"kind": "report", "match": "\\b(invades?|invaded|declares? war on|captures?|captured|seizes?|seized|bombs?|bombed|air ?strikes? (on|in|against)|offensive (in|into|against))\\b[^.]{0,40}\\b(Eritrea|Asmara|Assab|Massawa)\\b", "not": "\\b(den(y|ies|ied)|rul(es|ed) out|warn\\w*|accus\\w+|fears?|threat\\w*)\\b", "days": 7}},
+  {"id": "mekelle", "label": "Tigrayan forces retake Mekelle", "major": true, "means": "Would undo the government's main success of October.", "rule": {"kind": "report", "match": "\\b(Tigray(an)?|TPLF|TDF|rebels?)\\b[^.]{0,80}\\b(captures?|recaptures?|recaptured|retakes?|retook|seizes?|enters?|takes? control of) (the )?((regional )?(capital|city),? (of )?)?Mek'?el+e\\b", "days": 10}},
+  {"id": "amhara", "label": "Fano captures a large Amhara city", "major": true, "means": "Would cut the army's supply roads to the north.", "rule": {"kind": "report", "match": "\\b(Fano|Amhara (militia\\w*|rebels|fighters))\\b[^.]{0,80}\\b(captures?|captured|seizes?|seized|takes? control of|took control of|overruns?|overran) (the )?((city|town) of )?(Bahir Dar|Gondar|Dessie|Woldia|Weldiya|Debre (Birhan|Markos|Tabor))\\b", "days": 10}},
+  {"id": "pullback", "label": "The Ethiopian army pulls back in Tigray", "major": true, "means": "So far only claimed by rebel supporters.", "rule": {"kind": "report", "match": "\\b(Ethiopian (army|troops|forces|soldiers|military)|federal (army|troops|forces)|ENDF)\\b[^.]{0,60}\\b(withdraws?|withdrew|retreats?|retreated|pull(s|ed)? (out|back))\\b", "not": "\\bSomalia\\b", "days": 10}},
+  {"id": "sudan", "label": "Ethiopian and Sudanese forces fight directly", "major": true, "means": "Joins Ethiopia's war to Sudan's.", "rule": {"kind": "report", "any": true, "match": "\\b(Sudan's (army|military|air force)|Sudanese (army|military|air force|Armed Forces|troops|forces|warplanes|drones))\\b[^.]{0,60}\\b(strikes?|struck|bombs?|bombed|shells?|shelled|attacks?|attacked|enters?|entered)\\b[^.]{0,40}\\b(in|inside|into|on) (western |northern )?Ethiopia\\b|\\b(Ethiopia's (army|military|air force)|Ethiopian (army|military|air force|troops|forces|soldiers|warplanes|drones))\\b[^.]{0,60}\\b(strikes?|struck|bombs?|bombed|shells?|shelled|attacks?|attacked|clash(es|ed)?|enters?|entered|captures?|seizes?)\\b[^.]{0,40}\\b(Sudan|Sudanese)\\b", "not": "South Sudan|\\b(denies|denied|accus\\w+|warns?|threatens?)\\b", "days": 7}},
+  {"id": "strikes", "label": "Deadly drone or air strikes in the north", "seen": true, "means": "The usual pattern. A jump in number often comes before a ground push.", "rule": {"kind": "report", "match": "\\b(drones?|air ?strikes?|air raids?)\\b[^.]{0,160}\\b(Tigray|Amhara|Afar|Mekelle|Gondar|Gojjam|Wollo)\\b|\\b(Tigray|Amhara|Afar|Mekelle|Gondar|Gojjam|Wollo)\\b[^.]{0,160}\\b(drones?|air ?strikes?|air raids?)\\b", "not": "\\b(RSF|Rapid Support)\\b", "days": 10}},
+  {"id": "talks", "label": "Talks or a ceasefire in the north", "major": true, "means": "None are announced, so this would change the outlook.", "rule": {"kind": "report", "match": "\\b(agree(s|d)?|sign(s|ed)?|begins?|begin|start(s|ed)?|holds?|announces?|declares?)\\b[^.]{0,60}\\b(cease-?fire|truce|peace (talks|deal|agreement))\\b", "not": "\\b(RSF|Rapid Support|Sudan\\w*|violat\\w+|reject\\w*|call(s|ed|ing)? (for|on))\\b", "days": 10}}
+ ],
+ "other": [
+  "The government is close to winning. It holds the cities, and its enemies are pushed to the edge and rely on ambushes.",
+  "It is overstretched. Three internal and border fights at once could turn quickly if one garrison line breaks.",
+  "The Eritrean clashes are mostly pressure, meant to force talks on sea access or to stop aid to rebels, not steps toward an invasion."
+ ],
+ "unknown": [
+  "How many fighters the Tigrayan forces have left, and how much Eritrea supplies.",
+  "Real losses on any side.",
+  "What happens in areas cut off from phones and the internet, such as Irob.",
+  "Whether Ethiopia's leaders let the RSF use its territory or can't stop it."
+ ]
+}

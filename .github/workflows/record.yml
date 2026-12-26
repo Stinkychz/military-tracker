@@ -151,6 +151,10 @@ jobs:
         if: always() && hashFiles('buildup/outlook/outlook.mjs') != ''
         continue-on-error: true
         run: timeout 30 node buildup/outlook/outlook.mjs --data _site/data
+      - name: Fill in the written analyses # reads the counts, notices and reports from the steps above
+        if: always() && hashFiles('analysis/build.mjs') != ''
+        continue-on-error: true
+        run: timeout 30 node analysis/build.mjs --data _site/data
       - name: Work out what is accounted for and what is missing # reads the finished lists, tracks and estimates in _site
         if: always() && hashFiles('recorder/accounted/build.mjs') != ''
         continue-on-error: true

@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "conflictId": "cuba",
+ "written": "2026-12-26",
+ "goodForDays": 5,
+ "bottomLine": "The US is applying visible pressure and has put the support for limited strikes or a raid within reach, but not the strike aircraft themselves, as far as public data shows. Nothing points to an invasion. The most likely next step is more pressure and more shows of force while Trump decides, which he said could take a couple of weeks from 24 December.",
+ "confidence": "medium",
+ "confidenceWhy": "The tanker move and the ship off the north coast are well documented. What they are for is not: they fit a bluff as well as an attack.",
+ "forces": [
+  {"side": "United States", "items": [
+   {"name": "Refueling tankers in Florida", "text": "KC-135s went to MacDill in Tampa and KC-46s to Cecil near Jacksonville within a day of Christmas. The tracker's own recorded signals confirm the arrivals.", "means": "Tankers let bombers fly from the central US without landing, and keep fighters and patrol planes up for hours. They carry no weapons, and Florida is close enough that short-range jets barely need them. That points to long-range aircraft or long patrols.", "asOf": "2026-12-26", "source": "The Aviationist", "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/", "count": {"kind": "force", "of": "tanker", "situation": "cuba", "place": "Florida", "atLeast": 10}},
+   {"name": "Cargo planes in Florida", "text": "Three C-17s were reported flying from the KC-46s' home base in California to Cecil. The tracker's own signals show two approaching Jacksonville.", "means": "Ground crews and gear came too, so the tankers can stay and work from there, not only pass through.", "asOf": "2026-12-26", "source": "The Aviationist", "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/", "count": {"kind": "force", "of": "airlift", "situation": "cuba", "place": "Florida", "atLeast": 8}},
+   {"name": "Sea base USS Hershel \"Woody\" Williams", "text": "Filmed about 12 km off the north-east coast on 24 December with helicopters on deck. Observers read four of them as Army special operations Black Hawks. That is from photos, not confirmed.", "means": "A floating landing pad for raids, rescues and boarding ships. It can't land vehicles or take a beach.", "asOf": "2026-12-24", "source": "Reuters via Defense News", "url": "https://www.defensenews.com/news/2026/12/26/us-navy-ship-spotted-off-cuba-as-fears-of-military-strike-mount/"},
+   {"name": "Marines and special operations troops around Guantánamo Bay", "text": "Several hundred, for training in boarding ships, recovering people and evacuating wounded. People briefed on it told reporters it is also meant to signal that a raid is possible.", "means": "Enough to defend the base, raid or rescue. Far too few to hold ground outside it.", "asOf": "2026-12-22", "source": "CBS News", "url": "https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/"},
+   {"name": "Rescue planes at Key West", "text": "Three HC-130J Combat King IIs from Moody, Georgia, arrived. Two later left to the north. The tracker's signals show one of them turning back toward Key West.", "means": "They refuel helicopters and pick up downed crews. Commanders want that in place before flying over defended ground, but these units also train in Florida often.", "asOf": "2026-12-26", "source": "The Aviationist", "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/"},
+   {"name": "Warships near Cuba", "text": "The hospital ship USNS Comfort also passed along the coast. Its announced mission is medical, and it is due in Panama City on 31 December.", "means": "No sign of the missile ships in numbers that a sea-launched strike would need. Submarines carrying cruise missiles would not be visible.", "asOf": "2026-12-26", "source": "The Aviationist", "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/", "count": {"kind": "force", "of": "warship", "situation": "cuba", "atLeast": 4}}
+  ]},
+  {"side": "Cuba", "items": [
+   {"name": "Troops", "text": "About 50,000 active soldiers, 39,000 reservists and nearly 90,000 paramilitaries.", "means": "Built to make an occupation slow and costly, not to stop aircraft or missiles.", "asOf": "2026-12-26", "source": "CSIS, cited by Al Jazeera", "url": "https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios"},
+   {"name": "Air force", "text": "No fighter jets are listed in service. The 2026 fleet directory shows about 20 transports, helicopters and trainers.", "means": "Cuba can't contest the air with jets. A few stored ones might be made to fly.", "asOf": "2026-12-24", "source": "World Air Forces 2026, listed by Wikipedia", "url": "https://en.wikipedia.org/wiki/Cuban_Revolutionary_Air_and_Air_Defense_Force"},
+   {"name": "Drones", "text": "Reports this year say Cuba got hundreds of military drones from Russia. Independent analysts say it is unclear how serious a threat they are.", "means": "Guantánamo Bay is the exposed target. Drones are also the first thing US planners are reported to want to hit.", "asOf": "2026-12-26", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios"}
+  ]}
+ ],
+ "can": [
+  "Strike a limited set of targets from US soil: bombers from the central US with tanker support, and jets from Florida, with no carrier needed.",
+  "Run a short raid or a rescue from the sea base, Guantánamo Bay and Key West.",
+  "Tighten the fuel blockade by stopping and boarding ships.",
+  "Keep up patrols and shows of force for weeks."
+ ],
+ "cannot": [
+  "Invade. CSIS put the need at 100,000 or more troops and said it would take months and be plainly visible. A few hundred Marines are reported near Cuba.",
+  "Repeat January's Venezuela raid at the same scale. About 15,000 US personnel were off Venezuela then, with a carrier group.",
+  "Be sure that strikes topple the government. CSIS noted that air strikes did not do that in Iran."
+ ],
+ "missing": [
+  {"text": "Bombers or extra fighters moving with the tankers. None are reported, but these aircraft seldom broadcast, so this gap is weak evidence."},
+  {"text": "A carrier or landing group in the Caribbean. A satellite photo of 25 December shows three carriers and three large assault ships still at Norfolk."},
+  {"text": "An order for embassy staff to leave Havana, or a US ban on flying in Cuban airspace."},
+  {"text": "A deadline or ultimatum confirmed by either government."},
+  {"text": "Any vote in Congress to authorize force."}
+ ],
+ "reactions": [
+  {"who": "Trump", "text": "Said on 22 December there was no \"immediate situation\" needing military action, then on 24 December that a decision could come over the next couple of weeks. Says Rubio is talking to Cuba a lot.", "asOf": "2026-12-26", "source": "Time", "url": "https://time.com/article/2026/12/26/cuba-warns-against-u-s-invasion-as-trump-weighs-military-action/"},
+  {"who": "The Pentagon", "text": "Reported to be drawing up options that start with drones, weapons and air defenses. A raid on Raúl Castro was described as less likely for now. No final decision.", "asOf": "2026-12-26", "source": "New York Times via San Juan Daily Star", "url": "https://www.sanjuandailystar.com/post/us-ramps-up-planning-for-possible-strikes-on-cuba"},
+  {"who": "Cuba", "text": "Raised readiness, called defense its first priority and told local defense zones to be able to fight on their own. Its UN ambassador also says it is ready for dialogue.", "asOf": "2026-12-26", "source": "The Defense Post", "url": "https://thedefensepost.com/2026/12/13/cuba-raises-combat-readiness-over-us-military-threats-army-chief-says/"},
+  {"who": "US lawmakers", "text": "Members of both parties are warning against it. The Senate blocked a bid to limit Trump's war powers on Cuba 51 to 47 in April.", "asOf": "2026-12-26", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/12/26/us-lawmakers-increasingly-warn-trump-against-taking-military-action-in-cuba", "more": [{"source": "Dawn, on the April vote", "url": "https://www.dawn.com/news/1995999"}]},
+  {"who": "China and Mexico", "text": "Both spoke against it on 21 December. China told Washington to end sanctions and threats, and Mexico's president said Cubans decide Cuba's future. Neither offered military help.", "asOf": "2026-12-22", "source": "CBS News", "url": "https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/"}
+ ],
+ "steps": [
+  {"title": "Pressure in plain sight", "now": true, "text": "Tankers, training near Guantánamo Bay and ships passing close to shore, while talks go on. This is where things stand."},
+  {"title": "Shows of force", "text": "Bomber or fighter flights off the north coast that make Cuba switch on its radars. They cost little, and they would look the same whether or not an attack follows."},
+  {"title": "A decision, or a deal", "text": "Expect clearer signs here: an ultimatum, embassy staff leaving, airspace closing, or an announced agreement."},
+  {"title": "If ordered, limited strikes", "text": "Most likely drones first, then air defenses and intelligence sites, from bases in the US. A raid on a leader is possible but riskier than it was in Venezuela."},
+  {"title": "Afterwards", "text": "Cuba's best reply is aimed at Guantánamo Bay, or at letting migration rise. If the government survives, Washington must choose between stopping and going further, and going further needs an army that isn't there."}
+ ],
+ "signs": [
+  {"id": "jets", "label": "Bombers, jamming jets or fighters moving toward Cuba", "major": true, "means": "The missing piece that turns tanker support into a strike force.", "rule": {"kind": "sign", "id": "cuba-jets"}},
+  {"id": "airspace", "label": "Cuban airspace closes or airlines stay away", "major": true, "means": "Civil flights are kept clear before or during strikes.", "rule": {"kind": "sign", "id": "cuba-airspace"}},
+  {"id": "internet", "label": "Cuba's internet goes dark", "means": "Could be an attack, or the government cutting it to control news.", "rule": {"kind": "sign", "id": "cuba-internet"}},
+  {"id": "comfort", "label": "Hospital ship Comfort stays near Cuba instead of going to Panama", "means": "Staying would suggest it is held back for casualties. Leaving on time fits its announced medical trip.", "rule": {"kind": "sign", "id": "cuba-comfort", "days": 6}},
+  {"id": "carrier", "label": "A US carrier within 700 km", "major": true, "means": "Would allow days of strikes, not one night.", "rule": {"kind": "force", "of": "carrier", "situation": "cuba", "atLeast": 1}},
+  {"id": "landing", "label": "Landing ships within 700 km", "major": true, "means": "The first sign of anything bigger than a raid.", "rule": {"kind": "force", "of": "amphib", "situation": "cuba", "atLeast": 1}},
+  {"id": "embassy", "label": "US tells embassy staff to leave Havana", "major": true, "means": "Often comes days before action. It also follows storms and unrest.", "rule": {"kind": "notice", "of": "travel_advice", "match": "Level 4|departure ordered|ordered departure", "situation": "cuba", "label": "US travel advice"}},
+  {"id": "shipwarning", "label": "Ship warnings for firing near Cuba", "means": "Areas are usually closed to ships before live firing, including plain exercises.", "rule": {"kind": "notice", "of": "ship_warning", "situation": "cuba"}},
+  {"id": "gps", "label": "GPS trouble for aircraft near Cuba", "means": "Jamming can shield an operation, or defend against one.", "rule": {"kind": "gps", "label": "Florida Strait and Cuba", "atLeast": 20}},
+  {"id": "talks", "label": "A deal or announced talks", "means": "The main sign that the pressure worked and forces may go home.", "rule": {"kind": "report", "match": "\\b(agree(s|d|ment)|deal|accord|talks|negotiat\\w+)\\b", "days": 7}},
+  {"id": "force", "label": "Several outlets report force used", "major": true, "means": "The standoff is over and this analysis no longer applies.", "rule": {"kind": "raised"}}
+ ],
+ "other": [
+  "A bluff that is meant to be seen. People briefed on the training told reporters that silence about it was meant to raise anxiety in Havana.",
+  "Support for flights elsewhere. An earlier tanker surge into Florida in 2026 supported bombers heading toward South America.",
+  "Ordinary training. A Pentagon official called moving forces for exercises routine."
+ ],
+ "unknown": [
+  "Where US cruise missile submarines are. They could strike with no warning visible here.",
+  "How many of Cuba's old Soviet air defense missiles still work.",
+  "What Rubio and Havana are actually discussing."
+ ]
+}

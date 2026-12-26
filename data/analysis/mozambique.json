@@ -1,0 +1,284 @@
+{
+ "v": 1,
+ "conflictId": "mozambique",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "Small bands linked to Islamic State are raiding villages across northern Mozambique, while the strongest forces guard the gas coast and hunt fighters in Macomia. Pressure there has helped push groups south and west, into farmland and now Niassa province. The most likely next step is more village raids and flight in the south of Cabo Delgado and in Niassa, with an occasional hard blow at an army post.",
+ "confidence": "medium",
+ "confidenceWhy": "The spread of attacks is reported by the UN, police and conflict monitors. Group sizes and army losses are not known, and the government seldom confirms defeats.",
+ "forces": [
+  {
+   "side": "Mozambique and partners",
+   "items": [
+    {
+     "name": "Mozambique's army",
+     "text": "Researchers at ISS say poor supply and equipment remain a major weakness, and that abuse of civilians costs it local support.",
+     "means": "It can hold towns and raid known camps. It struggles to reach a village in time or stay there afterwards.",
+     "asOf": "2026-10-05",
+     "source": "Institute for Security Studies",
+     "url": "https://issafrica.org/iss-today/mozambique-s-army-is-losing-a-crucial-counter-insurgency-battle"
+    },
+    {
+     "name": "Rwandan troops and police",
+     "text": "Estimates run from more than 2,000 to between 4,000 and 5,000. About 3,000 are thought to guard the gas project and the towns of Palma and Mocímboa da Praia.",
+     "means": "The most capable force in the province. It is mostly placed to protect the coast, which leaves the inland south to weaker units.",
+     "asOf": "2026-09-30",
+     "source": "Democracy in Africa",
+     "url": "https://democracyinafrica.org/mozambiques-protected-enclave-what-niassa-reveals-about-the-war/",
+     "more": [
+      {
+       "source": "Africa Defense Forum, lower figure, February 2026",
+       "url": "https://adf-magazine.com/2026/02/rwanda-extends-military-presence-in-insurgent-hit-cabo-delgado/"
+      }
+     ]
+    },
+    {
+     "name": "Operations in Macomia",
+     "text": "Mozambican and Rwandan forces have worked along the Macomia coast since May. The army reportedly killed at least 30 fighters south of Pangane on 16 November.",
+     "means": "It puts pressure on a district where the group keeps a presence. It also appears to have set bands moving south through Quissanga.",
+     "asOf": "2026-12-09",
+     "source": "Zitamar, with ACLED",
+     "url": "https://www.zitamar.com/mozambique-conflict-monitor-update-december-2026/"
+    },
+    {
+     "name": "Village militias",
+     "text": "Local Force members and a second militia, the Naparama, have clashed with insurgents. On 29 November Naparama and civilians killed at least five people in a vehicle they suspected.",
+     "means": "They are often the only defense a village has. They are poorly armed, and mistakes like this can kill the wrong people.",
+     "asOf": "2026-12-09",
+     "source": "Zitamar, with ACLED",
+     "url": "https://www.zitamar.com/mozambique-conflict-monitor-update-december-2026/"
+    },
+    {
+     "name": "European Union training mission",
+     "text": "The EU extended its military assistance mission in November, to the end of 2028.",
+     "means": "Better trained army units over time. The mission does not fight.",
+     "asOf": "2026-12-09",
+     "source": "Zitamar, with ACLED",
+     "url": "https://www.zitamar.com/mozambique-conflict-monitor-update-december-2026/"
+    }
+   ]
+  },
+  {
+   "side": "Islamic State Mozambique",
+   "items": [
+    {
+     "name": "Bands in the southern districts",
+     "text": "In November fighters moved into Ancuabe, Montepuez, Balama and Namuno. They killed at least 33 people there, 28 of them civilians.",
+     "means": "Small, light groups can empty whole districts with a few raids. Fear does most of the work.",
+     "asOf": "2026-12-09",
+     "source": "Zitamar, with ACLED",
+     "url": "https://www.zitamar.com/mozambique-conflict-monitor-update-december-2026/"
+    },
+    {
+     "name": "The group in Macomia",
+     "text": "Islamic State said it killed 10 soldiers at a base in Macomia district on 19 December. The Mozambique Times, citing military sources, also reported 10 dead, among them a major.",
+     "means": "Even after months of army operations it can still gather enough men to hit a post hard. It also claims to have taken weapons there.",
+     "asOf": "2026-12-24",
+     "source": "The Rio Times, citing Carta de Moçambique and The Mozambique Times",
+     "url": "https://www.riotimesonline.com/islamic-state-claims-ten-soldiers-killed-macomia-mozambique"
+    },
+    {
+     "name": "Reach into Niassa",
+     "text": "Attacks were reported in Nipepe district in December. Police said fighters held people at a church gathering on 20 December, took food and left, with no deaths recorded.",
+     "means": "A search for food, recruits and space more than for a fight. It stretches the army over another large province.",
+     "asOf": "2026-12-22",
+     "source": "AIM, Mozambique's state news agency",
+     "url": "https://aimnews.org/2026/12/22/terrorists-raid-church-during-religious-gathering-in-niassa/",
+     "more": [
+      {
+       "source": "Moztimes, on earlier attacks in Nipepe",
+       "url": "https://moztimes.com/insurgentes-atacam-e-queimam-infra-estruturas-publicas-e-casas-no-distrito-de-nipepe-niassa/"
+      }
+     ]
+    },
+    {
+     "name": "Supply through Tanzania",
+     "text": "Local sources suspect that recruits and supplies crossed near Nangade in late November. The army reportedly shelled the area.",
+     "means": "A quiet border route would let the group replace losses. This is suspicion, not proof.",
+     "asOf": "2026-12-09",
+     "source": "Zitamar, with ACLED",
+     "url": "https://www.zitamar.com/mozambique-conflict-monitor-update-december-2026/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Insurgents can raid villages, stop cars, take food and kidnap people over an area far bigger than the army can guard.",
+  "They can surprise and overrun a single army position.",
+  "Rwandan and Mozambican forces can protect the gas coast and hit a known camp."
+ ],
+ "cannot": [
+  "The insurgents show no sign of being able to hold a district town. President Chapo says none is in their hands today.",
+  "The army can't protect every village in five or more districts. It is short of vehicles, supplies and trust.",
+  "Guarding the gas site doesn't end the war. The raids have moved to places far from it."
+ ],
+ "missing": [
+  {
+   "text": "An attack on the gas site or on Palma. None was found in November or December reporting."
+  },
+  {
+   "text": "A larger army or Rwandan presence in Balama, Namuno and Nipepe, where people are fleeing."
+  },
+  {
+   "text": "Real talks. Chapo urged fighters in July to come out and talk, but no process was found."
+  },
+  {
+   "text": "An official government account of the losses on 19 December."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "President Chapo",
+   "text": "Told parliament on 21 December that terrorism is not beaten and remains one of the most complex threats. He said no district capital is occupied.",
+   "asOf": "2026-12-21",
+   "source": "The Rio Times, citing Carta de Moçambique and The Mozambique Times",
+   "url": "https://www.riotimesonline.com/islamic-state-claims-ten-soldiers-killed-macomia-mozambique"
+  },
+  {
+   "who": "United Nations",
+   "text": "Said attacks from 28 November to 7 December helped drive nearly 55,000 people from their homes, most of them registered in Balama.",
+   "asOf": "2026-12-09",
+   "source": "The Defense Post, citing the UN",
+   "url": "https://thedefensepost.com/2026/12/09/insurgent-attacks-northern-mozambique/"
+  },
+  {
+   "who": "Rwanda",
+   "text": "Its army chief briefed a new contingent on 10 December that will relieve troops in Cabo Delgado. That points to staying, after a warning in March that it might leave without funding.",
+   "asOf": "2026-12-11",
+   "source": "The New Times, Rwanda",
+   "url": "https://www.newtimes.co.rw/article/41116/news/security/photos-gen-nyakarundi-briefs-troops-ahead-of-deployment-to-cabo-delgado",
+   "more": [
+    {
+     "source": "TRT Afrika, on the March warning",
+     "url": "https://www.trtafrika.com/article/612e1ee81e60"
+    }
+   ]
+  },
+  {
+   "who": "Tanzania",
+   "text": "Keeps troops along its side of the border and has a base in Nangade town. Analysts say it is reluctant to do more, and to go after support networks at home.",
+   "asOf": "2026-12-09",
+   "source": "Zitamar, with ACLED",
+   "url": "https://www.zitamar.com/mozambique-conflict-monitor-update-december-2026/"
+  },
+  {
+   "who": "TotalEnergies",
+   "text": "Restarted its 20 billion dollar gas project in January after nearly five years on hold. Its security depends heavily on Rwandan troops.",
+   "asOf": "2026-01-29",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/1/29/total-restarts-20bn-lng-project-in-mozambique-after-five-year-freeze"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Raids spread south and west",
+   "now": true,
+   "text": "Bands move through southern Cabo Delgado and Niassa while operations go on in Macomia. This is where things stand."
+  },
+  {
+   "title": "Rain and hunger",
+   "text": "The wet season slows army trucks more than small groups on foot. Missed planting makes villagers and fighters compete for food."
+  },
+  {
+   "title": "Another blow at an army post",
+   "text": "After Macomia, expect more tries at small positions near main roads, for weapons and for publicity."
+  },
+  {
+   "title": "The army shifts troops",
+   "text": "If flight grows, Maputo may move units south. That could ease Balama and Namuno, but it loosens the grip on Macomia."
+  },
+  {
+   "title": "The gas coast, only if guards thin out",
+   "text": "An analyst at the conflict data group ACLED says the group can't really threaten the gas plant in its present form. A cut in Rwandan numbers would change that."
+  }
+ ],
+ "signs": [
+  {
+   "id": "gas",
+   "label": "Attack at the gas site or Palma",
+   "major": true,
+   "means": "Would hit the best guarded place and could stop the project again.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(attack|raid|ambush|clash|kill|assault)\\w*\\b.{0,100}\\b(Palma|Afungi|LNG|TotalEnergies|gas (project|plant|site))\\b|\\b(Palma|Afungi|LNG|TotalEnergies)\\b.{0,80}\\b(attacked|suspend\\w*|evacuat\\w*|force majeure)\\b"
+   }
+  },
+  {
+   "id": "town",
+   "label": "A district town captured",
+   "major": true,
+   "means": "Would mean the army is losing the towns it works from.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(captur(e|es|ed)|seiz(e|es|ed)|occup(y|ies|ied)|overr[ua]ns?|takes? control of|took control of)\\b.{0,60}\\b(district (capital|seat|headquarters)|(town|city) of|Macomia|Moc[ií]mboa da Praia|Montepuez|Balama|Namuno|Mueda|Nangade|Quissanga|Nipepe)\\b(?! district)",
+    "not": "recaptur|retak|retook|no district|(base|post|position|village) (in|near)"
+   }
+  },
+  {
+   "id": "rwanda",
+   "label": "Rwandan troops leave",
+   "major": true,
+   "means": "The gas coast would lose its main guard.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bRwanda\\w*\\b.{0,80}\\b(withdraws?|withdrew|withdrawal|withdrawing|pull(s|ed|ing)? out)\\b",
+    "not": "Congo|M23|DRC|Kivu"
+   }
+  },
+  {
+   "id": "soldiers",
+   "label": "Ten or more soldiers killed in one attack",
+   "seen": true,
+   "means": "Shows the group can still mass against the army. It was reported for 19 December.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ten|1\\d|[2-9]\\d)\\b( \\w+){0,2} (soldiers|troops)\\b.{0,30}\\bkilled|\\bkill(s|ed|ing)\\b.{0,25}\\b(ten|1\\d|[2-9]\\d)\\b( \\w+){0,2} (soldiers|troops)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "niassa",
+   "label": "Attacks in Niassa province",
+   "seen": true,
+   "means": "The war is no longer only in Cabo Delgado. Reported several times in December.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bNiassa\\b.{0,120}\\b(attack|raid|kill|burn|flee|displac)\\w*|\\b(attack|raid|kill|burn|displac)\\w*\\b.{0,120}\\bNiassa\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "nampula",
+   "label": "Attacks in Nampula province",
+   "means": "Would open a third province and stretch the army further.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(insurgents?|Islamic State|jihadists?|militants?)\\b.{0,120}\\bNampula\\b|\\bNampula\\b.{0,120}\\b(insurgents?|Islamic State|jihadists?|militants?)\\b",
+    "not": "flee to|fled to|displaced to|arriv",
+    "days": 14
+   }
+  },
+  {
+   "id": "talks",
+   "label": "Talks with the insurgents",
+   "means": "Would be the first real opening. Chapo says force alone will not end the war.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ceasefire|truce|peace talks|negotiat\\w+|amnesty)\\b",
+    "not": "call(s|ed|ing)? for|urg(e|es|ed|ing)|violat|collaps|reject|den(y|ies|ied)|refus|rul(e|es|ed) out|end of the|breach|despite|Mondlane|Frelimo and Renamo",
+    "days": 14
+   }
+  }
+ ],
+ "other": [
+  "The group is being squeezed. Moving south, avoiding fights and stealing food can be the marks of a force under pressure, not one on the rise.",
+  "It is a planned expansion. New districts bring food, recruits and thinner defenses.",
+  "It may be a wave that passes. More than 600,000 people had gone home by May after earlier flight, and raids have moved on from places before."
+ ],
+ "unknown": [
+  "How many fighters the group has. No current estimate was found.",
+  "Rwanda's exact troop numbers and who pays for them now.",
+  "Whether the men reported in Niassa are a new base or a raiding party passing through.",
+  "How many people died in Nipepe. A monitor reported at least two, and police said none."
+ ]
+}

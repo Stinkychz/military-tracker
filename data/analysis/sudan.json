@@ -1,0 +1,328 @@
+{
+ "v": 1,
+ "conflictId": "sudan",
+ "written": "2026-12-26",
+ "goodForDays": 7,
+ "bottomLine": "The war has gained an eastern front. While the army pushes west through Kordofan, RSF fighters attacked at Gallabat on 25 December, by the army's account from Ethiopian soil. It looks like an attempt to stretch the army, not yet a drive that can take a big eastern city. Most likely next: more drone strikes and border raids in the east, slower army progress in the west, and no truce.",
+ "confidence": "medium",
+ "confidenceWhy": "The attack, the drone strikes and the army's gains in Kordofan are widely reported. How many fighters crossed, who holds each border village and what Ethiopia knew all rest on claims by the two sides.",
+ "forces": [
+  {
+   "side": "Sudanese army and allies",
+   "items": [
+    {
+     "name": "Main push in Kordofan",
+     "text": "An army offensive took Al-Khuwei in West Kordofan in November. Forces on its side were within about 60 km of En Nahud, a main RSF base there, by 17 November. The army said it took Abu Zaeima in North Kordofan on 8 December.",
+     "means": "Opens the road toward Darfur, the RSF's home region. It also uses the troops that would be needed to hold a second front in the east.",
+     "asOf": "2026-12-08",
+     "source": "Anadolu",
+     "url": "https://www.aa.com.tr/en/africa/sudan-s-army-reports-advances-in-kordofan-blue-nile-as-defections-hit-rsf/4163991",
+     "more": [
+      {
+       "source": "Geopolitical Monitor, on the distance to En Nahud",
+       "url": "https://www.geopoliticalmonitor.com/the-outer-war-how-sudans-conflict-became-a-regional-system/"
+      }
+     ]
+    },
+    {
+     "name": "Eastern border force",
+     "text": "The army said on 23 November it would send 6,000 troops to the Ethiopian border. The allied Sudan Shield Forces reached Gedaref on 19 December.",
+     "means": "Enough to defend main towns and roads. The long border still leaves gaps that small fast columns can use.",
+     "asOf": "2026-12-22",
+     "source": "Critical Threats Project",
+     "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348",
+     "more": [
+      {
+       "source": "Al Jazeera, on the reinforcements",
+       "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border"
+      }
+     ]
+    },
+    {
+     "name": "Large armed drones",
+     "text": "Turkish-made Akinci drones have hit ground and air targets. Military Africa counts four RSF air defense systems destroyed by them since September.",
+     "means": "Lets the army strike far behind the front without risking pilots. Drones can stop columns in the open but can't hold ground.",
+     "asOf": "2026-12-26",
+     "source": "Military Africa",
+     "url": "https://military.africa/2026/12/sudanese-akinci-destroys-rsf-fk-2000-ethiopian-border"
+    },
+    {
+     "name": "Crewed jets",
+     "text": "The old fleet of Russian and Chinese designs has taken heavy losses. Requests to Pakistan and Russia for new combat planes have not been met.",
+     "means": "The army can't quickly add air power to cover both Kordofan and the east.",
+     "asOf": "2026-12-26",
+     "source": "Military Africa",
+     "url": "https://www.military.africa/2026/12/sudan-seeks-jets-and-spares-to-revive-its-battered-air-force/"
+    }
+   ]
+  },
+  {
+   "side": "Rapid Support Forces (RSF) and allies",
+   "items": [
+    {
+     "name": "Columns on the Ethiopian border",
+     "text": "Al Jazeera's correspondent reported that the RSF briefly took the Gallabat crossing before the army retook it. An RSF-aligned alliance says it captured the town. Local sources described fighters entering nearby Kunaina in combat vehicles and on motorcycles before being driven out.",
+     "means": "Light and fast. Good for raids and cutting roads, weak at holding a town against artillery and drones.",
+     "asOf": "2026-12-26",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border",
+     "more": [
+      {
+       "source": "Sudan Tribune, on Kunaina",
+       "url": "https://sudantribune.com/article/322764"
+      }
+     ]
+    },
+    {
+     "name": "Blue Nile front",
+     "text": "The RSF and the SPLM-N rebels took Sali on 3 November and had moved to within 40 miles (about 65 km) of Ed Damazin by 21 November. A resident and a tribal leader say the RSF has since begun mining gold in the area.",
+     "means": "The more developed of the two eastern threats. Ed Damazin is the state capital, and holding mines helps pay for the war.",
+     "asOf": "2026-12-26",
+     "source": "Critical Threats Project",
+     "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf",
+     "more": [
+      {
+       "source": "Mada Masr, on the mines",
+       "url": "https://www.madamasr.com/en/2026/12/26/news/u/rsf-launches-ground-offensive-in-gadarif-democratic-bloc-umma-party-face-inner-turmoil-rsf-seizes-blue-nile-gold-mines-kabbashi-restates-settlement-terms/"
+      }
+     ]
+    },
+    {
+     "name": "Attack drones",
+     "text": "An adviser to Sudan's government says 107 one-way attack drones launched from Ethiopia hit five cities. A drone strike in Gedaref city killed three people, a hospital source told AFP.",
+     "means": "Forces the army to spread its air defenses across the whole east. The number and the launch site are Sudan's claim.",
+     "asOf": "2026-12-26",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border",
+     "more": [
+      {
+       "source": "Al Arabiya, on the Gedaref deaths",
+       "url": "https://english.alarabiya.net/News/world/2026/12/26/three-dead-as-sudan-army-says-rsf-attacked-from-ethiopia"
+      }
+     ]
+    },
+    {
+     "name": "Hired Colombian fighters",
+     "text": "A confidential UN experts' report, described by several outlets, finds credible an estimate of 1,500 to 2,000 former Colombian soldiers with the RSF, hired through a company based in the UAE. The UAE rejects any wrongdoing.",
+     "means": "Brings drone and artillery skills that the RSF's own fighters often lack.",
+     "asOf": "2026-11-06",
+     "source": "The New Arab",
+     "url": "https://www.newarab.com/news/boeings-carried-weapons-sudans-rapid-support-force-un"
+    },
+    {
+     "name": "Defections",
+     "text": "Critical Threats counts more than ten defections involving several hundred fighters since August.",
+     "means": "Part of the reason the west is moving. Several hundred fighters is still a small share of the RSF.",
+     "asOf": "2026-12-03",
+     "source": "Critical Threats Project",
+     "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The army can keep pressing toward En Nahud with drones and allied forces from Darfur.",
+  "The RSF can raid across the border, threaten Ed Damazin and hit cities far from the front with drones.",
+  "Either side can shut border trade and disrupt farming in Gedaref, a main food area."
+ ],
+ "cannot": [
+  "The RSF hasn't shown it can hold a border town under drone attack, let alone Gedaref city. Nothing public shows a force of that size.",
+  "The army can't safely move large forces east without slowing Kordofan.",
+  "Neither can end the war soon. Darfur is still mostly out of the army's reach, and the RSF is losing ground in Kordofan."
+ ],
+ "missing": [
+  {
+   "text": "Direct fighting between the Sudanese and Ethiopian armies. Anadolu reported none, only clashes between Sudan's rival forces."
+  },
+  {
+   "text": "Independent proof of who launched the drones, and from where."
+  },
+  {
+   "text": "A steady RSF supply line into Gedaref state. Without one this stays a raid."
+  },
+  {
+   "text": "Any truce both sides accept. The army says the RSF must disarm first."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Sudan's government",
+   "text": "Its foreign minister called the attack \"a declaration of war on Sudan\". It has asked for urgent sessions of the African Union, the Arab League and the UN Security Council, which is due to meet on 28 December.",
+   "asOf": "2026-12-26",
+   "source": "IntelliNews",
+   "url": "https://www.intellinews.com/sudan-says-rsf-attacked-gallabat-from-ethiopia-khartoum-calls-it-a-declaration-of-war/"
+  },
+  {
+   "who": "Ethiopia",
+   "text": "\"Categorically rejects\" responsibility and says neither side may use its territory as a launching pad. Prime Minister Abiy had said a day earlier that the RSF was told to stay away from the border. It also wants Sudan to cut ties with groups fighting Ethiopia.",
+   "asOf": "2026-12-26",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border",
+   "more": [
+    {
+     "source": "IntelliNews",
+     "url": "https://www.intellinews.com/sudan-says-rsf-attacked-gallabat-from-ethiopia-khartoum-calls-it-a-declaration-of-war/"
+    }
+   ]
+  },
+  {
+   "who": "Egypt",
+   "text": "Condemned the crossing as a violation of Sudan's sovereignty and backed the emergency meetings. It did not announce any military step.",
+   "asOf": "2026-12-26",
+   "source": "Sudan Tribune",
+   "url": "https://sudantribune.com/article/322727"
+  },
+  {
+   "who": "United Arab Emirates",
+   "text": "Left the US-led Quad group on Sudan on 2 December. UN experts and others accuse it of arming the RSF, which it denies. Critical Threats reads the exit as a sign it won't cut support.",
+   "asOf": "2026-12-03",
+   "source": "IntelliNews",
+   "url": "https://www.intellinews.com/uae-quits-sudan-peace-quad-as-the-rsf-it-is-accused-of-arming-loses-ground-490316/",
+   "more": [
+    {
+     "source": "Critical Threats Project",
+     "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "text": "Voiced deep concern over RSF ground and drone attacks \"from across international borders\" but did not name Ethiopia. It wants a humanitarian truce of 60 to 90 days.",
+   "asOf": "2026-12-26",
+   "source": "Addis Standard",
+   "url": "https://addisstandard.com/news-alert-us-says-rsf-launched-ground-and-drone-attacks-in-sudans-gedaref-blue-nile-states-from-across-international-borders/",
+   "more": [
+    {
+     "source": "The Boston Report, on the truce",
+     "url": "https://thebostonreport.com/2026/12/10/rubio-90-day-sudan-ceasefire-uae-quad"
+    }
+   ]
+  },
+  {
+   "who": "Eritrea",
+   "text": "Met Sudan and Egypt in Cairo on 15 December. The three condemned an unnamed neighbor for hosting RSF bases.",
+   "asOf": "2026-12-22",
+   "source": "Critical Threats Project",
+   "url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review?_hsmi=441774348"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Two fronts at once",
+   "now": true,
+   "text": "The army presses west in Kordofan while the RSF opens up the Ethiopian border and keeps pressure on Ed Damazin."
+  },
+  {
+   "title": "Raids and drones in the east",
+   "text": "Expect more small crossings, claims about villages changing hands, and drones aimed at Gedaref, Ed Damazin and other eastern cities."
+  },
+  {
+   "title": "A choice for the army",
+   "text": "If the east worsens, units have to come from Kordofan and the western push slows. If the border holds, En Nahud is the next big test."
+  },
+  {
+   "title": "If Sudan hits back inside Ethiopia",
+   "text": "Open strikes on RSF camps there would risk a war between two states. Trackers have alleged such strikes near Asosa, but Critical Threats could not confirm them."
+  },
+  {
+   "title": "Truce talks",
+   "text": "Outside pressure rises with each crossing. A humanitarian pause is possible only if the army drops its demand that the RSF disarm first."
+  }
+ ],
+ "signs": [
+  {
+   "id": "crossing",
+   "label": "Attacks from Ethiopian soil reported",
+   "seen": true,
+   "means": "More than one shows a real front, not a single raid.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(from|across|inside)\\b[^.]{0,40}\\bEthiopian?\\b[^.]{0,80}\\b(RSF|Rapid Support)|\\b(RSF|Rapid Support)\\b[^.]{0,120}\\b(from|across|inside)\\b[^.]{0,30}\\bEthiopian?\\b|cross-border attack from Ethiopia",
+    "days": 7
+   }
+  },
+  {
+   "id": "states",
+   "label": "Sudan and Ethiopia fight each other directly",
+   "major": true,
+   "means": "Turns a civil war with outside help into a war between two countries.",
+   "rule": {
+    "kind": "report",
+    "any": true,
+    "match": "\\b(Sudan's (army|military|air force)|Sudanese (army|military|air force|Armed Forces|troops|forces|warplanes|drones))\\b[^.]{0,60}\\b(strikes?|struck|bombs?|bombed|shells?|shelled|attacks?|attacked|enters?|entered)\\b[^.]{0,40}\\b(in|inside|into|on) (western |northern )?Ethiopia\\b|\\b(Ethiopia's (army|military|air force)|Ethiopian (army|military|air force|troops|forces|soldiers|warplanes|drones))\\b[^.]{0,60}\\b(strikes?|struck|bombs?|bombed|shells?|shelled|attacks?|attacked|clash(es|ed)?|enters?|entered|captures?|seizes?)\\b[^.]{0,40}\\b(Sudan|Sudanese)\\b",
+    "not": "South Sudan|\\b(denies|denied|accus\\w+|warns?|threatens?)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "cities",
+   "label": "Gedaref city or Ed Damazin falls to the RSF",
+   "major": true,
+   "means": "Would show the east is a real second front that the army can't contain.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(RSF|Rapid Support Forces)\\b[^.]{0,60}\\b(captures?|captured|seizes?|seized|takes? (full )?control of|took control of|overruns?|overran) (the )?((state |regional )?(city|capital|town) of )?(Gedaref|Gadarif|Al-Qadarif|(Ed |Ad |Al-)?Damazin)\\b(?!,? (state|province))",
+    "not": "\\b(repel\\w*|den(y|ies|ied)|fail\\w*|recapture\\w*)\\b",
+    "days": 10
+   }
+  },
+  {
+   "id": "nahud",
+   "label": "The army takes En Nahud",
+   "major": true,
+   "means": "Removes a main RSF base in West Kordofan and brings Darfur closer.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(army|Armed Forces|SAF|military)\\b[^.]{0,60}\\b(captures?|captured|recaptures?|recaptured|retakes?|retook|seizes?|seized|takes? control of|took control of|enters?|entered)\\b[^.]{0,30}\\bNah(u|oo)d\\b",
+    "not": "\\b(repel\\w*|fail\\w*)\\b",
+    "days": 10
+   }
+  },
+  {
+   "id": "deep",
+   "label": "Drones hit cities far from the front",
+   "seen": true,
+   "means": "Shows the RSF can still reach the army's rear, whatever happens on the ground.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bdrones?\\b[^.]{0,120}\\b(Khartoum|Omdurman|Port Sudan|Gedaref|Gadarif|Kassala|Atbara|Merowe|Roseires|Damazin)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "egypt",
+   "label": "Egyptian forces fight in Sudan",
+   "major": true,
+   "means": "Egypt has so far limited itself to statements. This would draw in the region.",
+   "rule": {
+    "kind": "report",
+    "any": true,
+    "match": "\\b(Egypt's (army|military|air force)|Egyptian (army|military|air force|troops|forces|jets|warplanes|drones|airstrikes?))\\b[^.]{0,80}\\b(strikes?|struck|bombs?|bombed|deploy(s|ed)?|enters?|entered|attacks?|attacked)\\b[^.]{0,60}\\bSudan\\b",
+    "days": 10
+   }
+  },
+  {
+   "id": "truce",
+   "label": "Both sides agree to a truce",
+   "major": true,
+   "means": "The army has refused every offer so far, so this would be a real change.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(agree(s|d)?|accept(s|ed)?|sign(s|ed)?|begins?|takes? effect|took effect|comes? into (effect|force))\\b[^.]{0,60}\\b(truce|cease-?fire|humanitarian pause)\\b|\\b(truce|cease-?fire|humanitarian pause)\\b[^.]{0,60}\\b(agreed|signed|begins|takes effect|took effect|comes into (effect|force))\\b",
+    "not": "\\b(reject\\w*|refus\\w*|violat\\w*|call(s|ed|ing)? (for|on)|urg\\w+)\\b",
+    "days": 10
+   }
+  }
+ ],
+ "other": [
+  "A diversion. The RSF is losing in Kordofan, and a threat in the east is a cheap way to pull army units back.",
+  "The start of a proper eastern campaign, with Ed Damazin as the main aim and Gallabat as a side attack.",
+  "Mostly a war of words. Sudan gains support abroad by presenting an RSF raid as an Ethiopian attack, and the two countries already accuse each other of backing rebels."
+ ],
+ "unknown": [
+  "How many RSF fighters are on the Ethiopian side, and what Ethiopia's army allows them to do.",
+  "Who controls each border village around Gallabat today.",
+  "What the cargo flights tracked into northern Ethiopia are carrying. Analysts link them to the UAE and the RSF, but no one has shown the load.",
+  "How many large drones the army has left."
+ ]
+}
