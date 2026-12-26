@@ -18,13 +18,14 @@ from shapely.geometry import box as rect, shape
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import CREDIT, S1, S2, fetch, folders, gdal, metres, read_json, write_json
-from fixed import evening, spots_from
+from fixed import again, evening, spots_from
 from radar import find_ships
 
 HERE = pathlib.Path(__file__).parent
 LOOKBACK_DAYS = 3
 KEEP_PASSES = 60
 METHOD = 2         # raise when finds are made differently: older counts can't be compared, so they are dropped and recent passes read again
+LONG_M = 100       # rocks and buoys show up on some passes only, so a shorter find is dropped if anything was ever seen there; a longer one, which could be a ship back at its anchorage, only if it was seen repeatedly
 FIXED_M = 60       # a find this close to something that never moves is not a ship
 PHOTO_DAYS = 60
 
@@ -60,7 +61,7 @@ def usable(saved, area):
 
 def split_fixed(ships, spots):
     """(ships, how many finds were turbines, platforms, reefs and the like)"""
-    near = lambda s: any(abs(o[0] - s[0]) < 0.002 and metres(o, s) < FIXED_M for o in spots)
+    near = lambda s: any(abs(o[0] - s[0]) < 0.002 and metres(o, s) < FIXED_M and (s[2] < LONG_M or again(o)) for o in spots)
     left = [s for s in ships if not near(s)]
     return left, len(ships) - len(left)
 
@@ -78,7 +79,7 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
     old = read_json(out / "latest.json", {})
     areas = {a["id"]: a for a in old.get("areas", [])}
     for a in cfg["seas"]:
-        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedSpots": sum(map(len, spots[a["id"]].values()))}
+        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedSpots": sum(again(o) for v in spots[a["id"]].values() for o in v)}
         if areas[a["id"]]["ships"]:
             areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots[a["id"]][evening(areas[a["id"]]["shipsAt"], a["box"][0])])[0]  # the list of fixed things may be newer than the pass
     areas = {a["id"]: areas[a["id"]] for a in cfg["seas"]}

@@ -1,9 +1,10 @@
-import pathlib, sys, unittest
+import json, pathlib, sys, tempfile, unittest
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from shapely.geometry import box
 from collect import add_pass, split_fixed
 from fixed import choose, evening, standing
+from fixed_todo import METHOD, todo
 from radar import _bright, detect, length_m
 
 
@@ -41,10 +42,11 @@ class Tests(unittest.TestCase):
 
     def test_what_never_moves_is_not_a_ship(self):
         whole, half = box(10, 56, 12, 57), box(10, 56, 11, 57)
-        turbine, ship = [56.5, 11.5, 90, 20.0], [56.2, 10.5, 90, 20.0]
+        turbine, ship = [56.5, 11.5, 150, 20.0], [56.2, 10.5, 150, 20.0]
         looks = [([whole], [turbine, ship])] + [([whole], [[56.5003, 11.5, 90, 20.0]])] * 2 + [([half], [])] * 5
-        self.assertEqual(standing(looks), [[56.5, 11.5, 3, 3]])  # passes that didn't reach it don't count against it
+        self.assertEqual(standing(looks), [[56.5, 11.5, 3, 3], [56.2, 10.5, 1, 8]])  # passes that didn't reach it don't count against it
         self.assertEqual(split_fixed([turbine, ship], standing(looks)), ([ship], 1))
+        self.assertEqual(split_fixed([[56.2, 10.5, 60, 20.0]], standing(looks)), ([], 1))  # short finds: once is enough
         area = {"passes": [], "ships": []}
         add_pass(area, {"missionId": "S1C", "missionDataTakeId": 1, "startTime": "2026-12-24T02:00:00"}, 1, [turbine, ship], standing(looks))
         self.assertEqual([area["passes"][0]["ships"], area["passes"][0]["fixed"], len(area["ships"])], [1, 1, 1])
@@ -61,6 +63,13 @@ class Tests(unittest.TestCase):
         self.assertFalse(evening("2026-12-26T13:43:00", -117.5))
         self.assertTrue(evening("2026-12-25T10:00:00", 119.6))    # Taiwan Strait
         self.assertFalse(evening("2026-12-26T02:14:00", 56.5))    # Hormuz
+
+    def test_only_new_or_moved_areas_are_read_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = pathlib.Path(d)
+            for name, box_, v in (("a", [0, 0, 1, 1], METHOD), ("b", [0, 0, 1, 1], METHOD), ("c", [0, 0, 1, 1], METHOD - 1)):
+                (old / f"{name}.json").write_text(json.dumps({"v": v, "box": box_}))
+            self.assertEqual(todo([{"id": "a", "box": [0, 0, 1, 1]}, {"id": "b", "box": [0, 0, 2, 1]}, {"id": "c", "box": [0, 0, 1, 1]}, {"id": "d", "box": [0, 0, 1, 1]}], old), ["b", "c", "d"])
 
 
 if __name__ == "__main__":

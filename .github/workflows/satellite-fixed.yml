@@ -16,9 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: list
-        run: echo "ids=$(jq -c '[.seas[].id]' recorder/satellite/watch.json)" >> "$GITHUB_OUTPUT"
+        name: On a push, only areas that are new, moved or read differently
+        env: { ALL: "${{ github.event_name != 'push' }}" }
+        run: |
+          mkdir -p old
+          found=$(git ls-remote --heads origin refs/heads/satellite-fixed)
+          if [ -n "$found" ] && [ "$ALL" != true ]; then git fetch --depth 1 origin satellite-fixed && git archive FETCH_HEAD | tar -x -C old; fi
+          echo "ids=$(python3 recorder/satellite/fixed_todo.py old)" >> "$GITHUB_OUTPUT"
   look:
     needs: areas
+    if: needs.areas.outputs.ids != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -36,7 +43,7 @@ jobs:
         with: { name: 'fixed-${{ matrix.area }}', path: fixed/, retention-days: 3 }
   save:
     needs: look
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.look.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

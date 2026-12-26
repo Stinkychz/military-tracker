@@ -10,6 +10,7 @@ Radar looks sideways, so tall things lean towards it: a wind turbine appears up 
 side in the morning pass and on the other in the evening pass. So the two are always compared separately.
 """
 import argparse, json, pathlib, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
@@ -18,6 +19,7 @@ from shapely.geometry import Polygon, shape
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import gdal, metres, write_json
+from fixed_todo import METHOD
 from radar import find_ships
 
 SEARCH = "https://earth-search.aws.element84.com/v1/search"
@@ -25,8 +27,6 @@ WANTED = 5      # morning passes, and evening passes, wanted over every part of 
 MAX_PASSES = 8  # of each
 APART_DAYS = 7
 SPOT_M = 60
-SEEN = 2        # a spot counts when something was there on at least this many passes
-SHARE = 0.3     # and on this share of those that covered it
 
 
 def search(box, start, end):
@@ -81,7 +81,7 @@ def _choose(scenes, box):
 
 
 def standing(looks):
-    """looks: [(footprints, finds)] per pass. Returns [[lat, lon, times seen, passes that covered it]]."""
+    """looks: [(footprints, finds)] per pass. Returns [[lat, lon, passes with something there, passes that covered it]]."""
     spots = []
     for n, (_, finds) in enumerate(looks):
         for s in finds:
@@ -90,12 +90,12 @@ def standing(looks):
                 min(near, key=lambda o: metres(o, s))[2].add(n)
             else:
                 spots.append((s[0], s[1], {n}))
-    out = []
-    for lat, lon, on in spots:
-        covered = sum(any(contains_xy(f, lon, lat) for f in feet) for feet, _ in looks)
-        if len(on) >= SEEN and len(on) >= SHARE * covered:
-            out.append([lat, lon, len(on), covered])
-    return out
+    return [[lat, lon, len(on), sum(any(contains_xy(f, lon, lat) for f in feet) for feet, _ in looks)] for lat, lon, on in spots]
+
+
+def again(spot):
+    """Something stood here on several passes, so it is fixed. Once can be chance."""
+    return spot[2] >= 2 and spot[2] >= 0.3 * spot[3]
 
 
 def spots_from(saved):
@@ -113,29 +113,31 @@ def main():
     a = a.parse_args()
     box = [float(v) for v in a.box.split(",")] if a.box else next(s["box"] for s in json.loads((pathlib.Path(__file__).parent / "watch.json").read_text())["seas"] if s["id"] == a.area)
     end = date.fromisoformat(a.before) if a.before else datetime.now(timezone.utc).date() - timedelta(days=APART_DAYS)
-    looks, failed = [], 0
-    for when, day, scenes in choose(search(box, end - timedelta(days=130), end), box):
-        t, finds, feet = time.time(), [], []
-        for path, foot in scenes:
-            try:
-                with gdal():
-                    got = find_ships(path, box)
-            except Exception as e:
-                failed += 1
-                print(f"{path}: {e}", file=sys.stderr)
-                continue
-            if got is not None:
-                finds += got
-                feet.append(foot)
-        if feet:
-            looks.append({"day": day, "evening": when == "evening", "feet": [[[round(x, 3), round(y, 3)] for x, y in f.exterior.coords] for f in feet], "finds": finds})
-        print(f"{a.area} {day} {when}: {len(scenes)} scenes, {len(finds)} finds, {time.time() - t:.0f} s", flush=True)
+    passes = choose(search(box, end - timedelta(days=130), end), box)
+
+    def look(path):
+        t = time.time()
+        try:
+            with gdal():
+                return find_ships(path, box), time.time() - t
+        except Exception as e:
+            print(f"{path}: {e}", file=sys.stderr)
+            return e, 0
+    with ThreadPoolExecutor(2) as pool:  # each scene needs up to about 3 GB
+        got = {path: pool.submit(look, path) for *_, scenes in passes for path, _ in scenes}
+    looks, failed = [], sum(isinstance(g.result()[0], Exception) for g in got.values())
+    for when, day, scenes in passes:
+        seen = [(foot, *got[path].result()) for path, foot in scenes if isinstance(got[path].result()[0], list)]
+        if seen:
+            looks.append({"day": day, "evening": when == "evening", "feet": [[[round(x, 3), round(y, 3)] for x, y in foot.exterior.coords] for foot, *_ in seen],
+                          "finds": [s for _, finds, _ in seen for s in finds]})
+            print(f"{a.area} {day} {when}: {len(seen)} scenes, {len(looks[-1]['finds'])} finds, {sum(k[2] for k in seen):.0f} s", flush=True)
     if max(sum(k["evening"] == e for k in looks) for e in (False, True)) < 3:
         print(f"{a.area}: {len(looks)} passes, too few to tell what is fixed", file=sys.stderr)
         return 1
-    saved = {"v": 1, "area": a.area, "box": box, "upTo": str(end), "failed": failed, "looks": looks}
+    saved = {"v": METHOD, "area": a.area, "box": box, "upTo": str(end), "failed": failed, "looks": looks}
     write_json(a.out / f"{a.area}.json", saved)
-    print(f"{a.area}: {sum(map(len, spots_from(saved).values()))} fixed spots from {len(looks)} passes")
+    print(f"{a.area}: {sum(again(o) for v in spots_from(saved).values() for o in v)} fixed spots from {len(looks)} passes")
     return 0
 
 
