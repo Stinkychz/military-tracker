@@ -32,6 +32,8 @@ export async function latestDump() {
   throw new Error('no finished dump found');
 }
 
+// A piece cut from a string keeps the whole string in memory. Copying what is kept brings a full run from over 4 GB down to a few hundred MB.
+const copy = (x) => JSON.parse(JSON.stringify(x));
 /** Finds the block of every wanted title. `want(title)` decides. Returns Map title -> [start, end]. */
 export async function findPages(day, want, localIndex = '') {
   const un = spawn('bzip2', ['-dc'], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -44,7 +46,7 @@ export async function findPages(day, want, localIndex = '') {
     const i = line.indexOf(':'), start = +line.slice(0, i);
     if (start !== at) { for (const t of open.splice(0)) hit.get(t)[1] = start; at = start; }
     const title = line.slice(line.indexOf(':', i + 1) + 1).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'");
-    if (want(title)) { hit.set(title, [start, 0]); open.push(title); }
+    if (want(title)) { const own = copy(title); hit.set(own, [start, 0]); open.push(own); }
   }
   if (n < 10e6) throw new Error(`the index ended early, after ${n} lines`);
   return hit;
@@ -71,7 +73,7 @@ export async function readPages(day, titles, where) {
       const r = spawnSync('bzip2', ['-dc'], { input: buf, maxBuffer: 1 << 30 });
       if (r.status !== 0) throw new Error('a dump block could not be unpacked');
       const pages = parseBlock(r.stdout.toString('utf8'));
-      for (const t of ts) if (pages[t]) out[t] = pages[t];
+      for (const t of ts) if (pages[t]) out[t] = copy(pages[t]);
     }
   }));
   return out;
