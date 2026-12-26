@@ -70,6 +70,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 - Countries often announce missile tests as rocket launches, so `space` areas can be either.
 - An area is an announcement. It does not show that anything was fired.
+- The US rewrites most foreign notices as plain "hazardous operations", so `hazard` can be a missile test, gunnery or civil work. `near` names a known test or launch site within 60 km; that is a hint about the purpose, not a statement by the notice.
 - `errors` names any list that could not be read, so a missing area is not mistaken for a quiet sea.
 
 ## Military airfields
