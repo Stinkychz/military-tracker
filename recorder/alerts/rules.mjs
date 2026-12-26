@@ -142,6 +142,19 @@ export function findChanges(state, d, now, R = RULES) {
     }
     for (const [id, t] of Object.entries(state.usReports)) if (now - t > 30 * DAY) delete state.usReports[id];
   }
+  if (d.signs) {
+    state.signs ||= {};
+    const seenNow = (sit) => d.signs.filter((g) => g.situation === sit && g.state === 'seen').length;
+    for (const g of d.signs) {
+      const was = state.signs[g.id], seen = g.state === 'seen';
+      state.signs[g.id] = { lastSeen: seen ? now : was?.lastSeen || 0 };
+      // The first look at a sign is silent. A gap in the data, or flickering on and off, is not a new sign.
+      if (!seen || !was || now - was.lastSeen < R.rearmHours * H) continue;
+      const n = seenNow(g.situation); // one sign alone has many ordinary causes; several at once should not wait for morning
+      items.push({ topic: topicOf(g.situation), urgent: n >= 2, title: `Warning sign: ${g.label}`, what: `${g.text}${n >= 2 ? ` ${n} of the ${d.signs.filter((x) => x.situation === g.situation).length} signs watched here are now seen.` : ''} ${g.limits || ''}`.trim(),
+        label: 'pattern', source: g.source, url: https(g.url), asOf: g.time });
+    }
+  }
   if (d.clues) {
     const base = first('clues');
     for (const c of d.clues) {
