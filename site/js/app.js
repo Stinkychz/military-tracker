@@ -62,7 +62,7 @@ function viewAsset(x) {
     el('h2', {text: x.name}), el('p', {class: 'dim', text: [x.hull, x.type, country(x.country)].filter(Boolean).join(', ')}),
     el('div', {class: 'fresh'}, el('b', {text: f.place}), el('span', {text: `${x.kind === 'sub' ? 'Last public sighting' : 'Reported'} ${fmtDay(dayMs(f.date))}, ${agoDays(f.age)}. `}), el('span', {class: 'dim', text: certain}),
       x.kind === 'sub' ? el('p', {class: 'dim', text: 'Submarines on patrol are not public. Where it has been since is unknown.'}) : null),
-    f.latest ? el('p', {text: x.note}) : el('p', {class: 'dim', text: 'An earlier report. Go back to now for the latest.'}),
+    !Number.isFinite(x.lat) ? el('p', {class: 'dim', text: 'No place was given that could be put on the map.'}) : null, f.latest ? el('p', {text: x.note}) : el('p', {class: 'dim', text: 'An earlier report. Go back to now for the latest.'}),
     dl([['Status', f.latest ? STATUS[x.status] || x.status : null], ['Group', x.group]]), source(f.latest ? x : {url: f.url, source: 'report for this position'}),
     x.fixes.length > 1 ? el('h3', {text: 'Reported movements'}) : null,
     x.fixes.length > 1 ? el('p', {class: 'small dim', text: 'The dashed line joins reports. It is not the route taken.'}) : null,
@@ -149,7 +149,7 @@ function render() {
   let out;
   const x = S.sel && find(S.sel);
   if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); render(); if (phone.matches && !S.list && !S.q && !S.fromTab) openPanel(false); }}), ...(x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
-  else if (S.q) { const r = search(S.q, S.moving).map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, country base or place.`})]; }
+  else if (S.q) { const r = search(S.q, S.moving).map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
   else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; render(); if (phone.matches) openPanel(false); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
   body.replaceChildren(...out.flat().filter(n => n != null && n !== false));

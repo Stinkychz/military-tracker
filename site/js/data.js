@@ -26,19 +26,20 @@ function eventClass(e) {
   return 'fight';
 }
 export async function loadStatic() {
-  const [rep, bases, subBases, ev, conf, cev, bu, as, bUs, bMea, bEu] = await Promise.all(['reported.json', 'bases.json', 'sub-bases.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'bases-us.json', 'bases-mea.json', 'bases-europe.json'].map(f => opt(f, true, true)));
-  db.assets = good(rep).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
-  const sb = good(subBases), b = [...good(bases), ...good(bUs), ...good(bMea), ...good(bEu)].map(x => ({...x})), SAME = {'us-kitsap-bangor': 'us-kitsap', 'us-guam': 'us-naval-base-guam'};
+  const [rep, bases, subBases, ev, conf, cev, bu, as, bUs, bMea, bEu, bAs, repMea, attacks, usUnits] = await Promise.all(['reported.json', 'bases.json', 'sub-bases.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'bases-us.json', 'bases-mea.json', 'bases-europe.json', 'bases-asia.json', 'reported-mea.json', 'ship-attacks.json', 'us/deployments.json'].map(f => opt(f, true, true)));
+  const today = dayOf(Date.now()), list = f => good(Array.isArray(f) ? f : f?.units || f?.records || f?.deployments);
+  db.assets = [...new Map([...good(rep), ...good(repMea), ...list(usUnits)].map(a => [a.id, a])).values()].filter(a => a.asOf && !(a.showUntil && a.showUntil < today)).map(a => a.kind === 'ground' && Number.isFinite(a.lat) ? {...a, lat: Math.round(a.lat * 2) / 2, lon: Math.round(a.lon * 2) / 2, radiusKm: Math.max(60, a.radiusKm || 0), precision: 'area', widened: true} : a).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
+  const sb = good(subBases), b = [...good(bases), ...good(bUs), ...good(bMea), ...good(bEu), ...good(bAs)].map(x => ({...x})), SAME = {'us-kitsap-bangor': 'us-kitsap', 'us-guam': 'us-naval-base-guam'};
   // One marker per place: a submarine port within about 6 km of a listed naval base adds its note to that base.
   for (const s of sb) {
     const hit = b.find(x => x.id === s.id || x.id === SAME[s.id]) || b.find(x => Math.hypot(x.lat - s.lat, (x.lon - s.lon) * Math.cos(s.lat * Math.PI / 180)) < 0.055 && x.type !== 'air');
     if (hit) hit.boats = s.boats; else b.push({...s, operator: s.country, type: 'naval', note: ''});
   }
   db.bases = b.map(x => ({...x, isBase: true, nat: x.operator}));
-  const gone = new Set(good(cev).flatMap(e => e.replaces || []));
+  const gone = new Set([...good(cev), ...good(attacks)].flatMap(e => e.replaces || []));
   db.events = [
     ...good(ev).filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, title: e.name, t: dayMs(e.asOf) + DAY / 2, day: e.asOf})),
-    ...good(cev).map(e => ({...e, isEvent: true, name: e.title, asOf: e.date, day: e.date, hasTime: !!e.time, t: e.time ? Date.parse(`${e.date}T${e.time.slice(0, 5)}:00Z`) || dayMs(e.date) + DAY / 2 : dayMs(e.date) + DAY / 2})),
+    ...[...good(cev), ...good(attacks)].filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, name: e.title, asOf: e.date, day: e.date, hasTime: !!e.time, t: e.time ? Date.parse(`${e.date}T${e.time.slice(0, 5)}:00Z`) || dayMs(e.date) + DAY / 2 : dayMs(e.date) + DAY / 2})),
   ];
   db.events.forEach(e => e.cls = eventClass(e));
   db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as);
