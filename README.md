@@ -43,6 +43,15 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Asia-Pacific official reports
+
+About once an hour `recorder/asia/` reads three governments' own publications and writes `data/asia/latest.json`. No one reviews it.
+
+- `japan`: the Joint Staff's releases on Chinese, Russian and North Korean ships and aircraft near Japan. The title gives the type, strait and heading. `sightings` come from the text of the PDF, as a distance and direction from a named point, so the position is worked out and its circle grows with the distance. A release without a readable position has none.
+- `taiwan`: the defence ministry's count of Chinese aircraft and ships for the 24 hours to 6 a.m. each day. The ministry gives no position for each one.
+- `closures`: sea areas that China's coastal safety offices close for live fire, other military activity or rocket debris, with their corner points. A closure says where activity is announced, not that it took place.
+- `sources` shows when each one last answered. One that fails keeps its older records and says so. Each site's robots.txt is followed.
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
@@ -51,4 +60,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 
 ## Licences
 
-Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Asia-Pacific reports: Japan Ministry of Defense, [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0), and Taiwan Ministry of National Defense, [Open Government Data License 1.0](https://data.gov.tw/license), both processed by this project. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

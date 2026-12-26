@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+// Reads official Japanese, Taiwanese and Chinese notices about once an hour and writes asia/latest.json.
+// Usage: node recorder/asia/collect.mjs --state _live/state/asia.json --out _live/asia [--force]
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { UA } from '../lib/http.mjs';
+import { readJson, writeJson } from '../lib/store.mjs';
+import * as P from './parse.mjs';
+
+const DAY = 86400e3, GAP = 55 * 60e3;
+const JAPAN = 'https://www.mod.go.jp/js/press/index.html', TAIWAN = 'https://www.mnd.gov.tw/news/plaactlist';
+// Coastal offices only. The river offices don't cover the sea.
+export const OFFICES = {
+  Liaoning: 'c8896863b1014c438705536a03eb46ff', Hebei: '93b73989d22045f9bc3270a6eba35180', Tianjin: 'bdba5fad6e5d48679f970fcf8efb8636',
+  Shandong: '36ea3354c8f84953aba082d6d989c750', Lianyungang: 'fa4501f3dbe44f70bc726f27132d4e04', Jiangsu: 'b5b0f3c7630d4967b1e6b06208575d15',
+  Shanghai: '94df14ce1110415da44e67593e76619f', Zhejiang: '8e10ea74eb9e4c9690f8f891968add80', Fujian: '7b08405760384570a0fb44e9204c4b1d',
+  Guangdong: '1e478d409e854918bf12478b8a19f4a8', Shenzhen: '325fdc0892b44313a63ee5c165be98ec', Guangxi: '86de2fffff2c47f98359fd1f20d6508f', Hainan: 'd3340711057b494b8fa09eedc4c5ead9',
+};
+export const CREDITS = [
+  { source: 'Japan Ministry of Defense, Joint Staff', url: JAPAN, license: 'Public Data License 1.0', licenseUrl: 'https://www.digital.go.jp/resources/open_data/public_data_license_v1.0', changed: 'Titles translated, and positions worked out from the distances and directions given, by this project.' },
+  { source: 'Taiwan (ROC) Ministry of National Defense', url: TAIWAN, license: 'Open Government Data License 1.0', licenseUrl: 'https://data.gov.tw/license', changed: 'Counts extracted from the daily report by this project.' },
+  { source: 'China Maritime Safety Administration', url: `https://www.msa.gov.cn/${OFFICES.Guangdong}/index.jhtml`, license: 'No reuse terms found; only the facts of each public safety notice are kept, with a link', licenseUrl: null, changed: 'Areas and dates extracted by this project.' },
+];
+
+const PDFS_PER_RUN = 15;
+let reader; // whether pdftotext is there; looked up once
+export function pdfText(buf) {
+  const read = () => execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', '-', '-'], { input: buf, encoding: 'utf8', timeout: 15000, maxBuffer: 8e6 });
+  if (reader) return read();
+  try { const t = read(); reader = true; return t; } catch (e) {
+    // GitHub's runner may not carry the tool. Installing it here means it is fetched only when there is a new release to read.
+    if (e.code !== 'ENOENT' || reader === false || !process.env.GITHUB_ACTIONS) throw e;
+    reader = false;
+    execFileSync('sudo', ['apt-get', 'install', '-yq', 'poppler-utils'], { stdio: 'ignore', timeout: 60000 });
+    reader = true;
+    return read();
+  }
+}
+
+/** Whether a site's robots.txt lets a general crawler read a path. The longest matching rule wins. */
+export function allowed(robots, pathname) {
+  let on = false, inAgents = false, best = [-1, true];
+  for (const line of robots.split(/\r?\n/)) {
+    const m = /^\s*(user-agent|allow|disallow)\s*:\s*([^#]*?)\s*(?:#.*)?$/i.exec(line);
+    if (!m) continue;
+    const k = m[1].toLowerCase(), v = m[2];
+    if (k === 'user-agent') { if (!inAgents) on = false; inAgents = true; if (v === '*') on = true; continue; }
+    inAgents = false;
+    if (!on || !v) continue;
+    const re = new RegExp('^' + v.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\?\$$/, '$'));
+    if (re.test(pathname) && (v.length > best[0] || (v.length === best[0] && k === 'allow'))) best = [v.length, k === 'allow'];
+  }
+  return best[1];
+}
+
+export async function run({ stateFile, outDir, force = false, now = Date.now(), fetchImpl = fetch, readPdf = pdfText, log = console.log }) {
+  const st = readJson(stateFile, { last: 0, japan: {}, taiwan: {}, china: {}, seen: {}, sources: {} });
+  if (!force && now - st.last < GAP) return { skipped: true };
+  const robots = {};
+  async function get(url, as = 'text') {
+    const u = new URL(url);
+    const ask = (x) => fetchImpl(x, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
+    robots[u.origin] ??= ask(u.origin + '/robots.txt').then(async (r) => {
+      if (r.ok) { const t = await r.text(); return /^\s*</.test(t) ? '' : t; } // some sites answer with a web page when they have no such file
+      if (r.status >= 500) throw new Error(`robots.txt HTTP ${r.status}`);
+      return '';
+    });
+    if (!allowed(await robots[u.origin], u.pathname)) throw new Error(`the site's robots.txt does not allow ${u.pathname}`);
+    const r = await ask(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r[as]();
+  }
+  const iso = (t) => new Date(t).toISOString();
+  const source = async (name, read) => {
+    const s = (st.sources[name] ||= { lastOk: null, error: null });
+    try { await read(); s.lastOk = iso(now); s.error = null; } catch (e) { s.error = String(e.message || e).slice(0, 200); log(`::warning::asia source "${name}" failed: ${s.error}`); }
+  };
+
+  await Promise.all([
+    source('japan', async () => { 
+      const list = P.japanReleases(await get(JAPAN), JAPAN);
+      for (const r of list) st.japan[r.id] = { sightings: null, hulls: [], ...st.japan[r.id], ...r };
+      // Exact points are only inside the PDFs. Newest first, a few each hour until the backlog is read.
+      let left = PDFS_PER_RUN;
+      for (const r of list) {
+        const rec = st.japan[r.id];
+        if (rec.sightings || (rec.tries || 0) >= 3 || now - Date.parse(r.published) > 120 * DAY || left-- <= 0) continue;
+        try { Object.assign(rec, P.japanSightings(readPdf(Buffer.from(await get(r.url, 'arrayBuffer'))), r.published)); }
+        catch (e) { rec.tries = (rec.tries || 0) + 1; log(`::warning::asia: ${r.id} not read: ${String(e.message || e).slice(0, 120)}`); }
+      }
+    }),
+    source('taiwan', async () => {
+      const list = P.taiwanList(await get(TAIWAN), TAIWAN);
+      for (const l of list) if (!st.taiwan[l.date]) st.taiwan[l.date] = { ...l, ...P.taiwanReport(await get(l.url)) };
+    }),
+    ...Object.entries(OFFICES).map(([office, id]) => source(`china-${office}`, async () => {
+      const url = `https://www.msa.gov.cn/${id}/index.jhtml`;
+      const unread = [];
+      for (const item of P.chinaList(await get(url), url)) {
+        if (st.seen[item.url] || now - Date.parse(item.published) > 30 * DAY) continue;
+        const html = await get(item.url);
+        try { st.china[item.url] = { ...item, office, ...P.chinaNotice(html, item) }; } catch (e) { unread.push(`${item.title}: ${e.message}`); }
+        st.seen[item.url] = item.published;
+      }
+      if (unread.length) st.unread = [...unread.map((u) => ({ at: iso(now), office, notice: u })), ...(st.unread || [])].slice(0, 50);
+    })),
+  ]);
+
+  const before = (n) => iso(now - n * DAY).slice(0, 10);
+  for (const [k, r] of Object.entries(st.japan)) if (r.published < before(400)) delete st.japan[k];
+  for (const k of Object.keys(st.taiwan)) if (k < before(800)) delete st.taiwan[k];
+  for (const [k, r] of Object.entries(st.china)) if (r.to < before(90)) delete st.china[k];
+  for (const [k, d] of Object.entries(st.seen)) if (d < before(120)) delete st.seen[k];
+  st.last = now;
+
+  // Notices give Beijing time, so "today" there decides whether one is in force.
+  const today = iso(now + 8 * 3600e3).slice(0, 10);
+  const taiwan = Object.values(st.taiwan).sort((a, b) => b.date.localeCompare(a.date));
+  writeJson(path.join(outDir, 'latest.json'), {
+    v: 1, generated: iso(now), reviewed: false, credits: CREDITS, sources: st.sources, unread: st.unread || [],
+    japan: Object.values(st.japan).map(({ tries, ...r }) => r).sort((a, b) => b.id.localeCompare(a.id)),
+    taiwan,
+    closures: Object.values(st.china).map((c) => ({ ...c, status: c.to < today ? 'ended' : c.from > today ? 'announced' : 'in force' })).sort((a, b) => b.from.localeCompare(a.from)),
+  });
+  writeJson(stateFile, st);
+  return { skipped: false, ok: Object.values(st.sources).filter((s) => !s.error).length, total: Object.keys(st.sources).length };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : undefined; };
+  if (!arg('state') || !arg('out')) { console.error('Usage: collect.mjs --state <file> --out <dir> [--force]'); process.exit(2); }
+  const r = await run({ stateFile: arg('state'), outDir: arg('out'), force: process.argv.includes('--force') });
+  console.log(r.skipped ? 'asia: skipped, last run under an hour ago' : `asia: ${r.ok} of ${r.total} sources answered`);
+  if (!r.skipped && !r.ok) process.exitCode = 1;
+}
