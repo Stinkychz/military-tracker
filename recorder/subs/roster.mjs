@@ -16,7 +16,7 @@ const NAVIES = own('./navies.json'), PORTS = own('./ports.json');
 
 const COLUMNS = {
   name: /^(boats?|ships?|name|ship name|boat name|names?|vessels?|submarines?|boats\/ships|list of ships|name; \(english\))$/i,
-  hull: /^(no\.?|pennant( no\.?| number)?|hull( no\.?| number)|number|hull|pennant no\.?|s\/n)$/i,
+  hull: /^(#|no\.?|pennant( no\.?| number)?|hull( no\.?| number)|number|hull|pennant no\.?|s\/n)$/i,
   class: /^(class|submarine class|type|class \/ type|class and type)$/i,
   count: /^(in service|quantity|number in service|active|qty\.?|units|number active)$/i,
   kind: /^(type|role)$/i,
@@ -39,7 +39,7 @@ export function statusFrom(note, fallback) {
   if (/^(inactive|in reserve|decommissioned)\b|^(both )?described as in reserve|\bin reserve\b/i.test(n)) return 'reserve';
   return fallback;
 }
-const HEADINGS = [[/\bactive service, \d/i, 'active'], [/construction|on order|ordered|future|planned|building|fitting out/i, 'building'], [/reserve|inactive|non-operational/i, 'reserve'], [/retired|decommission|former|museum|sunk|lost/i, 'gone'], [/presumed/i, 'unknown'], [/active|in service|quantity|submarines?|fleet|strategic/i, 'active']];
+const HEADINGS = [[/\d+\s+(?:in )?active\b/i, 'active'], [/construction|on order|ordered|future|planned|building|fitting out/i, 'building'], [/reserve|inactive|non-operational/i, 'reserve'], [/retired|decommission|former|museum|sunk|lost/i, 'gone'], [/presumed/i, 'unknown'], [/active|in service|quantity|submarines?|fleet|strategic/i, 'active']];
 const headingStatus = (t) => HEADINGS.find(([re]) => re.test(t))?.[1];
 
 /** The home port with coordinates where it is known, or only the name (a fleet or sea) where it isn't. */
@@ -63,7 +63,7 @@ export function readList(navy, wikitext) {
       for (const [k, re] of Object.entries(COLUMNS)) { const i = cells.findIndex((c, n) => re.test(c.replace(/\s*\(.*\)$/, '').trim()) && !Object.values(idx).includes(n)); if (i >= 0) idx[k] = i; }
       if (Object.keys(idx).length >= 2 && (rule.columns || idx.name !== undefined || idx.class !== undefined)) { at = { ...idx, ...rule.columns }; says = /^status$/i.test(cells[at.condition] || ''); continue; }
       if (!at) { if (!rule.anyHeader) continue; at = rule.columns; }
-      const get = (k) => (at[k] === undefined ? '' : cells[at[k]] || '');
+      const get = (k) => (at[k] == null ? '' : cells[at[k]] || '');
       if (rule.only && !cells.some((c) => new RegExp(rule.only, 'i').test(c))) continue;
       if (rule.skip && cells.some((c) => new RegExp(rule.skip, 'i').test(c))) continue;
       const cls = (rule.class || get('class')).replace(/\s*\((?:\d{4}|\d+|France)\)$/, '').replace(/\s*;.*$/, '').replace(/(^| )submarine$/, '').trim() || null;

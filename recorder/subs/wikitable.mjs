@@ -16,7 +16,7 @@ function template(body) {
   if (/^(sclass|ship class|sclass2)/.test(n)) return `${plain[0]}-class ${plain[1] || ''}`;
   if (/^(gs|scs|ss|sms)$/.test(n)) return plain[0] || '';
   if (/^(ill|interlanguage link|abbr|tooltip)$/.test(n)) return plain[0] || '';
-  if (/^(uss|hms|hmas|hmcs|ins|rfs|hmnzs|jds|js|roks|pns|sas|hswms|hnlms|hnoms|tcg|kri|ns|arc|bap)$/.test(n)) return `${name.toUpperCase()} ${plain[0] || ''}`;
+  if (/^(uss|hms|hmas|hmcs|ins|rfs|hmnzs|jds|js|roks|pns|sas|hswms|hnlms|hnoms|tcg|kri|ns|arc|bap|orp|hs|nrp|rss|kd|bns|bae|hnoms)$/.test(n)) return `${name.toUpperCase()} ${plain[0] || ''}`;
   if (/^(ship|warship)$/.test(n)) return / (submarine|ship|corvette|frigate)$/i.test(plain[0] || '') ? plain[1] || '' : `${plain[0] || ''} ${plain[1] || ''}`;
   if (/^(start date|end date|start date and age|date|dts|dtsh?|dunno)$/.test(n)) return plain.filter((a) => !/^(df|mf|dmy|mdy)$/i.test(a)).join(plain.length > 1 ? '-' : ' ');
   if (/^(flag|flagcountry|flagu|flagdeco|flagicon|navy|naval)$/.test(n)) return plain[0] || '';
@@ -30,6 +30,7 @@ export function plain(s) {
   return s
     .replace(/\[\[(?:[^[\]|]*\|)?([^[\]]*)\]\]/g, '$1')
     .replace(/\[https?:\S+\s*([^\]]*)\]/g, '$1')
+    .replace(/\[\[(?:[^[\]|]*\|)?/g, '')
     .replace(/<br\s*\/?>/gi, '; ').replace(/<[^>]*>/g, '')
     .replace(/'{2,}/g, '')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&(\w+);/g, (m, n) => entity[n] ?? m)
