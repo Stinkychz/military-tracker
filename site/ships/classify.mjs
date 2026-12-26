@@ -1,10 +1,10 @@
 // Decides whether a ship heard on AIS is a military or government vessel, and says why.
 // AIS is typed in by the crew, so this is "says it is", never proof. Shared by the map and the recorder.
 
-const NAME_NAVY = /\bWAR ?SHIP\b|\bNAVY\b|\bNAVAL (VESSEL|SHIP|UNIT|AUXILIARY)\b|^USS |^US[ _]?NAVY/;
+const NAME_NAVY = /\bWAR ?SHIP|\bNAVY\b|\bNAVAL (VESSEL|SHIP|UNIT|AUXILIARY)\b|^USS |^US[ _]?NAVY/;
 const NAME_GOV = /^(US|U\.S\.)[ _]?(GOV|GOVT|GOVERNMENT)\b|^US_GOVT|\bGOV(T|ERNMENT)?[ _](VSL|VESSEL)\b/;
 const NAME_SUPPORT = /^(USNS|RFA) /;
-const NAME_COASTGUARD = /^(USCGC?|CGC) |^CG ?\d{4,6}$|\bCOAST ?GUARD\b/;
+const NAME_COASTGUARD = /^(USCGC?|CGC|CG|KV|KBV) ?\S|\bCOAST ?GUARD\b/;
 // Prefixes navies use but private owners also like, so they count only when the ship type doesn't say otherwise.
 const NAME_WEAK = /^(HMS|HMCS|HMAS|HMNZS|HNLMS|ZRMS|HDMS|KNM|HNOMS|FGS|FNS|HSWMS|ORP|NRP|ESPS|ITS|TCG|BNS|JS|JDS|ROKS|INS|PNS|KRI|KD|BRP|RSS|HTMS|SAS|LE|FS|ROS|BAP|ARA|ARC) \S/;
 const CIVIL_TYPE = (t) => (t >= 30 && t <= 34) || t === 36 || t === 37 || t === 52 || (t >= 60 && t <= 89);
@@ -18,8 +18,10 @@ export function classify({ mmsi, name = '', type = 0, length = 0 }) {
   if (NAME_GOV.test(n)) return { category: 'government', basis: 'Its broadcast name says government vessel, a name US warships often use' };
   // US numbers starting 338 are mostly private boats, and some set the military type by mistake.
   if (type === 35 && id.startsWith('338') && !(length >= 30)) return null;
-  if (type === 35) return { category: 'navy', basis: 'It broadcasts the military ship type' };
+  if (/^(POLICE|POLITI|POLIZEI)\b/.test(n)) return null;
   if (NAME_WEAK.test(n) && !CIVIL_TYPE(type) && type !== 0) return { category: 'navy', basis: 'Its broadcast name has a navy prefix' };
+  // The crew chose this type. Some fishery, research and training ships use it too, so it is not called navy.
+  if (type === 35) return { category: 'military', basis: 'It broadcasts the military ship type' };
   return null;
 }
 

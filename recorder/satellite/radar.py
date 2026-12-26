@@ -16,7 +16,7 @@ STEP = 5           # land mask cells are 5 pixels, about 50 m
 SHORE_CELLS = 6    # 300 m
 SIGMA = 5.0        # how far above the surrounding water a pixel must be, in both polarisations
 MIN_PIXELS = 6
-MAX_LENGTH_M = 480 # longer than any ship: a pier, a platform row or an artefact
+MAX_LENGTH_M = 420 # the longest ships are 400 m; anything longer is a pier, a platform row or an artefact
 
 
 def _locator(ds):

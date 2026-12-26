@@ -2,11 +2,10 @@
 // start({ onShips, onStatus }) -> { stop() }. onShips gets the whole current list; onStatus gets 'connecting' | 'live' | 'off'.
 // These positions are for showing only: AISHub's terms don't allow passing them on, so nothing here may be saved to our files.
 import { classify, NAME_SEARCHES } from './classify.mjs';
-import { decodePoints } from './tiles.mjs';
 
 const API = 'https://ais.openwaters.io';
-const ZOOM = 2; // 16 tiles cover the world
-const TILE_EVERY = 60e3, NAMES_EVERY = 5 * 60e3;
+const ROUND_EVERY = 2 * 60e3;  // look again for ships where some were found last time
+const SLOW_EVERY = 10 * 60e3;  // name searches, and country codes that had no military ship
 const MAX_AGE = 24 * 3600; // seconds; a ship last heard earlier is dropped
 export const CREDITS = [
   { text: 'Data: AISHub contributors', url: 'https://www.aishub.net' },
@@ -31,7 +30,7 @@ async function each(list, job, width = 5) {
 
 export function start({ onShips, onStatus = () => {}, fetch: get = (...a) => fetch(...a), now = () => Date.now() }) {
   const ships = new Map(), stopper = new AbortController();
-  let stopped = false, timer, namesAt = 0, status = '';
+  let stopped = false, timer, slowAt = -Infinity, status = '';
   const say = (s) => { if (s !== status && !stopped) onStatus(status = s); };
   const keep = (s) => { const old = s && ships.get(s.id); if (s && !(old && old.t > s.t)) ships.set(s.id, s); };
   const ask = async (path) => {
@@ -39,31 +38,33 @@ export function start({ onShips, onStatus = () => {}, fetch: get = (...a) => fet
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r;
   };
-  const tiles = [];
-  for (let x = 0; x < 2 ** ZOOM; x++) for (let y = 0; y < 2 ** ZOOM; y++) tiles.push([x, y]);
+  const search = async (q, extra = '') => (await (await ask(`/v1/vessels?q=${encodeURIComponent(q)}&kind=vessel&max_age=24h${extra}`)).json()).features;
+  const add = (list) => { for (const f of list) if (f.geometry) keep(toShip(f.properties, ...f.geometry.coordinates, Math.round(Date.parse(f.properties.seen) / 1000))); };
+  // Ship numbers start with a country code from 201 to 775. One search returns at most 50 ships, so a full answer is split by the next digit.
+  const codes = Array.from({ length: 58 }, (_, i) => String(20 + i));
+  let busy = codes;
+  const found = new Set();
+  async function byNumber(code) {
+    const list = await search(code, '&type=35');
+    if (list.length) found.add(code.slice(0, 2));
+    if (list.length >= 50 && code.length < 6) for (let d = 0; d < 10; d++) await byNumber(code + d);
+    else add(list);
+  }
 
   async function round() {
     if (globalThis.document?.hidden) { timer = setTimeout(round, 5000); return; } // no traffic for a page nobody is looking at
-    let ok = await each(tiles, async ([x, y]) => {
-      const buf = await (await ask(`/v1/vessels/tiles/${ZOOM}/${x}/${y}?type=35&kind=vessel&max_age=24h`)).arrayBuffer();
-      const at = now() / 1000;
-      for (const f of decodePoints(new Uint8Array(buf), 'vessels', ZOOM, x, y)) keep(toShip(f.props, f.lon, f.lat, Math.round(at - (f.props.age_s || 0))));
-    });
-    if (now() - namesAt >= NAMES_EVERY) {
-      const got = await each(NAME_SEARCHES, async (q) => {
-        for (const f of (await (await ask(`/v1/vessels?q=${encodeURIComponent(q)}&kind=vessel&max_age=24h`)).json()).features) {
-          if (f.geometry) keep(toShip(f.properties, ...f.geometry.coordinates, Math.round(Date.parse(f.properties.seen) / 1000)));
-        }
-      });
-      if (got) namesAt = now();
-      ok += got;
+    const slow = now() - slowAt >= SLOW_EVERY;
+    let ok = await each(slow ? codes : busy, byNumber);
+    if (slow) {
+      ok += await each(NAME_SEARCHES, async (q) => add(await search(q)));
+      if (ok) { slowAt = now(); busy = codes.filter((c) => found.has(c)); found.clear(); }
     }
     if (stopped) return;
     const oldest = now() / 1000 - MAX_AGE;
     for (const [id, s] of ships) if (s.t < oldest) ships.delete(id);
     if (ok) onShips([...ships.values()]);
     say(ok ? 'live' : 'off');
-    timer = setTimeout(round, TILE_EVERY);
+    if (!stopped) timer = setTimeout(round, ROUND_EVERY);
   }
   say('connecting');
   round();

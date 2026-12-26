@@ -72,12 +72,26 @@ def radar(cfg, out, state, deadline, only):
     done = {n for n, _ in infos if n not in todo}
     failed = 0
     # oldest first, so "seen before" and the counts build up in order
-    for name, (i, hits) in sorted(todo.items(), key=lambda kv: kv[1][0]["startTime"]):
+    def look(item):
+        name, (_, hits) = item
         if time.time() > deadline:
-            break
+            return item, None, None
         try:
-            for aid, cover in hits:
-                add_pass(areas[aid], i, cover, find_ships(name, areas[aid]["box"]))
+            with gdal():
+                return item, [(aid, cover, find_ships(name, areas[aid]["box"])) for aid, cover in hits], None
+        except Exception as e:
+            return item, None, e
+    queue = sorted(todo.items(), key=lambda kv: kv[1][0]["startTime"])
+    with ThreadPoolExecutor(2) as pool:  # each scene needs up to about 4 GB
+        results = list(pool.map(look, queue))
+    for (name, (i, _)), got, err in results:
+        if got is None and err is None:
+            continue
+        try:
+            if err:
+                raise err
+            for aid, cover, ships in got:
+                add_pass(areas[aid], i, cover, ships)
             done.add(name)
             state.get("tries", {}).pop(name, None)
         except Exception as e:
@@ -95,6 +109,9 @@ def radar(cfg, out, state, deadline, only):
         "note": "Ships found by radar. Identity unknown: radar can't tell a warship from a cargo ship. Lengths are rough. Water within 300 m of land is not checked.",
         "shipFields": ["lat", "lon", "lengthM", "strength", "seenBefore"], "areas": list(areas.values())})
     waiting = sum(n not in done for n in todo)
+    delays = [(datetime.fromisoformat(i["s3Ingestion"][:19]) - datetime.fromisoformat(i["startTime"][:19])).total_seconds() / 3600 for _, i in infos]
+    if delays:
+        print(f"radar: images arrived a median of {np.median(delays):.1f} h after the pass, 90% within {np.percentile(delays, 90):.1f} h")
     print(f"radar: {len(infos)} new scenes, {len(todo)} over watched seas, {waiting} left for next run, {failed} failed")
     return not (failed and failed == len(todo))
 
