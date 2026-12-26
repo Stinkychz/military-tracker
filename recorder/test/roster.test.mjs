@@ -7,6 +7,7 @@ import zlib from 'node:zlib';
 import { fromMictronics, merge, unzip } from '../roster/airframes.mjs';
 import { coverage, heard, units } from '../roster/build.mjs';
 import { HOLD_DAYS, kindOf, readCountry, settle, total } from '../roster/fleets.mjs';
+import { fromBrackets, fromLists, fromTables, homeBases, readSquadrons } from '../roster/squadrons.mjs';
 import { count, fleetRows } from '../roster/wikitable.mjs';
 
 test('counts: only plain present numbers', () => {
@@ -85,4 +86,43 @@ test('last heard place: newest wins, survives after its day is deleted, never in
   const by = units({ ae0001: { reg: '1', op: '', type: '', code: 'F16', from: 'both' }, ae0002: { reg: '2', op: '', type: '', code: 'F16', from: 'both' } }, a.last, 300);
   assert.deepEqual(by.US.map((u) => [u.id, u.status, u.last?.lat ?? null]), [['ac-ae0001', 'active', 11], ['ac-ae0002', 'unknown', null]]);
   assert.deepEqual(coverage({ US: { rows: [{ crewed: true, count: 5, basis: 2024 }, { crewed: true, count: null, basis: null }] }, YE: { rows: [] } }, by).map((c) => [c.country, c.published, c.listed, c.located, c.uncounted]), [['US', 5, 2, 1, 1], ['YE', null, 0, 0, 0]]);
+});
+
+test('squadrons: tables give the unit, its aircraft and its base, and skip units without aircraft', () => {
+  const text = `== Active ==\n${table('| 9 Sqn || [[Nellis Air Force Base|Nellis AFB]] || F-16C\n|-\n| 5th Intelligence Squadron || [[Nellis Air Force Base|Nellis AFB]] || Cyber\n|-\n| 7 Sqn || Hunan, [[Hunan]] || J-10C', 'Squadron !! Base !! Aircraft')}\n== Former squadrons ==\n${table('| 1 Sqn || [[X Air Base]] || F-4E', 'Squadron !! Base !! Aircraft')}`;
+  assert.deepEqual(fromTables(text).map((u) => [u.name, u.kind, u.baseTitle]), [['9 Sqn', 'fighter', 'Nellis Air Force Base'], ['7 Sqn', 'fighter', null]], 'a province is not a base');
+});
+test('squadrons: bullet lists inherit the base of the wing above', () => {
+  const text = '== Structure ==\n* 4th Wing, at [[Grosseto Air Base]]\n** 9th Flight Group with [[Eurofighter Typhoon]]\n** Air Police Squadron\n* 5th Wing\n** 8th Squadron with [[Eurofighter Typhoon]]\n';
+  assert.deepEqual(fromLists(text, new Set(['Eurofighter Typhoon'])).map((u) => [u.name, u.base]), [['9th Flight Group', 'Grosseto Air Base']], 'and nothing leaks into the next wing');
+});
+test('squadrons: the bracket layouts', () => {
+  const r = fromBrackets('* 11th Fighter Wing, based at [[Daegu International Airport|Daegu]] (F-15K)\n* [[Sunchon Airport|Sunchon]] - 55th Air Regiment {Attack} (Su-25K), 57th Air Regiment {Fighter} (MiG-29/UB)\n* [[2nd Air Wing]] ([[Chitose Air Base]]: [[201st Squadron|201SQ]], F-15J/DJ, T-4; [[203rd Squadron|203SQ]], F-15J/DJ)');
+  assert.deepEqual(r.map((u) => [u.name, u.kind, u.baseTitle]), [['11th Fighter Wing', 'fighter', 'Daegu International Airport'], ['55th Air Regiment', 'attack', 'Sunchon Airport'], ['57th Air Regiment', 'fighter', 'Sunchon Airport'], ['201 Squadron, 2nd Air Wing', 'fighter', 'Chitose Air Base'], ['203 Squadron, 2nd Air Wing', 'fighter', 'Chitose Air Base']]);
+});
+test('squadrons: a list that shrinks suddenly is held for a week, and units are placed only at known bases', () => {
+  const map = { XX: [['A Air Base', 'Air Force', 'base']] }, day = 86400;
+  const page = (n) => ({ 'A Air Base': { title: 'A Air Base', rev: 1, edited: '2026-01-01', text: '== Based units ==\n' + Array.from({ length: n }, (_, i) => `* No. ${i + 1} Squadron – F-16C`).join('\n') } });
+  const a = readSquadrons(map, page(9), new Set(), {}, 0);
+  const b = readSquadrons(map, page(2), new Set(), a, day);
+  assert.equal(Object.values(b)[0].units.length, 9);
+  assert.equal(Object.values(readSquadrons(map, page(2), new Set(), b, 9 * day))[0].units.length, 2);
+  assert.equal(Object.values(readSquadrons(map, {}, new Set(), b, 99 * day))[0].units.length, 9, 'a vanished article never empties the list');
+  const { units: placed } = homeBases(a, { 'A Air Base': [1, 2] });
+  assert.equal(new Set(placed.map((u) => u.id)).size, 9);
+  assert.deepEqual(placed[0].homeBase, { name: 'A Air Base', lat: 1, lon: 2 });
+  assert.equal(homeBases(a, {}).units[0].homeBase.lat, null);
+  assert.ok(!('last' in placed[0]), 'a home base is never a sighting');
+});
+test('fleet options: rows still flying under "Previous", wrong rows, German tables, a second total', () => {
+  const ref = (y) => `<ref>{{cite web|date=${y}}}</ref>`;
+  const text = `== Previous inventory ==\n${table(`| MA60 || CN || Transport || || 2${ref(2024)} ||\n|-\n| MiG-21 || SU || Fighter || || 9${ref(2015)} ||`)}`;
+  const pages = { A: { title: 'A', text, rev: 1 }, 'de:B': { title: 'B', lang: 'de', rev: 1, text: `== Aktuelle Ausrüstung ==\n${table('| [[Mil Mi-24]] || RU || [[Kampfhubschrauber]] || Mi-35 || 15 || 18', 'Luftfahrzeuge !! Herkunft !! Verwendung !! Version !! Aktiv !! Bestellt')}` } };
+  assert.deepEqual(readCountry([['A', 'Air Force', null, { since: 2020 }]], pages, 2026).rows.map((r) => r.type), ['MA60']);
+  assert.equal(readCountry([['A', 'Air Force', null, { since: 2020, drop: [{ type: 'MA60', variant: '', count: 2, why: 'x' }] }]], pages, 2026).rows.length, 0);
+  const de = readCountry([['de:B', 'Air Force', 'equipment', { asOf: 2020 }]], pages, 2026);
+  assert.deepEqual(de.rows.map((r) => [r.kind, r.count, r.basis]), [['helicopter', 15, 2020]]);
+  assert.match(de.sources[0].url, /^https:\/\/de\.wikipedia/);
+  const o = { asOf: '2025-10-01', sources: { s: { name: 'S', url: 'u' } }, totals: { CN: { count: 7, source: 's' } } };
+  assert.deepEqual(coverage({ CN: { rows: [] } }, {}, o)[0].other, { count: 7, asOf: '2025-10-01', name: 'S', url: 'u' });
 });

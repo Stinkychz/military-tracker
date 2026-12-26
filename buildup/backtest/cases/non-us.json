@@ -1,0 +1,1585 @@
+[
+ {
+  "id": "iraq-kuwait-1990",
+  "name": "Iraq buildup on Kuwait, July 1990",
+  "attacker": "Iraq",
+  "target": "Kuwait",
+  "t0": "1990-07-24",
+  "first_force": "1990-08-02",
+  "end_note": "Iraq invaded and occupied Kuwait on 2 Aug 1990.",
+  "assess": [
+   {
+    "date": "1990-07-24",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: media reported 30,000 troops massed 24 Jul. deadline: explicit undated threat of military action over oil, 15-17 Jul. talks 0: Jeddah meeting not found announced by 24 Jul. disavow 0: Mubarak relayed assurances only from about 25 Jul."
+   }
+  ],
+  "sources": [
+   "https://www.csmonitor.com/1991/0118/ochron.html",
+   "https://en.wikipedia.org/wiki/Timeline_of_the_Gulf_War_(1990%E2%80%931991)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "iraq-kuwait-1994",
+  "name": "Iraq Republican Guard move south, Oct 1994",
+  "attacker": "Iraq",
+  "target": "Kuwait",
+  "t0": "1994-10-07",
+  "first_force": null,
+  "end_note": "Iraq announced a pullback on 10 Oct, UNSC 949 followed on 15 Oct, and no force was used against Kuwait.",
+  "assess": [
+   {
+    "date": "1994-10-07",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: White House briefing 7 Oct, two Guard divisions near border, about 65,000 troops in south on arrival. deadline: Revolutionary Command Council statement about 5-6 Oct, lift sanctions after 10 Oct 'or else'. nuclear 0: US-Kuwait 1991 defence pact is not a mutual-defence treaty (judgement call)."
+   },
+   {
+    "date": "1994-10-21",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "disavow: Iraq announced withdrawal about 10 Oct (wording unconfirmed). ground 0: units reported retreating by 13 Oct. deadline 0: 10 Oct date lapsed."
+   },
+   {
+    "date": "1994-11-06",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "disavow: withdrawal statement of about 10 Oct (wording unconfirmed) still standing. No other signal found."
+   }
+  ],
+  "sources": [
+   "https://presidency.ucsb.edu/documents/background-briefing-senior-administration-officials-54",
+   "https://digitallibrary.un.org/record/162511",
+   "https://wc.arizona.edu/papers/old-wildcats/fall94/October/October13,1994/01_1_m.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "turkey-syria-1998",
+  "name": "Turkey-Syria Ocalan crisis, Oct 1998",
+  "attacker": "Turkey",
+  "target": "Syria",
+  "t0": "1998-10-01",
+  "first_force": null,
+  "end_note": "Syria expelled Ocalan and signed the Adana agreement on 20 Oct 1998.",
+  "assess": [
+   {
+    "date": "1998-10-01",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: 10,000 troops reported sent to border 1 Oct. deadline: Demirel threat of action unless Syria ended PKK support, 1 Oct."
+   },
+   {
+    "date": "1998-10-15",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: tens of thousands reported 5 Oct. deadline: 1 Oct threat standing, Yilmaz said troops awaited order to strike (reported 5 Oct). talks 0: Mubarak shuttled, Adana meeting (19-20 Oct) was secret."
+   },
+   {
+    "date": "1998-10-31",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: buildup of 1-5 Oct, no withdrawal report found. deadline 0: demands met in 20 Oct agreement."
+   }
+  ],
+  "sources": [
+   "https://chronology.palestine-studies.org/node/7270",
+   "https://www.irishtimes.com/news/turkey-threatens-to-send-force-into-syria-to-attack-kurds-1.200292",
+   "https://en.majalla.com/node/288501",
+   "https://www.washingtoninstitute.org/policy-analysis/defusing-turkish-syrian-crisis-whose-triumph",
+   "https://www.cbsnews.com/news/syria-blinks-at-turkey-threats"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "india-pakistan-2001",
+  "name": "India Operation Parakram, Dec 2001-2002",
+  "attacker": "India",
+  "target": "Pakistan",
+  "t0": "2001-12-20",
+  "first_force": "2002-07-29",
+  "end_note": "Planned strikes were called off in Jan and Jun 2002 and forces began leaving the border in Oct 2002; limited air strikes on Line of Control posts are reported for 29 Jul and 2 Aug 2002, over 90 days after every assessment. Routine artillery exchanges in Dec-Jan were not counted as force.",
+  "assess": [
+   {
+    "date": "2001-12-20",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: mobilisation to Kashmir and Punjab 20 Dec. recent: Indian shelling said to destroy 11 Pakistani posts, 15 Oct 2001. nuclear: Pakistan tested 1998. deadline 0: 14 Dec demands had no explicit 'or we act'."
+   },
+   {
+    "date": "2002-01-03",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: mobilisation since 20 Dec. evac: India closed airspace to Pakistani flights 27 Dec. recent: 15 Oct 2001 shelling. nuclear: 1998 tests. disavow 0: Vajpayee's 'do not want war, but it is being thrust on us' (reported 26 Dec) is not a disavowal."
+   },
+   {
+    "date": "2002-01-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: about 500,000 troops by Jan. evac: overflight ban of 27 Dec in force. recent: 15 Oct 2001 shelling. nuclear: 1998 tests. talks 0: 5 Jan SAARC contact produced no scheduled meeting."
+   }
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/2001%E2%80%932002_India%E2%80%93Pakistan_standoff",
+   "https://www.pbs.org/newshour/politics/asia-july-dec01-india_pakistan_12-26",
+   "https://www.pbs.org/newshour/politics/asia-july-dec01-india_pakistan_12-27",
+   "https://www.semissourian.com/news/india-says-it-shelled-pakistan-positions-in-disputed-kashmir-46752",
+   "https://www.stimson.org/wp-content/files/file-attachments/To_the_Brink_0.pdf"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "russia-georgia-2008",
+  "name": "Russia Kavkaz-2008 and Georgia, Jul-Aug 2008",
+  "attacker": "Russia",
+  "target": "Georgia",
+  "t0": "2008-07-15",
+  "first_force": "2008-08-08",
+  "end_note": "Russia invaded Georgia on 8 Aug 2008.",
+  "assess": [
+   {
+    "date": "2008-07-15",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: about 8,000 troops, some at Roki pass, exercise opened 15 Jul. recent: Russian jet shot down Georgian drone 20 Apr, UN confirmed 26 May. disavow: described as counter-terrorism exercise (statements 15-17 Jul)."
+   },
+   {
+    "date": "2008-07-29",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: exercise from 15 Jul still running (end about 2 Aug unconfirmed). recent: 20 Apr drone shootdown. disavow: counter-terrorism/peacekeeping exercise statements 16-17 Jul."
+   }
+  ],
+  "sources": [
+   "https://jamestown.org/program/russia-holds-military-exercises-in-the-north-caucasus",
+   "https://en.wikipedia.org/wiki/Caucasus_2008",
+   "https://rusi.org/explore-our-research/publications/commentary/georgia-russia-conflict-timeline-includes-south-ossetia-and-abkhazia"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "russia-ukraine-2014",
+  "name": "Russia on Ukraine's eastern border after Crimea, Mar-Apr 2014",
+  "attacker": "Russia",
+  "target": "Ukraine (mainland, eastern border)",
+  "t0": "2014-03-13",
+  "first_force": "2014-07-11",
+  "end_note": "No open cross-border attack in spring; covert Russian-led groups seized towns from 12 Apr, cross-border rocket fire on Zelenopillia is attributed to 11 Jul and regular units entered in Aug. Attribution and date are contested; Crimea is excluded from the target.",
+  "assess": [
+   {
+    "date": "2014-03-13",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: exercises with 8,500 artillery troops in the Southern district near Ukraine confirmed 13 Mar. legal: upper house authorised force in Ukraine 1 Mar (unconfirmed, from memory). recent: Crimea seizure from late Feb 2014. disavow: Defence Ministry called it training 13 Mar."
+   },
+   {
+    "date": "2014-03-27",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: about 30,000 troops near border in late March. legal: 1 Mar authorisation (unconfirmed, from memory). recent: Crimea, Feb-Mar. disavow: exercise statement 13 Mar (Lavrov's explicit denial came 29 Mar)."
+   },
+   {
+    "date": "2014-04-12",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "ground: 35,000-40,000 reported 30 Mar. legal: 1 Mar authorisation, not yet revoked (unconfirmed, from memory). recent: Crimea. disavow: Lavrov 29 Mar 'absolutely no intention'. talks: 17 Apr Geneva meeting announced before 12 Apr (about 8-11 Apr, exact day unconfirmed)."
+   }
+  ],
+  "sources": [
+   "https://www.themoscowtimes.com/2014/03/13/russia-starts-military-exercises-near-ukraine-a32953/pdf",
+   "https://www.themoscowtimes.com/2014/03/30/kerry-and-lavrov-meet-on-ukraine-a33461/pdf",
+   "https://news.yahoo.com/russia-ukraine-eu-u-hold-talks-april-17-191457999.html",
+   "https://en.wikipedia.org/wiki/Zelenopillia_rocket_attack"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "russia-ukraine-2021-spring",
+  "name": "Russia buildup, Mar-Apr 2021",
+  "attacker": "Russia",
+  "target": "Ukraine",
+  "t0": "2021-03-30",
+  "first_force": null,
+  "end_note": "Shoigu ordered troops back on 22 Apr 2021, though much equipment stayed; the later invasion is a separate case.",
+  "assess": [
+   {
+    "date": "2021-03-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: buildup reported by US and Ukrainian officials this week (4,000-troop figure of 30 Mar unconfirmed). recent 0: Donbas fighting was by proxies Russia denied controlling (judgement call, used for both 2021 cases)."
+   },
+   {
+    "date": "2021-04-13",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: tens of thousands near border by early Apr. disavow: Peskov 1 Apr 'no threat to anyone', 11 Apr not moving toward war."
+   },
+   {
+    "date": "2021-04-29",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: pullout ordered 22 Apr but due only by 1 May. evac: parts of Black Sea near Crimea closed for six months, announced by 16 Apr. disavow: Peskov 11 Apr."
+   }
+  ],
+  "sources": [
+   "https://www.csis.org/analysis/unpacking-russian-troop-buildup-along-ukraines-border",
+   "https://www.aljazeera.com/news/2021/4/1/world-leaders-express-concern-over-russia-ukraine-tensions",
+   "https://www.themoscowtimes.com/2021/04/11/kremlin-says-not-moving-toward-war-with-ukraine-a73549",
+   "https://www.aljazeera.com/news/2021/4/16/russia-to-close-parts-of-black-sea-near-crimea-for-six-months",
+   "https://www.npr.org/2021/04/22/989859549/russia-to-pull-troops-from-ukraine-border-defusing-crisis"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "russia-ukraine-2021-22",
+  "name": "Russia buildup and invasion, Oct 2021-Feb 2022",
+  "attacker": "Russia",
+  "target": "Ukraine",
+  "t0": "2021-10-30",
+  "first_force": "2022-02-24",
+  "end_note": "Russia launched a full-scale invasion on 24 Feb 2022.",
+  "assess": [
+   {
+    "date": "2021-10-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: press reports of renewed buildup 30 Oct (exact day unconfirmed, widely reported by 1-2 Nov)."
+   },
+   {
+    "date": "2021-11-13",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: about 90,000 per Ukraine 2 Nov. disavow: Kremlin 12 Nov 'Russia doesn't threaten anyone'."
+   },
+   {
+    "date": "2021-11-29",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: 92,000 reported 20-21 Nov. disavow: Peskov 12 Nov, and 'hysteria' 21 Nov. talks 0: Putin-Biden call of 7 Dec not found scheduled, and not with Ukraine."
+   }
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Prelude_to_the_Russian_invasion_of_Ukraine",
+   "https://www.aljazeera.com/news/2021/11/2/russia-denies-reports-of-military-buildup-near-ukraine-border",
+   "https://itv.com/news/2021-11-12/russia-doesnt-threaten-anyone-despite-thousands-of-troops-on-ukraine-border",
+   "https://en.wikipedia.org/wiki/Timeline_of_the_2022_Russian_invasion_of_Ukraine:_prelude"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "china-taiwan-2022",
+  "name": "China drills after Pelosi visit, Aug 2022",
+  "attacker": "China",
+  "target": "Taiwan",
+  "t0": "2022-08-03",
+  "first_force": null,
+  "end_note": "China ended the drills on 10 Aug; missiles landed in waters around Taiwan but nothing in Taiwan was struck.",
+  "assess": [
+   {
+    "date": "2022-08-03",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Liaoning and Shandong with a Type 075 amphibious ship reported at sea 3 Aug. evac: China told ships and aircraft to avoid zones around Taiwan for 72 hours, reported 3 Aug. nuclear 0: the US has no defence treaty with Taiwan (judgement call, used for all Taiwan cases)."
+   },
+   {
+    "date": "2022-08-17",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: three H-6 bombers near Taiwan 7 Aug. naval and evac 0: operation declared over 10 Aug."
+   },
+   {
+    "date": "2022-09-02",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: H-6s 7, 18 and 27 Aug. Weak: these flew from home bases, not known to be sent forward."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2022/08/03/china-deploys-aircraft-carriers-prepares-military-drills-near-taiwan-following-pelosi-visit",
+   "https://chinapower.csis.org/tracking-the-fourth-taiwan-strait-crisis/"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "china-taiwan-2023-04",
+  "name": "China Joint Sword, Apr 2023",
+  "attacker": "China",
+  "target": "Taiwan",
+  "t0": "2023-04-05",
+  "first_force": null,
+  "end_note": "The exercise was declared complete on 10 Apr 2023.",
+  "assess": [
+   {
+    "date": "2023-04-05",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Included for one extra carrier: Shandong passed Bashi Channel 5 Apr. No signal met; one carrier alone is naval 0."
+   },
+   {
+    "date": "2023-04-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Drills 8-10 Apr over. evac 0: the 16 Apr closure zone had ended. air 0: no bomber deployment found in the sources read."
+   },
+   {
+    "date": "2023-05-05",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found."
+   }
+  ],
+  "sources": [
+   "https://chinapower.csis.org/tracking-chinas-april-2023-military-exercises-around-taiwan/",
+   "https://thediplomat.com/2023/04/how-serious-were-chinas-latest-military-drills-near-taiwan"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "china-taiwan-1996",
+  "name": "Third Taiwan Strait Crisis, Feb-Mar 1996",
+  "attacker": "China",
+  "target": "Taiwan",
+  "t0": "1996-02-06",
+  "first_force": null,
+  "end_note": "Exercises ended on 25 Mar 1996 after Taiwan's election, without an attack.",
+  "assess": [
+   {
+    "date": "1996-02-06",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: AP 6 Feb, more than 100,000 troops massed in Fujian (across the strait, so 'could enter' is a judgement call)."
+   },
+   {
+    "date": "1996-02-20",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: AP 6 Feb and Washington Post 14 Feb."
+   },
+   {
+    "date": "1996-03-07",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: as of Feb reports. evac: missile test areas off Keelung and Kaohsiung announced about 4-5 Mar for 8-18 Mar, disrupting shipping. disavow 0: assurances to the US came after 7 Mar."
+   }
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Third_Taiwan_Strait_Crisis",
+   "https://ccc.prod.bc.edu/content/dam/bc1/schools/mcas/polisci/The%201995-96%20Taiwan%20Strait%20Confrontation%20Coercion,%20Credibility,%20and%20Use%20of%20Force.pdf"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "china-taiwan-2024-10",
+  "name": "China Joint Sword-2024B, Oct 2024",
+  "attacker": "China",
+  "target": "Taiwan",
+  "t0": "2024-10-14",
+  "first_force": null,
+  "end_note": "A one-day exercise that ended the same day.",
+  "assess": [
+   {
+    "date": "2024-10-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Included for one extra carrier: Liaoning southeast of Taiwan 14 Oct. No signal met."
+   },
+   {
+    "date": "2024-10-28",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found."
+   },
+   {
+    "date": "2024-11-13",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2024/10/14/china-targets-taiwan-in-major-military-exercise-pentagon-condemns-irresponsible-action",
+   "https://globaltaiwan.org/2024/10/the-joint-sword-2024b-exercise/"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "china-taiwan-2025-04",
+  "name": "China Strait Thunder, Apr 2025",
+  "attacker": "China",
+  "target": "Taiwan",
+  "t0": "2025-04-01",
+  "first_force": null,
+  "end_note": "The drills ended on 2 Apr 2025.",
+  "assess": [
+   {
+    "date": "2025-04-01",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Included for one extra carrier: Shandong group reported 1 Apr. No signal met."
+   },
+   {
+    "date": "2025-04-15",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found; drills ended 2 Apr."
+   },
+   {
+    "date": "2025-05-01",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found."
+   }
+  ],
+  "sources": [
+   "https://news.usni.org/2025/04/01/china-deploys-aircraft-carrier-for-military-drills-to-intimidate-taiwan",
+   "https://news.usni.org/2025/04/02/chinese-military-wraps-intimidation-drills-off-taiwan"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "india-pakistan-2025",
+  "name": "India after Pahalgam, Apr-May 2025",
+  "attacker": "India",
+  "target": "Pakistan",
+  "t0": "2025-04-27",
+  "first_force": "2025-05-07",
+  "end_note": "India struck targets in Pakistan on 7 May 2025; a ceasefire followed on 10 May.",
+  "assess": [
+   {
+    "date": "2025-04-27",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "Included for one extra carrier: Vikrant off Goa 23 Apr, reported 27 Apr. evac: India told citizens to return 23-24 Apr and Pakistan closed airspace to Indian airlines 24 Apr. nuclear: Pakistan's arsenal. legal 0: 'operational freedom' for the military came 29 Apr."
+   }
+  ],
+  "sources": [
+   "https://maritime-executive.com/article/indian-and-pakistani-navies-deploy-as-tensions-rise",
+   "https://openthemagazine.com/special/timeline-of-indian-response-after-pahalgam-massacre",
+   "https://www.intellinews.com/pakistan-shuts-airspace-for-indian-airlines-in-response-to-new-delhi-s-punitive-measures-over-pahalgam-attacks-378135"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "turkey-syria-2019",
+  "name": "Turkey before Operation Peace Spring, Oct 2019",
+  "attacker": "Turkey",
+  "target": "Syrian Kurdish-held northeast Syria",
+  "t0": "2019-10-08",
+  "first_force": "2019-10-09",
+  "end_note": "Turkey launched Operation Peace Spring on 9 Oct 2019.",
+  "assess": [
+   {
+    "date": "2019-10-08",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: US officials put 5,000-10,000 troops at the border, gathering since 7 Oct (figure in a 9 Oct article; publication by 8 Oct unconfirmed; July-Aug reports gave no number). deadline: end-September deadline, then 5 Oct 'today or tomorrow'. legal: parliament extended the cross-border mandate 8 Oct (unconfirmed, from memory). recent: shelling east of Euphrates from 28 Oct 2018 (unconfirmed, from memory)."
+   }
+  ],
+  "sources": [
+   "https://www.aljazeera.com/news/2019/10/09/turkish-military-rebels-to-cross-syrian-border-shortly/",
+   "https://www.globalsecurity.org/wmd/library/news/syria/2019/syria-191005-presstv02.htm",
+   "https://www.aljazeera.com/amp/news/2019/10/1/erdogan-turkey-has-no-choice-but-set-up-syria-safe-zone-alone"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "venezuela-guyana-2023",
+  "name": "Venezuela-Guyana Essequibo crisis, Dec 2023",
+  "attacker": "Venezuela",
+  "target": "Guyana",
+  "t0": "2023-12-28",
+  "first_force": null,
+  "end_note": "HMS Trent left, foreign ministers met on 25 Jan 2024, and no force was used.",
+  "assess": [
+   {
+    "date": "2023-12-28",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "ground: about 5,600-6,000 personnel near Guyana 28 Dec (joint sea, air and land force, so generous). disavow: Maduro called it defensive 28 Dec. talks: 14 Dec Argyle declaration set a joint commission and a follow-up meeting (terms from memory)."
+   },
+   {
+    "date": "2024-01-11",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "disavow: 'defensive' 28 Dec. talks: Argyle joint commission process pending. ground 0: no report found that the force stayed after the British ship left."
+   },
+   {
+    "date": "2024-01-27",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "disavow: as 28 Dec, and peace pledge 25 Jan. talks: joint commission met in Brasilia 25 Jan and continues."
+   }
+  ],
+  "sources": [
+   "https://www.npr.org/2023/12/28/1222062633/venezuela-military-exercises-guyana-british-warship",
+   "https://www.bloomberg.com/news/articles/2023-12-28/venezuela-deploys-soldiers-amid-guyana-threat-maduro-says",
+   "https://guyanatimesgy.com/?p=324419",
+   "https://www.bloomberg.com/news/articles/2024-01-25/venezuela-guyana-meet-in-brazil-to-discuss-disputed-territory"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "serbia-kosovo-2023-09",
+  "name": "Serbia buildup after Banjska, Sep-Oct 2023",
+  "attacker": "Serbia",
+  "target": "Kosovo",
+  "t0": "2023-09-30",
+  "first_force": null,
+  "end_note": "Serbia said on 2 Oct it had cut border troops from 8,350 to 4,500; no incursion followed.",
+  "assess": [
+   {
+    "date": "2023-09-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: White House 'significant' deployment 29 Sep, Vucic gave 7,500 on 30 Sep. disavow: Vucic 30 Sep, no intention to send the army into Kosovo. nuclear 0: Kosovo is not a treaty ally, though NATO's KFOR is there (judgement call)."
+   },
+   {
+    "date": "2023-10-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "disavow: 30 Sep statement. ground 0: back to the regular 4,500 on 2 Oct."
+   },
+   {
+    "date": "2023-10-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "disavow: 30 Sep statement standing."
+   }
+  ],
+  "sources": [
+   "https://betabriefing.com/archive/news/24867-us-calls-on-serbia-to-withdraw-forces-from-kosovo-border-vucic-says-not-sending-army-to-kosovo",
+   "https://thenationalnews.com/world/europe/2023/10/02/serbia-says-number-of-troops-on-kosovo-border-back-to-normal"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "serbia-kosovo-2022-12",
+  "name": "Serbia highest combat alert, Dec 2022",
+  "attacker": "Serbia",
+  "target": "Kosovo",
+  "t0": "2022-12-26",
+  "first_force": null,
+  "end_note": "Serbia lifted the alert on 29 Dec 2022 as the crisis eased.",
+  "assess": [
+   {
+    "date": "2022-12-26",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: special forces ordered from 1,500 to 5,000 and highest readiness, 26 Dec (order, not confirmed movement; Serbia said in Oct 2023 that 14,000 had been deployed)."
+   },
+   {
+    "date": "2023-01-09",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground 0: alert lifted 29 Dec."
+   },
+   {
+    "date": "2023-01-25",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found."
+   }
+  ],
+  "sources": [
+   "https://www.aljazeera.com/news/2022/12/27/serbian-troops-on-kosovo-border-in-state-of-combat",
+   "https://n1info.rs/english/news/serbian-armed-forces-lower-combat-readiness/",
+   "https://thenationalnews.com/world/europe/2023/10/02/serbia-says-number-of-troops-on-kosovo-border-back-to-normal"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "azerbaijan-armenia-2020",
+  "name": "Azerbaijan-Turkey drills before the Karabakh war, Jul-Sep 2020",
+  "attacker": "Azerbaijan",
+  "target": "Armenia / Nagorno-Karabakh",
+  "t0": "2020-07-29",
+  "first_force": "2020-09-27",
+  "end_note": "Azerbaijan launched the 44-day war on 27 Sep 2020.",
+  "assess": [
+   {
+    "date": "2020-07-29",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: Azerbaijani media reported up to 11,000 Turkish troops for drills from 29 Jul (never official; other press said up to 1,000; publication day unconfirmed). recent: border fighting from 12 Jul. disavow: ministry called it an annual-plan exercise. nuclear: Armenia is Russia's treaty ally (CSTO)."
+   },
+   {
+    "date": "2020-08-12",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "recent: 12 Jul fighting. disavow: annual-plan exercise statement. nuclear: Russia via CSTO. ground 0: drills ended by 10 Aug, no confirmed remaining force."
+   },
+   {
+    "date": "2020-08-28",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "recent: 12 Jul fighting. disavow: annual-plan exercise statement. nuclear: Russia via CSTO."
+   }
+  ],
+  "sources": [
+   "https://jamestown.org/program/azerbaijan-turkey-hold-large-scale-military-drills-amidst-escalation-of-tensions-with-armenia"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "china-india-doklam-2017",
+  "name": "Doklam standoff, Jun-Aug 2017",
+  "attacker": "China",
+  "target": "India (Doklam, Bhutan-claimed)",
+  "t0": "2017-06-30",
+  "first_force": null,
+  "end_note": "Both sides announced disengagement on 28 Aug 2017.",
+  "assess": [
+   {
+    "date": "2017-06-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: about 3,000 troops each near the tri-junction (30 Jun publication unconfirmed; only 150-300 at the site itself). nuclear: India's arsenal."
+   },
+   {
+    "date": "2017-07-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 1
+    },
+    "why": "ground: as above. talks: Indian security adviser Doval's 27-28 Jul Beijing visit (announcement by 14 Jul unconfirmed). nuclear: India's arsenal."
+   },
+   {
+    "date": "2017-07-30",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: as above, no reduction reported. nuclear: India's arsenal. deadline 0: demands to withdraw (19, 24 Jul) carried no explicit government 'or we act'. talks 0: Doval visit over 28 Jul, no further meeting found."
+   }
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Doklam_standoff",
+   "https://www.globalsecurity.org/military/world/war/india-china-2017.htm",
+   "https://www.business-standard.com/article/news-ani/ajit-doval-arrives-beijing-to-attend-brics-nsa-s-meet-117072700195_1.html",
+   "https://www.business-standard.com/article/news-ians/restraint-has-a-bottom-line-china-tells-india-117080400501_1.html"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "venezuela-colombia-2008",
+  "name": "Venezuela troops to Colombian border, Mar 2008",
+  "attacker": "Venezuela",
+  "target": "Colombia",
+  "t0": "2008-03-05",
+  "first_force": null,
+  "end_note": "Leaders reconciled at the Rio Group summit on 7 Mar 2008 and troops went home.",
+  "assess": [
+   {
+    "date": "2008-03-05",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "ground: almost 6,000 soldiers, 90% deployed, 5 Mar. evac: Chavez ordered the Bogota embassy closed and staff home 2 Mar (staff detail from memory; ambassador recall confirmed). talks: Rio Group summit due 7 Mar (prior scheduling unconfirmed)."
+   },
+   {
+    "date": "2008-03-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground 0: troops ordered back about 9 Mar and ties restored (dates unconfirmed)."
+   },
+   {
+    "date": "2008-04-04",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "No signal found."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/military/library/news/2008/03/mil-080305-voa03.htm",
+   "https://www.npr.org/2008/03/03/87851317/chavez-mobilizes-troops-sends-colombia-warning",
+   "https://www.lagaceta.com.ar/nota/260328/mundo/chavez-ordeno-despliegue-militar-retiro-embajador-bogota.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "iran-taliban-1998",
+  "name": "Iran massing on Afghan border, Sep-Oct 1998",
+  "attacker": "Iran",
+  "target": "Afghanistan (Taliban)",
+  "t0": "1998-09-01",
+  "first_force": "1998-10-08",
+  "end_note": "UN mediation defused the crisis with no invasion; on 8 Oct Iran admitted 'limited and proportionate' military measures at the border, which the Taliban said hit villages and Iran called self-defence, coded as force but contested.",
+  "assess": [
+   {
+    "date": "1998-09-01",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: more than 70,000 Guards began border exercise 1 Sep. deadline 0: explicit 'severe response' warning found only from 3 Sep report."
+   },
+   {
+    "date": "1998-09-15",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: tens of thousands massed, 14-15 Sep. deadline: 'severe response' unless diplomats' fate resolved, reported 3 Sep. disavow: Khamenei had ruled out a confrontation, reported by 14 Sep (he also ordered readiness about 15 Sep)."
+   },
+   {
+    "date": "1998-10-01",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: official 270,000, reported 30 Sep. deadline: early-Sep warning standing. disavow: Khamenei's earlier statement. talks 0: UN envoy to be sent, no meeting between the sides scheduled."
+   }
+  ],
+  "sources": [
+   "https://www.irishtimes.com/news/iran-steps-up-pressure-on-afghan-militia-1.189249",
+   "https://www.rferl.org/a/1089477.html",
+   "https://www.cbsnews.com/news/iran-puts-army-on-war-alert",
+   "https://csmonitor.com/1998/0930/093098.intl.intl.3.html",
+   "https://www.cbsnews.com/news/uneasy-calm-on-iran-afghan-front"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "ethiopia-eritrea-2005",
+  "name": "Ethiopia border buildup, 2005",
+  "attacker": "Ethiopia",
+  "target": "Eritrea",
+  "t0": "2005-02-17",
+  "first_force": null,
+  "end_note": "Ethiopia pulled back eight divisions by 23 Dec 2005 after UNSC 1640, without fighting.",
+  "assess": [
+   {
+    "date": "2005-02-17",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: UN warned of Ethiopian buildup 20-40 km from frontier 17 Feb (about 50,000 troops since Dec 2004, number reported only later). disavow: Ethiopia said 'purely defensive'."
+   },
+   {
+    "date": "2005-03-03",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground and disavow: as reported 17-18 Feb."
+   },
+   {
+    "date": "2005-03-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground and disavow: as reported 17-18 Feb, no withdrawal until Dec 2005."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/military/library/news/2005/02/mil-050218-irin01.htm",
+   "https://www.globalsecurity.org/military/library/news/2005/12/mil-051201-irin01.htm",
+   "https://www.aljazeera.com/news/2006/1/7/ethiopia-pulls-back-from-eritrea-border"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "turkey-iraq-2007",
+  "name": "Turkey massing on northern Iraq, Jul-Oct 2007",
+  "attacker": "Turkey",
+  "target": "Iraq (PKK bases in the north)",
+  "t0": "2007-07-09",
+  "first_force": "2007-10-21",
+  "end_note": "Turkish aircraft and about 300 troops hit PKK targets inside Iraq about 21-23 Oct 2007, then larger air strikes from 16 Dec and a ground incursion in Feb 2008.",
+  "assess": [
+   {
+    "date": "2007-07-09",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: Iraqi foreign minister said 140,000 troops 9 Jul (Pentagon disputed). deadline: Turkey warned it would act alone if PKK not curbed, reported early Jul. recent: Turkish official told Reuters of a 'limited operation' in Iraq, 6 Jun."
+   },
+   {
+    "date": "2007-07-23",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Same bases as 9 Jul (reports of 6 Jun, early Jul, 9 Jul). Force on 21 Oct is exactly day 90, so this outcome depends on the uncertain strike date."
+   },
+   {
+    "date": "2007-08-08",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Same bases as 9 Jul. talks 0: Iraqi prime minister's visit was about 7 Aug, no further meeting found."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/wmd/library/news/iraq/2007/07/iraq-070711-rferl01.htm",
+   "https://www.aljazeera.com/news/2007/6/6/turkey-denies-iraq-incursion-report",
+   "https://www.arabnews.com/node/304915",
+   "https://www.globalsecurity.org/wmd/library/news/iraq/2007/10/iraq-071024-voa01.htm"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "ecowas-gambia-2017",
+  "name": "ECOWAS intervention in The Gambia, Jan 2017",
+  "attacker": "Senegal / ECOWAS",
+  "target": "The Gambia (Jammeh government)",
+  "t0": "2017-01-18",
+  "first_force": "2017-01-19",
+  "end_note": "Troops entered on 19 Jan at the invitation of the recognised president Barrow but against Jammeh, with minor clashes, and Jammeh left on 21 Jan; coded as force, though a reader could call it an agreed entry (0).",
+  "assess": [
+   {
+    "date": "2017-01-18",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: Senegalese troops moved to border 18 Jan (7,000-man total announced about 18-19 Jan, day unconfirmed). deadline: leave by midnight 18 Jan. evac: Nigeria, an ECOWAS participant, was evacuating citizens, reported 18 Jan. legal 0: UN vote came 19 Jan and Nigeria's Senate had not approved."
+   }
+  ],
+  "sources": [
+   "https://data.unhcr.org/en/news/15518",
+   "https://en.wikipedia.org/wiki/ECOMIG",
+   "https://saharareporters.com/2017/01/19/buharis-military-action-gambia-without-approval-senate-says"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "iraq-kirkuk-2017",
+  "name": "Iraqi forces at Kirkuk, Oct 2017",
+  "attacker": "Iraq (federal government)",
+  "target": "Kurdistan Region forces in Kirkuk",
+  "t0": "2017-10-14",
+  "first_force": "2017-10-16",
+  "end_note": "Iraqi forces took Kirkuk on 15-16 Oct 2017 with limited fighting.",
+  "assess": [
+   {
+    "date": "2017-10-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "ground: 'thousands' of Iraqi troops and militia, 14 Oct (3,000+ inferred). deadline: withdraw by 2am 15 Oct, reported 14 Oct. evac: Baghdad shut Kurdish airspace to international flights 29 Sep. legal: parliament told Abadi to send troops 27 Sep (unconfirmed, from memory). disavow: Abadi 12 Oct, no war on Kurds. talks: President Masum in crisis talks in Sulaimaniyah 14 Oct."
+   }
+  ],
+  "sources": [
+   "https://www.aljazeera.com/amp/news/2017/10/14/iraqi-kurd-forces-in-kirkuk-standoff-as-tensions-rise",
+   "https://www.globalsecurity.org/wmd/library/news/iraq/2017/iraq-171015-rferl01.htm",
+   "https://www.aljazeera.com/amp/news/2017/10/13/kurds-on-high-alert-as-iraqi-forces-mass-near-kirkuk"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "cambodia-thailand-2025",
+  "name": "Cambodia-Thailand border buildup, Jun-Jul 2025",
+  "attacker": "Cambodia",
+  "target": "Thailand",
+  "t0": "2025-06-06",
+  "first_force": "2025-07-24",
+  "end_note": "Fighting broke out on 24 Jul 2025, with Cambodian rockets into Thailand and Thai F-16 strikes; who fired first is disputed.",
+  "assess": [
+   {
+    "date": "2025-06-06",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 1
+    },
+    "why": "ground: Thai source, 12,000 Cambodian troops incl. 3,000 extra, 6 Jun. disavow: Hun Manet said Cambodia will not start conflict (reported 7 Jun, said earlier that week, day unconfirmed). talks: boundary commission due 14 Jun. nuclear: Thailand is a US treaty ally. recent 0: 28 May skirmish, initiator disputed."
+   },
+   {
+    "date": "2025-06-20",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: 6 Jun report. disavow: early-Jun statement. nuclear: US treaty ally. talks 0: 14 Jun meeting over, next date not confirmed."
+   },
+   {
+    "date": "2025-07-06",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "ground: 6 Jun report, no withdrawal confirmed. disavow: early-Jun statement. nuclear: US treaty ally."
+   }
+  ],
+  "sources": [
+   "https://www.nationthailand.com/news/general/40050906",
+   "https://www.aljazeera.com/news/2025/6/7/thailand-and-cambodia-reinforce-troops-along-disputed-border-thai-minister",
+   "https://www.aljazeera.com/news/2025/7/24/thai-military-reports-clash-with-cambodian-troops-at-disputed-border-area"
+  ],
+  "confidence": "low"
+ }
+]

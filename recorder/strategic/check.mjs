@@ -58,3 +58,27 @@ export const checkForces = (list, today = now()) => common(list, today, (r, say)
   // The published figures are rounded and don't always add up, so a gap is allowed but has to be explained.
   if ((r.deployed + r.stored !== r.stockpile || r.stockpile + r.retired !== r.total) && !text(r.sumNote)) say('parts do not add up and sumNote does not say so');
 });
+
+export const MISSILE_KINDS = ['missile-defense', 'air-defense', 'warning-radar', 'missile-base', 'missile-production'];
+/** data/missile-sites.json. Units that move are shown as wide areas around their home, never as a point. */
+export const checkMissileSites = (list, today = now()) => common(list, today, (r, say) => {
+  if (!MISSILE_KINDS.includes(r.kind)) say(`unknown kind ${r.kind}`);
+  if (!/^[A-Z]{2}$/.test(r.operator ?? '')) say('operator must be a two-letter code');
+  if (!(Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180) || (r.lat === 0 && r.lon === 0)) say('bad position');
+  if (!(r.radiusKm > 0)) say('radiusKm must be above 0');
+  if (!['site', 'area'].includes(r.precision)) say('precision must be site or area');
+  if (typeof r.mobile !== 'boolean') say('mobile must be true or false');
+  if (r.mobile && (r.precision !== 'area' || r.radiusKm < 25)) say('a unit that moves needs an area of at least 25 km');
+  for (const k of ['system', 'place', 'note', 'positionFrom']) if (!text(r[k])) say(`no ${k}`);
+});
+
+const WHY = ['withheld', 'not-published', 'not-collected'];
+/** data/missile-gaps.json: what missile-sites.json does not cover, and why, so a gap is never mistaken for "none". */
+export const checkGaps = (list) => list.flatMap((g) => {
+  const bad = [];
+  if (!text(g.id) || !text(g.what) || !text(g.note)) bad.push(`${g.id}: needs id, what and note`);
+  if (!WHY.includes(g.why)) bad.push(`${g.id}: unknown why ${g.why}`);
+  if (g.country !== null && !/^[A-Z]{2}$/.test(g.country ?? '')) bad.push(`${g.id}: country must be a two-letter code or null`);
+  if (g.estimated !== undefined && !(whole(g.listed) && whole(g.estimated) && g.listed <= g.estimated && text(g.source) && day(g.asOf))) bad.push(`${g.id}: an estimate needs listed, source and date`);
+  return bad;
+});

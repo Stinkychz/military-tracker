@@ -1,0 +1,1161 @@
+[
+ {
+  "id": "us-iraq-1990",
+  "name": "Iraq 1990 (Desert Shield)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1990-08-07",
+  "first_force": "1991-01-17",
+  "end_note": "Second surge announced Nov 8, 1990, UN Resolution 678 on Nov 29, and the US-led air campaign began Jan 17, 1991; the Aug 1990 embargo warning shots are not counted as force.",
+  "assess": [
+   {
+    "date": "1990-08-07",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Independence reached the Gulf of Oman and Eisenhower was transiting Suez on Aug 7. Troop dispatch was press-reported that day from unnamed officials; carriers had moved from Aug 3-4, so T0 could be up to 4 days earlier."
+   },
+   {
+    "date": "1990-08-21",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Independence reached the Gulf of Oman and Eisenhower was transiting Suez on Aug 7. air: 32 KC-135 tankers deployed Aug 12. ground: 82nd Airborne arriving in Saudi Arabia from Aug 8, more units by Aug 20. evac: Aug 20 report that State ordered staff/dependents out of Yemen and authorised leaving Jordan. disavow: Bush Aug 8, driving Iraq out of Kuwait 'is not the mission', troops in a defensive mode."
+   },
+   {
+    "date": "1990-09-06",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Independence reached the Gulf of Oman and Eisenhower was transiting Suez on Aug 7. air: 32 KC-135 tankers deployed Aug 12. ground: 82nd Airborne arriving in Saudi Arabia from Aug 8, more units by Aug 20. evac: Aug 20 report that State ordered staff/dependents out of Yemen and authorised leaving Jordan. disavow: Bush Aug 8, driving Iraq out of Kuwait 'is not the mission', troops in a defensive mode. legal: Security Council on Aug 25-26 allowed force to uphold the embargo only (borderline; not authority to attack Iraq)."
+   }
+  ],
+  "sources": [
+   "https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/u/us-navy-in-desert-shield-desert-storm/august-1990.html",
+   "https://airandspaceforces.com/?p=3550",
+   "https://newspaper.library.tamu.edu/lccn/sn86088544/1990-08-08/ed-1/seq-1/ocr",
+   "https://www.presidency.ucsb.edu/documents/the-presidents-news-conference-24",
+   "https://www.globalsecurity.org/wmd/library/news/iraq/1990/900820-151457.htm"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-iraq-1992-07",
+  "name": "Iraq July-August 1992 (inspection standoff, third carrier)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1992-07-28",
+  "first_force": "1993-01-13",
+  "end_note": "Iraq admitted inspectors, a southern no-fly zone began Aug 26-27, and no strike followed until January 1993, a separate buildup. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1992-07-28",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: AP Jul 27-28, third carrier (Kennedy) sent, three carriers within striking distance. Bush's 'will not be tolerated' warning was not coded as an explicit ultimatum."
+   },
+   {
+    "date": "1992-08-11",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: AP Jul 27-28, third carrier (Kennedy) sent, three carriers within striking distance."
+   },
+   {
+    "date": "1992-08-27",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: AP Jul 27-28, third carrier (Kennedy) sent, three carriers within striking distance. deadline: southern no-fly zone in effect Aug 26, with aircraft flying there to be shot down (wording from memory, unconfirmed)."
+   }
+  ],
+  "sources": [
+   "https://newspaper.library.tamu.edu/lccn/sn86088544/1992-07-28/ed-1/seq-1/ocr/",
+   "https://en.wikipedia.org/wiki/January_1993_airstrikes_on_Iraq",
+   "https://www.everycrsreport.com/reports/98-386.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iraq-1993-01",
+  "name": "Iraq December 1992-January 1993 (Kitty Hawk to Gulf)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1992-12-28",
+  "first_force": "1993-01-13",
+  "end_note": "US-led aircraft struck southern Iraqi air defences on Jan 13, followed by cruise missiles on Jan 17. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1992-12-28",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "recent: US F-16 shot down an Iraqi MiG-25 on Dec 27, 1992. T0 is the day after the shootdown, when Kitty Hawk sailed from Somalia; the exact day this was publicly reported is unconfirmed. Whether it was a new standoff rather than the July 1992 one is also a judgement."
+   },
+   {
+    "date": "1993-01-11",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "recent: US F-16 shot down an Iraqi MiG-25 on Dec 27, 1992. deadline: Jan 6 48-hour ultimatum to move missile launchers (Iraq reported complying Jan 9)."
+   }
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/January_1993_airstrikes_on_Iraq",
+   "https://www.globalsecurity.org/wmd/library/report/crs/94-049.htm"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "us-somalia-1993",
+  "name": "Somalia October 1993 (reinforcement after Mogadishu battle)",
+  "attacker": "US",
+  "target": "Aidid's militia (Somalia)",
+  "t0": "1993-10-07",
+  "first_force": null,
+  "end_note": "US stopped hunting Aidid, negotiated and withdrew on Mar 25, 1994 without a new offensive.",
+  "assess": [
+   {
+    "date": "1993-10-07",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "ground: just under 5,000 US troops already in Somalia (Clinton, Oct 7), plus 1,700 ordered. legal: UN Resolution 837, June 6, 1993, authorised all necessary measures against the attackers of UN troops (from memory, unconfirmed). recent: Oct 3-4 Mogadishu battle. disavow: Oct 7 decision to drop the hunt for Aidid, protect forces and leave by Mar 31. Ships were ordered but not yet reported in place."
+   },
+   {
+    "date": "1993-10-21",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "ground: just under 5,000 US troops already in Somalia (Clinton, Oct 7), plus 1,700 ordered. legal: UN Resolution 837, June 6, 1993, authorised all necessary measures against the attackers of UN troops (from memory, unconfirmed). recent: Oct 3-4 Mogadishu battle. disavow: Oct 7 decision to drop the hunt for Aidid, protect forces and leave by Mar 31. talks: US envoys sent Oct 7 to resume negotiations with Aidid's side; pilot Durant released Oct 14. naval: carrier plus two amphibious groups announced Oct 7 for stationing offshore; arrival date by now from memory, unconfirmed."
+   },
+   {
+    "date": "1993-11-06",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 1,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "ground: just under 5,000 US troops already in Somalia (Clinton, Oct 7), plus 1,700 ordered. legal: UN Resolution 837, June 6, 1993, authorised all necessary measures against the attackers of UN troops (from memory, unconfirmed). recent: Oct 3-4 Mogadishu battle. disavow: Oct 7 decision to drop the hunt for Aidid, protect forces and leave by Mar 31. talks: US envoys sent Oct 7 to resume negotiations with Aidid's side; pilot Durant released Oct 14. naval: carrier plus two amphibious groups announced Oct 7 for stationing offshore; arrival date by now from memory, unconfirmed."
+   }
+  ],
+  "sources": [
+   "https://www.presidency.ucsb.edu/documents/address-the-nation-somalia",
+   "https://www.pbs.org/wgbh/pages/frontline/shows/ambush/etc/cron.html",
+   "https://clintonwhitehouse6.archives.gov/1993/10/1993-10-13-presidents-somalia-message-to-congress.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-haiti-1994",
+  "name": "Haiti 1994",
+  "attacker": "US",
+  "target": "Haiti",
+  "t0": "1994-07-05",
+  "first_force": null,
+  "end_note": "After Clinton's Sept 15 'leave now' ultimatum and the Carter mission, US troops entered from Sept 19 by agreement and unopposed, so outcome is 0 under the protocol; a Sept 24 patrol firefight killed 10 Haitian troops.",
+  "assess": [
+   {
+    "date": "1994-07-05",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: US ban on scheduled commercial flights to and from Haiti, ordered June 10, effective June 24, 1994 (airspace closure; it was a sanction, not a safety order). Inchon group with 2,000 Marines announced, joining Wasp; two amphibious groups but no carrier, so naval 0; Marines under 3,000, so ground 0."
+   },
+   {
+    "date": "1994-07-19",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: US ban on scheduled commercial flights to and from Haiti, ordered June 10, effective June 24, 1994 (airspace closure; it was a sanction, not a safety order)."
+   },
+   {
+    "date": "1994-08-04",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: US ban on scheduled commercial flights to and from Haiti, ordered June 10, effective June 24, 1994 (airspace closure; it was a sanction, not a safety order). legal: UN Resolution 940, July 31, authorised all necessary means."
+   }
+  ],
+  "sources": [
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1994/vp940705/07050236.htm",
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1994/vp940712/07120310.htm",
+   "https://csmonitor.com/1994/0706/06202.html",
+   "https://presidency.ucsb.edu/documents/memorandum-air-transportation-haiti",
+   "https://www.presidency.ucsb.edu/documents/address-the-nation-haiti",
+   "https://en.wikipedia.org/wiki/Uphold_Democracy"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-iraq-1994",
+  "name": "Iraq October 1994 (Vigilant Warrior)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1994-10-07",
+  "first_force": "1996-09-03",
+  "end_note": "Iraq pulled back, most US ground troops left by early December, and the operation ended Dec 15-21, 1994; next strikes came in September 1996. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1994-10-07",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Carrier group ordered Oct 7; no signal yet met. Clinton's Oct 7 warning was general."
+   },
+   {
+    "date": "1994-10-21",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: George Washington in the Red Sea Oct 10 plus amphibious group with 2,000 Marines off Kuwait Oct 9. ground: 3,600 ground troops in theatre Oct 11, brigade of 24th Division operational in Kuwait about Oct 19. deadline: Oct 20 US and British demarches threatened force if Iraq again built up south of the 32nd parallel. B-52s were alerted but not sent (Oct 20 briefing); no 10+ tanker deployment found, so air 0."
+   },
+   {
+    "date": "1994-11-06",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: George Washington in the Red Sea Oct 10 plus amphibious group with 2,000 Marines off Kuwait Oct 9. ground: 3,600 ground troops in theatre Oct 11, brigade of 24th Division operational in Kuwait about Oct 19. deadline: Oct 20 US and British demarches threatened force if Iraq again built up south of the 32nd parallel. B-52s were alerted but not sent (Oct 20 briefing); no 10+ tanker deployment found, so air 0."
+   }
+  ],
+  "sources": [
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1994/vp941011/10110263.htm",
+   "https://man.fas.org/eprint/herr.htm",
+   "https://irp.fas.org/imint/bb941020.htm",
+   "https://en.wikipedia.org/wiki/Operation_Vigilant_Warrior",
+   "https://www.globalsecurity.org/intell/library/imint/bb941011.htm"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "nato-bosnia-1995",
+  "name": "Bosnian Serbs 1995 (hostage crisis to Deliberate Force)",
+  "attacker": "US/NATO",
+  "target": "Bosnian Serbs",
+  "t0": "1995-05-31",
+  "first_force": "1995-07-11",
+  "end_note": "NATO bombed Serb tanks at Srebrenica on July 11 (Dutch jets hit; US F-16s flew but found no target), then began Deliberate Force on Aug 30; if only US-delivered bombs count, first force is Aug 30.",
+  "assess": [
+   {
+    "date": "1995-05-31",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: May 30-31, carrier Theodore Roosevelt in the Adriatic plus Kearsarge amphibious group. legal: earlier UN Resolution 836 and NATO decisions of 1993-94 allowing air strikes for safe areas were still in force (from memory, unconfirmed). recent: NATO strikes near Pale May 25-26, 1995, including US F-16s. ground 0: only 2,000 US Marines; European reaction-force troops, under UN command, not counted."
+   },
+   {
+    "date": "1995-06-14",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: May 30-31, carrier Theodore Roosevelt in the Adriatic plus Kearsarge amphibious group. legal: earlier UN Resolution 836 and NATO decisions of 1993-94 allowing air strikes for safe areas were still in force (from memory, unconfirmed). recent: NATO strikes near Pale May 25-26, 1995, including US F-16s. ground 0: only 2,000 US Marines; European reaction-force troops, under UN command, not counted."
+   },
+   {
+    "date": "1995-06-30",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: May 30-31, carrier Theodore Roosevelt in the Adriatic plus Kearsarge amphibious group. legal: earlier UN Resolution 836 and NATO decisions of 1993-94 allowing air strikes for safe areas were still in force (from memory, unconfirmed). recent: NATO strikes near Pale May 25-26, 1995, including US F-16s. ground 0: only 2,000 US Marines; European reaction-force troops, under UN command, not counted."
+   }
+  ],
+  "sources": [
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1995/vp950531/05310677.htm",
+   "https://en.wikipedia.org/wiki/Operation_Deny_Flight",
+   "https://planken.org/balkans/chronology/unprofor/1995",
+   "https://en.wikipedia.org/wiki/NATO_intervention_in_Bosnia_and_Herzegovina"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "us-iraq-1995",
+  "name": "Iraq August 1995 (Vigilant Sentinel)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1995-08-17",
+  "first_force": "1996-09-03",
+  "end_note": "Iraqi moves faded, US exercises in Kuwait and Jordan ended by autumn 1995, and no strike occurred until September 1996. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1995-08-17",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Aug 17 Pentagon briefing, carrier Roosevelt moved to eastern Mediterranean, Lincoln kept in Gulf, amphibious group at Aqaba."
+   },
+   {
+    "date": "1995-08-31",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: Lincoln in Gulf plus amphibious group at Aqaba, whose exercise was announced (Aug 17) to run to the end of August."
+   },
+   {
+    "date": "1995-09-16",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "Jordan amphibious exercise was due to end in August and Roosevelt was committed to Bosnia strikes from Aug 30; no two-carrier or carrier-plus-amphibious presence found. Troops sent to Kuwait were below 3,000 (from memory, unconfirmed)."
+   }
+  ],
+  "sources": [
+   "https://irp.fas.org/imint/bb950817.htm",
+   "https://scholar.lib.vt.edu/VA-news/ROA-Times/issues/1995/rt9508/950818/08180061.htm",
+   "https://www.globalsecurity.org/military/ops/vigilant_warrior.htm"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-china-1996",
+  "name": "Taiwan Strait March 1996",
+  "attacker": "US",
+  "target": "China",
+  "t0": "1996-03-10",
+  "first_force": null,
+  "end_note": "Taiwan voted on Mar 23, Chinese exercises ended Mar 25, and the crisis ended with no US use of force.",
+  "assess": [
+   {
+    "date": "1996-03-10",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: China is a nuclear state. evac: China's Mar 8 missile closure areas off Keelung and Kaohsiung disrupted shipping and air traffic (closure was by the target, not the US). Nimitz was only ordered, so naval 0. Mar 8 Washington meeting with a Chinese envoy was already over, so talks 0."
+   },
+   {
+    "date": "1996-03-24",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: China is a nuclear state. disavow: Mar 14 State testimony called the carriers precautionary and no threat to China or any other country. naval: Mar 22-23 Navy reports, Nimitz about a day away and joining Independence that weekend. evac: Chinese live-fire closure areas Mar 12-20 and 18-25."
+   },
+   {
+    "date": "1996-04-09",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "nuclear: China is a nuclear state. disavow: Mar 14 State testimony called the carriers precautionary and no threat to China or any other country. naval: both groups reported off Taiwan Mar 23-24; no departure report found by this date, so carried forward (unconfirmed). Closures had ended Mar 25."
+   }
+  ],
+  "sources": [
+   "https://www.dvidshub.net/news/530623/perry-says-second-carrier-task-force-moving-taiwan",
+   "https://en.wikipedia.org/wiki/Third_Taiwan_Strait_Crisis",
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1996/vp960323/03230305.htm",
+   "https://www.globalsecurity.org/wmd/library/news/taiwan/1996/960314-taiwan-usia2.htm"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-iraq-1996-09",
+  "name": "Iraq September 1996 (buildup after Desert Strike)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1996-09-13",
+  "first_force": "1998-12-16",
+  "end_note": "Iraq stopped firing and repairs, no second round of strikes came, and the Kuwait brigade left before Christmas 1996; two reported F-16 anti-radar shots in early November 1996 (memory, unconfirmed) are not counted. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1996-09-13",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: B-52s reported at Diego Garcia by Sept 13. deadline: by Sept 13 Washington had demanded Iraq stop repairing southern air defences or face a much heavier strike. recent: cruise missile strikes Sept 3-4, 1996. The Sept 3-4 strike came before this threshold was reported, so it is prior force, not the outcome; 5,000 troops and Enterprise were announced but not in place."
+   },
+   {
+    "date": "1996-09-27",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: B-52s reported at Diego Garcia by Sept 13. deadline: by Sept 13 Washington had demanded Iraq stop repairing southern air defences or face a much heavier strike. recent: cruise missile strikes Sept 3-4, 1996. naval: Enterprise joining Vinson, en route Sept 13, reported deployed in mid-September. ground: about 3,000 1st Cavalry troops to Kuwait on Sept 17 joining 1,200."
+   },
+   {
+    "date": "1996-10-13",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: B-52s reported at Diego Garcia by Sept 13. deadline: by Sept 13 Washington had demanded Iraq stop repairing southern air defences or face a much heavier strike. recent: cruise missile strikes Sept 3-4, 1996. naval: Enterprise joining Vinson, en route Sept 13, reported deployed in mid-September. ground: about 3,000 1st Cavalry troops to Kuwait on Sept 17 joining 1,200."
+   }
+  ],
+  "sources": [
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1996/vp960914/09140241.htm",
+   "https://scholar-dev.cloud.lib.vt.edu/VA-news/ROA-Times/issues/1996/rt9609/960916/09160046.htm",
+   "https://www.globalsecurity.org/military/ops/desert_strike.htm",
+   "https://www.globalsecurity.org/wmd/library/report/crs/94-049.htm"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-iraq-1997-98",
+  "name": "Iraq November 1997-February 1998 (Desert Thunder)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1997-11-14",
+  "first_force": "1998-12-16",
+  "end_note": "Inspectors returned Nov 21, a second surge in February 1998 ended with Kofi Annan's Feb 23 deal, and forces drew down from late May 1998 without strikes. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1997-11-14",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "George Washington ordered to the Gulf Nov 14 to join Nimitz; not yet in reach and bombers not yet reported."
+   },
+   {
+    "date": "1997-11-28",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: six B-52s to Diego Garcia (Nov 18 briefing) and two B-1s with the air expeditionary force. naval: Nimitz and George Washington together in the Gulf from Nov 23. Only a battalion was in Kuwait, so ground 0."
+   },
+   {
+    "date": "1997-12-14",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: six B-52s to Diego Garcia (Nov 18 briefing) and two B-1s with the air expeditionary force. naval: Nimitz and George Washington together in the Gulf from Nov 23."
+   }
+  ],
+  "sources": [
+   "https://scholar.lib.vt.edu/VA-news/VA-Pilot/issues/1997/vp971115/11150345.htm",
+   "https://www.globalsecurity.org/wmd/library/news/iraq/1997/t11181997_t1118asd.html",
+   "https://www.globalsecurity.org/wmd/library/news/iraq/1997/971124nwsa1124.htm",
+   "https://www.everycrsreport.com/reports/98-120.html",
+   "https://www.dvidshub.net/news/printable/529988"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "nato-serbia-1998-10",
+  "name": "Serbia/Kosovo October 1998",
+  "attacker": "US/NATO",
+  "target": "Serbia (FR Yugoslavia)",
+  "t0": "1998-10-10",
+  "first_force": "1999-03-24",
+  "end_note": "Holbrooke's Oct 13 deal and Serbian withdrawals led NATO to suspend the strike threat on Oct 27; bombing came only in the next crisis, March 1999.",
+  "assess": [
+   {
+    "date": "1998-10-10",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "air: six B-52s and 13 tankers ordered to Britain Oct 10, arrived Oct 11. deadline: Holbrooke warned Oct 5 of imminent strikes, Solana said attack approval would come within days unless Milosevic complied. talks: Holbrooke-Milosevic meetings under way from Oct 5. NATO had approved plans Oct 8 but not the activation order, so legal 0."
+   },
+   {
+    "date": "1998-10-24",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "air: six B-52s and 13 tankers ordered to Britain Oct 10, arrived Oct 11. naval: US carrier Eisenhower and a French carrier near Yugoslavia, Oct 12 (counts an allied carrier). evac: Oct 12, all but 12 US embassy foreign staff leaving Belgrade and citizens urged to go. legal: NATO activation order Oct 13, kept in force after Oct 27. deadline: NATO deadline extended Oct 16 to Oct 27. talks: Clark and Naumann met Milosevic about Oct 24-26."
+   },
+   {
+    "date": "1998-11-09",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: six B-52s and 13 tankers ordered to Britain Oct 10, arrived Oct 11. naval: US carrier Eisenhower and a French carrier near Yugoslavia, Oct 12 (counts an allied carrier). evac: Oct 12, all but 12 US embassy foreign staff leaving Belgrade and citizens urged to go. legal: NATO activation order Oct 13, kept in force after Oct 27. The dated threat was suspended Oct 27, so deadline 0; no scheduled meeting found."
+   }
+  ],
+  "sources": [
+   "https://www.cbsnews.com/news/b-52s-set-for-kosovo-mission",
+   "https://www.cbsnews.com/news/nato-mulls-yugoslavia-airstrikes",
+   "https://www.globalsecurity.org/military/ops/determined_force.htm",
+   "https://www.everycrsreport.com/reports/RL30127.html"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-iraq-1998-11",
+  "name": "Iraq November 1998 (Desert Thunder II to Desert Fox)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "1998-11-11",
+  "first_force": "1998-12-16",
+  "end_note": "Strikes were called off Nov 14-15 when Iraq yielded, then Desert Fox struck Dec 16-19 after inspectors reported non-cooperation. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent').",
+  "assess": [
+   {
+    "date": "1998-11-11",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: Nov 11, departure authorised for non-emergency embassy staff and families in Kuwait and Israel, citizens told to consider leaving. recent: US F-16 fired on an Iraqi radar June 30, 1998 (from memory, unconfirmed). air: bomber deployment ordered Nov 11 (day-of report from memory, unconfirmed; confirmed in place by Nov 17). naval: Eisenhower group and Essex amphibious group listed in place on Nov 17 (presence on Nov 11 inferred)."
+   },
+   {
+    "date": "1998-11-25",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: Nov 11, departure authorised for non-emergency embassy staff and families in Kuwait and Israel, citizens told to consider leaving. recent: US F-16 fired on an Iraqi radar June 30, 1998 (from memory, unconfirmed). air: Nov 17 tally shows 7 B-52s at Diego Garcia, 4 B-1s in Bahrain and over 25 tankers. deadline: Clinton Nov 15 said the US stayed ready to act if Iraq failed to cooperate fully (from memory, unconfirmed). naval: Eisenhower and Essex groups in place Nov 17, Enterprise due by Nov 26."
+   },
+   {
+    "date": "1998-12-11",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 0,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: Nov 11, departure authorised for non-emergency embassy staff and families in Kuwait and Israel, citizens told to consider leaving. recent: US F-16 fired on an Iraqi radar June 30, 1998 (from memory, unconfirmed). air: Nov 17 tally shows 7 B-52s at Diego Garcia, 4 B-1s in Bahrain and over 25 tankers. deadline: Clinton Nov 15 said the US stayed ready to act if Iraq failed to cooperate fully (from memory, unconfirmed). naval: Enterprise and Belleau Wood groups due by late November (Nov 17 tally)."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/wmd/library/news/iraq/1998/981111-warnings.htm",
+   "https://www.globalsecurity.org/military/ops/desert_thunder_orbat_981117.htm",
+   "https://www.globalsecurity.org/military/ops/desert_thunder.htm",
+   "https://www.deseret.com/1998/12/19/19419430/chronology-of-events-in-iraq-crisis/",
+   "https://www.everycrsreport.com/reports/98-120.html"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "nato-serbia-1999",
+  "name": "Serbia/Kosovo February-March 1999",
+  "attacker": "US/NATO",
+  "target": "Serbia (FR Yugoslavia)",
+  "t0": "1999-02-17",
+  "first_force": "1999-03-24",
+  "end_note": "Serbia refused the Rambouillet terms, talks were adjourned Mar 19, and NATO began bombing on Mar 24.",
+  "assess": [
+   {
+    "date": "1999-02-17",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "air: Feb 17 order for 51 aircraft included 29 tankers. legal: North Atlantic Council on Jan 30 let the Secretary General launch strikes. deadline: peace terms due Feb 20 or force might follow. talks: Rambouillet since Feb 6."
+   },
+   {
+    "date": "1999-03-03",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 1,
+     "nuclear": 0
+    },
+    "why": "air: Feb 17 order for 51 aircraft included 29 tankers. legal: North Atlantic Council on Jan 30 let the Secretary General launch strikes. deadline: approval of the peace plan due by Mar 15, set Feb 23. talks: resumption scheduled for Mar 15."
+   },
+   {
+    "date": "1999-03-19",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: Feb 17 order for 51 aircraft included 29 tankers. legal: North Atlantic Council on Jan 30 let the Secretary General launch strikes. deadline: NATO threatening strikes as talks collapsed Mar 19. evac: Belgrade embassy being emptied, reported Mar 19. ground: roughly 10,000 NATO troops in Macedonia (number from memory, unconfirmed; intended as peacekeepers)."
+   }
+  ],
+  "sources": [
+   "https://www.dvidshub.net/news/printable/529250",
+   "https://www.everycrsreport.com/reports/RL30127.html",
+   "https://www.deseret.com/1999/3/19/19435248/kosovo-talks-break-down-br-u-s-embassy-in-belgrade-is-being-evacuated/",
+   "https://www.pbs.org/wgbh/pages/frontline/shows/kosovo/etc/cron.html",
+   "https://www.globalsecurity.org/military/ops/determined_force.htm"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-afghanistan-2001",
+  "name": "Afghanistan September 2001",
+  "attacker": "US",
+  "target": "Afghanistan (Taliban)",
+  "t0": "2001-09-19",
+  "first_force": "2001-10-07",
+  "end_note": "The Taliban refused to hand over bin Laden and US-British strikes began Oct 7, 2001.",
+  "assess": [
+   {
+    "date": "2001-09-19",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: Sept 19 order for dozens of aircraft including B-1 bombers and refuelers. naval: Enterprise kept in the region with Vinson, Roosevelt sailing Sept 19. legal: Congress authorised force Sept 14, signed Sept 18 (from memory, unconfirmed)."
+   },
+   {
+    "date": "2001-10-03",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: Sept 19 order for dozens of aircraft including B-1 bombers and refuelers. naval: Enterprise kept in the region with Vinson, Roosevelt sailing Sept 19. legal: Congress authorised force Sept 14, signed Sept 18 (from memory, unconfirmed). deadline: Bush to Congress Sept 20, hand over the terrorists or share their fate (from memory, unconfirmed). evac: US staff and families withdrawn from Pakistan in the crisis; their return was cleared in January 2002, but the September order date is unconfirmed."
+   }
+  ],
+  "sources": [
+   "https://www.semissourian.com/news/pentagon-orders-combat-aircraft-to-persian-gulf-area-43590",
+   "https://www.heraldnet.com/news/u-s-warplanes-head-overseas/",
+   "https://www.dawn.com/news/17186"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-iraq-2003",
+  "name": "Iraq 2002-03 (Iraqi Freedom)",
+  "attacker": "US",
+  "target": "Iraq",
+  "t0": "2003-01-02",
+  "first_force": "2003-03-20",
+  "end_note": "After a 48-hour ultimatum on Mar 17 the US-led invasion began Mar 19-20, 2003. Counting rule used for all Iraq cases: isolated self-defence shots by no-fly-zone patrols are not the outcome (they are counted under 'recent'). Without that rule this case has no scorable date, because no-fly-zone strikes were continuous.",
+  "assess": [
+   {
+    "date": "2003-01-02",
+    "signals": {
+     "air": 0,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: a carrier group (Constellation) and an amphibious group in the area since December. ground: about 4,000 troops already in Kuwait (Jan 2). deadline: Resolution 1441 of Nov 8 set dated demands; Bush vow to disarm Iraq by force if it refused (from memory, unconfirmed). legal: Congress authorised force October 2002 (from memory, unconfirmed). recent: no-fly-zone strikes, latest reported Jan 1, 2003. T0 is the reported order for 11,000+ troops of the 3rd Infantry Division; smaller movements in late 2002 could support an earlier T0."
+   },
+   {
+    "date": "2003-01-16",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: a carrier group (Constellation) and an amphibious group in the area since December. ground: about 4,000 troops already in Kuwait (Jan 2). deadline: Resolution 1441 of Nov 8 set dated demands; Bush vow to disarm Iraq by force if it refused (from memory, unconfirmed). legal: Congress authorised force October 2002 (from memory, unconfirmed). recent: no-fly-zone strikes, latest reported Jan 1, 2003. air: B-1 bombers left South Dakota Jan 8 for the Gulf region."
+   },
+   {
+    "date": "2003-02-01",
+    "signals": {
+     "air": 1,
+     "naval": 1,
+     "ground": 1,
+     "deadline": 1,
+     "evac": 1,
+     "legal": 1,
+     "recent": 1,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "naval: a carrier group (Constellation) and an amphibious group in the area since December. ground: about 4,000 troops already in Kuwait (Jan 2). deadline: Resolution 1441 of Nov 8 set dated demands; Bush vow to disarm Iraq by force if it refused (from memory, unconfirmed). legal: Congress authorised force October 2002 (from memory, unconfirmed). recent: no-fly-zone strikes, latest reported Jan 1, 2003. air: B-1 bombers left South Dakota Jan 8 for the Gulf region. evac: Jan 30, embassy families and nonessential staff authorised to leave Kuwait and Saudi Arabia."
+   }
+  ],
+  "sources": [
+   "https://www.cbsnews.com/news/us-calls-up-combat-division",
+   "https://www.globalsecurity.org/military/library/news/2003/01/mil-030103-usa01.htm",
+   "https://www.globalsecurity.org/military/ops/iraq_orbat_030120.htm",
+   "https://www.globalsecurity.org/military/ops/iraq_orbat_030113.htm",
+   "https://foxnews.com/story/some-u-s-officials-in-kuwait-saudi-arabia-authorized-to-leave.amp",
+   "https://www.globalsecurity.org/org/news/2002/021220-iraq02.htm",
+   "https://www.nzherald.co.nz/world/us-order-troops-to-gulf-jets-strike-iraq-radar/PZAAI226BLCIAKR3WXVTEMOCV4"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "us-nkorea-2003",
+  "name": "North Korea March 2003 (bombers to Guam)",
+  "attacker": "US",
+  "target": "North Korea",
+  "t0": "2003-03-04",
+  "first_force": null,
+  "end_note": "No force was used; three-party talks opened in Beijing in late April 2003.",
+  "assess": [
+   {
+    "date": "2003-03-04",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "air: 24 B-52/B-1 bombers ordered to Guam, reported Mar 4. disavow: Bush repeatedly said the US had no intention of invading North Korea (early 2003, from memory, unconfirmed). nuclear: China's 1961 defence treaty with North Korea (from memory, unconfirmed). Standing US garrison in South Korea (37,000) not counted under ground: it was not part of this buildup."
+   },
+   {
+    "date": "2003-03-18",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "air: 24 B-52/B-1 bombers ordered to Guam, reported Mar 4. disavow: Bush repeatedly said the US had no intention of invading North Korea (early 2003, from memory, unconfirmed). nuclear: China's 1961 defence treaty with North Korea (from memory, unconfirmed). One carrier (Vinson) in Korean waters, no amphibious group found, so naval 0."
+   },
+   {
+    "date": "2003-04-03",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 1
+    },
+    "why": "air: 24 B-52/B-1 bombers ordered to Guam, reported Mar 4. disavow: Bush repeatedly said the US had no intention of invading North Korea (early 2003, from memory, unconfirmed). nuclear: China's 1961 defence treaty with North Korea (from memory, unconfirmed). Beijing talks were not announced until mid-April."
+   }
+  ],
+  "sources": [
+   "https://www.globalsecurity.org/wmd/library/news/dprk/2003/dprk-030304-391892d9.htm",
+   "https://www.cbsnews.com/news/us-bombers-deployed-near-n-korea",
+   "https://www.globalsecurity.org/military/ops/korea-orbat-usfk-0403.htm"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "us-liberia-2003",
+  "name": "Liberia 2003",
+  "attacker": "US",
+  "target": "Liberia (Taylor government)",
+  "t0": "2003-07-21",
+  "first_force": null,
+  "end_note": "Taylor left Aug 11, about 200 Marines landed by agreement on Aug 14 to support peacekeepers, and US ships left in the autumn, so outcome is 0.",
+  "assess": [
+   {
+    "date": "2003-07-21",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: July 2003, Marines from Spain reinforced the embassy and began evacuating civilians. Borderline inclusion: an amphibious group was sent, but for a possible peacekeeping role rather than to threaten Liberia."
+   },
+   {
+    "date": "2003-08-04",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: July 2003, Marines from Spain reinforced the embassy and began evacuating civilians. legal: UN Resolution 1497, Aug 1, authorised a multinational force. disavow: White House Jul 25, limited support for West African peacekeepers to relieve suffering."
+   },
+   {
+    "date": "2003-08-20",
+    "signals": {
+     "air": 0,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 0,
+     "evac": 1,
+     "legal": 1,
+     "recent": 0,
+     "disavow": 1,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "evac: July 2003, Marines from Spain reinforced the embassy and began evacuating civilians. legal: UN Resolution 1497, Aug 1, authorised a multinational force. disavow: White House Jul 25, limited support for West African peacekeepers to relieve suffering. The Aug 14 landing was agreed, so not counted as force."
+   }
+  ],
+  "sources": [
+   "https://www.voanews.com/a/a-13-a-2003-07-21-11-us-66856842/376050.html",
+   "https://www.pbs.org/newshour/politics/africa-july-dec03-liberia_07-25",
+   "https://en.wikipedia.org/wiki/Joint_Task_Force_Liberia",
+   "https://digitallibrary.un.org/record/500149"
+  ],
+  "confidence": "low"
+ }
+]

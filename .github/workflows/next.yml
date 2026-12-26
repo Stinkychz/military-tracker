@@ -4,7 +4,9 @@ name: Start the next recording
 # If that timer is missing, the script finds nothing due and stops, and only GitHub's own timer is left.
 on:
   workflow_dispatch:
-concurrency: { group: next, cancel-in-progress: true } # a newer recording restarts the wait
+# A wait under way is finished, not restarted: restarting it on every push kept the hourly and daily jobs from ever being checked.
+# The newest request queues behind it, so every recording is still followed by a full wait.
+concurrency: { group: next, cancel-in-progress: false }
 permissions: { contents: read, actions: write }
 jobs:
   next:
