@@ -122,7 +122,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 ## Alerts
 
-Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. Sending them to a phone is written (`send.mjs`) but not switched on.
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert` that mentions the repository owner, which GitHub turns into a notification. Anyone can follow along by watching the repository's issues.
 
 | Change | Alerts when |
 |---|---|

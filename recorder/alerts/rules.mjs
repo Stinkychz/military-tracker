@@ -17,6 +17,7 @@ export const LABEL = {
   pattern: 'Not confirmed: a pattern found automatically, cause unknown',
   assessment: 'Assessment: an estimate, not a fact',
   notice: 'Official notice',
+  test: 'Test',
 };
 const H = 3600, DAY = 86400;
 const FORCE_USED = new Set(['war', 'active']);
