@@ -20,7 +20,7 @@ export function readArticle(text, today) {
   const ids = c.map((x) => x.identification || '').join('\n');
   const mmsi = [...ids.matchAll(/MMSI[^0-9\n]{0,60}?(\d{9})\b/gi)].map((m) => m[1]).at(0) || '', imo = ids.match(/IMO[^0-9\n]{0,60}?(\d{7})\b/i)?.[1] || '';
   const say = (x) => plain(clean(x || ''));
-  let state = 'unknown', ended = 0, sure = false;
+  let state = 'unknown', ended = 0, sure = false, as = '';
   if (service.length) {
     const st = service.map((x) => say(x.status)), now = +today.slice(0, 4);
     const ends = service.map((x) => Math.max(year(say(x.decommissioned)), year(say(x.out_of_service)), year(say(x.struck)), /scrap|sunk|sold|museum|broken up|foundered|dispos|artificial reef/i.test(say(x.fate)) ? year(say(x.fate)) || 1 : 0));
@@ -28,6 +28,8 @@ export function readArticle(text, today) {
     const active = st.some((s) => /\b(active|in (?:active )?service|in commission|operational|commissioned|in use)\b/i.test(s) && !/\b(in|not |un)active|decommission|former|museum|retired|scrap|sunk\b/i.test(s));
     const over = (s) => /decommission|retired|scrap|museum|sunk|stricken|inactive|laid up|hulk|disposed|broken up|out of (?:service|commission)|awaiting disposal/i.test(s);
     sure = active || starts.some((y) => y >= 1980);
+    // A ship sold abroad serves under a new name there, which says nothing about the fleet that sold it.
+    if (active && service.length > 1) as = say(service[st.findIndex((s) => /\b(active|in (?:active )?service|in commission|operational|commissioned|in use)\b/i.test(s))]?.name);
     if (st.some((s) => /under construction|on order|fitting out|planned|sea trials|launched|awaiting commission/i.test(s)) && !active && !starts.some((y) => y && y <= now)) state = 'building';
     else if (active) state = 'active';
     else if (service.every((x, i) => ends[i] && ends[i] <= now && !(starts[i] > ends[i]) || over(st[i]))) { state = 'retired'; ended = Math.max(...ends); }
@@ -35,5 +37,5 @@ export function readArticle(text, today) {
   }
   const port = service.map((x) => say((clean(x.homeport || x.home_port || '')).split('\n').find((l) => plain(l)))).filter(Boolean).at(-1) || '';
   const chars = c.filter((x) => !x.career);
-  return { state, ended, sure, mmsi, imo, port: port.length < 70 ? port : '', cls: say(chars.map((x) => x.class).find(Boolean)).slice(0, 80), type: say(chars.map((x) => x.type).find(Boolean)).slice(0, 80) };
+  return { state, ended, sure, as, mmsi, imo, port: port.length < 70 ? port : '', cls: say(chars.map((x) => x.class).find(Boolean)).slice(0, 80), type: say(chars.map((x) => x.type).find(Boolean)).slice(0, 80) };
 }

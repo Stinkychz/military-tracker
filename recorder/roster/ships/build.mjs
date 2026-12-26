@@ -37,7 +37,7 @@ export function kindOf(type, cls, group, operator) {
   return /coast ?guard|border|police|sea guard|maritime (?:safety|security|enforcement)/i.test(operator) ? 'patrol' : 'ship';
 }
 const WEAPON = /\d ?mm\b|ciws|phalanx|goalkeeper|rubezh|oerlikon|marlin|oto melara|bofors|machine gun|dshkm|camouflage|howitzer|^\d+$|^[–—-]*$/i;
-const JUNK = /^\d{1,3} [A-Z][a-z]|^project\b|icebreakers$|\b(?:oy|gmbh|shipyards?|ship marine)$|^(?:helicopter|gas mask|mv5|nulka|navy|used by.*|unknown name|vessels? .*)$|constructed in|\b(boats|vessels|ships|class|classes|commissioned|delivered|donated|battalion|academy|naval base|hq|harrier|rifle|carbine|pistol|helmet|automatkarbin|no data|on order|to be confirmed|details|series|list of|patrol boat|patrol craft|tons|used in|sea pole|cutter boat|warfare|bastion|body armou?r)\b|^(?:hc|mh|hh|ka|an|mi|ch)-\d+|^antonov|^(?:project|type) [\w.-]+$|\d(?:\.\d)? ?m ribs?|^\d+ ?x |^(?:one|two|three|four|five|six|several|a|the|based|former|patrol|type)\b(?! \w*$)|^(?:usa|uk|spain|france|germany|italy|china|russia|turkey|netherlands|norway)$|\d(?:-ft|-foot|m\b|ft\b)|^type$/i;
+const JUNK = /\b(?:response|survey|security|life|speed|rubber|assault) ?boat$|^mark \d|^\d{1,3} [A-Z][a-z]|^project\b|icebreakers$|\b(?:oy|gmbh|shipyards?|ship marine)$|^(?:helicopter|gas mask|mv5|nulka|navy|used by.*|unknown name|vessels? .*)$|constructed in|\b(boats|vessels|ships|class|classes|commissioned|delivered|donated|battalion|academy|naval base|hq|harrier|rifle|carbine|pistol|helmet|automatkarbin|no data|on order|to be confirmed|details|series|list of|patrol boat|patrol craft|tons|used in|sea pole|cutter boat|warfare|bastion|body armou?r)\b|^(?:hc|mh|hh|ka|an|mi|ch)-\d+|^antonov|^(?:project|type) [\w.-]+$|\d(?:\.\d)? ?m ribs?|^\d+ ?x |^(?:one|two|three|four|five|six|several|a|the|based|former|patrol|type)\b(?! \w*$)|^(?:usa|uk|spain|france|germany|italy|china|russia|turkey|netherlands|norway)$|\d(?:-ft|-foot|m\b|ft\b)|^type$/i;
 const DIGITS = /^[\p{L}\p{N}][\p{L}\p{N}'’`´ʻ‘".,&/+() \-–№ʿʾ·ʼ]*$/u;
 
 /** A class name that is really one ship: it starts with a ship prefix, or ends with its own hull number. */
@@ -57,7 +57,7 @@ export function assemble(rows, art, today) {
       if (isSub([u.type, u.cls, a?.type || '', a?.cls || ''].join(' '))) { dropped.sub++; continue; }
       // An article can belong to an older ship of the same name, so an old ending proves nothing about a ship on a current list.
       if (a?.state === 'retired' && (checked || a.ended >= +today.slice(0, 4) - 6)) { dropped.retired++; continue; }
-      if (checked && !(a?.state === 'active' && a.sure)) { if (!a || a.state === 'unknown') doubt.push({ country, operator, page, u, name }); dropped.unchecked++; continue; }
+      if (checked && !(a?.state === 'active' && a.sure && (!a.as || slug(a.as).includes(bare(name).replace(/ /g, '-'))))) { if (!a || a.state === 'unknown') doubt.push({ country, operator, page, u, name }); dropped.unchecked++; continue; }
       const comm = +(u.comm.match(/\b(?:19|20)\d\d\b/) || [0])[0];
       const building = a?.state === 'building' || comm > +today.slice(0, 4) || /planned|expected|tbd|under construction/i.test(u.comm);
       let hull = u.hull.replace(/\s+/g, ' ').replace(/^[| ]+|[*†‡]+$/g, '').trim(); if (!/\d/.test(hull) || /^n\/a$/i.test(hull)) hull = '';
