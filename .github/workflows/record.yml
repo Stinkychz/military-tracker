@@ -33,6 +33,7 @@ jobs:
       - name: Collect social reports
         if: always() && hashFiles('recorder/social/collect.mjs') != ''
         continue-on-error: true
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
         run: timeout 90 node recorder/social/collect.mjs --state _live/state/social.json --out _live/social
       - name: Collect conflict reports
         if: always() && hashFiles('recorder/conflicts/collect.mjs') != ''
