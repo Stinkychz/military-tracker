@@ -45,6 +45,10 @@ jobs:
         if: always() && hashFiles('recorder/official/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/official/collect.mjs --state _live/state/official.json --out _live
+      - name: Check the new data
+        if: always() && hashFiles('checks/check.mjs') != ''
+        continue-on-error: true
+        run: node checks/check.mjs --static data --live _live --out _live/checks.json
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.

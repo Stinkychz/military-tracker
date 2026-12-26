@@ -41,6 +41,16 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 - `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
 - `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
 
+## Accuracy checks
+
+`checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
+
+- On every pull request, an error in `data/` fails the tests. A warning, such as an old sighting still shown as under way, does not.
+- After every recording it writes `data/checks.json`: `items` lists what it found, and `hold` lists live assets whose latest position is impossible and should not be drawn.
+- It can't tell whether a source is right. Records still need comparing with outside sources by sample.
+
+The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. It counts lakes and rivers as land, so a live ship there is only a warning.
+
 ## Known limits
 
 - Aircraft that don't broadcast, or that no volunteer receiver can hear, are missing.
