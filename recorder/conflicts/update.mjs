@@ -9,6 +9,7 @@ export const RULES = {
   fallDays: 30,                                   // and goes back to the reviewed status after this long without one
   zoneDays: 14, zoneReports: 2, zoneKm: 40,       // reports close together, outside every known zone, add a zone
   newDays: 14, newReports: 3,                     // reports of military force on a topic nobody listed add a conflict
+  taiwanDays: 90, taiwanShare: 0.9,               // a daily count of Chinese aircraft above this share of the last 90 days goes on the timeline
   quietDays: 7,                                   // no report and no review for this long: `quiet`. Silence is never read as peace.
 };
 const DAY = 864e5;
@@ -42,14 +43,38 @@ function clusters(reports, R) {
 }
 const zone = ({ r }, last) => ({ name: r.place, lat: r.lat, lon: r.lon, radiusKm: Math.max(15, r.radiusKm), status: 'active', auto: true, lastReport: last });
 
-export function update(conflicts, events, reports, now = Date.now(), R = RULES) {
+/** The daily counts around Taiwan give the newest figure for that conflict, and an event on days with unusually many aircraft. */
+function taiwanCounts(days, from, R) {
+  const rows = [...days].filter((d) => Number.isFinite(d.aircraft)).sort((a, b) => b.date.localeCompare(a.date));
+  const text = (d) => `Taiwan counted ${d.aircraft} Chinese military aircraft${Number.isFinite(d.crossed) ? `, ${d.crossed} of them across the median line,` : ''} and ${d.ships} Chinese ships in the 24 hours to 6 a.m. Taiwan time on ${d.date}.`;
+  const src = { source: 'Taiwan’s defence ministry figures, copied by PLA Tracker' };
+  const busy = rows.filter((d, i) => {
+    const before = rows.slice(i + 1, i + 1 + R.taiwanDays);
+    return d.date >= from && before.length === R.taiwanDays && before.filter((b) => b.aircraft < d.aircraft).length >= R.taiwanShare * before.length;
+  });
+  return {
+    latest: rows[0] && { text: text(rows[0]), ...src, url: rows[0].url, date: rows[0].date },
+    events: busy.map((d) => ({
+      id: `auto-tw-${d.date}`, conflictId: 'taiwan', date: d.date, time: '', type: 'air', title: `${d.aircraft} Chinese aircraft counted around Taiwan`,
+      note: `${text(d)} That is more than on at least ${R.taiwanShare * 100}% of the ${R.taiwanDays} days before. The marker is a placeholder: no positions are given.`,
+      lat: 24.5, lon: 119.5, precision: 'area', radiusKm: 180, place: 'Around Taiwan (shown in the Taiwan Strait)', claimedBy: 'Taiwan’s defence ministry', confidence: 'medium',
+      ...src, url: d.url, auto: true, reviewed: false, credit: 'Adam Pan, PLA Tracker, CC BY 4.0', creditUrl: d.url,
+    })),
+  };
+}
+
+export function update(conflicts, events, reports, now = Date.now(), R = RULES, taiwan = []) {
+  const from = events.reduce((m, e) => (e.date > m ? e.date : m), '');
+  const counts = taiwanCounts(taiwan, from, R);
   const age = (day) => (now - at(day)) / DAY;
   const all = reports.filter((r) => r.sources?.length).sort((a, b) => b.date.localeCompare(a.date));
   const out = conflicts.map((c) => {
     const mine = all.filter((r) => r.conflictId === c.id), force = mine.filter(isForce);
-    const last = mine[0];
-    const res = { ...c, reviewed: c.asOf, auto: [], quiet: age(c.asOf) > R.quietDays && !(last && age(last.date) <= R.quietDays) };
+    const last = mine[0], count = c.id === 'taiwan' ? counts.latest : null;
+    const newest = [last?.date, count?.date].filter(Boolean).sort().at(-1);
+    const res = { ...c, reviewed: c.asOf, auto: [], quiet: age(c.asOf) > R.quietDays && !(newest && age(newest) <= R.quietDays) };
     if (last) res.latest = { text: last.text, ...cite(last) };
+    if (count && (!last || count.date > last.date)) res.latest = count;
     // Reports up to the review were already weighed in it.
     const since = force.filter((r) => r.date > c.asOf);
     if (['tension', 'ceasefire'].includes(c.status) && since.length && age(since[0].date) <= R.fallDays && risen(since, R)) {
@@ -84,9 +109,8 @@ export function update(conflicts, events, reports, now = Date.now(), R = RULES) 
     });
   }
 
-  const from = events.reduce((m, e) => (e.date > m ? e.date : m), '');
   const known = events.map((e) => ({ ...e, reviewed: true }));
-  const extra = [];
+  const extra = counts.events.filter((x) => !events.some((e) => e.conflictId === 'taiwan' && e.date === x.date));
   for (const r of all) {
     const conflictId = r.conflictId || newId.get(r.topic?.at(-1));
     if (!conflictId || r.date < from || !placed(r) || !isForce(r)) continue;

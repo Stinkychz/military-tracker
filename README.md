@@ -61,6 +61,7 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 | A zone is added | 2 reports of force within 40 km of each other in 14 days, outside every known zone |
 | A conflict is added | 3 reports of military force in 14 days, on 2 days and from 2 outlets, on a topic not listed |
 | An event is added to the timeline | a report of force with a mapped place, unless a reviewed event is nearby on the same or next day |
+| A Taiwan event is added | the daily count of Chinese aircraft is higher than on 90% of the 90 days before |
 | `quiet` | no report and no review for 7 days. It means nothing was collected, not that fighting stopped |
 
 A rule never declares a ceasefire or an end to a war, because missing reports do not show that. Rules match words, so they can misread a report.
