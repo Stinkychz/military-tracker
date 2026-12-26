@@ -59,7 +59,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:16px 0}dt{col
 .warn{padding:12px;background:var(--up);border-radius:8px;margin:12px 0}
 #fail{position:fixed;inset:auto 16px 140px calc(var(--side) + 16px);background:var(--up);border:1px solid var(--rule);border-radius:8px;padding:12px 16px}
 .skel{height:48px;border-radius:8px;background:var(--up);margin:8px 0}
-#grip,#credit button{display:none}
+#grip,#credit button,#top-story{display:none}.when small{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--dim)}.when{line-height:1.25}
 .gap{margin:12px 0}.notice{white-space:pre-line;overflow-wrap:anywhere;font-size:15px}
 .tally li{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:8px 0;border-bottom:1px solid #1c3a43}.tally b{font-weight:600;font-variant-numeric:tabular-nums}.fresh .tally b{font-size:16px}.tally small{grid-column:1/-1;font-size:14px;color:var(--dim);line-height:1.35}
 .cmp{width:100%;border-collapse:collapse}.cmp th{font-weight:400;text-align:left}.cmp thead th{color:var(--dim)}.cmp td,.cmp th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.cmp td,.cmp th{padding:6px 0;border-bottom:1px solid #1c3a43}
@@ -73,6 +73,7 @@ details{margin-top:8px;border-top:1px solid var(--rule)}details+details{margin-t
   #top{width:auto;right:0;height:auto;background:none;padding:10px 12px;pointer-events:none;display:grid;grid-template-columns:auto 1fr;gap:4px 0}#top>*{pointer-events:auto}
   h1{grid-row:2;font-size:14px;line-height:1.5;background:rgb(11 26 31/.8);padding:0 0 0 6px;border-radius:4px 0 0 4px}
   #find{margin:0;grid-column:1/3}#q{background:var(--panel)}#live{position:static;justify-self:start;max-width:100%;background:rgb(11 26 31/.8);padding:0 6px 0 10px;border-radius:0 4px 4px 0}
+  #top-story:not([hidden]){display:flex;align-items:center;gap:8px;grid-column:1/3;justify-self:start;max-width:100%;min-height:48px;padding:4px 12px 4px 8px;text-align:left;line-height:1.25;background:var(--panel);border:1px solid var(--rule);border-radius:8px}#top-story svg{flex:none;width:24px;height:24px}#top-story b{display:block;font-weight:500}#top-story small{display:block;font-size:14px;color:var(--dim)}#top-story:active{background:#2b5a68}
   #tabs{top:auto;bottom:0;width:100%;height:56px;border:0;border-top:1px solid var(--rule);z-index:4}#tabs button{border-bottom:0;border-top:3px solid transparent}
   #timeline{bottom:56px;border:0;border-top:1px solid var(--rule);padding:0 12px;z-index:2}
   .seg button,.btn{height:44px;padding:0 9px}.when{font-size:15px;white-space:nowrap}.tl-head{height:52px}
