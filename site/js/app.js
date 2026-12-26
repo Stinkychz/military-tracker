@@ -129,6 +129,9 @@ function odds(a) {
     el('div', {class: 'odds'}, a.outcomes.flatMap(o => { const mine = r?.outcome === o.id && r; return [el('div', {}, el('span', {text: o.label}), el('b', {text: `${Math.round(o.p * 100)}%${mine ? ` (${Math.round(r.low * 100)} to ${Math.round(r.high * 100)}%)` : ''}`})), el('span', {class: 'bar'}, el('u', {style: `width:${+o.p * 100}%`}), mine ? el('s', {style: `left:${r.low * 100}%;width:${(r.high - r.low) * 100}%`}) : null)]; })),
     el('p', {class: 'warn small', text: a.tested ? a.testedNote : 'Untested estimate. The method has not been checked against past cases.'}),
     el('h3', {text: 'What it rests on'}), el('ul', {class: 'past-list'}, (a.because || []).map(b => el('li', {}, el('div', {text: b.text}), el('div', {class: 'small dim'}, link(b.url, b.source), b.date ? `, ${fmtDay(dayMs(b.date))}` : '')))),
+    a.ifs?.length ? el('h3', {text: 'What would change it'}) : null,
+    a.ifs?.length ? el('p', {class: 'small dim', text: 'None of these has been confirmed. Each shows the odds if only that changed.'}) : null,
+    a.ifs?.length ? el('div', {class: 'odds'}, a.ifs.map(i => el('div', {}, el('span', {text: i.label}), el('b', {text: `${Math.round(i.p * 100)}%`})))) : null,
     a.history?.length ? el('h3', {text: 'How the estimate changed'}) : null,
     a.history?.length ? el('ul', {class: 'past-list'}, [...a.history].reverse().map(h => el('li', {}, el('b', {text: `${fmtDay(Date.parse(h.at))}: ${Object.entries(h.p).map(([k, v]) => `${a.outcomes.find(o => o.id === k)?.label || k} ${Math.round(v * 100)}%`)[0]}`}), el('div', {class: 'small dim', text: h.why})))) : null];
 }

@@ -3,6 +3,7 @@
 // It reports patterns, never intentions: every finding carries the ordinary reasons it could have happened.
 import fs from 'node:fs';
 import path from 'node:path';
+import { assess } from './odds.mjs';
 import { pathToFileURL } from 'node:url';
 import { aircraftRows, shipRows, asSignal, ageEvidence, handCounts } from './estimate.mjs';
 
@@ -136,34 +137,6 @@ export function groupDark(events, cov, now, R = RULES) {
   return out;
 }
 
-// Fixed rule from backtest/PROTOCOL.md. A weights file from the history test replaces these numbers.
-export const PROTOCOL = { version: 'fixed rule, 2026-12-26', tested: false, intercept: -1.4, weights: { air: .7, naval: .5, ground: .7, deadline: .8, evac: .8, legal: .8, recent: .8, disavow: -.7, talks: -.4, nuclear: -1.5 } };
-export function probability(signals, m = PROTOCOL) {
-  let x = m.intercept;
-  for (const [k, v] of Object.entries(signals)) { if (!(k in m.weights)) throw new Error('unknown signal ' + k); x += m.weights[k] * v; }
-  return 1 / (1 + Math.exp(-x));
-}
-// Tries every combination of the codings that are judgment calls and returns the lowest and highest result.
-export function range(signals, unsure, m = PROTOCOL) {
-  const r = [];
-  for (let i = 0; i < 2 ** unsure.length; i++) { const s = { ...signals }; unsure.forEach((k, j) => { s[k] = (i >> j) & 1; }); r.push(probability(s, m)); }
-  return [Math.min(...r), Math.max(...r)];
-}
-const r5 = p => Math.round(p * 20) / 20;
-// The history test found the raw number runs too high, so show how often that band came true instead.
-const shown = (raw, m) => (m.display ? m.display.find(b => raw < b.rawBelow).show : r5(raw));
-// Shape from FORMATS.md, plus "range" and "method".
-export function score(sit, m = PROTOCOL, windowDays = 90) {
-  const { codings, ...rest } = sit, last = codings[codings.length - 1];
-  const p = s => { const f = shown(probability(s, m), m); return { force: f, none: +(1 - f).toFixed(2) }; };
-  const cur = p(last.signals), [lo, hi] = range(last.signals, last.unsure, m);
-  return { ...rest, asOf: last.date, windowDays, windowEnds: iso(Date.parse(last.date) / 1000 + windowDays * DAY).slice(0, 10),
-    outcomes: [{ id: 'force', label: `Force used within ${windowDays} days`, p: cur.force }, { id: 'none', label: `No force within ${windowDays} days`, p: cur.none }],
-    range: { outcome: 'force', low: shown(lo, m), high: shown(hi, m), why: `${last.rangeWhy || 'What the same rule gives if the disputed evidence goes the other way.'}` },
-    tested: !!m.tested, testedNote: m.testedNote || 'Not yet tested on past cases, so treat this as a rough estimate.', method: m.version,
-    signals: last.signals, history: codings.map(h => ({ at: h.date, p: p(h.signals), why: h.why, url: h.url })) };
-}
-
 // A live alert becomes its own item on the map, or a line on the matching hand-checked item.
 export function mergeBuildups(curated, findings, watch) {
   const out = structuredClone(curated), src = { source: 'adsb.lol recorded tracks', url: 'https://www.adsb.lol/' };
@@ -211,7 +184,7 @@ export function addClues(buildups, clues, now, days = 7) {
 const withForces = (buildups, forces) => buildups.map(b => ({ ...b, signals: [...forces.filter(r => b.id === 'buildup-' + r.situation).map(asSignal).filter(Boolean), ...b.signals] })).filter(b => b.signals.some(s => s.supports));
 
 const save = (f, d) => { fs.writeFileSync(f + '.tmp', JSON.stringify(d, null, 1)); fs.renameSync(f + '.tmp', f); };
-export function run({ data, out, watch, situations, curated, weights, known, now }) {
+export function run({ data, out, watch, situations, curated, weights = path.join(import.meta.dirname, 'method.json'), known, now }) {
   const { assets, events, archived, cov } = loadHistory(data, now), W = read(watch).situations, findings = [];
   const seen = new Map();                                             // one record per ship, newest report wins
   for (const s of ['reported', 'us-surface', 'submarines', 'asia-pacific', 'europe-mideast'].flatMap(f => read(path.join(data, f + '.json'), [])))
@@ -222,9 +195,9 @@ export function run({ data, out, watch, situations, curated, weights, known, now
   const est = read(path.join(data, 'estimates.json'), {}).situations || [], days = new Set(cov.filter(c => c[2]).map(c => iso(c[0]).slice(0, 10))).size;
   const checked = read(curated, []), hand = handCounts(checked, archived);
   const forces = W.flatMap(s => [...aircraftRows(assets, s, now, { classes: CLASS, known: known ? read(known, []) : [], enough: days >= 5, days: RULES.presentDays, hand }), ...shipRows([...seen.values()], s, now, RULES.shipFreshDays, est)]);
-  const m = weights ? read(weights) : PROTOCOL;
+  const m = read(weights);
   if (!m) throw new Error('weights file not found: ' + weights);
-  const assessments = read(situations, []).map(s => score(s, m)), buildups = addClues(mergeBuildups(withForces(ageEvidence(checked, now), forces), findings, W), ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), now);
+  const assessments = read(situations, []).map(s => assess(s, m, now, forces)), buildups = addClues(mergeBuildups(withForces(ageEvidence(checked, now), forces), findings, W), ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), now);
   fs.mkdirSync(out, { recursive: true });
   save(path.join(out, 'buildups.json'), buildups); save(path.join(out, 'assessments.json'), assessments);
   save(path.join(out, 'buildup-checks.json'), { v: 1, generated: iso(now), findings, forces });

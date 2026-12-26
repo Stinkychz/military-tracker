@@ -1,0 +1,57 @@
+[
+ {
+  "id": "us-cuba-2026-12",
+  "name": "Cuba, Dec 2026",
+  "attacker": "US",
+  "target": "Cuba",
+  "t0": "2026-12-25",
+  "first_force": null,
+  "end_note": "Open: no US force on Cuba reported as of 2026-12-26. Coded separately from May 2026 because those forces went home, although the pressure campaign never ended.",
+  "assess": [
+   {
+    "date": "2026-12-25",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "T0: flight trackers showed 10+ tankers sent to Florida on the evening of Dec 25 (US time). deadline: UNCONFIRMED, see next entry."
+   },
+   {
+    "date": "2026-12-26",
+    "signals": {
+     "air": 1,
+     "naval": 0,
+     "ground": 0,
+     "deadline": 1,
+     "evac": 0,
+     "legal": 0,
+     "recent": 0,
+     "disavow": 0,
+     "talks": 0,
+     "nuclear": 0
+    },
+    "why": "air: about 16 newly arrived tankers (Miami Herald: at least 8 KC-135 at MacDill, 8 KC-46 at Cecil); up to 19-20 tracked including planes not yet departed; totals of 33-36 add about 17 already based at MacDill; no source found for 41; Pentagon has not confirmed numbers or linked them to Cuba. deadline: UNCONFIRMED Dec 11 NYT report, anonymous officials, that leaders were told to take exile or risk invasion; no date, Cuba denies it; Trump's Dec 24 'couple of weeks' is his own decision window, not an ultimatum. naval 0: USNI Dec 21 shows no carrier or amphibious group in the Caribbean; one sea base ship (Hershel Woody Williams) filmed about 12 km off Cuba Dec 24. ground 0: hundreds of troops at Guantanamo. evac 0: no US order found; Miami arrival rerouting is unexplained and not a Cuba closure. legal 0: Senate blocked a war-powers limit in April, which is not an authorisation. recent 0: Cubans died in the Jan 3 Caracas raid but Cuba was not the target. disavow 0: Pentagon calls the moves routine training, but Trump says he is weighing action. talks 0: back channel reported broken off; Trump says Rubio is 'speaking to Cuba a lot', no meeting reported."
+   }
+  ],
+  "sources": [
+   "https://ukdefencejournal.org.uk/u-s-air-force-surges-air-force-tanker-aircraft-near-cuba/",
+   "https://www.newsbreak.com/miami-herald-1592483/5092297135373-air-force-tankers-land-in-florida-as-trump-weighs-military-action-against-cuba",
+   "https://clashreport.com/defense/articles/up-to-19-u-s-air-force-tankers-tracked-to-florida-as-cuba-tensions-rise-j3ykvvkt8uk",
+   "https://www.yahoo.com/news/us/articles/air-force-tankers-descend-florida-103401700.html",
+   "https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026",
+   "https://aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far",
+   "https://en.mercopress.com/2026/12/12/us-offers-cuba-s-leaders-exile-in-turkey-or-risk-of-invasion-nyt-reports",
+   "https://en.cibercuba.com/noticias/2026-12-26-u1-e207888-s27061-nid349206-eeuu-dejo-negociar-cangrejo-escaso-poder-dentro"
+  ],
+  "confidence": "medium",
+  "open": true
+ }
+]
