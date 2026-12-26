@@ -1,0 +1,13 @@
+name: Try the roster
+on:
+  pull_request: { paths: ['recorder/roster/**', '.github/workflows/roster.yml'] }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node recorder/roster/fleets.mjs --state _try/state.json --out _try --force --show
