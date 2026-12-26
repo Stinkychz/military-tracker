@@ -69,6 +69,11 @@ test('Japanese releases give unnamed sightings, once each; US reports count only
   assert.deepEqual(s.map((x) => [x.t, x.hull]), [['2026-12-01', 'SSN-776'], ['2026-08-14', null], ['2026-08-13', null]]);
 });
 
+test('a release published days after a checked arrival does not replace its date', () => {
+  const s = sightings({ checked: [{ country: 'US', name: 'USS Oregon', hull: 'SSN-793', lat: 36.945, lon: -76.313, asOf: '2026-12-18', url: 'https://a.b/1' }], us: [{ lat: 36.95, lon: -76.33, move: 'arrived', date: '2026-12-21', ships: [{ hull: 'SSN-793' }] }, { lat: 56, lon: -4.8, move: 'arrived', date: '2026-12-22', ships: [{ hull: 'SSN-793' }] }] });
+  assert.deepEqual(s.map((x) => x.t), ['2026-12-22', '2026-12-18']);
+});
+
 test('a damaged page or a failed download keeps the last good list', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'subs-')), o = { stateFile: path.join(dir, 's.json'), fixed: dir, live: dir, out: dir, navies: [NAVY], force: true };
   const page = (text) => async () => ({ ok: true, json: async () => ({ query: { pages: [{ title: 'Boats', revisions: [{ revid: 7, timestamp: '2026-12-01T00:00:00Z', slots: { main: { content: text } } }] }] } }) });
@@ -82,8 +87,8 @@ test('a damaged page or a failed download keeps the last good list', async () =>
 });
 
 test('a Status column decides, even beside a Service column', () => {
-  const page = `== Units ==\n{| class="wikitable"\n! Ship name !! Commissioned !! Service !! Status\n|-\n| Östergötland || 1989 || 1st Flotilla || Refitted 2004, Decommissioned 2021\n|-\n| Leased || 1989 || 1st Flotilla || Refitted 2003, Active\n|}`;
-  assert.deepEqual(readList({ country: 'SE', tables: [{ in: 'Units', class: 'A17' }] }, page).units.map((u) => u.name), ['Leased']);
+  const page = `== Units ==\n{| class="wikitable"\n! Ship name !! Commissioned !! Service !! Status\n|-\n| Östergötland || 1989 || 1st Flotilla || Refitted 2004, Decommissioned 2021\n|-\n| Leased || 1989 || 1st Flotilla || Refitted 2003, Active and to be leased while new boats are ordered\n|}`;
+  assert.deepEqual(readList({ country: 'SE', tables: [{ in: 'Units', class: 'A17' }] }, page).units.map((u) => [u.name, u.status]), [['Leased', 'active']]);
 });
 
 test('every navy in the settings has a page or a checked list, and every rule is a valid pattern', () => {

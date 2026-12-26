@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { km } from '../lib/geo.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 import { UA } from '../lib/http.mjs';
 import { tables } from './wikitable.mjs';
@@ -71,7 +72,7 @@ export function readList(navy, wikitext) {
       if ((!blank(gone) && !/reserve/i.test(gone)) || (says ? /^sunk|decommissioned/i : /^(decommissioned|retired|sunk|scrapped|lost)\b/i).test(note) || status === 'gone') continue;
       let st = /reserve/i.test(gone) ? 'reserve' : statusFrom(note, status);
       // Only a column headed "Status" speaks for the one boat; a note such as "sea trials after refit" doesn't mean it is new.
-      if ((says && !/^active/i.test(note) && /under construction|under contract|trials|launched|ordered|keel laid/i.test(note)) || /planned|expected|scheduled/i.test(comm) || (rule.blankMeansBuilding && !/\d{4}/.test(comm))) st = 'building';
+      if ((says && !/\bactive\b/i.test(note) && /under construction|under contract|trials|launched|ordered|keel laid/i.test(note)) || /planned|expected|scheduled/i.test(comm) || (rule.blankMeansBuilding && !/\d{4}/.test(comm))) st = 'building';
       let names = get('name').split(/;/).map((x) => x.trim()).filter((x) => !blank(x) && !/^\(|^(KRI |HMS |USS )?(tbd|tba|tbc)$|\(\?+\)/i.test(x));
       let hulls = get('hull').split(/;/).map((x) => x.trim()).filter((x) => !blank(x) && !/^\(|^(tbd|tba|tbc)$/i.test(x));
       if (names.length === 1 && /^\d+(\s+\d+)+$/.test(names[0])) { hulls = names[0].split(/\s+/); names = []; }
@@ -107,7 +108,9 @@ const STATE = { arrived: 'port', departed: 'underway' };
 export function sightings({ checked = [], us = [], japan = [] }) {
   const out = [];
   for (const r of checked) for (const p of [...(r.track || []), { ...r, date: r.asOf, main: true }]) out.push({ country: r.country, hull: r.hull || null, name: r.name, class: r.type, t: p.date, lat: p.lat, lon: p.lon, radiusKm: p.radiusKm ?? null, place: p.place, status: p.main ? r.status : null, how: 'report', source: p.main ? r.source : null, url: p.url });
-  for (const r of us) if (r.lat !== null && r.precision !== 'none' && STATE[r.move]) for (const s of r.ships || []) if (/^SS/.test(s.hull || '')) out.push({ country: 'US', hull: s.hull, name: s.name, class: null, t: r.date, lat: r.lat, lon: r.lon, radiusKm: r.radiusKm ?? null, place: r.place, status: STATE[r.move], how: 'report', source: r.source, url: r.url });
+  // Releases often carry only the day they were published, so a checked record of the same arrival has the better date.
+  const sameTrip = (hull, r) => out.some((c) => hullKey(c.hull) === hullKey(hull) && km(c.lat, c.lon, r.lat, r.lon) < 50 && Date.parse(r.date) - Date.parse(c.t) >= 0 && Date.parse(r.date) - Date.parse(c.t) <= 7 * 86400e3);
+  for (const r of us) if (r.lat !== null && r.precision !== 'none' && STATE[r.move]) for (const s of r.ships || []) if (/^SS/.test(s.hull || '') && !sameTrip(s.hull, r)) out.push({ country: 'US', hull: s.hull, name: s.name, class: null, t: r.date, lat: r.lat, lon: r.lon, radiusKm: r.radiusKm ?? null, place: r.place, status: STATE[r.move], how: 'report', source: r.source, url: r.url });
   const known = new Set(out.map((s) => `${s.url}`.replace(/e?\.pdf$/, '')));
   for (const r of japan) {
     const kind = (r.what || []).find((w) => /submarine(?! (?:rescue|support|tender))/i.test(w));
