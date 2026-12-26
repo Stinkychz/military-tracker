@@ -11,6 +11,10 @@ An open source map of military ships, aircraft and submarines, built only from p
 
 Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
+## The map and its data are separate
+
+The map in `site/` is plain files that read `data/` when opened. A recording run copies `site/` unchanged and only replaces data. Before saving, `recorder/guard.mjs` compares every data file with the last saved one and puts the old copy back if the new one is missing, unreadable, emptied or in another shape. If a whole run fails, the previous site stays up.
+
 ## Signal lost and returned
 
 An asset counts as lost only after three readings in a row without it, over at least 15 minutes for aircraft or 60 for ships, while the feed itself was working. A failed or half-empty reading counts against nobody. Each event has a `reading`:
