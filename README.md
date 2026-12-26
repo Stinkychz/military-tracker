@@ -9,7 +9,7 @@ An open source map of military ships, aircraft and submarines, built only from p
 | Record positions | Every 5 minutes at best; GitHub can start it late or skip it | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
 | Fill gaps from the daily archive | Once a day | Rebuilds each finished day of military flights from adsb.lol's full archive, so the 5-minute samples and early signal alerts are replaced by complete ones |
 
-Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 30 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
 ## Signal lost and returned
 
@@ -18,7 +18,7 @@ An asset counts as lost only after three readings in a row without it, over at l
 - `likely_landed`: last heard on the ground, low and slow, or descending
 - `likely_coverage`: no other aircraft was heard there either, so receivers probably could not reach it
 - `unexplained`: other traffic was still heard there
-- `cannot_tell`: not enough evidence
+- `cannot_tell`: not enough evidence, for example a position that ground stations worked out, which often drops out by itself
 
 None of these means somebody switched a transmitter off on purpose. The data can't show that.
 

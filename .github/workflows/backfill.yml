@@ -4,7 +4,7 @@ on:
     - cron: '23 7 * * *'
     - cron: '23 13 * * *' # second try, in case the archive was late
   workflow_dispatch:
-    inputs: { days: { description: 'How many past days to check', default: '7' } }
+    inputs: { days: { description: 'How many past days to check', default: '55' } }
   push:
     branches: [main]
     paths: ['recorder/backfill*', '.github/workflows/backfill.yml']
@@ -13,12 +13,12 @@ permissions: { contents: write }
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: bash recorder/backfill.sh "${DAYS:-7}"
+      - run: bash recorder/backfill.sh "${DAYS:-55}"
         env:
           DAYS: ${{ inputs.days }}
           PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}

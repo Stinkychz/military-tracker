@@ -22,8 +22,8 @@ export function feedHealth(feed, count) {
 export function looksLanded(p, rate) {
   if (!p) return false;
   if ((p.flag || '').includes('g')) return 'last heard on the ground';
-  if (p.alt != null && p.alt < 3000 && p.kt != null && p.kt < 200) return `last heard low and slow (${p.alt} ft, ${p.kt} kt)`;
-  if (p.alt != null && p.alt < 10000 && rate != null && rate <= -300) return `last heard descending through ${p.alt} ft`;
+  if (p.alt != null && p.alt < 3000 && p.kt != null && p.kt < 250) return `last heard low and slow (${p.alt} ft, ${p.kt} kt)`;
+  if (p.alt != null && p.alt < 12000 && rate != null && rate <= -300) return `last heard descending through ${p.alt} ft`;
   return false;
 }
 
@@ -81,6 +81,7 @@ function lost(id, a, poll) {
   let reading;
   const landed = poll.kind === 'air' && looksLanded(p, a.rate);
   if (landed) { reading = 'likely_landed'; ev.push(landed[0].toUpperCase() + landed.slice(1)); }
+  else if (/[mt]/.test(p.flag || '')) { reading = 'cannot_tell'; ev.push('Its position was worked out or relayed by ground stations, which often drops out by itself'); }
   else {
     const near = poll.obs.filter((o) => o.pos && km(o.pos.lat, o.pos.lon, p.lat, p.lon) < RULES.nearbyKm).length;
     if (near && !a.gap) { reading = 'unexplained'; ev.push(`${near} other asset${near > 1 ? 's' : ''} still heard within ${RULES.nearbyKm} km, so receivers there were working`); }

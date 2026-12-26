@@ -33,7 +33,7 @@ for (const r of reads) {
 const added = appendTracks(dir, reads.flatMap((r) => r.obs.filter((o) => o.pos)));
 appendDaily(dir, 'events', events, (e) => e.t, (e) => e.id);
 appendDaily(dir, 'coverage', coverage, (c) => c[0]);
-prune(dir, 30, 365, now);
+prune(dir, 60, 365, now);
 writeJson(stateFile, state);
 
 // If a feed failed this time, its previous snapshot stays, with its own older time, so the map can show its age.
