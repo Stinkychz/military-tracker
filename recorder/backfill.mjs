@@ -89,6 +89,8 @@ async function main() {
   const start = Date.parse(day + 'T00:00:00Z') / 1000, end = start + 86400;
   const cov = new Coverage(start), mil = [];
   const airframes = await loadAirframes(path.join(out, 'state', 'airframes.json'));
+  // A day built without the list would be stored as finished, so stop and let the next run try it again.
+  if (!Object.keys(airframes).length) throw new Error('No airframe list available');
   let files = 0, bad = 0, listed = 0;
   const it = walk(src);
   await Promise.all(Array.from({ length: 16 }, async () => {

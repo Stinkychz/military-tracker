@@ -49,9 +49,14 @@ export async function loadAirframes(file, now = Date.now() / 1000, get = fetchTe
   } catch (e) { console.error(`airframe list: ${e.message}`); return saved?.list || {}; }
 }
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.text();
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.text();
+    } catch (e) { if (i === 3) throw e; }
+    await new Promise((s) => setTimeout(s, i * 2000));
+  }
 }
 
 /** Fills only what the feed left empty; what the aircraft or feed says itself is kept. */
