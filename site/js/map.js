@@ -6,7 +6,7 @@ const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15
 // Whole-world views drop these, or they bury the ships and each other. Looking back, events are the story and always show.
 export const CLOSER = {est: 2.6, estair: 4, nuke: 2.2, missile: 3, sight: 2.2, event: 2.2, sub: 1.9, signal: 1.9, 'social-dot': 2.2};
 // Nothing on the map may overlap: where markers or names meet, the one listed first here stays and the rest wait until there is room, closer in.
-export const PRIORITY = ['buildup-names', 'carrier', 'sub', 'ship', 'aircraft', 'event', 'zone-names', 'nuke', 'sight', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'home', 'army', 'parked', 'estair', 'signal', 'sat', 'site', 'area-name', 'names', 'seas'];
+export const PRIORITY = ['buildup-names', 'carrier', 'aircraft', 'sub', 'ship', 'event', 'zone-names', 'nuke', 'sight', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'home', 'army', 'parked', 'estair', 'signal', 'sat', 'site', 'area-name', 'names', 'seas'];
 const CLUSTERED = ['aircraft', 'home', 'army', 'estair', 'est', 'missile', 'nuke', 'sight', 'parked', 'social-dot', 'signal', 'ship', 'sub', 'unit', 'event', 'carrier'];
 
 function nightRing(t) {
@@ -72,8 +72,8 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   src('base'); icon('base', 'base', grow(0.35, 0.7), {at: 5.5}, 0.95);
   src('sat'); icon('sat', 'sat', grow(0.4, 0.6), {at: 4}, 0.9);
   for (const s of CLUSTERED) {
-    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
-    icon(s, s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {at: s === 'carrier' ? 1.6 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
+    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'aircraft' ? 70 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
+    icon(s, s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {at: s === 'carrier' ? 3 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
     icon(s + '-many', s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {}, 1, ['has', 'point_count']);
     const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft', aircraft: 'aircraft', nuke: 'nuke', missile: 'missile', home: 'home', army: 'ground', est: 'surface', estair: 'aircraft', sight: 'surface', 'social-dot': 'report'}[s];
     map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : s === 'signal' ? 'event|tension|open' : `${kind}|ink|${s.startsWith('est') ? 'dots' : 'open'}`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-optional', false); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
