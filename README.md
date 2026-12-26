@@ -52,6 +52,33 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
 - Which articles are read is in `recorder/roster/articles.json`.
 
+## What is accounted for, and what is missing
+
+`recorder/accounted/` runs with every recording. It invents no positions; it compares the lists of what exists with what has a place.
+
+`accounted.json` gives, for each kind of force and each country, `known` (the full number) and four states that add up to it:
+
+| State | Meaning |
+|---|---|
+| `confirmed` | a dated place, at most 14 days old for aircraft and ships in port, 30 days for ships at sea |
+| `estimated` | no recent place, but `estimates.json` has a likely area |
+| `stale` | placed before, too long ago |
+| `never` | no public source used here has ever placed it. This is a gap in the sources, not an anomaly |
+
+- `minimum: true` means the full number is a lower limit, because a source gives no count for some of it. `waiting` names lists that don't exist yet.
+- Aircraft use the published fleet count, since the airframe lists keep retired aircraft. `onNoList` holds aircraft heard flying that no list names.
+- Nuclear warheads have a total but no states, because no government confirms where they are.
+
+`anomalies.json` holds only what is unusual against its own past. Until 21 unbroken days are recorded, `aircraft.state` is `learning` and no aircraft is listed.
+
+| Kind | When |
+|---|---|
+| `group_missing`, aircraft | aircraft of one type, or of one type around one place, show at most 40% of what was expected over 3 recorded days, less than in any earlier 3 days, with a chance below 1 in 10,000. "Expected" allows for how busy other aircraft were, so a holiday doesn't count |
+| `unit_missing`, aircraft | one regular aircraft, silent at least 7 days and 1.5 times longer than ever before, with a chance below 1 in 100,000 |
+| ships | at least 5 dated reports before, now silent for 30 days or more and twice the longest gap. Three or more from one place within 14 days become one `group_missing` |
+
+Submarines are never listed for silence alone. The chances assume aircraft fly independently, which they don't, so real false alarms are more common than the numbers say. An anomaly does not show that anything was hidden or moved on purpose; each lists ordinary explanations.
+
 ## Sensor clues
 
 `recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
