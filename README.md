@@ -52,6 +52,33 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
 - Which articles are read is in `recorder/roster/articles.json`.
 
+## What is accounted for, and what is missing
+
+`recorder/accounted/` runs with every recording. It invents no positions; it compares the lists of what exists with what has a place.
+
+`accounted.json` gives, for each kind of force and each country, `known` (the full number) and four states that add up to it:
+
+| State | Meaning |
+|---|---|
+| `confirmed` | a dated place, at most 14 days old for aircraft and ships in port, 30 days for ships at sea |
+| `estimated` | no recent place, but `estimates.json` has a likely area |
+| `stale` | placed before, too long ago |
+| `never` | no public source used here has ever placed it. This is a gap in the sources, not an anomaly |
+
+- `minimum: true` means the full number is a lower limit, because a source gives no count for some of it. `waiting` names lists that don't exist yet.
+- Aircraft use the published fleet count, since the airframe lists keep retired aircraft. `onNoList` holds aircraft heard flying that no list names.
+- Nuclear warheads have a total but no states, because no government confirms where they are.
+
+`anomalies.json` holds only what is unusual against its own past. Until 21 unbroken days are recorded, `aircraft.state` is `learning` and no aircraft is listed.
+
+| Kind | When |
+|---|---|
+| `group_missing`, aircraft | aircraft of one type, or of one type around one place, show at most 40% of what was expected over 3 recorded days, less than in any earlier 3 days, with a chance below 1 in 10,000. "Expected" allows for how busy other aircraft were, so a holiday doesn't count |
+| `unit_missing`, aircraft | one regular aircraft, silent at least 7 days and 1.5 times longer than ever before, with a chance below 1 in 100,000 |
+| ships | at least 5 dated reports before, now silent for 30 days or more and twice the longest gap. Three or more from one place within 14 days become one `group_missing` |
+
+Submarines are never listed for silence alone. The chances assume aircraft fly independently, which they don't, so real false alarms are more common than the numbers say. An anomaly does not show that anything was hidden or moved on purpose; each lists ordinary explanations.
+
 ## Sensor clues
 
 `recorder/sensors/` looks for physical signs of military activity and compares each with what is normal at that place. A clue is marked `supports: true` only when it is above normal. No clue proves anything alone.
@@ -141,6 +168,16 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
 - Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
+## Every navy's submarines
+
+`recorder/subs/roster.mjs` reads Wikipedia's fleet lists once a day and writes `data/roster/submarines.json` after every recording: each named boat (`units`), classes known only by number (`fleets`), totals by country (`coverage`), and dated public sightings from the past year (`sightings`). `recorder/subs/navies.json` says which page and table each navy is read from.
+
+- `last` is the newest public report of where a boat was. It is not where the boat is now. `null` means no dated public sighting was found, which is the case for most boats.
+- `homePort` is where a boat is based, not a sighting. Coordinates are in `recorder/subs/ports.json`.
+- Sightings come from `data/reported.json` and `recorder/subs/older.json` (checked by hand), the US Navy reports, and Japan's Joint Staff releases. A Japanese release rarely names the boat, so those stay in `sightings` and are not given to a named one.
+- Wikipedia is edited by volunteers. A page that suddenly loses a third of its boats is not believed: the older list stays and `errors` says so.
+- North Korea is one outside estimate of about 70, and most Chinese boats are known only by class.
+
 ## Submarine-hunting patrols
 
 After every recording `recorder/subs/patrols.mjs` goes through the recorded flights of P-8, P-1, P-3 and Atlantique 2 aircraft and writes `data/patrols.json`. A flight is listed when it spent at least 20 minutes below 10,000 ft, turned through at least two full circles, and did so more than about 45 km from any land.
@@ -172,6 +209,11 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 - `taiwan`: Chinese aircraft and ships around Taiwan in the 24 hours to 6 a.m. Taiwan time each day. The defence ministry bars automated reading of its site, so this comes from an openly licensed table that copies its figures. `ships` counts navy and government ships together. `crossed` is null where the table is unclear about the median line. No position is given for any of them.
 - `closures`: sea areas that China's coastal safety offices close for live fire, other military activity or rocket launches and debris, with their corner points. `windows` holds exact start and end times; `from` and `to` are days in Beijing time. `status` is worked out when the file is written, so a map should compare `windows` with the clock. A closure says where activity is announced, not that it took place.
 - `sources` shows when each one last answered. One that fails keeps its older records and says so. `unread` lists notices that could not be read. Each site's robots.txt is followed.
+
+### China's navy
+
+- `data/bases-china-navy.json`: naval bases and outposts not listed elsewhere. Sites with `radiusKm` were measured from unnamed dots on a map in the US report, so they are somewhere inside the circle.
+- `data/china-navy.json`: how many ships of each kind China has, and which flotillas have which home base, from the US [2025 report on China's military](https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf) (public domain). A null `baseId` is a unit the report counts without saying where it is. A home base is not where the ships are now. These two files are kept by hand and change only when a new report comes out.
 
 ## Announced firing areas
 

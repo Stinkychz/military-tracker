@@ -1,0 +1,241 @@
+{
+ "v": 1,
+ "country": "CN",
+ "source": "US Department of War, annual report on China's military, 23 December 2025",
+ "url": "https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf",
+ "totals": {
+  "published": "2025-12-23",
+  "page": 76,
+  "note": "The table gives no date of its own. `northern` is worked out as the total minus the Eastern and Southern navies, so it includes any ship not yet assigned to a fleet, such as the carrier Fujian when the table was made. It leaves out minelayers, minesweepers and support ships.",
+  "rows": [
+   {
+    "kind": "Aircraft carriers",
+    "china": 3,
+    "easternAndSouthern": 1,
+    "northern": 2,
+    "taiwan": 0,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Amphibious assault ships",
+    "china": 3,
+    "easternAndSouthern": 3,
+    "northern": 0,
+    "taiwan": 0,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Cruisers",
+    "china": 8,
+    "easternAndSouthern": 4,
+    "northern": 4,
+    "taiwan": 0,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Destroyers",
+    "china": 42,
+    "easternAndSouthern": 30,
+    "northern": 12,
+    "taiwan": 4,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Frigates",
+    "china": 50,
+    "easternAndSouthern": 39,
+    "northern": 11,
+    "taiwan": 22,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Corvettes",
+    "china": 50,
+    "easternAndSouthern": 40,
+    "northern": 10,
+    "taiwan": 7,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Landing ships and transport docks",
+    "china": 58,
+    "easternAndSouthern": 44,
+    "northern": 14,
+    "taiwan": 80,
+    "taiwanApprox": true
+   },
+   {
+    "kind": "Diesel-electric attack submarines",
+    "china": 46,
+    "easternAndSouthern": 34,
+    "northern": 12,
+    "taiwan": 2,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Nuclear attack submarines",
+    "china": 6,
+    "easternAndSouthern": 2,
+    "northern": 4,
+    "taiwan": 0,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Ballistic missile submarines",
+    "china": 6,
+    "easternAndSouthern": 6,
+    "northern": 0,
+    "taiwan": 0,
+    "taiwanApprox": false
+   },
+   {
+    "kind": "Missile patrol boats",
+    "china": 60,
+    "easternAndSouthern": 60,
+    "northern": 0,
+    "taiwan": 30,
+    "taiwanApprox": true
+   },
+   {
+    "kind": "Coast guard ships",
+    "china": 142,
+    "easternAndSouthern": null,
+    "northern": null,
+    "taiwan": 30,
+    "taiwanApprox": true
+   }
+  ]
+ },
+ "units": {
+  "asOf": "2024-04-01",
+  "pages": [
+   79,
+   87,
+   89,
+   95
+  ],
+  "note": "Counts come from the text and places from the map. `baseId` is a home base, never where the unit is now. A null `baseId` means the report counts the unit but gives no location. The bases are in bases-china-navy.json, bases.json and sub-bases.json.",
+  "rows": [
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "carrier",
+    "count": 1,
+    "baseId": "cn-yuchi"
+   },
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "destroyer flotilla",
+    "count": 1,
+    "baseId": "cn-yuchi"
+   },
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "destroyer flotilla",
+    "count": 1,
+    "baseId": "cn-lushun"
+   },
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "submarine flotilla",
+    "count": 1,
+    "baseId": "cn-lushun"
+   },
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "submarine flotilla",
+    "count": 1,
+    "baseId": "cn-qingdao"
+   },
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "nuclear submarine base",
+    "count": 1,
+    "baseId": "cn-jianggezhuang"
+   },
+   {
+    "fleet": "Northern Theater Navy",
+    "kind": "frigate flotilla",
+    "count": 2,
+    "baseId": null
+   },
+   {
+    "fleet": "Eastern Theater Navy",
+    "kind": "landing ship flotilla",
+    "count": 1,
+    "baseId": "cn-navy-shanghai"
+   },
+   {
+    "fleet": "Eastern Theater Navy",
+    "kind": "destroyer flotilla",
+    "count": 2,
+    "baseId": "cn-zhoushan"
+   },
+   {
+    "fleet": "Eastern Theater Navy",
+    "kind": "submarine flotilla",
+    "count": 1,
+    "baseId": "cn-navy-ningbo-subs"
+   },
+   {
+    "fleet": "Eastern Theater Navy",
+    "kind": "submarine flotilla",
+    "count": 1,
+    "baseId": "cn-navy-ningbo-south-subs"
+   },
+   {
+    "fleet": "Eastern Theater Navy",
+    "kind": "frigate flotilla",
+    "count": 4,
+    "baseId": null
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "carrier",
+    "count": 1,
+    "baseId": "cn-yulin"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "submarine flotilla",
+    "count": 1,
+    "baseId": "cn-yulin"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "destroyer flotilla",
+    "count": 1,
+    "baseId": "cn-longpo"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "nuclear submarine base",
+    "count": 1,
+    "baseId": "cn-longpo"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "destroyer flotilla",
+    "count": 1,
+    "baseId": "cn-zhanjiang"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "landing ship flotilla",
+    "count": 1,
+    "baseId": "cn-zhanjiang"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "submarine flotilla",
+    "count": 1,
+    "baseId": "cn-navy-guangdong-subs"
+   },
+   {
+    "fleet": "Southern Theater Navy",
+    "kind": "frigate flotilla",
+    "count": 3,
+    "baseId": null
+   }
+  ]
+ }
+}
