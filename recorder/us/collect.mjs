@@ -8,7 +8,7 @@ import { readJson, writeJson } from '../lib/store.mjs';
 import { rss } from '../official/parse.mjs';
 import * as P from './parse.mjs';
 import * as S from './sources.mjs';
-import { countries, lookupName, placed, portMove, seaOf, baseOf, undisclosed } from './places.mjs';
+import { countries, lookupName, namedCountry, placed, portMove, seaOf, baseOf, undisclosed } from './places.mjs';
 import { sheets } from './xlsx.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
@@ -51,8 +51,8 @@ async function wikipedia(names) {
 const fresh = new Map();
 const addFeed = (items) => { for (const i of items) if (now - Date.parse(i.date) < 21 * DAY && /^https:\/\/www\.dvidshub\.net\/(news|image|video)\/\d+/.test(i.link)) fresh.set(i.link, i); };
 await source('dvids news', async () => addFeed(rss(await get(`${S.DVIDS}/rss/news`))));
-const turn = S.UNITS.filter((_, n) => n % 3 === (st.turn || 0) % 3); // a third of the units each hour
-st.turn = ((st.turn || 0) + 1) % 3;
+const turn = S.UNITS.filter((_, n) => n % 5 === (st.turn || 0) % 5); // a fifth of the units each hour
+st.turn = ((st.turn || 0) + 1) % 5;
 let unitOk = 0, unitErr = '';
 await each(turn, async (u) => {
   try { st.feeds[u] ||= P.dvidsUnitFeed(await get(`${S.DVIDS}/unit/${u}`)); addFeed(rss(await get(st.feeds[u]))); unitOk++; }
@@ -118,7 +118,7 @@ for (const [url, i] of Object.entries(st.items)) {
   if (move) at = (({ move: _, ...p }) => p)(move);
   else if (i.news) {
     const b = bases.filter((x) => x.name.length > 9 && text.includes(x.name)).sort((x, y) => y.name.length - x.name.length)[0];
-    at = b ? { place: b.name, country: b.country, lat: b.lat, lon: b.lon, radiusKm: 5, precision: 'port' } : seaOf({ place: text, country: '' }) || { place: '', country: null, lat: null, lon: null, radiusKm: null, precision: 'none' };
+    at = b ? { place: b.name, country: b.country, lat: b.lat, lon: b.lon, radiusKm: 5, precision: 'port' } : seaOf({ place: text, country: '' }) || { place: '', country: null, ...namedCountry(i.rawTitle), lat: null, lon: null, radiusKm: null, precision: 'none' };
   } else at = placed(i, bases, st.places[lookupName(i)]);
   const inText = !i.news && P.kindOf(i.text) === 'exercise' ? 'exercise' : null;
   const kind = P.kindOf(i.rawTitle) || (ships.length && move ? 'port_visit' : inText), away = !i.news && at.country !== 'US';
