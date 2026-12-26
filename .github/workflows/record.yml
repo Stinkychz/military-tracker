@@ -100,6 +100,10 @@ jobs:
           rm -rf .git
       - name: Build the published folder
         run: rm -f _archive/.git _satellite/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --satellite _satellite --out _site && du -sh _site
+      - name: Estimate warheads where no count is published
+        if: always() && hashFiles('recorder/strategic/estimate.mjs') != ''
+        continue-on-error: true
+        run: node recorder/strategic/estimate.mjs --data _site/data
       - name: Find submarine-hunting patrols # reads the assembled tracks, so archive days count too
         if: always() && hashFiles('recorder/subs/patrols.mjs') != ''
         continue-on-error: true
