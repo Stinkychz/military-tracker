@@ -46,6 +46,20 @@ export function appendDaily(dir, kind, rows, tOf, idOf) {
     writeJson(f, old.concat(idOf ? list.filter((r) => !have.has(idOf(r))) : list).sort((a, b) => tOf(a) - tOf(b)));
   }
 }
+/** Every asset heard on a day, including those that never gave a position: first and last time, and how many readings. */
+export function noteHeard(dir, obs) {
+  const byDay = new Map();
+  for (const o of obs) { const d = dayOf(o.heardT); (byDay.get(d) || byDay.set(d, []).get(d)).push(o); }
+  for (const [d, list] of byDay) {
+    const f = path.join(dir, 'heard', d + '.json'), j = readJson(f, {});
+    for (const o of list) {
+      const a = (j[o.id] ||= { ...o.meta, first: o.heardT, last: o.heardT, readings: 0, withPosition: 0 });
+      for (const [k, v] of Object.entries(o.meta)) if (v) a[k] = v;
+      a.first = Math.min(a.first, o.heardT); a.last = Math.max(a.last, o.heardT); a.readings++; if (o.pos) a.withPosition++;
+    }
+    writeJson(f, j);
+  }
+}
 export function listDays(dir, kind = 'tracks') {
   try { return fs.readdirSync(path.join(dir, kind)).map((n) => n.replace('.json', '')).filter((n) => /^\d{4}-\d\d-\d\d$/.test(n)).sort(); }
   catch { return []; }
@@ -53,5 +67,5 @@ export function listDays(dir, kind = 'tracks') {
 export function prune(dir, keepTrackDays, keepDays, now) {
   const cut = (n) => dayOf(now - n * 86400);
   for (const d of listDays(dir)) if (d < cut(keepTrackDays)) fs.rmSync(path.join(dir, 'tracks', d), { recursive: true });
-  for (const k of ['events', 'coverage']) for (const d of listDays(dir, k)) if (d < cut(keepDays)) fs.rmSync(path.join(dir, k, d + '.json'));
+  for (const k of ['events', 'coverage', 'heard']) for (const d of listDays(dir, k)) if (d < cut(keepDays)) fs.rmSync(path.join(dir, k, d + '.json'));
 }

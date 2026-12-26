@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { newState, step } from './lib/signals.mjs';
-import { appendDaily, appendTracks, listDays, point, prune, readJson, writeJson } from './lib/store.mjs';
+import { appendDaily, appendTracks, listDays, noteHeard, point, prune, readJson, writeJson } from './lib/store.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const dir = arg('data', 'data');
@@ -31,9 +31,10 @@ for (const r of reads) {
   console.log(`${r.feed}: ${out.health}, ${r.obs.length} heard, ${r.obs.filter((o) => o.pos).length} with a position, ${out.events.length} signal events`);
 }
 const added = appendTracks(dir, reads.flatMap((r) => r.obs.filter((o) => o.pos)));
+noteHeard(dir, reads.flatMap((r) => r.obs));
 appendDaily(dir, 'events', events, (e) => e.t, (e) => e.id);
 appendDaily(dir, 'coverage', coverage, (c) => c[0]);
-prune(dir, 30, 365, now);
+prune(dir, 60, 365, now);
 writeJson(stateFile, state);
 
 // If a feed failed this time, its previous snapshot stays, with its own older time, so the map can show its age.

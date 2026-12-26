@@ -330,5 +330,6 @@ export async function loadPosts(uris) {
 export async function showX(url, box) {
   if (!globalThis.twttr?.widgets) await new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'https://platform.x.com/widgets.js'; el.async = true; el.onload = ok; el.onerror = () => no(new Error('X did not load')); document.head.append(el); });
   await new Promise(ok => globalThis.twttr.ready(ok));
-  if (!await globalThis.twttr.widgets.createTweet(url.split('/').pop(), box, { dnt: true, theme: 'dark' })) throw new Error('X post not available');
+  const el = await Promise.race([globalThis.twttr.widgets.createTweet(url.split('/').pop(), box, { dnt: true, theme: 'dark' }), new Promise(ok => setTimeout(ok, 15e3))]);
+  if (!el && !box.querySelector('iframe')) throw new Error('X post not available');
 }

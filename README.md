@@ -9,7 +9,7 @@ An open source map of military ships, aircraft and submarines, built only from p
 | Record positions | Every 5 minutes at best; GitHub can start it late or skip it | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
 | Fill gaps from the daily archive | Once a day | Rebuilds each finished day of military flights from adsb.lol's full archive, so the 5-minute samples and early signal alerts are replaced by complete ones |
 
-Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 30 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording) and branch `archive` (completed days). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
 ## Signal lost and returned
 
@@ -18,9 +18,14 @@ An asset counts as lost only after three readings in a row without it, over at l
 - `likely_landed`: last heard on the ground, low and slow, or descending
 - `likely_coverage`: no other aircraft was heard there either, so receivers probably could not reach it
 - `unexplained`: other traffic was still heard there
-- `cannot_tell`: not enough evidence
+- `cannot_tell`: not enough evidence, for example a position that ground stations worked out, which often drops out by itself
 
 None of these means somebody switched a transmitter off on purpose. The data can't show that.
+
+## Conflict zones and events
+
+- `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
+- `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
 
 ## Known limits
 
@@ -40,6 +45,15 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Recorded files hold post addresses only, no text or usernames. Text is fetched when shown, so deleted posts disappear.
 - X charges for reading posts, so X can't be watched automatically here. A post on X is included when a Bluesky post links to it, or when someone sends it in: open an issue titled `Report:` with the link. The owner's count at once; others wait for the label `accepted`. X's own embed shows the post.
 - Bluesky has far fewer eyewitnesses than X or Telegram, whose terms or prices rule them out. No report does not mean nothing happened.
+## Official notices
+
+About once an hour `recorder/official/` reads US and UK travel advice, US ship warnings, US flight restrictions, US warnings about foreign airspace, and White House actions. It writes `data/official-signals.json` (the clues) and `data/official-status.json` (which sources answered).
+
+- A clue counts as unusual only against an earlier reading. Counts need 14 recorded days before anything can be called above normal.
+- A source that fails or changes shape is reported as failed, never as "nothing happening".
+- Records a person checked by hand are in `recorder/official/checked.json`. Everything expires after 7 days.
+
+Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
 ## Adding a feed
 
@@ -50,3 +64,4 @@ Run the tests with `node --test recorder/test/*.mjs` (Node 22, no packages).
 ## Licences
 
 Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Place names: [GeoNames](https://www.geonames.org/), CC BY 4.0. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.
+Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the recorded aircraft data here is offered under the same licence. Ship data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0. Collected conflict reports: Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

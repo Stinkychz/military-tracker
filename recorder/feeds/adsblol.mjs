@@ -1,5 +1,5 @@
 // Live military aircraft from adsb.lol. No key; 500 requests a day per address.
-import { countryOf } from '../lib/country.mjs';
+import { countryOf, realAddress } from '../lib/country.mjs';
 import { validPos } from '../lib/geo.mjs';
 import { getJson } from '../lib/http.mjs';
 
@@ -14,7 +14,7 @@ export function parseAdsb(j) {
   const now = Math.round((j.now > 1e11 ? j.now / 1000 : j.now));
   const seen = new Map();
   for (const a of j.ac || []) {
-    if (!a.hex || a.hex.startsWith('~')) continue;          // anonymous addresses are not a stable identity
+    if (!realAddress(a.hex || '')) continue;
     if (a.t === 'TWR' || /^C/.test(a.category || '')) continue; // fixed transmitters and ground vehicles
     const ground = a.alt_baro === 'ground';
     const hasPos = validPos(a.lat, a.lon);
