@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// Builds the published folder: the map, the live recording, and archive days laid over it.
+// Usage: node recorder/assemble.mjs --site site --static data --live _live --archive _archive --out _site
+import fs from 'node:fs';
+import path from 'node:path';
+import { listDays, readJson, writeJson } from './lib/store.mjs';
+
+const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
+const [site, fixed, data, arch, out] = ['site', 'static', 'live', 'archive', 'out'].map(arg);
+if (fs.existsSync(site)) fs.cpSync(site, out, { recursive: true });
+const dst = path.join(out, 'data');
+if (fs.existsSync(fixed)) fs.cpSync(fixed, dst, { recursive: true });
+if (fs.existsSync(data)) fs.cpSync(data, dst, { recursive: true, filter: (s) => !/(^|\/)(state|\.git)(\/|$)/.test(path.relative(data, s)) });
+
+const isAir = (id) => id?.startsWith('ac-');
+const oldest = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
+const archived = listDays(arch).filter((d) => d >= oldest);
+for (const d of archived) {
+  // The archive holds every reading, so it replaces the 5-minute aircraft samples. Ships only exist in the live recording.
+  for (let i = 0; i < 24; i++) {
+    const h = String(i).padStart(2, '0') + '.json', f = path.join(dst, 'tracks', d, h);
+    const a = readJson(path.join(arch, 'tracks', d, h), null), l = readJson(f, null);
+    if (!a) continue;
+    writeJson(f, { ...a, assets: { ...Object.fromEntries(Object.entries(l?.assets || {}).filter(([id]) => !isAir(id))), ...a.assets } });
+  }
+  const f = path.join(dst, 'events', d + '.json');
+  const final = readJson(path.join(arch, 'events', d + '.json'), []);
+  writeJson(f, readJson(f, []).filter((e) => !isAir(e.asset) && e.type !== 'group_lost').concat(final).sort((x, y) => x.t - y.t));
+}
+// Point each loss at its return, which may be in a later day's file.
+const days = listDays(dst, 'events').map((d) => [path.join(dst, 'events', d + '.json'), null]);
+for (const d of days) d[1] = readJson(d[0], []);
+const backOf = new Map(days.flatMap(([, ev]) => ev.filter((e) => e.type === 'signal_returned').map((e) => [e.pair, e])));
+for (const [f, ev] of days) {
+  let changed = false;
+  for (const e of ev) { const b = e.type === 'signal_lost' && backOf.get(e.id); if (b) { e.pair = b.id; e.gapSec = b.gapSec; changed = true; } }
+  if (changed) writeJson(f, ev);
+}
+const idx = path.join(dst, 'index.json');
+writeJson(idx, { ...readJson(idx, { v: 1, generated: 0, feeds: {} }), days: listDays(dst), archived });
+writeJson(path.join(dst, 'LICENSE.json'), { aircraft: 'Contains data from adsb.lol, available under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). This derived database is offered under the same licence.', ships: 'Source: Fintraffic / digitraffic.fi, license CC 4.0 BY.' });

@@ -1,0 +1,58 @@
+name: Record positions
+on:
+  schedule:
+    - cron: '2-59/5 * * * *' # GitHub's shortest interval; runs can start late or be skipped
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency: { group: record, cancel-in-progress: false }
+permissions: { contents: write, pages: write, id-token: write }
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Load what is recorded so far
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for b in data archive; do
+            d=_$([ $b = data ] && echo live || echo archive)
+            # A failed look-up must stop the run: carrying on would overwrite the history with an empty one.
+            found=$(git ls-remote --heads origin "refs/heads/$b")
+            if [ -n "$found" ]; then git fetch --depth 1 origin "$b" && git worktree add --detach "$d" FETCH_HEAD; else mkdir -p "$d"; fi
+          done
+      - name: Record positions
+        id: record
+        continue-on-error: true
+        run: node recorder/record.mjs --data _live
+      - name: Collect social reports
+        if: always() && hashFiles('recorder/social/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/social/collect.mjs --state _live/state/social.json --out _live/social
+      - name: Collect conflict reports
+        if: always() && hashFiles('recorder/conflicts/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/conflicts/collect.mjs --state _live/state/conflicts.json --out _live/conflicts
+      - name: Save the recording
+        run: |
+          # One commit, replaced each time, so the repository doesn't grow with every reading.
+          rm -f _live/.git && cd _live && git init -q -b data && git add -A && git commit -qm "Recording $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
+          rm -rf .git
+      - name: Build the published folder
+        run: rm -f _archive/.git && node recorder/assemble.mjs --site site --static data --live _live --archive _archive --out _site && du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - name: Publish
+        id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Report what failed
+        if: always()
+        run: |
+          [ '${{ steps.record.outcome }}' = success ] || echo '::warning::Every live feed failed; this reading is a gap.'
+          [ '${{ steps.deploy.outcome }}' = success ] || echo '::warning::Recorded but not published. Is GitHub Pages set to "GitHub Actions" in the repository settings?'
