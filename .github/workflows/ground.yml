@@ -24,7 +24,9 @@ jobs:
           found=$(git ls-remote --heads origin refs/heads/ground)
           if [ -n "$found" ]; then git fetch --depth 1 origin ground && git worktree add --detach _ground FETCH_HEAD && rm -f _ground/.git; else mkdir -p _ground; fi
           cp -a _ground _before
-      - run: node recorder/ground/collect.mjs --out _ground
+      - name: Load the Pentagon's count of US troops abroad # collected by recorder/us; without it that part is left out
+        run: git fetch --depth 1 origin data && git show FETCH_HEAD:us/troops.json > _troops.json || echo '::warning::No US troop count found'
+      - run: node recorder/ground/collect.mjs --out _ground --us _troops.json
       - run: node recorder/guard.mjs --before _before --after _ground
       - run: node recorder/ground/show.mjs _ground
       - name: Save

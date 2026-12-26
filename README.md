@@ -229,6 +229,16 @@ About once an hour `recorder/us/` reads official US sources into `data/us/`. Nob
 
 Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
 
+## Ground forces of every country
+`recorder/ground/` runs once a week on GitHub (`ground.yml`) and is published as `data/ground/`. It covers 197 countries. Nobody reviews the numbers, and every one keeps its source and year.
+- `people.json`: active, reserve and paramilitary strength. Sources disagree, so each estimate is kept and `active` is the range between them.
+- `equipment.json`, with a file per country in `equipment/`: tanks, armored vehicles, artillery and other weapons. Single vehicles are not tracked publicly one by one, so these are counts by type. A type with no published number has `n: null`, which makes its country's total a minimum. `said` is the source's own wording, and `caveat` is a warning to show with the list.
+- `units.json`: units whose own article says they still exist, with their home base. That is not where the unit is now.
+- `abroad.json`: troops one country has in another, drawn over the whole host country or UN mission area, never a camp.
+- `coverage.json`: how much is known, and which countries have nothing published.
+
+Sources: Wikipedia (mostly repeating the IISS Military Balance), the last CIA World Factbook, the World Bank, the UN and the Pentagon. The Factbook closed in February 2026, so its figures will age. Wikipedia asks automated readers for a contact, so requests to it carry this repository's address.
+
 ## UN peacekeeping missions
 
 `recorder/peacekeepers/` checks daily for the UN's monthly headcount and writes `data/un-missions.json`: troops, police and observers in each mission and the change over a year. The figures run one to three months behind. Each mission is drawn as the area it covers, never a camp. Source: United Nations Department of Peace Operations, via the Humanitarian Data Exchange, [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
