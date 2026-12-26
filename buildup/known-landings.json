@@ -5,9 +5,9 @@
    "tanker",
    "airlift"
   ],
-  "known": 19,
-  "caught": 15,
-  "how": "Tankers listed by trackers on another receiver network as landed in Florida (16 by tail number, 3 from Ohio), checked against adsb.lol tracks. Some of those tail numbers were used to look tracks up, so the true catch rate may be lower. Cargo aircraft use the same rate because they fly with the same kind of transponder.",
+  "known": 24,
+  "caught": 18,
+  "how": "Tankers listed on 26 December, from another receiver network, as moved to Florida (10 KC-135s from Washington state, 4 from Ohio, 10 KC-46s), checked against adsb.lol tracks. The other 6 were mostly not looked up because their tail numbers were not published, so this is a rough rate until that day's full record is checked. Cargo aircraft use the same rate because they fly with the same kind of transponder.",
   "source": "The Aviationist",
   "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/"
  }

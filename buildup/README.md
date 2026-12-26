@@ -35,3 +35,6 @@ odds.mjs averages two methods, using method.json for every number. No person or 
 
 ## How serious, beside how likely
 `gravity`, `compare` and each outcome's `harm` in outlook.json come from outlook/gravity.mjs by fixed rules. They never feed the odds. Rules and past cases: outlook/SEVERITY.md.
+
+## Warning signs
+`warning-signs.json` has one row per sign listed under `signs` in watch.json: `id`, `situation`, `label`, `state` (seen, not_seen, no_data), `time`, `text`, `limits`, `source`, `url`. The rules are in signs.mjs; recorder/signs/collect.mjs takes the hourly internet and air traffic readings. A sign that is seen also joins the buildup's evidence. Signs never change the odds.
