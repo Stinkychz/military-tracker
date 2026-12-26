@@ -350,7 +350,7 @@ Headlines about a named person are left out. A place that isn't a known base is 
 `recorder/ground/` runs once a week on GitHub (`ground.yml`) and is published as `data/ground/`. It covers 197 countries. Nobody reviews the numbers, and every one keeps its source and year.
 - `people.json`: active, reserve and paramilitary strength. Sources disagree, so each estimate is kept and `active` is the range between them.
 - `equipment.json`, with a file per country in `equipment/`: tanks, armored vehicles, artillery and other weapons. Single vehicles are not tracked publicly one by one, so these are counts by type. A type with no published number has `n: null`, which makes its country's total a minimum. `said` is the source's own wording, and `caveat` is a warning to show with the list.
-- `units.json`: units whose own article says they still exist, with their home base. That is not where the unit is now.
+- `units.json`: units whose own article says they still exist, plus units named in the lists of 31 articles about China, Russia, North Korea, Syria, Libya and the Palestinian territories (`rosters.mjs`). The position is a home, not where the unit is now. `precision` says how well it is known: `base` or `town` is its own home, `parent` only the home of the formation above it, `area` only the region. `formations` compares the named units with published totals, so a gap can be seen.
 - `abroad.json`: troops one country has in another, drawn over the whole host country or UN mission area, never a camp.
 - `coverage.json`: how much is known, and which countries have nothing published.
 
