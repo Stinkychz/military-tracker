@@ -152,7 +152,8 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 
 - `data/missile-sites.json` lists places outside the nuclear list, compiled by Claude, an AI, from the source linked on each record. `kind` is `missile-defense`, `air-defense`, `warning-radar`, `missile-base` or `missile-production`; `system` is the weapon or radar. It is a hand-made list and does not update on its own: `asOf` is the date of the source, or for Wikipedia the day its page was last edited.
 - `mobile: true` marks units whose launchers drive. They are drawn as a circle of at least 25 km around their home town or base; a check enforces it. Where the launchers are now is not shown.
-- It is far from complete. Countries that say little, and most air defense batteries anywhere, are missing. China's missile brigades and Moscow's missile defense are in `nuclear-sites.json`. Ukraine's units are left out because of the war.
+- It is far from complete, and `data/missile-gaps.json` says where and why: `withheld` is left out on purpose, `not-published` means no open source was found, `not-collected` means it still has to be done. Ukraine's unit locations are withheld because of the war; its systems and numbers are still in `missile-systems.json`.
+- China's prepared launch sites are groups of four or more launch pads drawn on [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). They show that a site was built, not what is there. The test range at Jiuquan and sites in Xinjiang that may be for testing are left out. China's missile brigades and Moscow's missile defense are in `nuclear-sites.json`.
 - North Korean bases are from CSIS Beyond Parallel, which had located 15 of an estimated 20 and gives coordinates for nine.
 
 ## Accuracy checks
