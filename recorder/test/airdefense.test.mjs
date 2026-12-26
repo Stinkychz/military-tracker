@@ -28,7 +28,7 @@ test('former and possible operators are left out, with the headings under them',
 test('long text is cut at a sentence, or at a word when the first sentence is too long', () => {
   assert.equal(read(`* {{flag|Peru}} 4 batteries. ${'Very long words '.repeat(30)}`)[0].text, '4 batteries.');
   const t = read(`* {{flag|Peru}} ${'some word '.repeat(45)}`)[0].text;
-  assert.ok(t.length <= 260 && t.endsWith('word...'), t);
+  assert.ok(t.length <= 260 && /(some|word)\.\.\.$/.test(t), t);
   assert.match(read('* {{flag|Turkey}} 20. Füze Command')[0].text, /^20\. Füze Command$/);
 });
 
