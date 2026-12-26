@@ -52,6 +52,14 @@ GPS "normal" is learned from the tracker's own readings, so it reads "not known 
 - `data/conflicts.json` and `data/conflict-events.json` are compiled by Claude, an AI, from dated news reports, and are only as current as each `asOf` date. `war` and `active` mean force is being used; `tension` means threats or force movements without fighting. Zones are rough circles, not front lines. `claimedBy` names the party when a report rests on its word.
 - `conflicts/latest.json` is collected about once an hour from Wikipedia's daily current events pages, with the news source linked on each entry. Nobody reviews it, so it never changes the status in `conflicts.json`. An entry with no mapped place has no position.
 
+## Nuclear sites and warheads
+
+- `data/nuclear-sites.json` lists places known or thought to hold, make or be assigned nuclear weapons, compiled by Claude, an AI, from published estimates, mostly by the Federation of American Scientists (FAS). Each record has its source and date; some location lists are from 2014 because nothing newer is public.
+- `warheads` is a range, never a count of what is there today. `basis` is `published` when the source gives the number for that site, and `derived` when it was worked out from published launchers and warheads per missile; `how` says which. `high: null` means "at least". `meaning` is `present`, or `assigned` for warheads that may be at sea or in storage elsewhere.
+- Where nobody publishes a number, `warheads` is null and `warheadsNote` says why. Don't add the sites up: they leave out most stored warheads. National totals are in `nuclear-forces.json`, which the recording job rereads from FAS once a day.
+- Missile brigades are shown at their home bases. Where launchers are at any moment is not shown.
+- `positionFrom` says where the map position comes from; `precision: area` means only the surroundings are known.
+
 ## Accuracy checks
 
 `checks/check.mjs` looks for records that contradict themselves, each other or the physical world: ships inland, impossible speeds, dates after their own source, the same ship or event listed twice, broken links, chances that don't add up to 100%.
