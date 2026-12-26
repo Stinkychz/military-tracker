@@ -25,6 +25,9 @@ jobs:
           if [ -n "$found" ]; then git fetch --depth 1 origin satellite && git worktree add --detach _satellite FETCH_HEAD && rm -f _satellite/.git; else mkdir -p _satellite; fi
       - name: Look at new passes
         run: python recorder/satellite/collect.py --out _satellite --minutes 18
+      - name: Check the finds against ships that broadcast
+        continue-on-error: true
+        run: python recorder/satellite/accuracy.py --out _satellite
       - name: Save
         run: |
           git config --global user.name 'github-actions[bot]'
