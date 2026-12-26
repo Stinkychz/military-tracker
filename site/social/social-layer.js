@@ -81,6 +81,9 @@ const WAR = new Set('UA RU IR IQ IL PS LB SY YE KW BH QA SA AE SD SS LY ML MM CU
 const REGION = /^[\s,]*(region|oblast|province|governorate|district|област\S*|район\S*|محافظه|استان)/iu;
 const PLACE_PREP = /(^|[^\p{L}])(in|near|at|over|on|off|outside|towards?|across|around|rocks?|hits?|strikes?|struck|targets?|targeting|у|в|во|над|під|под|по|біля|возле|на|في|فی|علی|على|در|به|en|cerca de|sobre|ב)\s*[#"“]?\s*(the )?((northern|southern|eastern|western|central|downtown|city of|مدینه|شهر|місті|городе) )?$/iu;
 
+// Town names that are usually something else: "the city", "port", a river and missile system called Desna.
+const STOP = /^(مدینه|المدینه|شهر|القدیمه|الجدید|الجدیده|مرفا|desna|десна)$/;
+
 export class Gazetteer {
   constructor(json) {
     this.map = new Map();
@@ -94,10 +97,10 @@ export class Gazetteer {
   }
   #add(k, p) { const a = this.map.get(k); if (a) { if (!a.some(q => km(q, p) < 30)) a.push(p); } else this.map.set(k, [p]); }
   #lookup(k) {
-    if (/^(مدینه|المدینه|شهر|القدیمه|الجدید|الجدیده)$/.test(k)) return;
+    if (STOP.test(k)) return;
     let v = this.map.get(k); if (v) return v;
     if (/^[\u0400-\u04ff ]+$/.test(k)) { for (const s of cyrStems(k, 3)) if ((v = this.stems.get(s))) return v; return; }
-    if (/^[\u0600-\u06ff]/.test(k)) { const m = /^(و|ب|ل|ف|وب)(.{4,})$/.exec(k); return m && this.map.get(m[2]); }
+    if (/^[\u0600-\u06ff]/.test(k)) { const m = /^(و|ب|ل|ف|وب)(.{4,})$/.exec(k); return m && !STOP.test(m[2]) ? this.map.get(m[2]) : undefined; }
     if (/^[\u05d0-\u05ea]/.test(k) && k.length > 4) return this.map.get(k.replace(/^[ובלהמ]/, ''));
   }
   find(text) {
@@ -163,6 +166,7 @@ export function classify(post, gaz, why = {}) {
   for (const [t, re] of EVENTS) { const m = re.exec(text); if (m) { type = t; at = m.index; break; } }
   if (!type) return no('no-event');
   if (NOT_MILITARY.test(text)) return no('not-military');
+  if (/sitrep|daily (brief|summary|digest)|round-?up|(^|\s)1[.)] .*\s2[.)] /isu.test(text)) return no('digest'); // several events in one post cannot be one place
   const first = FIRSTHAND.test(text);
   if (HYPOTHETICAL.test(text) && !/\b(spotted|seen|filmed|sighted|heard)\b/i.test(text)) return no('hypothetical');
   if (rec.reply && !first) return no('reply');
@@ -170,6 +174,8 @@ export function classify(post, gaz, why = {}) {
   const loc = gaz.locate(text, at, type); if (!loc) return no('no-place');
   if (!WAR.has(loc.cc) && !STRONG.test(text)) return no('civil');
   // Some posts give coordinates. Trust them when they agree with the place named.
+  const far = /(\d+(?:\.\d+)?)\s*(nautical miles|nmi?|miles|mi|km|kilomet\w+)\s+(?:\w+\s+)?(?:off|of|from|away)\b/i.exec(text);
+  if (far) loc.radiusKm = Math.min(400, Math.max(loc.radiusKm, Math.round(far[1] * (/^n/i.test(far[2]) ? 1.85 : /^mi/i.test(far[2]) ? 1.6 : 1)))); // "66 miles off X" is somewhere within 66 miles of X
   const c = /(-?\d{1,2}\.\d{3,})\s*°?\s*[NS]?[,;\s]+\s*(-?\d{1,3}\.\d{3,})/.exec(text), at2 = c && { lat: +c[1], lon: +c[2] };
   if (at2 && Math.abs(at2.lat) <= 90 && Math.abs(at2.lon) <= 180 && km(at2, loc) < Math.max(150, loc.radiusKm * 2)) Object.assign(loc, at2, { radiusKm: 2, ambiguous: false });
   else if (type === 'ship') loc.radiusKm = Math.max(loc.radiusKm, 40); // "off" a town, not in it

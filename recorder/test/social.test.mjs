@@ -69,5 +69,10 @@ test('uses coordinates in the text, and is not fooled by a namesake abroad', () 
   assert.equal(r.radiusKm, 2); assert.equal(r.country, 'LB');
   assert.equal(read('BREAKING: An Israeli airstrike has targeted an apartment in Doha El-Hoss, Mount Lebanon').country, 'LB');
   assert.equal(read('Polish fighter jets intercept Russian aircraft over Baltic Sea').type, 'aircraft');
-  assert.equal(read('USS Lexington off Long Beach, California, 17 September 1936'), 'history');
+  assert.equal(read('USS Lexington aircraft carrier spotted off Tokyo, navy photo of 17 September 1936'), 'history');
+});
+test('distances and digests', () => {
+  assert.ok(read('Drone attack on a tanker reported 66 nautical miles northeast of Al Jubail').radiusKm > 60);
+  assert.equal(read('MIDNIGHT PULSE 1. Missile strike hits Riyadh 2. Drones over Kyiv 3. Talks'), 'digest');
+  assert.equal(typeof read('Ukraine is building a new air defense system active soon called Desna'), 'string');
 });
