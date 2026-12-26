@@ -8,12 +8,21 @@ on:
   push:
     branches: [main]
 concurrency: { group: record, cancel-in-progress: false }
-permissions: { contents: write, pages: write, id-token: write, issues: write }
+permissions: { contents: write, actions: write, pages: write, id-token: write, issues: write }
 jobs:
   record:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Line up the next recording # first, so a run that fails later can't break the chain; see next.yml
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for wait in 0 5 20; do
+            sleep $wait
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/next.yml/dispatches" -f ref=main && exit 0
+          done
+          exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
@@ -61,16 +70,16 @@ jobs:
         if: always() && hashFiles('recorder/peacekeepers/collect.mjs') != ''
         continue-on-error: true
         run: timeout 60 node recorder/peacekeepers/collect.mjs --state _live/state/peacekeepers.json --out _live
+      - name: Collect US military reports
+        if: always() && hashFiles('recorder/us/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/us/collect.mjs --state _live/state/us.json --out _live
       - name: Keep the last good copy of anything this run broke
         run: node recorder/guard.mjs --before _before --after _live
       - name: Check the new data
         if: always() && hashFiles('checks/check.mjs') != ''
         continue-on-error: true
         run: node checks/check.mjs --static data --live _live --out _live/checks.json
-      - name: Collect US military reports
-        if: always() && hashFiles('recorder/us/collect.mjs') != ''
-        continue-on-error: true
-        run: timeout 90 node recorder/us/collect.mjs --state _live/state/us.json --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
@@ -99,7 +108,10 @@ jobs:
         if: steps.alerts.outcome == 'success'
         continue-on-error: true
         env: { GITHUB_TOKEN: '${{ github.token }}' }
-        run: node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" ${{ inputs.test_alert && '--test' || '' }}
+        run: |
+          # Alerts link to the map only once there is a page to open.
+          [ -f _site/index.html ] && map="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" || map=
+          node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" --map "$map" ${{ inputs.test_alert && '--test' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish
