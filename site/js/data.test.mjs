@@ -1,0 +1,15 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {fixAt, freshness, db, liveStatus, movingAt} from './data.js'; import {ageDays, dayMs, circle} from './util.js';
+const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
+test('shows only what had been reported by the chosen time', () => {
+  assert.equal(fixAt(ship, dayMs('2026-11-30')), null);
+  assert.equal(fixAt(ship, dayMs('2026-12-05')).lat, 1); assert.equal(fixAt(ship, dayMs('2026-12-20')).lat, 2); assert.equal(fixAt(ship, dayMs('2026-12-20')).age, 10);
+});
+test('older reports are fainter', () => assert.ok(freshness(1) > freshness(10) && freshness(10) > freshness(60)));
+test('an age is never negative', () => assert.equal(ageDays('2026-12-27', dayMs('2026-12-26')), 0));
+test('an uncertainty circle has the right size', () => { const [, lat] = circle(0, 0, 111.2)[0]; assert.ok(Math.abs(lat - 1) < 0.01); });
+test('a live aircraft without a position is counted but not placed', async () => {
+  db.live = {generated: 1000, assets: {a: {kind: 'air', p: [990, 5, 6, 100, 200, 90]}, b: {kind: 'air', p: null}}};
+  const s = liveStatus(1000e3); assert.equal(s.heard, 2); assert.equal(s.placed, 1);
+  const m = await movingAt(1000e3, true); assert.equal(m.length, 1); assert.deepEqual([m[0].lat, m[0].lon, m[0].seen], [5, 6, 990e3]);
+});
