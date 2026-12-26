@@ -146,6 +146,10 @@ About once an hour `recorder/us/` reads official US sources into `data/us/`. Nob
 
 Headlines about a named person are left out. A place that isn't a known base is drawn at least 50 km wide, and an undisclosed location stays off the map. army.mil and southcom.mil refuse automated readers and are not read. USNI News is not copied, because its text is copyrighted.
 
+## UN peacekeeping missions
+
+`recorder/peacekeepers/` checks daily for the UN's monthly headcount and writes `data/un-missions.json`: troops, police and observers in each mission and the change over a year. The figures run one to three months behind. Each mission is drawn as the area it covers, never a camp. Source: United Nations Department of Peace Operations, via the Humanitarian Data Exchange, [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+
 ## Adding a feed
 
 Add `recorder/feeds/<name>.mjs` exporting `kind`, `attribution`, `url` and `read()`. See `recorder/feeds/digitraffic.mjs`.
