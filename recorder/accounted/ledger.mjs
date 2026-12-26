@@ -55,3 +55,26 @@ export function aircraft(coverage, unitsOf, estimates, now, generated) {
   }
   return finish('aircraft', 'Military aircraft', by, { asOf: generated ?? null, note: 'The full number is the published fleet count. It can be years old and counts of small drones are mostly missing.', moreSeenThanCounted: over, onNoList: unlisted });
 }
+
+/**
+ * Troops, tanks and ground units. No source says where they are today, so these have a full number and no confirmed or missing share.
+ * `known` is the low end of the published range, and a country with no figure at all makes it a minimum.
+ */
+export function ground(cover, units) {
+  const all = Object.entries(cover.countries).filter(([, c]) => c.forces);
+  const ranged = (id, label, pick, note, open = () => false) => {
+    const have = all.map(([country, c]) => ({ country, r: pick(c), open: open(c) })).filter((x) => x.r), add = (k) => have.reduce((n, x) => n + x.r[k], 0);
+    const missing = all.length - have.length;
+    return { id, label, known: add('lo'), high: add('hi'), minimum: missing > 0 || have.some((x) => x.open), withoutFigure: missing, asOf: cover.generated ?? null, note,
+      countries: have.map((x) => ({ country: x.country, known: x.r.lo, high: x.r.hi, minimum: x.open })).sort((a, b) => b.known - a.known) };
+  };
+  const by = new Map();
+  for (const u of units?.units || []) { const r = by.get(u.country) || by.set(u.country, { country: u.country, known: 0, homeKnown: 0 }).get(u.country); r.known++; if (Number.isFinite(u.lat)) r.homeKnown++; }
+  const rows = [...by.values()].sort((a, b) => b.known - a.known), forces = new Set(all.map(([k]) => k));
+  return [
+    ranged('troops', 'Active troops, all services', (c) => c.active, 'Published figures for whole armed forces, not only the army. Where they are today is not published.'),
+    ranged('tanks', 'Tanks', (c) => c.tanks, 'Published counts, some several years old. Where they are today is not published.', (c) => c.tanks?.unknownTypes > 0),
+    ...(rows.length ? [{ id: 'ground-units', label: 'Named ground units', known: rows.reduce((n, r) => n + r.known, 0), homeKnown: rows.reduce((n, r) => n + r.homeKnown, 0), minimum: true, withoutFigure: [...forces].filter((k) => !by.has(k)).length, asOf: units.generated ?? null,
+      note: 'Only units with an article of their own, so far from a full list. `homeKnown` have a home base, which is not where they are now.', countries: rows }] : []),
+  ];
+}

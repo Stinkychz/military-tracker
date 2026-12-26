@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { listDays, readJson, writeJson } from '../lib/store.mjs';
-import { aircraft, FRESH, named } from './ledger.mjs';
+import { aircraft, FRESH, ground, named } from './ledger.mjs';
 import { baseNear, findMissing, overdueShips, RULES } from './missing.mjs';
 
 const DAY = 86400e3, KEEP = 45;
@@ -29,7 +29,7 @@ export function build(dir, now) {
   const read = (f) => { try { return readJson(path.join(dir, f), null); } catch (e) { console.log(`::warning::${f} could not be read: ${e.message}`); return null; } };
   const est = read('estimates.json'), estimates = new Map((Array.isArray(est) ? est : est?.items || []).map((e) => [e.id, e]));
   const categories = [], waiting = [];
-  const add = (label, make) => { try { const c = make(); c ? categories.push(c) : waiting.push(label); } catch (e) { waiting.push(label); console.log(`::warning::${label} not counted: ${e.message}`); } };
+  const add = (label, make) => { try { const c = make(); c ? categories.push(...[c].flat()) : waiting.push(label); } catch (e) { waiting.push(label); console.log(`::warning::${label} not counted: ${e.message}`); } };
 
   const ships = read('roster/ships.json'), subs = read('roster/submarines.json'), air = read('roster/aircraft.json');
   add('Ships', () => ships && named('ships', 'Navy and coast guard ships', ships, estimates, now));
@@ -42,6 +42,8 @@ export function build(dir, now) {
     // Nobody confirms where a warhead is, and site numbers can't be added up, so this one has no confirmed or missing share.
     return { id: 'warheads', label: 'Nuclear warheads', known: f.reduce((n, x) => n + (x.total || 0), 0), sites: { count: sites.length, ...tally }, asOf: f.map((x) => x.asOf).sort()[0] ?? null, countries: f.map((x) => ({ country: x.country, known: x.total })), note: 'All are estimates by outside researchers. Governments do not confirm where warheads are.' };
   });
+
+  add('Ground forces', () => { const c = read('ground/coverage.json'); return c?.countries && ground(c, read('ground/units.json')); });
 
   const index = read('index.json') || {}, archived = lastRun([...(index.archived || [])].sort()).slice(-KEEP);
   const days = archived.map((day) => ({ day, seen: seenOn(dir, day, isAir) }));
@@ -66,7 +68,7 @@ export function build(dir, now) {
 if (import.meta.url === 'file://' + path.resolve(process.argv[1] || '')) {
   const dir = process.argv[process.argv.indexOf('--data') + 1], r = build(dir, Date.now());
   writeJson(path.join(dir, 'accounted.json'), r.accounted); writeJson(path.join(dir, 'anomalies.json'), r.anomalies);
-  for (const c of r.accounted.categories) console.log(`${c.label}: ${c.known} known${'confirmed' in c ? `, ${c.confirmed} confirmed, ${c.estimated} estimated, ${c.stale} placed too long ago, ${c.never} never placed` : ''}`);
+  for (const c of r.accounted.categories) console.log(`${c.label}: ${c.known}${c.high > c.known ? ` to ${c.high}` : ''} known${'confirmed' in c ? `, ${c.confirmed} confirmed, ${c.estimated} estimated, ${c.stale} placed too long ago, ${c.never} never placed` : ''}`);
   if (r.accounted.waiting.length) console.log(`No list yet: ${r.accounted.waiting.join(', ')}`);
   console.log(`Aircraft history: ${r.anomalies.aircraft.state}, ${r.anomalies.aircraft.days} of ${RULES.minDays} days. ${r.anomalies.items.length} anomalies`);
 }

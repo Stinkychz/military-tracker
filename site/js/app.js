@@ -1,4 +1,4 @@
-import {el, link, agoDays, agoMin, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
+import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
 import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, pathOf} from './data.js';
 import {createMap, CLOSER} from './map.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadLikely, likelyNow, extraAt, finish} from './extra.js';
@@ -230,6 +230,7 @@ function viewSituations() {
 }
 function render() {
   if (!S.ready) return;
+  topStory();
   const focus = document.activeElement, idx = body.contains(focus) ? [...body.querySelectorAll('button')].indexOf(focus) : -1, wasSel = !!S.sel;
   let out;
   const x = S.sel && find(S.sel);
@@ -302,6 +303,14 @@ function drawAreas(e) {
   if (on('exercise')) out.push(...e.exercise.map(q => ({id: q.id, color: COLOR.ink, op: 0.05, line: 'dash', size: q.radiusKm, rings: ring(q), lat: q.lat, lon: q.lon, name: q.name})));
   if (on('clue')) out.push(...[...e.clue, ...e.anomaly].map(c => ({id: c.id, color: COLOR.tension, op: 0.1, line: 'solid', size: c.radiusKm || 25, rings: ring(c), lat: c.lat, lon: c.lon, name: c.kind === 'heat' ? 'Unusual heat' : c.kind === 'gps' ? 'GPS jamming' : c.x === 'anomaly' ? 'Unaccounted for' : 'Clue', long: c.name})));
   M.areas(out);
+}
+// One line on a phone's first screen saying what matters most, chosen by rule: the newest buildup, or else the newest fighting reported in the past two days.
+function topStory() {
+  const n = $('top-story'), day = x => dayMs(String(x.asOf || 0).slice(0, 10)) || 0;
+  const b = [...db.buildups].sort((a, c) => day(c) - day(a))[0], x = b && Date.now() - day(b) < 8 * DAY ? db.byId.get(b.id) : db.allEvents?.find(e => e.cls === 'fight' && !e.quiet && Date.now() - e.t < 2 * DAY);
+  n.hidden = !x || !isNow() || !!S.sel || panel.classList.contains('open'); if (n.hidden || topStory.id === x.id + x.asOf) return;
+  topStory.id = x.id + x.asOf; n.replaceChildren(mark(x), el('span', {}, el('b', {text: x.title}), el('small', {text: x.isBuildup ? `Assessment from ${agoDays(ageDays(String(x.asOf).slice(0, 10), Date.now()))}, not confirmed` : `Newest report, ${sub(x)}`})));
+  n.onclick = () => { S.fromTab = false; S.page = null; pick(x.id, true); };
 }
 function status() {
   const s = liveStatus(Date.now()), n = $('live');
