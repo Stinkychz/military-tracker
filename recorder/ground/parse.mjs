@@ -130,6 +130,7 @@ export function equipment(src, now = Date.now()) {
       const shared = q && counted.has(q); // one number that covers several rows is counted once
       const said = col.pairs || ordered ? q?.text.replace(/^(\d+) ?\/ ?\d+/, '$1') : q?.text, c = q && !shared ? count(said) : { ...NONE };
       if (!shared && !c.n && !c.stored && /order|planned|^0 ?\/|\(?\+ ?\(?\d/i.test(q?.text || '')) { skipped.notInService = (skipped.notInService || 0) + 1; continue; }
+      if (c.n > 20000 && MAIN.includes(kind)) Object.assign(c, NONE, { unsure: true }); // no army has that many of one type: rounds of ammunition, or a misread
       if (q && /\d/.test(q.text)) counted.add(q);
       const allStored = /storage|reserve stock|stored/i.test([...t.path, group].join(' '));
       if (allStored && c.n !== null) { c.stored = (c.stored || 0) + c.n; c.n = c.lo = c.hi = 0; }
@@ -198,7 +199,7 @@ export function amounts(s) {
   return out;
 }
 // Places with police but no armed forces, where the Factbook doesn't say so in words.
-const NO_FORCES = new Set(['DM', 'FM', 'KI', 'MH', 'SB', 'VA']);
+export const NO_FORCES = new Set(['DM', 'FM', 'KI', 'MH', 'SB', 'VA']);
 /** One country of the CIA World Factbook, whose last edition is from early 2026. */
 export function factbook(j) {
   const mil = j['Military and Security'] || {}, get = (re) => { const k = Object.keys(mil).find((x) => re.test(x)); return k ? factText(mil[k]) : ''; };
@@ -346,7 +347,8 @@ export function coverage({ people, equipment, units, abroad }) {
     by[k].equipmentTypes = t.reduce((n, x) => n + x.types, 0); by[k].typesWithNumber = t.reduce((n, x) => n + x.types - x.unknown, 0);
     // The second list is mostly undated and often older, so it only fills in for a country whose own list has no number.
     const a = e.totals.tank?.n != null ? e.totals.tank : null, b = e.tanksSecondSource?.hi ? e.tanksSecondSource : null, t2 = a || b;
-    if (t2) by[k].tanks = { lo: t2.lo, hi: t2.hi, unknownTypes: t2.unknown, basis: a ? 'own list' : 'older list' };
+    const o = e.official?.tank, all = [t2, o && { lo: o, hi: o, unknown: 0 }].filter(Boolean);
+    if (all.length) by[k].tanks = { lo: Math.min(...all.map((x) => x.lo)), hi: Math.max(...all.map((x) => x.hi)), unknownTypes: t2?.unknown ?? 0, basis: a ? 'own list' : b ? 'older list' : 'government report' };
   }
   for (const u of units?.units || []) { by[u.country].units++; if (u.lat !== null) by[u.country].unitsPlaced++; }
   for (const d of abroad?.deployments || []) if (by[d.country]) by[d.country].abroad += d.n;

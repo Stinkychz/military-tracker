@@ -8,7 +8,7 @@ on:
     paths: ['recorder/ground/**', '.github/workflows/ground.yml']
   pull_request:
     paths: ['recorder/ground/**', '.github/workflows/ground.yml']
-concurrency: { group: 'ground-${{ github.event_name }}', cancel-in-progress: false }
+concurrency: { group: "ground-${{ github.event_name == 'pull_request' && github.ref || 'main' }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
 permissions: { contents: write }
 jobs:
   collect:

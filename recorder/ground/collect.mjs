@@ -64,6 +64,7 @@ async function source(name, read) {
 const save = (name, data) => writeJson(path.join(out, name + '.json'), { v: 1, generated: new Date(now).toISOString(), reviewed: false, ...data });
 // What a reader must know before using a country's list.
 const CAVEAT = { AF: 'This is the army that fell in August 2021. How much of it the Taliban hold now is not known.', SY: 'The army of the former government dissolved in December 2024. Few numbers exist for the new one.' };
+const OFFICIAL = readJson(new URL('./official.json', import.meta.url), {}); // government totals, entered by hand
 const CC = { license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 
 let facts = null;
@@ -93,8 +94,9 @@ if (parts.includes('people')) {
       if (t) for (const kind of ['active', 'reserve', 'paramilitary']) if (t[kind]) e.push({ kind, lo: t[kind], hi: t[kind], year: t.year, source: t.by === 'IISS Military Balance' ? 'IISS Military Balance, through Wikipedia' : 'Wikipedia', url: table.url, ...CC });
       if (f?.people) { e.push({ kind: 'active', lo: f.people.lo, hi: f.people.hi, year: f.people.year, said: f.people.said, source: 'CIA World Factbook, last edition', url: FACT_URL }); if (f.people.army) e.push({ kind: 'army', lo: f.people.army.lo, hi: f.people.army.hi, year: f.people.year, source: 'CIA World Factbook, last edition', url: FACT_URL }); }
       if (b?.n) e.push({ kind: 'activeAndParamilitary', lo: b.n, hi: b.n, year: b.year, source: 'World Bank, from IISS', url: 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1', license: 'CC BY 4.0' });
+      const o = OFFICIAL[k]; if (o?.army) e.push({ kind: 'army', lo: o.army, hi: o.army, year: +o.asOf.slice(0, 4), source: o.source, url: o.url });
       const act = e.filter((x) => x.kind === 'active' && x.hi > 0);
-      return { country: k, name: c[0], active: act.length ? { lo: Math.min(...act.map((x) => x.lo)), hi: Math.max(...act.map((x) => x.hi)) } : null, noRegularForces: f?.none || false, forces: f?.forces || null, estimates: e };
+      return { country: k, name: c[0], active: act.length ? { lo: Math.min(...act.map((x) => x.lo)), hi: Math.max(...act.map((x) => x.hi)) } : null, noRegularForces: f?.none || P.NO_FORCES.has(k), forces: f?.forces || null, estimates: e };
     }) });
 }
 
@@ -121,7 +123,7 @@ if (parts.includes('equipment')) await source('equipment lists', async () => {
   // A second, separate count of tanks to compare with.
   const mbt = texts['List of main battle tanks by country'], tanks = mbt ? P.tankTable(mbt.src) : {}; console.log(`tank table: ${Object.keys(tanks).length} countries`);
   save('equipment', { ...CC, note: 'Totals per country and category. A total with unknown types is a minimum, because the source gives no number for them.', categories: P.CATEGORIES,
-    countries: Object.fromEntries(Object.keys(P.COUNTRIES).map((k) => [k, result[k] ? { url: result[k].url, ...(CAVEAT[k] ? { caveat: CAVEAT[k] } : {}), totals: P.totals(result[k].items), ...(tanks[k] ? { tanksSecondSource: tanks[k] } : {}) } : tanks[k] ? { url: page('List of main battle tanks by country'), totals: {}, tanksSecondSource: tanks[k] } : null])) });
+    countries: Object.fromEntries(Object.keys(P.COUNTRIES).map((k) => [k, result[k] ? { url: result[k].url, ...(CAVEAT[k] ? { caveat: CAVEAT[k] } : {}), totals: P.totals(result[k].items), ...(tanks[k] ? { tanksSecondSource: tanks[k] } : {}), ...(OFFICIAL[k] ? { official: OFFICIAL[k] } : {}) } : tanks[k] ? { url: page('List of main battle tanks by country'), totals: {}, tanksSecondSource: tanks[k] } : null])) });
 });
 
 if (parts.includes('units')) await source('units', async () => {

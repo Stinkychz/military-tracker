@@ -83,7 +83,7 @@ test('reads the counts real lists use', () => {
 });
 test('is not fooled by headings, years, merged lines and delivered-against-ordered cells', () => {
   const t = (rows) => P.equipment('== Vehicles ==\n{| class="wikitable"\n' + rows + '\n|}').items.map((i) => [i.name, i.n]);
-  assert.deepEqual(t('! colspan="4" | Main battle tanks (4,034)\n|-\n! Name !! Type !! In service since !! Quantity\n|-\n| Leopard || MBT || 1987 || 134{{rp|31}}\n|-\n| M-84<hr>M-84AS || MBT || 1984 || 186<hr>26+'), [['Leopard', 134], ['M-84', 212]]);
+  assert.deepEqual(t('! colspan="4" | Main battle tanks (4,034)\n|-\n! Name !! Type !! In service since !! Quantity\n|-\n| Leopard || MBT || 1987 || 134{{rp|31}}\n|-\n| M-84<hr>M-84AS || MBT || 1984 || 186{{hr}}26+'), [['Leopard', 134], ['M-84', 212]]);
   assert.deepEqual(t('! Name !! Type !! Number\n|-\n| K2 || Main battle tank || 238/296\n|-\n| K9 || Self-propelled gun || 0/54'), [['K2', 238]]);
 });
 test('finds a home from plain words, but only in the right country', () => {

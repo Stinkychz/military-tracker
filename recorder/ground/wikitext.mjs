@@ -7,6 +7,7 @@ const GONE = /^(flagicon|flag ?icon|cn|citation needed|refn|efn|when|clarify|dub
 /** One template without its braces, as plain words. */
 function template(t) {
   const [head, ...rest] = args(t), n = head.trim().toLowerCase().replace(/_/g, ' ');
+  if (/^(hr|br|break|crlf|pb|clear)$/.test(n)) return '\n';
   if (n === '!') return '|'; if (n === '=') return '=';
   if (n.startsWith('formatnum:')) return n.slice(10);
   if (GONE.test(n) || n.startsWith('#')) return ' ';
