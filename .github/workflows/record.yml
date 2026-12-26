@@ -104,6 +104,10 @@ jobs:
         if: always() && hashFiles('checks/check.mjs') != ''
         continue-on-error: true
         run: node checks/check.mjs --static data --live _live --out _live/checks.json
+      - name: List every navy's submarines # reads the reports collected above, so it stays after them
+        if: always() && hashFiles('recorder/subs/roster.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/subs/roster.mjs --state _live/state/submarines.json --static data --live _live --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.

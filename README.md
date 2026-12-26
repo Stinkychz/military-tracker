@@ -175,6 +175,16 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Water within 300 m of land is not checked. Fixed platforms and fish farms can look like ships; `seenBefore` counts passes in a row with something in the same spot.
 - Each place is passed over every few days, not continuously. `cover` says how much of the area a pass saw, so compare counts only between passes with similar cover.
 
+## Every navy's submarines
+
+`recorder/subs/roster.mjs` reads Wikipedia's fleet lists once a day and writes `data/roster/submarines.json` after every recording: each named boat (`units`), classes known only by number (`fleets`), totals by country (`coverage`), and dated public sightings from the past year (`sightings`). `recorder/subs/navies.json` says which page and table each navy is read from.
+
+- `last` is the newest public report of where a boat was. It is not where the boat is now. `null` means no dated public sighting was found, which is the case for most boats.
+- `homePort` is where a boat is based, not a sighting. Coordinates are in `recorder/subs/ports.json`.
+- Sightings come from `data/reported.json` and `recorder/subs/older.json` (checked by hand), the US Navy reports, and Japan's Joint Staff releases. A Japanese release rarely names the boat, so those stay in `sightings` and are not given to a named one.
+- Wikipedia is edited by volunteers. A page that suddenly loses a third of its boats is not believed: the older list stays and `errors` says so.
+- North Korea is one outside estimate of about 70, and most Chinese boats are known only by class.
+
 ## Submarine-hunting patrols
 
 After every recording `recorder/subs/patrols.mjs` goes through the recorded flights of P-8, P-1, P-3 and Atlantique 2 aircraft and writes `data/patrols.json`. A flight is listed when it spent at least 20 minutes below 10,000 ft, turned through at least two full circles, and did so more than about 45 km from any land.
@@ -206,6 +216,11 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 - `taiwan`: Chinese aircraft and ships around Taiwan in the 24 hours to 6 a.m. Taiwan time each day. The defence ministry bars automated reading of its site, so this comes from an openly licensed table that copies its figures. `ships` counts navy and government ships together. `crossed` is null where the table is unclear about the median line. No position is given for any of them.
 - `closures`: sea areas that China's coastal safety offices close for live fire, other military activity or rocket launches and debris, with their corner points. `windows` holds exact start and end times; `from` and `to` are days in Beijing time. `status` is worked out when the file is written, so a map should compare `windows` with the clock. A closure says where activity is announced, not that it took place.
 - `sources` shows when each one last answered. One that fails keeps its older records and says so. `unread` lists notices that could not be read. Each site's robots.txt is followed.
+
+### China's navy
+
+- `data/bases-china-navy.json`: naval bases and outposts not listed elsewhere. Sites with `radiusKm` were measured from unnamed dots on a map in the US report, so they are somewhere inside the circle.
+- `data/china-navy.json`: how many ships of each kind China has, and which flotillas have which home base, from the US [2025 report on China's military](https://media.defense.gov/2025/Dec/23/2003849070/-1/-1/1/annual-report-to-congress-military-and-security-developments-involving-the-peoples-republic-of-china-2025.pdf) (public domain). A null `baseId` is a unit the report counts without saying where it is. A home base is not where the ships are now. These two files are kept by hand and change only when a new report comes out.
 
 ## Announced firing areas
 
@@ -291,5 +306,6 @@ Code: MIT. Aircraft data: [adsb.lol](https://www.adsb.lol/), [ODbL 1.0](https://
 
 - Filled marker: a known port or a stated position. Outline: only a region is known. Fainter: an older report.
 - Troops on the ground are always drawn as an area of 60 km or more, labelled as widened on purpose.
+- After editing `site/js` or `site/app.css`, run `node tools/stamp.mjs`; a test fails otherwise. It stops browsers mixing old and new files.
 - The timeline shows only what had been reported or recorded by the chosen time. Nothing is filled in between recordings.
 - `data/reported.json` and `data/events.json` are compiled by hand from published reports; `tools/build-data.mjs` checks and merges them.
