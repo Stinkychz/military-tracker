@@ -99,7 +99,10 @@ jobs:
         if: steps.alerts.outcome == 'success'
         continue-on-error: true
         env: { GITHUB_TOKEN: '${{ github.token }}' }
-        run: node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" ${{ inputs.test_alert && '--test' || '' }}
+        run: |
+          # Alerts link to the map only once there is a page to open.
+          [ -f _site/index.html ] && map="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" || map=
+          node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" --map "$map" ${{ inputs.test_alert && '--test' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish
