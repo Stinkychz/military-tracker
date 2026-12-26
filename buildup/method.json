@@ -1,0 +1,64 @@
+{
+ "version": "2026-12-26.1",
+ "tested": true,
+ "testedNote": "Tested on 63 past buildups (24 led to force): somewhat better than always quoting the average, but that edge could still be luck; about half of its 'likely' calls were false alarms, and it missed about half of the assessments where force followed.",
+ "windowDays": 90,
+ "outcome": "attacker uses force on the target within 90 days",
+ "intercept": -1.4,
+ "weights": {
+  "air": 0.7,
+  "naval": 0.5,
+  "ground": 0.7,
+  "deadline": 0.8,
+  "evac": 0.8,
+  "legal": 0.8,
+  "recent": 0.8,
+  "disavow": -0.7,
+  "talks": -0.4,
+  "nuclear": -1.5
+ },
+ "signalDefinitions": "PROTOCOL.md",
+ "rawFormula": "raw = 1/(1+exp(-(intercept+sum(weight*signal))))",
+ "display": [
+  {
+   "rawBelow": 0.3,
+   "show": 0.15,
+   "cameTrue": "13 of 86"
+  },
+  {
+   "rawBelow": 0.5,
+   "show": 0.3,
+   "cameTrue": "12 of 37"
+  },
+  {
+   "rawBelow": 0.7,
+   "show": 0.4,
+   "cameTrue": "11 of 28"
+  },
+  {
+   "rawBelow": 1.01,
+   "show": 0.7,
+   "cameTrue": "15 of 22"
+  }
+ ],
+ "rules": [
+  "Show 'display.show', never the raw number",
+  "Show a range when a signal is disputed: score it both ways",
+  "Do not show a 30-day probability: the method had no skill there",
+  "A signal needs a dated source; unconfirmed anonymous reports count 0 but widen the range",
+  "disavow: 1 only if the leadership's position is no attack; 0 if the president publicly says force is being weighed, even if a spokesman calls moves training",
+  "recent: only force on the same target, not on its people elsewhere"
+ ],
+ "cuba20261226": {
+  "signals": {
+   "air": 1
+  },
+  "raw": 0.33,
+  "show": 0.3,
+  "range": [
+   0.15,
+   0.4
+  ],
+  "why": "30% with tankers only; 15% if the Pentagon's 'routine training' counts as a denial; 40% if the anonymous exile-or-invasion report counts as an ultimatum"
+ }
+}
