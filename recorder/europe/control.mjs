@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Who holds each populated place in Ukraine, from VIINA (Georgetown University, ODbL), a daily majority vote of five control maps.
+// The source file has a row per place per day (over a gigabyte), so it is read as a stream and only changes are kept.
+// Usage: node recorder/europe/control.mjs --state _live/state/europe-control.json --out _live/europe [--force]
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { readJson, writeJson } from '../lib/store.mjs';
+
+const BASE = 'https://github.com/zhukovyuri/VIINA/raw/master/Data/';
+const AGENT = 'open-source-military-tracker/1.0 (automated, open source; twice a day)';
+const DAY = 864e5, MAX_AGE = 10, NEAR_KM = 30;
+const iso = (d) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+
+/** Splits one CSV line; these files quote only text fields. */
+export const cells = (line) => (line.includes('"') ? [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => m[1] ?? m[2]) : line.split(','));
+
+/** Reads rows one at a time. Keeps, per place, its newest row and the days its status changed. */
+export function reader() {
+  const places = new Map();
+  let col = null, rows = 0;
+  return {
+    line(l) {
+      if (!l) return;
+      const c = cells(l);
+      if (!col) {
+        col = Object.fromEntries(['geonameid', 'date', 'status', 'distfront_ucm', 'status_wiki', 'status_boost', 'status_dsm', 'status_isw', 'status_ucm'].map((k) => [k, c.indexOf(k)]));
+        for (const k of ['geonameid', 'date', 'status']) if (col[k] < 0) throw new Error(`the file has no "${k}" column`);
+        return;
+      }
+      const date = c[col.date].replace(/\D/g, '').slice(0, 8), status = c[col.status];
+      if (date.length !== 8 || !/^(UA|RU|CONTESTED)$/.test(status)) return;
+      rows++;
+      const id = String(Math.trunc(+c[col.geonameid]));
+      let p = places.get(id);
+      if (!p) places.set(id, (p = { days: [] }));
+      p.days.push(date + status[0]);
+      if (!p.date || date > p.date) {
+        p.date = date; p.status = status;
+        const votes = ['wiki', 'boost', 'dsm', 'isw', 'ucm'].map((k) => c[col['status_' + k]]).filter((v) => /^(UA|RU|CONTESTED)$/.test(v || ''));
+        p.agree = votes.filter((v) => v === status).length; p.votes = votes.length;
+        p.km = col.distfront_ucm >= 0 && c[col.distfront_ucm] !== '' && Number.isFinite(+c[col.distfront_ucm]) ? Math.abs(+c[col.distfront_ucm]) : null;
+      }
+      if (p.days.length > 60) p.days = compact(p.days);
+    },
+    done() {
+      if (rows < 1000) throw new Error(`only ${rows} rows could be read`);
+      for (const p of places.values()) p.days = compact(p.days);
+      return places;
+    },
+  };
+}
+/** Keeps only the first day of each run of the same status. The last known day is in `date`. */
+function compact(days) {
+  days.sort();
+  return days.filter((d, i) => i === 0 || d[8] !== days[i - 1][8]);
+}
+
+/** Outline of a group of cells: an edge shared by two cells of the group is inside it, and all others are its border. */
+export function outline(polygons) {
+  const edges = new Map();
+  for (const rings of polygons) for (const ring of rings) {
+    const r = ring.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).filter((p, i, a) => i === 0 || p !== a[i - 1]);
+    for (let i = 1; i < r.length; i++) {
+      const k = r[i - 1] < r[i] ? `${r[i - 1]} ${r[i]}` : `${r[i]} ${r[i - 1]}`;
+      if (!edges.delete(k)) edges.set(k, 1);
+    }
+  }
+  const next = new Map();
+  const link = (a, b) => (next.get(a) || next.set(a, []).get(a)).push(b);
+  for (const k of edges.keys()) { const [a, b] = k.split(' '); link(a, b); link(b, a); }
+  const out = [];
+  for (const start of next.keys()) while (next.get(start).length) {
+    const ring = [start];
+    for (let at = start; ;) {
+      const to = next.get(at).pop();
+      if (!to) break;
+      const back = next.get(to); back.splice(back.indexOf(at), 1);
+      ring.push(to); at = to;
+      if (at === start) break;
+    }
+    if (ring.length > 3) out.push(ring.map((p) => p.split(',').map(Number)));
+  }
+  return out;
+}
+
+const NAME = { U: 'UA', R: 'RU', C: 'contested' };
+export function summarise(places, geo, now) {
+  const last = [...places.values()].reduce((m, p) => (p.date > m ? p.date : m), '');
+  if (now - Date.parse(iso(last)) > MAX_AGE * DAY) throw new Error(`newest control data is from ${iso(last)}`);
+  const since = new Date(Date.parse(iso(last)) - 30 * DAY).toISOString().slice(0, 10).replaceAll('-', '');
+  const groups = { RU: [], contested: [] }, near = [], changes = [], counts = { UA: 0, RU: 0, contested: 0 };
+  let matched = 0;
+  for (const f of geo.features) {
+    const a = f.properties, p = places.get(String(Math.trunc(a.geonameid)));
+    if (!p) continue;
+    matched++;
+    const holder = NAME[p.status[0]], at = { name: a.asciiname || a.name, lat: +(+a.latitude).toFixed(4), lon: +(+a.longitude).toFixed(4) };
+    counts[holder]++;
+    if (groups[holder] && f.geometry) groups[holder].push(...(f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates]));
+    const d = p.days.at(-1), before = p.days.at(-2);
+    const changed = before ? iso(d) : null;
+    if (before && d.slice(0, 8) >= since) changes.push({ ...at, from: NAME[before[8]], to: holder, date: changed });
+    if (holder === 'contested' || (p.km !== null && p.km <= NEAR_KM)) near.push({ ...at, holder, agree: p.agree, votes: p.votes, km: p.km === null ? null : Math.round(p.km), since: changed, population: +a.population || null });
+  }
+  if (matched < 0.9 * geo.features.length) throw new Error(`only ${matched} of ${geo.features.length} places matched`);
+  changes.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
+  return { asOf: iso(last), counts, changes, places: near, areas: { RU: outline(groups.RU), contested: outline(groups.contested) } };
+}
+
+async function get(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+async function readZip(file, onLine) {
+  const p = spawn('unzip', ['-p', file], { stdio: ['ignore', 'pipe', 'ignore'] });
+  const code = new Promise((ok, no) => { p.on('close', ok); p.on('error', no); });
+  let rest = '';
+  p.stdout.setEncoding('utf8');
+  for await (const chunk of p.stdout) {
+    const lines = (rest + chunk).split('\n');
+    rest = lines.pop();
+    for (const l of lines) onLine(l.trimEnd());
+  }
+  onLine(rest.trimEnd());
+  if (await code) throw new Error('the archive could not be opened');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
+  const st = readJson(arg('state'), { lastTry: 0, lastOk: null, error: null }), now = Date.now(), dir = arg('out');
+  if (now - st.lastTry < (st.error ? 3 : 12) * 3600e3 - 5 * 60e3 && !process.argv.includes('--force')) process.exit(0);
+  st.lastTry = now;
+  const tmp = path.join(os.tmpdir(), `control-${process.pid}.zip`);
+  try {
+    const year = new Date(now).getUTCFullYear(), r = reader();
+    const [zip, geo] = await Promise.all([get(`${BASE}control_latest_${year}.zip`), get(`${BASE}gn_UA_tess.geojson`)]);
+    fs.writeFileSync(tmp, zip);
+    await readZip(tmp, (l) => r.line(l));
+    writeJson(path.join(dir, 'control.json'), { v: 1, generated: new Date(now).toISOString(), source: 'VIINA 2.0, Zhukov and Ayers, Georgetown University', url: 'https://github.com/zhukovyuri/VIINA',
+      license: 'ODbL 1.0', licenseUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+      note: 'Majority vote of up to five control maps (DeepStateMap, the Institute for the Study of War, UAControlMap, Wikipedia, news reports). Areas are drawn from whole settlements, so edges are only as fine as the distance between villages. It shows who holds places, not where troops are.',
+      ...summarise(r.done(), JSON.parse(geo), now) });
+    Object.assign(st, { lastOk: now, error: null });
+  } catch (e) {
+    st.error = String(e.message || e).slice(0, 200);
+    console.log(`::warning::europe source "control" failed: ${st.error}`);
+  } finally { fs.rmSync(tmp, { force: true }); }
+  writeJson(path.join(dir, 'control-status.json'), { lastOk: st.lastOk && new Date(st.lastOk).toISOString(), error: st.error });
+  writeJson(arg('state'), st);
+}
