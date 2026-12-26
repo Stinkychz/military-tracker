@@ -28,10 +28,13 @@ async function source(name, read) {
   try { await read(); Object.assign(s, { lastOk: iso(now), error: null }); }
   catch (e) { s.error = String(e.message || e).slice(0, 200); console.log(`::warning::US source "${name}" failed: ${s.error}`); }
 }
-/** Four at a time, and none started in the last seconds of the run: the rest wait for the next hour. */
-async function each(list, f) { const q = [...list]; await Promise.all([1, 2, 3, 4].map(async () => { while (q.length && Date.now() < stop) await f(q.shift()); })); }
+let slowDown = false; // DVIDS answers 429 when asked too often: then leave it alone until the next hour
+const busy = (e) => { if (/^HTTP (429|403)/.test(e.message)) slowDown = true; };
+/** Two at a time, and none started in the last seconds of the run: the rest wait for the next hour. */
+async function each(list, f) { const q = [...list]; await Promise.all([1, 2].map(async () => { while (q.length && Date.now() < stop && !slowDown) await f(q.shift()); })); }
 
-const bases = readJson(new URL('../../data/bases.json', import.meta.url).pathname, []).filter((b) => b.operator === 'US' || b.country !== 'US')
+const dataDir = new URL('../../data/', import.meta.url).pathname;
+const bases = ['bases-us.json', 'bases.json'].flatMap((f) => readJson(dataDir + f, []))
   .concat(readJson(path.join(out, 'installations.json'), { sites: [] }).sites.map((s) => ({ ...s, country: 'US' })));
 
 async function wikipedia(names) {
@@ -48,12 +51,14 @@ async function wikipedia(names) {
 const fresh = new Map();
 const addFeed = (items) => { for (const i of items) if (now - Date.parse(i.date) < 21 * DAY && /^https:\/\/www\.dvidshub\.net\/(news|image|video)\/\d+/.test(i.link)) fresh.set(i.link, i); };
 await source('dvids news', async () => addFeed(rss(await get(`${S.DVIDS}/rss/news`))));
+const turn = S.UNITS.filter((_, n) => n % 3 === (st.turn || 0) % 3); // a third of the units each hour
+st.turn = ((st.turn || 0) + 1) % 3;
 let unitOk = 0, unitErr = '';
-await each(S.UNITS, async (u) => {
+await each(turn, async (u) => {
   try { st.feeds[u] ||= P.dvidsUnitFeed(await get(`${S.DVIDS}/unit/${u}`)); addFeed(rss(await get(st.feeds[u]))); unitOk++; }
-  catch (e) { unitErr = `${u}: ${e.message}`; }
+  catch (e) { unitErr = `${u}: ${e.message}`; busy(e); }
 });
-await source('dvids units', async () => { if (unitOk < S.UNITS.length) throw new Error(`${unitOk} of ${S.UNITS.length} feeds read; ${unitErr}`); });
+await source('dvids units', async () => { if (unitOk < turn.length) throw new Error(`${unitOk} of ${turn.length} feeds read; ${unitErr}`); });
 
 const clean = (t) => t.replace(/\s*\[Image \d+ of \d+\]\s*$/i, '').trim();
 const seenSet = new Set(Object.values(st.items).map((i) => i.rawTitle));
@@ -64,11 +69,11 @@ for (const i of [...fresh.values()].sort((a, b) => Date.parse(b.date) - Date.par
   seenSet.add(rawTitle); todo.push({ ...i, rawTitle });
 }
 let pagesOk = 0, pagesBad = '';
-await each(todo.slice(0, 90), async (i) => {
+await each(todo.slice(0, 40), async (i) => {
   try { st.items[i.link] = { ...P.dvidsPage(await get(i.link)), rawTitle: i.rawTitle, text: i.text.slice(0, 400), posted: iso(Date.parse(i.date)), source: 'DVIDS' }; pagesOk++; }
-  catch (e) { pagesBad = e.message; }
+  catch (e) { pagesBad = e.message; busy(e); }
 });
-await source('dvids pages', async () => { if (pagesBad && !pagesOk) throw new Error(pagesBad); });
+await source('dvids pages', async () => { if (pagesBad) throw new Error(pagesBad); });
 
 // 2. The services' own news feeds: no place field, so a place is given only when the text names a known base or sea.
 await Promise.all(Object.entries(S.NEWS).map(([name, [label, url]]) => source(name, async () => {
