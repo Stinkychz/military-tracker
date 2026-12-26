@@ -130,7 +130,7 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 
 - `last` is the newest public report of where a boat was. It is not where the boat is now. `null` means no dated public sighting was found, which is the case for most boats.
 - `homePort` is where a boat is based, not a sighting. Coordinates are in `recorder/subs/ports.json`.
-- Sightings come from `data/submarines.json` and `recorder/subs/older.json` (checked by hand), the US Navy reports, and Japan's Joint Staff releases. A Japanese release rarely names the boat, so those stay in `sightings` and are not given to a named one.
+- Sightings come from `data/reported.json` and `recorder/subs/older.json` (checked by hand), the US Navy reports, and Japan's Joint Staff releases. A Japanese release rarely names the boat, so those stay in `sightings` and are not given to a named one.
 - Wikipedia is edited by volunteers. A page that suddenly loses a third of its boats is not believed: the older list stays and `errors` says so.
 - North Korea is one outside estimate of about 70, and most Chinese boats are known only by class.
 

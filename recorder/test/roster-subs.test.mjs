@@ -13,7 +13,7 @@ const PAGE = `== Submarines ==
 |-
 ! colspan="6" | (3 active) + (1 on order)
 |-
-| rowspan="2" | {{sclass|Akula|submarine|4}} || [[Russian submarine Magadan|''Magadan'']] || K-331 || 1990 || rowspan="3" | [[Clyde]] || Undergoing refit<ref>a | b</ref>
+| rowspan="2" | {{sclass|Akula|submarine|4}} || [[Russian submarine Magadan|''Magadan'']] || {{hs|K-0331}}K-331 || 1990 || rowspan="3" | [[Clyde]] || Undergoing refit<ref>a | b</ref>
 |-
 | {{ship|Russian submarine|Pantera||2}} || K-317 || 1990 || In reserve
 |-
@@ -79,6 +79,11 @@ test('a damaged page or a failed download keeps the last good list', async () =>
   const down = await run({ ...o, fetchImpl: async () => ({ ok: false, status: 429 }) });
   assert.equal(down.roster.units.length, 4);
   assert.equal(down.roster.errors.all, 'HTTP 429');
+});
+
+test('a Status column decides, even beside a Service column', () => {
+  const page = `== Units ==\n{| class="wikitable"\n! Ship name !! Commissioned !! Service !! Status\n|-\n| Östergötland || 1989 || 1st Flotilla || Refitted 2004, Decommissioned 2021\n|-\n| Leased || 1989 || 1st Flotilla || Refitted 2003, Active\n|}`;
+  assert.deepEqual(readList({ country: 'SE', tables: [{ in: 'Units', class: 'A17' }] }, page).units.map((u) => u.name), ['Leased']);
 });
 
 test('every navy in the settings has a page or a checked list, and every rule is a valid pattern', () => {

@@ -17,13 +17,13 @@ const NAVIES = own('./navies.json'), PORTS = own('./ports.json');
 const COLUMNS = {
   name: /^(boats?|ships?|name|ship name|boat name|names?|vessels?|submarines?|boats\/ships|list of ships|name; \(english\))$/i,
   hull: /^(#|no\.?|pennant( no\.?| number)?|hull( no\.?| number)|number|hull|pennant no\.?|s\/n)$/i,
-  class: /^(class|submarine class|type|class \/ type|class and type)$/i,
+  class: /^(class|class name|submarine class|type|class \/ type|class and type)$/i,
   count: /^(in service|quantity|number in service|active|qty\.?|units|number active)$/i,
   kind: /^(type|role)$/i,
   commissioned: /^(comm\.?|commissioned|commission|commission date|commissioning|entered service|in service since|service entry|estimated; commission)$/i,
   base: /^(home ?port|home port|base|fleet)$/i,
   gone: /^(decommissioned|paid off)$/i,
-  condition: /^(notes?|status|comments?|service|fate|condition|remarks)$/i,
+  condition: /^(notes?|status|comments?|fate|condition|remarks)$/i,
 };
 const fold = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const bare = (s) => fold(String(s || '').replace(/^(USS|HMS|HMAS|HMCS|INS|JS|ROKS|PNS|TCG|KRI|KD|RSS|HNoMS|KNM|HNLMS|Zr\.? ?Ms\.?|HSwMS|HS|BAP|ARC|SAS|NRP|ORP|BNS|ENS|UMS|ROCS|[A-Za-z]+ submarine)\s+/i, '').replace(/\(.*?\)/g, ''));
@@ -187,7 +187,7 @@ export async function run({ stateFile, fixed, live, out, force = false, now = Da
     if (part) (byCountry[n.country] ||= { parts: [] }).parts.push(part);
   }
   if (!Object.keys(st.lists).length) return { st, roster: null };
-  const seen = sightings({ checked: [...readJson(path.join(fixed, 'submarines.json'), []), ...own('./older.json')], us: readJson(path.join(live, 'us/reports.json'), {}).reports || [], japan: readJson(path.join(live, 'asia/latest.json'), {}).japan || [] });
+  const seen = sightings({ checked: [...readJson(path.join(fixed, 'reported.json'), []).filter((r) => r.kind === 'sub'), ...own('./older.json')], us: readJson(path.join(live, 'us/reports.json'), {}).reports || [], japan: readJson(path.join(live, 'asia/latest.json'), {}).japan || [] });
   const since = new Date(now - 365 * 86400e3).toISOString().slice(0, 10);
   const roster = { ...build(byCountry, seen, new Date(now).toISOString()), sightings: seen.filter((s) => s.t >= since), checkedAt: st.ok ? new Date(st.ok).toISOString() : null, errors: st.errors };
   writeJson(path.join(out, 'roster/submarines.json'), roster);
