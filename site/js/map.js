@@ -5,7 +5,9 @@ const SEA = '#0e2831', LAND = '#28474f', FONT = ['Saira Semi Condensed'];
 const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15, -28, 1], ['North Pacific Ocean', -160, 32, 1], ['South Pacific Ocean', -125, -28, 1], ['Indian Ocean', 78, -22, 1], ['Arctic Ocean', 0, 84, 1], ['Mediterranean Sea', 18, 35, 3], ['Black Sea', 34.5, 43.2, 3], ['Red Sea', 38, 20, 3], ['Arabian Sea', 65, 14, 2.5], ['Persian Gulf', 51.5, 27, 4], ['Gulf of Oman', 59, 24.6, 4.5], ['Gulf of Aden', 48, 12.2, 4], ['Bay of Bengal', 88, 14, 3], ['South China Sea', 113.5, 12, 2.5], ['East China Sea', 125.5, 29, 3.5], ['Yellow Sea', 123, 35.8, 4], ['Sea of Japan', 135, 40, 3.2], ['Philippine Sea', 132, 19, 2.5], ['Sea of Okhotsk', 149, 54, 3], ['Bering Sea', -178, 58, 3], ['Baltic Sea', 19.5, 57, 4], ['North Sea', 3, 56.5, 3.5], ['Norwegian Sea', 2, 67.5, 3], ['Barents Sea', 40, 74.5, 3], ['Caribbean Sea', -75, 15, 2.8], ['Gulf of Mexico', -90, 25, 3], ['Coral Sea', 154, -17, 3]];
 // Whole-world views drop these, or they bury the ships and each other. Looking back, events are the story and always show.
 export const CLOSER = {est: 2.6, estair: 4, nuke: 2.2, missile: 3, sight: 2.2, event: 2.2, sub: 1.9, signal: 1.9, 'social-dot': 2.2};
-const CLUSTERED = ['estair', 'est', 'missile', 'nuke', 'sight', 'parked', 'social-dot', 'signal', 'ship', 'sub', 'unit', 'event', 'carrier'];
+// Nothing on the map may overlap: where markers or names meet, the one listed first here stays and the rest wait until there is room, closer in.
+export const PRIORITY = ['buildup-names', 'carrier', 'sub', 'ship', 'aircraft', 'event', 'zone-names', 'nuke', 'sight', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'home', 'parked', 'estair', 'signal', 'sat', 'site', 'area-name', 'names', 'seas'];
+const CLUSTERED = ['aircraft', 'home', 'estair', 'est', 'missile', 'nuke', 'sight', 'parked', 'social-dot', 'signal', 'ship', 'sub', 'unit', 'event', 'carrier'];
 
 function nightRing(t) {
   // Solar position good to about half a degree, which is finer than the shading.
@@ -47,7 +49,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   src('area'); lay('area-fill', 'fill', 'area', {'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'op'], 'fill-antialias': false}, {}, {filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['>=', ['zoom'], ['get', 'z']]]});
   lay('area-line', 'line', 'area', {'line-color': ['get', 'color'], 'line-width': 1.4, 'line-opacity': 0.9}, {}, {filter: ['==', ['get', 'line'], 'solid']});
   lay('area-dash', 'line', 'area', {'line-color': ['get', 'color'], 'line-width': 1.6, 'line-dasharray': [4, 3]}, {}, {filter: ['all', ['==', ['get', 'line'], 'dash'], ['>=', ['zoom'], ['get', 'z']]]});
-  src('social'); lay('social', 'fill', 'social', {'fill-pattern': 'hatch', 'fill-opacity': ['case', ['>', ['get', 'r'], 100], 0.25, 0.7]}); lay('social-line', 'line', 'social', {'line-color': COLOR.ink, 'line-width': 1, 'line-opacity': ['case', ['>', ['get', 'r'], 100], 0.45, 0.9]});
+  src('social'); lay('social', 'fill', 'social', {'fill-pattern': 'hatch', 'fill-opacity': ['case', ['>', ['get', 'r'], 100], 0.25, 0.7]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]}); lay('social-line', 'line', 'social', {'line-color': COLOR.ink, 'line-width': 1, 'line-opacity': ['case', ['>', ['get', 'r'], 100], 0.45, 0.9]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]});
   src('buildup'); lay('buildup-fill', 'fill', 'buildup', {'fill-color': COLOR.ink, 'fill-opacity': 0.07}); lay('buildup', 'line', 'buildup', {'line-color': COLOR.ink, 'line-width': 2, 'line-dasharray': [0.4, 2.2]}, {'line-cap': 'round'});
   src('names'); lay('names', 'symbol', 'names', {'text-color': '#b4cdd0', 'text-halo-color': LAND, 'text-halo-width': 1.2, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 1, 7, 0]}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 15], 'text-max-width': 7});
   src('seas', fc(SEAS.map(([n, x, y, z]) => pt(x, y, {n, z})))); lay('seas', 'symbol', 'seas', {'text-color': '#7fb0ba', 'text-halo-color': SEA, 'text-halo-width': 1}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 16], 'text-letter-spacing': 0.06, 'text-max-width': 8}, {filter: ['>=', ['zoom'], ['get', 'z']]});
@@ -56,12 +58,13 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // The name stands at the circle's left edge, clear of the markers inside, and is never dropped for a lesser name.
   src('buildup-names'); lay('buildup-names', 'symbol', 'buildup-names', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-anchor': 'right', 'text-justify': 'right', 'text-offset': [-0.5, 0], 'text-allow-overlap': true});
 
-  src('area-name'); lay('area-name', 'symbol', 'area-name', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6, 'text-opacity': ['step', ['zoom'], 0, 4, 1]}, {'text-field': ['step', ['zoom'], ['get', 'name'], 5.5, ['get', 'long']], 'text-font': FONT, 'text-size': 13, 'text-max-width': 11});
+  src('area-name'); lay('area-name', 'symbol', 'area-name', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6, 'text-opacity': 1}, {'text-field': ['step', ['zoom'], '', 4, ['get', 'name'], 5.5, ['get', 'long']], 'text-font': FONT, 'text-size': 13, 'text-max-width': 11});
 
   src('sel-area'); lay('sel-area', 'fill', 'sel-area', {'fill-color': COLOR.ink, 'fill-opacity': 0.08}); lay('sel-area-line', 'line', 'sel-area', {'line-color': COLOR.ink, 'line-width': 1.5, 'line-dasharray': [3, 2]});
   src('sel-line'); lay('sel-line', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [2, 2]}, {}, {filter: ['!', ['get', 'real']]}); lay('sel-line-real', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 2}, {}, {filter: ['get', 'real']});
 
-  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': '#071317', 'text-halo-width': 1.6, 'text-opacity': ['step', ['zoom'], more.at ? 0 : 1, more.at || 0, 1]}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.3, 'text-max-width': 10}, filter ? {filter} : {});
+  // A name that is not shown yet must be empty, not see-through, or it would still push other markers away.
+  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': '#071317', 'text-halo-width': 1.6, 'text-opacity': 1}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': id === 'sel', 'icon-ignore-placement': id === 'sel', 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'rank'], ['get', 'point_count'], 0]], 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': more.at ? ['step', ['zoom'], '', more.at, ['get', 'name']] : ['get', 'name'], 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.3, 'text-max-width': 10}, filter ? {filter} : {});
   const grow = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b];
   src('troops'); lay('troops', 'circle', 'troops', {'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'n']], 10, 5, 235, 34], 'circle-color': COLOR.us, 'circle-opacity': 0.28, 'circle-stroke-color': COLOR.us, 'circle-stroke-width': 1.4});
   lay('troops-n', 'symbol', 'troops', {'text-color': COLOR.ink, 'text-halo-color': '#071317', 'text-halo-width': 1.6}, {'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'symbol-sort-key': ['-', 0, ['get', 'n']]});
@@ -69,17 +72,19 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   src('base'); icon('base', 'base', grow(0.35, 0.7), {at: 5.5}, 0.95);
   src('sat'); icon('sat', 'sat', grow(0.4, 0.6), {at: 4}, 0.9);
   for (const s of CLUSTERED) {
-    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
+    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
     icon(s, s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {at: s === 'carrier' ? 1.6 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
     icon(s + '-many', s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {}, 1, ['has', 'point_count']);
-    const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft', nuke: 'nuke', missile: 'missile', est: 'surface', estair: 'aircraft', sight: 'surface', 'social-dot': 'report'}[s];
-    map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : s === 'signal' ? 'event|tension|open' : `${kind}|ink|${s.startsWith('est') ? 'dots' : 'open'}`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-allow-overlap', true); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
+    const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft', aircraft: 'aircraft', nuke: 'nuke', missile: 'missile', home: 'home', est: 'surface', estair: 'aircraft', sight: 'surface', 'social-dot': 'report'}[s];
+    map.setLayoutProperty(s + '-many', 'icon-image', s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open', 'event|ink|open'] : s === 'signal' ? 'event|tension|open' : `${kind}|ink|${s.startsWith('est') ? 'dots' : 'open'}`); map.setLayoutProperty(s + '-many', 'text-field', ['to-string', ['get', 'point_count']]); map.setLayoutProperty(s + '-many', 'text-optional', false); map.setLayoutProperty(s + '-many', 'text-size', 14); map.setLayoutProperty(s + '-many', 'text-radial-offset', 0.95);
   }
   // The warhead range is what people look for, so it shows before the name does.
-  map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], ['get', 'count'], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]); map.setPaintProperty('nuke', 'text-opacity', ['step', ['zoom'], 0, 3, 1]);
+  map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3, ['get', 'count'], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
   const from = (s, z) => { for (const l of [s, s + '-many']) map.setLayerZoomRange(l, z, 24); }; for (const s in CLOSER) from(s, CLOSER[s]);
-  src('aircraft'); icon('aircraft', 'aircraft', grow(0.5, 0.8), {at: 4.5});
   src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 19, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 2}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
+
+  // The top layer gets its place first, so the order of the layers is the order of importance.
+  for (const id of [...PRIORITY].reverse()) for (const l of [id + '-many', id]) if (map.getLayer(l)) map.moveLayer(l, 'sel-ring');
 
   countries('50m').then(d => map.getSource('land').setData(d)).catch(() => {});
   fetch('geo/names.json').then(r => r.json()).then(a => map.getSource('names').setData(fc(a.filter(x => x.n !== 'Fiji').map(x => pt(...(x.n === 'Russia' ? [98, 62] : x.p), {n: x.n === 'United States of America' ? 'United States' : x.n}))))).catch(() => {});
@@ -100,7 +105,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   map.on('zoom', closeUp);
   map.on('error', () => {}); // a failed tile or image must never stop the page
 
-  const TAP = ['aircraft', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'estair', 'estair-many', 'sight', 'sight-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops'];
+  const TAP = ['aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'estair', 'estair-many', 'sight', 'sight-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops'];
   const AREA = ['social', 'area-fill', 'area-line', 'area-dash', 'zone-fill', 'zone-names', 'buildup-names', 'buildup-fill'];
   const near = (p, layers, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers});
   const best = (p, r) => {
@@ -125,6 +130,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   const markerOf = x => {
     if (x.isSocial) return {icon: 'report|ink|open', op: 1};
     if (x.x === 'nuke') return {icon: `${x.plain ? 'base' : 'nuke'}|${nation(x.operator)}|${x.precision === 'area' ? 'open' : 'solid'}`, op: 1, count: x.count || ''};
+    if (x.x === 'home') return {icon: `home|${nation(x.country)}|solid`, op: 1};
     if (x.x === 'est') return {icon: `${x.air ? 'aircraft' : x.kind}|${nation(x.country)}|dots`, op: 0.4 + 0.6 * x.p, name: `Estimated: ${x.name}`};
     if (x.x === 'missile') return {icon: `missile|${nation(x.operator)}|solid`, op: 1};
     if (x.x === 'sight') return {icon: `surface|${nation(x.country)}|open`, op: freshness(x.age ?? 0)};
@@ -158,7 +164,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     select(x, fixes, area) {
       const g = id => map.getSource(id), none = fc([]);
       if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }
-      g('sel').setData(x.isConflict || x.isBuildup || (x.x && (x.ring || !['nuke', 'sight', 'missile', 'est'].includes(x.x))) ? none : fc([feat(x)]));
+      g('sel').setData(x.isConflict || x.isBuildup || (x.x && (x.ring || !['nuke', 'sight', 'missile', 'est', 'home'].includes(x.x))) ? none : fc([feat(x)]));
       const r = x.live || x.isBase ? 0 : x.isBuildup || x.isConflict ? 0 : (x.fix?.radiusKm ?? x.radiusKm ?? 0);
       g('sel-area').setData(area || r >= 8 ? area || poly(circle(x.lon, x.lat, r)) : none);
       const line = (fixes || []).map(f => [f.lon, f.lat]);

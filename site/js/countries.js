@@ -5,7 +5,7 @@ import {X, num} from './extra.js'; import {gap} from './extra-views.js';
 const p = (text, cls = '') => text ? el('p', {class: cls, text}) : null;
 const tally = rows => el('ul', {class: 'tally'}, rows.map(([a, b, c]) => el('li', {}, el('span', {text: a}), el('b', {text: b ?? ''}), c ? el('small', {text: c}) : null)));
 const cap = s => s.replace(/^./, c => c.toUpperCase()), fold = (title, n, rows) => rows.length ? el('details', {}, el('summary', {text: `${title}${n ? `, ${n}` : ''}`}), tally(rows)) : null;
-const FILES = {fleets: 'roster/fleets.json', subs: 'roster/submarines.json', ships: 'roster/ships.json', missiles: 'missile-systems.json', people: 'ground/people.json', equipment: 'ground/equipment.json', china: 'china-navy.json'};
+const FILES = {fleets: 'roster/fleets.json', subs: 'roster/submarines.json', ships: 'roster/ships.json', missiles: 'missile-systems.json', people: 'ground/people.json', equipment: 'ground/equipment.json', china: 'china-navy.json', squads: 'roster/squadrons.json'};
 const PLURAL = {fighter: 'Fighters', helicopter: 'Helicopters', trainer: 'Trainers', bomber: 'Bombers', drone: 'Drones', tanker: 'Tankers', attack: 'Attack aircraft', transport: 'Transport aircraft', reconnaissance: 'Reconnaissance aircraft', 'early warning': 'Early warning aircraft', 'maritime patrol': 'Maritime patrol aircraft', 'search and rescue': 'Search and rescue aircraft', other: 'Other aircraft'};
 const F = {}, loading = {};
 /** Resolves once every file a country page can use has answered, with or without data. */
@@ -57,6 +57,9 @@ export function viewCountry(x, ui) {
   const ms = (Array.isArray(F.missiles) ? F.missiles : []).filter(m => m.operators?.some(o => o.country === c)), kinds = new Map(); for (const m of ms) kinds.set(m.kind, [...(kinds.get(m.kind) || []), m]);
   if (ms.length) out.push(el('h3', {text: 'Missiles and air defense'}), ...[...kinds].map(([k, l]) => fold(systemKind(k), num(l.length), l.map(m => [m.name, '', m.operators.find(o => o.country === c).text || 'No number given']))), p('Counts how many kinds of system, not how many missiles.', 'small dim'), el('p', {class: 'small dim'}, 'Source: ', link('https://en.wikipedia.org/', 'Wikipedia'), ' (CC BY-SA 4.0), a page per system.'));
   const sites = X.nuke.filter(s => s.operator === c); if (sites.length) out.push(el('details', {}, el('summary', {text: `Nuclear sites, ${sites.length}`}), ui.many(sites)));
+  const squads = (F.squads?.units || []).filter(u => u.country === c);
+  const from = F.squads?.sources?.[squads[0]?.source];
+  if (squads.length) out.push(fold('Squadrons and their home bases', num(squads.length), squads.map(u => [u.name, '', [u.aircraft, u.homeBase?.name].filter(Boolean).join(', ')])), p(`Where they belong, not where their aircraft are now.${from?.asOf ? ` This list is from ${from.asOf}.` : ''}`, 'small dim'), from ? src({url: from.url, source: `Wikipedia, ${from.title}`}, 'CC BY-SA 4.0') : null);
   const posts = X.missile.filter(s => s.operator === c); if (posts.length) out.push(el('details', {}, el('summary', {text: `Missile and air defense sites, ${posts.length}`}), ui.many(posts)));
   const gaps = X.gaps.filter(g => g.country === c); if (gaps.length) out.push(el('h3', {text: 'Missile sites left out'}), el('ul', {class: 'past-list'}, gaps.map(gap)));
   const bases = db.bases.filter(b => b.operator === c); if (bases.length) out.push(el('details', {}, el('summary', {text: `Bases, ${bases.length}`}), ui.many(bases)));

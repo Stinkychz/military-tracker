@@ -61,10 +61,15 @@ function est(e, ui) {
 }
 /** One thing the missile list leaves out, and why. */
 export const gap = g => el('li', {}, g.country ? el('b', {text: `${country(g.country)}. `}) : null, g.note.replace('missile-systems.json', 'the list of systems').replace('missile-sites.json', 'the list of sites'), g.url ? el('div', {class: 'small'}, link(g.url, g.source || 'link')) : null);
-const VIEW = {est, nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
+const CREW = {fighter: 'Fighters', helicopter: 'Helicopters', trainer: 'Training', other: 'Other', attack: 'Attack', drone: 'Drones', tanker: 'Tankers', bomber: 'Bombers'};
+const squadrons = n => `${num(n)} ${n === 1 ? 'squadron or unit' : 'squadrons and units'}`;
+const home = h => [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: squadrons(h.units.length)}), el('span', {class: 'dim', text: `They belong here. Their aircraft may be deployed elsewhere.${h.asOf ? ` This list is from ${h.asOf}.` : ''}`})),
+  tally(h.units.map(u => [u.name, '', [u.aircraft, CREW[u.kind] || u.kind?.replace(/^./, c => c.toUpperCase()), u.operator].filter(Boolean).join(', ')])), h.url ? el('p', {class: 'small'}, 'Source: ', link(h.url, h.source), ' (CC BY-SA 4.0)') : null];
+const VIEW = {home, est, nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
 export const viewExtra = (x, ui) => VIEW[x.x](x, ui);
 export function subExtra(x) {
   if (x.x === 'nuke') return x.count ? `${x.count} warheads, ${country(x.operator)}` : `${KIND[x.kind] || 'Nuclear site'}, ${country(x.operator)}`;
+  if (x.x === 'home') return `${squadrons(x.units.length)}, ${country(x.country)}`;
   if (x.x === 'est') return `Estimated, ${pct(x.p)} chance within ${num(x.radiusKm)} km`;
   if (x.x === 'missile') return `${SITE[x.kind] || 'Missile site'}${x.system ? `, ${x.system}` : ''}, ${country(x.operator)}`;
   if (x.x === 'firing') return `${x.place ? x.place + ', until' : 'Until'} ${fmtBoth(x.until)}`;
@@ -88,6 +93,10 @@ const learning = () => X.anomaly?.aircraft?.state === 'learning' ? p(`Learning w
 /** The page behind a layer's name: totals and notes that don't fit on the map. The list of what is drawn follows it. */
 export function pageExtra(id, ui) {
   if (id === 'nuke') return [p(`Nine countries hold about ${num(X.forces.reduce((n, f) => n + f.total, 0))} warheads. All numbers are outside estimates. Governments don’t confirm them.`), X.forces.length ? tally(X.forces.map(force)) : null, X.forces[0] ? src(X.forces[0]) : null];
+  if (id === 'home') {
+    const f = X.homeFile, lost = f?.units.filter(u => u.homeBase?.lat == null) || [];
+    return f ? [p(`${squadrons(f.units.length)} at the bases they belong to. This is not where their aircraft are now.`), lost.length ? el('details', {}, el('summary', {text: `Base not placed on the map, ${lost.length}`}), tally(lost.map(u => [u.name, '', [u.aircraft, u.homeBase?.name, country(u.country)].filter(Boolean).join(', ')]))) : null] : [p('Squadron lists are not available right now, or are still loading.')];
+  }
   if (id === 'est' || id === 'estair') return X.estView ? [p('Calculated, not seen. Nobody has reported these units at these places.'), p(id === 'est' ? X.estView.data.limits : 'Likely landing places of aircraft whose signal stopped in flight.', 'small dim'), el('p', {class: 'small dim'}, 'Based on: ', ...(X.estView.data.credits || []).flatMap((c, i) => [i ? ', ' : '', link(c.url, c.source), ` (${c.license})`]))] : [p('Estimates are not available right now, or are still loading.')];
   if (id === 'missile') return [p('Bases, fixed launch sites, warning radars and plants that public sources name. This is not every site. Each country’s page lists the systems it has.'), p('Circles are home bases of launchers that move. A list made by hand on the date shown at each site.', 'small dim'), X.gaps.length ? el('h3', {text: 'What is left out'}) : null, X.gaps.length ? items([...X.gaps].sort((a, b) => (b.why === 'withheld') - (a.why === 'withheld')).map(gap)) : null];
   if (id === 'clue') return [X.clue.length ? null : p('Nothing unusual was measured in the latest readings.'), learning(), ui.fold('Other readings, not shown to be unusual', X.other), ui.fold('Planned launches', X.planned)];
