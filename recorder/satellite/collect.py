@@ -18,14 +18,14 @@ from shapely.geometry import box as rect, shape
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import CREDIT, S1, S2, fetch, folders, gdal, metres, read_json, write_json
-from fixed import spots_from
+from fixed import evening, spots_from
 from radar import find_ships
 
 HERE = pathlib.Path(__file__).parent
 LOOKBACK_DAYS = 3
 KEEP_PASSES = 60
 METHOD = 2         # raise when finds are made differently: older counts can't be compared, so they are dropped and recent passes read again
-FIXED_M = 120      # a find this close to something that never moves is not a ship
+FIXED_M = 60       # a find this close to something that never moves is not a ship
 PHOTO_DAYS = 60
 
 
@@ -52,6 +52,12 @@ def new_scenes(state, now):
     return set(names), got
 
 
+def usable(saved, area):
+    """How many older passes from the same side the shown finds were checked against. 0 when that is too few to trust."""
+    n = "shipsAt" in area and sum(k["evening"] == evening(area["shipsAt"], area["box"][0]) for k in saved.get("looks", []))
+    return n if n >= 3 else 0
+
+
 def split_fixed(ships, spots):
     """(ships, how many finds were turbines, platforms, reefs and the like)"""
     near = lambda s: any(abs(o[0] - s[0]) < 0.002 and metres(o, s) < FIXED_M for o in spots)
@@ -72,8 +78,9 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
     old = read_json(out / "latest.json", {})
     areas = {a["id"]: a for a in old.get("areas", [])}
     for a in cfg["seas"]:
-        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedPasses": len(fixed[a["id"]].get("looks", [])), "fixedSpots": len(spots[a["id"]])}
-        areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots[a["id"]])[0]  # the list of fixed things may be newer than the pass
+        areas[a["id"]] = {"passes": [], "ships": [], **areas.get(a["id"], {}), **a, "fixedSpots": sum(map(len, spots[a["id"]].values()))}
+        if areas[a["id"]]["ships"]:
+            areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots[a["id"]][evening(areas[a["id"]]["shipsAt"], a["box"][0])])[0]  # the list of fixed things may be newer than the pass
     areas = {a["id"]: areas[a["id"]] for a in cfg["seas"]}
     todo = {}
     for name, i in infos:
@@ -105,7 +112,7 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
             if err:
                 raise err
             for aid, cover, ships in got:
-                add_pass(areas[aid], i, cover, ships, spots[aid])
+                add_pass(areas[aid], i, cover, ships, spots[aid][evening(i["startTime"], areas[aid]["box"][0])])
             done.add(name)
             state.get("tries", {}).pop(name, None)
         except Exception as e:
@@ -117,6 +124,8 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
                 done.add(name)
     state["checked"] = sorted((set(state.get("checked", [])) | done) & listed)
     state["tries"] = {k: v for k, v in state.get("tries", {}).items() if k in listed}
+    for k, a in areas.items():
+        a["fixedPasses"] = usable(fixed[k], a)
     write_json(out / "latest.json", {
         "v": 1, "generated": iso(now), "attribution": CREDIT % now.year, "url": "https://sentinels.copernicus.eu/",
         "landMask": "ESA WorldCover 2021, CC BY 4.0",

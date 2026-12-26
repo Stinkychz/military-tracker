@@ -3,7 +3,7 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from shapely.geometry import box
 from collect import add_pass, split_fixed
-from fixed import choose, standing
+from fixed import choose, evening, standing
 from radar import _bright, detect, length_m
 
 
@@ -53,8 +53,14 @@ class Tests(unittest.TestCase):
         scene = lambda day, orbit: {"geometry": box(9, 55, 13, 58).__geo_interface__, "assets": {"vv": {"href": "s3://x/GRD/2026/11/1/IW/DV/n/measurement/iw-vv.tiff"}},
                                     "properties": {"datetime": f"2026-11-{day:02}T05:00:00Z", "platform": "s", "sat:absolute_orbit": orbit, "sar:instrument_mode": "IW", "sar:polarizations": ["VV", "VH"]}}
         got = choose([scene(d, d) for d in (1, 3, 9, 20, 22)], [10, 56, 12, 57])
-        self.assertEqual([k[0][-2:] for k, _ in got], ["01", "09", "22"])
-        self.assertEqual(got[0][1][0][0], "GRD/2026/11/1/IW/DV/n")
+        self.assertEqual([(when, day[-2:]) for when, day, _ in got], [("morning", "01"), ("morning", "09"), ("morning", "22")])
+        self.assertEqual(got[0][2][0][0], "GRD/2026/11/1/IW/DV/n")
+
+    def test_morning_and_evening_passes_are_told_apart(self):
+        self.assertTrue(evening("2026-12-25T01:48:00", -117.5))   # San Diego
+        self.assertFalse(evening("2026-12-26T13:43:00", -117.5))
+        self.assertTrue(evening("2026-12-25T10:00:00", 119.6))    # Taiwan Strait
+        self.assertFalse(evening("2026-12-26T02:14:00", 56.5))    # Hormuz
 
 
 if __name__ == "__main__":
