@@ -58,14 +58,23 @@ export function allowed(robots, pathname) {
   return best[1];
 }
 
-export async function run({ stateFile, outDir, force = false, now = Date.now(), fetchImpl = fetch, readPdf = pdfText, log = console.log }) {
+export async function run({ stateFile, outDir, force = false, now = Date.now(), wait = 3000, fetchImpl = fetch, readPdf = pdfText, log = console.log }) {
   const st = readJson(stateFile, { last: 0, japan: {}, taiwan: {}, china: {}, seen: {}, sources: {} });
   if (!force && now - st.last < GAP) return { skipped: true };
   st.cancelled ||= {}; st.missiles ||= {}; st.senkaku ||= {};
   const robots = {};
   async function get(url, as = 'text') {
     const u = new URL(url);
-    const ask = (x) => fetchImpl(x, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
+    // One more try after a pause when a site is slow or broken. A refusal (4xx) is final.
+    const ask = async (x) => {
+      for (let i = 0; ; i++) {
+        try {
+          const r = await fetchImpl(x, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
+          if (r.status < 500 || i) return r;
+        } catch (e) { if (i) throw e; }
+        await new Promise((ok) => setTimeout(ok, wait));
+      }
+    };
     robots[u.origin] ??= ask(u.origin + '/robots.txt').then(async (r) => {
       if (r.ok) { const t = await r.text(); return /^\s*</.test(t) ? '' : t; } // some sites answer with a web page when they have no such file
       if (r.status >= 500) throw new Error(`robots.txt HTTP ${r.status}`);
@@ -73,7 +82,7 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
     });
     if (!allowed(await robots[u.origin], u.pathname)) throw new Error(`the site's robots.txt does not allow ${u.pathname}`);
     const r = await ask(url);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status} from ${u.pathname}`);
     return r[as]();
   }
   const iso = (t) => new Date(t).toISOString();
@@ -97,13 +106,16 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
     }),
     source('missiles', async () => {
       const list = new Map();
-      for (const u of MISSILES) for (const l of P.missileList(await get(u), u)) list.set(l.id, l);
+      const down = [];
+      // Either list is enough to carry on; a list that fails is still reported below.
+      for (const u of MISSILES) try { for (const l of P.missileList(await get(u), u)) list.set(l.id, l); } catch (e) { down.push(e.message); }
       let left = 20, bad = 0;
       for (const l of [...list.values()].sort((a, b) => b.id.localeCompare(a.id))) {
         if (st.missiles[l.id] || now - Date.parse(l.published) > 400 * DAY || left-- <= 0) continue;
         try { st.missiles[l.id] = { ...l, ...P.missileReport(await get(l.url), l.published) }; } catch (e) { bad++; log(`::warning::asia: ${l.id} not read: ${String(e.message || e).slice(0, 120)}`); }
       }
-      if (bad) throw new Error(`${bad} missile releases could not be read`);
+      if (bad) down.push(`${bad} missile releases could not be read`);
+      if (down.length) throw new Error(down.join('; '));
     }),
     source('senkaku', async () => {
       const jst = new Date(now + 9 * 3600e3), bad = [];
@@ -122,7 +134,7 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
     source('taiwan', async () => {
       for (const d of P.taiwanTable(await get(TAIWAN), 'https://pla-tracker.skyfaring.net/en/')) st.taiwan[d.date] = d;
     }),
-    ...Object.entries(OFFICES).map(([office, id]) => source(`china-${office}`, async () => {
+    ...[0, 1, 2].map(async (lane) => { for (const [office, id] of Object.entries(OFFICES).filter((_, i) => i % 3 === lane)) await source(`china-${office}`, async () => { // three at a time, so one site isn't hit 13 times at once
       const url = `https://www.msa.gov.cn/${id}/index.jhtml`;
       const unread = [], page = await get(url);
       for (const no of P.cancelled(P.text(page))) st.cancelled[no] ??= iso(now).slice(0, 10);
@@ -133,7 +145,7 @@ export async function run({ stateFile, outDir, force = false, now = Date.now(), 
         st.seen[item.url] = item.published;
       }
       if (unread.length) st.unread = [...unread.map((u) => ({ at: iso(now), office, notice: u })), ...(st.unread || [])].slice(0, 50);
-    })),
+    }); }),
   ]);
 
   const before = (n) => iso(now - n * DAY).slice(0, 10);

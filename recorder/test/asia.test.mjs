@@ -142,7 +142,7 @@ test('robots.txt rules are followed', () => {
 });
 test('a source that fails is reported, and what was already recorded stays', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asia-'));
-  const opt = { readPdf: () => '12月1日(火)午前9時頃、男女群島の南西約150kmの海域', stateFile: path.join(dir, 's.json'), outDir: dir, log: () => {}, force: true };
+  const opt = { readPdf: () => '12月1日(火)午前9時頃、男女群島の南西約150kmの海域', stateFile: path.join(dir, 's.json'), outDir: dir, log: () => {}, force: true, wait: 0 };
   let down = false;
   const fetchImpl = async (u) => {
     u = String(u);
@@ -153,7 +153,23 @@ test('a source that fails is reported, and what was already recorded stays', asy
   down = true;
   await run({ ...opt, fetchImpl, now: Date.UTC(2026, 11, 26, 22) });
   const j = JSON.parse(fs.readFileSync(path.join(dir, 'latest.json')));
-  assert.equal(j.japan.length, 25); assert.equal(j.sources.japan.error, 'HTTP 403'); assert.equal(j.sources.japan.lastOk, '2026-12-26T20:00:00.000Z');
+  assert.equal(j.japan.length, 25); assert.equal(j.sources.japan.error, 'HTTP 403 from /js/press/index.html'); assert.equal(j.sources.japan.lastOk, '2026-12-26T20:00:00.000Z');
   assert.equal(j.japan.filter((r) => r.sightings).length, 25);
   assert.equal(j.sources.taiwan.lastOk, null);
+});
+test('a site that is slow once is tried again, and a refusal is not', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asia-')), asked = {};
+  const fetchImpl = async (u) => {
+    u = String(u); asked[u] = (asked[u] || 0) + 1;
+    if (u.includes('msa.gov.cn/robots') && asked[u] === 1) throw new Error('timeout');
+    if (u.includes('mod.go.jp/j/')) return { ok: false, status: 403, text: async () => '' };
+    const row = (i) => `<li><a href="/html/cnmsa/hxaq/article/2026/a${i}.html" title="沉船—粤航警${i}/26">x</a><span>2026-12-25</span></li>`;
+    const body = u.includes('msa.gov.cn') && !u.endsWith('robots.txt') ? [1, 2, 3, 4, 5].map(row).join('') : '';
+    return { ok: true, status: 200, text: async () => body, arrayBuffer: async () => new ArrayBuffer(4) };
+  };
+  await run({ readPdf: () => '', stateFile: path.join(dir, 's.json'), outDir: dir, log: () => {}, force: true, wait: 0, fetchImpl, now: Date.UTC(2026, 11, 26, 20) });
+  const { sources } = JSON.parse(fs.readFileSync(path.join(dir, 'latest.json')));
+  assert.equal(sources['china-Guangdong'].error, null);
+  assert.equal(asked['https://www.mod.go.jp/j/press/news/news_ja.js'], 1);
+  assert.match(sources.missiles.error, /403 from .*news_ja.js; HTTP 403 from .*index.html/);
 });
