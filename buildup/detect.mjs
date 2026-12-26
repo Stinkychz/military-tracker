@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { aircraftRows, shipRows, asSignal, ageEvidence, handCounts } from './estimate.mjs';
 
 const DAY = 86400;
 export const RULES = {
@@ -38,10 +39,11 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
 const iso = t => new Date(t * 1000).toISOString();
 
 // An arrival is a point inside the box whose previous recorded point was outside it.
-function arrivals(assets, cls, box) {
+const ours = (a, attackers) => !a.country || attackers.includes(a.country);   // a Colombian 767 is not a US tanker
+function arrivals(assets, cls, box, attackers) {
   const out = [];
   for (const [id, a] of assets) {
-    if (!CLASS[cls].test(a.type || '')) continue;
+    if (!CLASS[cls].test(a.type || '') || !ours(a, attackers)) continue;
     let was = null;
     for (const p of a.p) {
       const is = inBox(box, p[1], p[2]);
@@ -61,10 +63,10 @@ function coverageIn(cov, from, to) {
 export function airSurge(assets, cov, situation, now, cls, R = RULES) {
   const res = [], W = R.windowH * 3600;
   for (const st of situation.staging) {
-    const arr = arrivals(assets, cls, st.box);
+    const arr = arrivals(assets, cls, st.box, situation.attackers);
     const present = [...assets].filter(([, a]) => {
       const l = a.p[a.p.length - 1];
-      return CLASS[cls].test(a.type || '') && l && now - l[0] <= R.presentDays * DAY && inBox(st.box, l[1], l[2]);
+      return CLASS[cls].test(a.type || '') && ours(a, situation.attackers) && l && now - l[0] <= R.presentDays * DAY && inBox(st.box, l[1], l[2]);
     }).length;
     const base = [];
     for (let d = 0; d < R.baselineDays; d++) {
@@ -194,7 +196,7 @@ export function loadHistory(dir, now, R = RULES) {
     else cov.push(...read(path.join(dir, 'coverage', day + '.json'), []).filter(c => c[0] <= now));
   }
   for (const a of assets.values()) a.p.sort((x, y) => x[0] - y[0]);
-  return { assets, events, cov: cov.filter(c => /adsb/i.test(c[1])) };
+  return { assets, events, archived, cov: cov.filter(c => /adsb/i.test(c[1])) };
 }
 
 // Clue files from the sensor and official-notice jobs. A record joins a situation only if it names one and says it is unusual.
@@ -206,21 +208,27 @@ export function addClues(buildups, clues, now, days = 7) {
   return buildups;
 }
 
+const withForces = (buildups, forces) => buildups.map(b => ({ ...b, signals: [...forces.filter(r => b.id === 'buildup-' + r.situation).map(asSignal).filter(Boolean), ...b.signals] })).filter(b => b.signals.some(s => s.supports));
+
 const save = (f, d) => { fs.writeFileSync(f + '.tmp', JSON.stringify(d, null, 1)); fs.renameSync(f + '.tmp', f); };
-export function run({ data, out, watch, situations, curated, weights, now }) {
-  const { assets, events, cov } = loadHistory(data, now), W = read(watch).situations, findings = [];
+export function run({ data, out, watch, situations, curated, weights, known, now }) {
+  const { assets, events, archived, cov } = loadHistory(data, now), W = read(watch).situations, findings = [];
   const seen = new Map();                                             // one record per ship, newest report wins
   for (const s of ['reported', 'us-surface', 'submarines', 'asia-pacific', 'europe-mideast'].flatMap(f => read(path.join(data, f + '.json'), [])))
     if (!seen.has(s.id) || seen.get(s.id).asOf < s.asOf) seen.set(s.id, s);
   for (const s of W) findings.push(...airSurge(assets, cov, s, now, 'tanker'), ...airSurge(assets, cov, s, now, 'airlift'), ...shipConvergence([...seen.values()], s, now));
   findings.push(...groupDark(events, cov, now));
+  // Confirmed count, estimated full number and range for each kind of force. The odds method reads these rows.
+  const est = read(path.join(data, 'estimates.json'), {}).situations || [], days = new Set(cov.filter(c => c[2]).map(c => iso(c[0]).slice(0, 10))).size;
+  const checked = read(curated, []), hand = handCounts(checked, archived);
+  const forces = W.flatMap(s => [...aircraftRows(assets, s, now, { classes: CLASS, known: known ? read(known, []) : [], enough: days >= 5, days: RULES.presentDays, hand }), ...shipRows([...seen.values()], s, now, RULES.shipFreshDays, est)]);
   const m = weights ? read(weights) : PROTOCOL;
   if (!m) throw new Error('weights file not found: ' + weights);
-  const assessments = read(situations, []).map(s => score(s, m)), buildups = addClues(mergeBuildups(read(curated, []), findings, W), ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), now);
+  const assessments = read(situations, []).map(s => score(s, m)), buildups = addClues(mergeBuildups(withForces(ageEvidence(checked, now), forces), findings, W), ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), now);
   fs.mkdirSync(out, { recursive: true });
   save(path.join(out, 'buildups.json'), buildups); save(path.join(out, 'assessments.json'), assessments);
-  save(path.join(out, 'buildup-checks.json'), { v: 1, generated: iso(now), findings });
-  return { findings, assessments, buildups };
+  save(path.join(out, 'buildup-checks.json'), { v: 1, generated: iso(now), findings, forces });
+  return { findings, forces, assessments, buildups };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
@@ -228,7 +236,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const here = f => path.join(import.meta.dirname, f);
   if (!o.data) { console.error('usage: node detect.mjs --data DIR [--out DIR] [--weights FILE] [--now ISO]'); process.exit(2); }
   const now = o.now ? Date.parse(o.now) / 1000 : Math.floor(Date.now() / 1000);
-  const r = run({ data: o.data, out: o.out || o.data, watch: o.watch || here('watch.json'), situations: o.situations || here('situations.json'), curated: o.curated || here('buildups.curated.json'), weights: o.weights || here('method.json'), now });
+  const r = run({ data: o.data, out: o.out || o.data, watch: o.watch || here('watch.json'), situations: o.situations || here('situations.json'), curated: o.curated || here('buildups.curated.json'), weights: o.weights || here('method.json'), known: o.known || here('known-landings.json'), now });
   for (const f of r.findings) console.log(f.state.padEnd(16), f.kind.padEnd(17), f.situation || '', f.place || '', f.title || f.why || `count ${f.count}`);
+  for (const f of r.forces) if (f.count || f.estimate) console.log('force', f.situation, f.kind, f.place, `count ${f.count}`, `full ${f.estimate} (${f.low}-${f.high})`, f.total ? JSON.stringify(f.total) : '');
   for (const s of r.assessments) console.log(s.id, JSON.stringify(s.outcomes), JSON.stringify(s.range));
 }

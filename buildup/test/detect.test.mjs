@@ -84,3 +84,41 @@ test('uses the history test display rates, matching its own Cuba figures', () =>
   const s = score({ id: 'x', codings: [{ date: '2026-12-26', signals: { air: 1, disavow: 0, deadline: 0 }, unsure: ['disavow', 'deadline'], why: 'w', url: 'https://a' }] }, m);
   assert.equal(s.outcomes[0].p, c.show); assert.deepEqual([s.range.low, s.range.high], c.range); assert.equal(s.tested, true);
 });
+
+const E = await import('../estimate.mjs'), classes = { tanker: /^(K35R|B762)$/, airlift: /^C17$/ };
+const known = [{ kinds: ['tanker'], known: 19, caught: 15 }], opt = { classes, known, enough: true, days: 14 };
+const florida = { ...cuba, staging: [{ ...cuba.staging[0], home: { tanker: { name: 'MacDill', assigned: 26, regs: ['h1'] } } }] };
+const land = [now - 3600, 27.85, -82.5, 0, 0, 0, 'g'], far = [now - 20000, 47.6, -117.6, 30000];
+test('a count is corrected for the share our signals miss', () => {
+  const f = E.fullNumber(16, 15, 19);
+  assert.deepEqual([f.estimate, f.low, f.high].map(Math.round), [20, 18, 25]);
+  assert.ok(E.fullNumber(5, 20, 20).low >= 5); assert.equal(E.fullNumber(0, 15, 19).estimate, 0);
+});
+test('visitors, home aircraft and aircraft passing over are told apart', () => {
+  const a = new Map([['v', { type: 'K35R', reg: 'v', country: 'US', p: [far, land] }], ['h', { type: 'K35R', reg: 'h1', p: [far, land] }],
+    ['back', { type: 'K35R', reg: 'b', p: [[now - 9 * DAY, 27.85, -82.5, 0, 0, 0, 'g'], far, land] }], ['over', { type: 'K35R', reg: 'o', p: [far, [now - 3600, 27.9, -82.5, 30000, 450]] }],
+    ['co', { type: 'B762', reg: 'c', country: 'CO', p: [far, land] }], ['still', { type: 'K35R', reg: 's', p: [land] }]]);
+  const r = E.aircraftRows(a, florida, now, opt).find((x) => x.kind === 'tanker');
+  assert.deepEqual(r.aircraft, ['v']); assert.deepEqual(r.basedThere.aircraft, ['h1', 'b']); assert.deepEqual(r.unclear, ['s']);
+  assert.ok(r.total.low < r.total.estimate && r.total.estimate < r.total.high);
+});
+test('no full number for fighters, or before enough days are recorded', () => {
+  const rows = E.aircraftRows(new Map(), florida, now, { ...opt, enough: false });
+  assert.ok(rows.every((r) => r.estimate === null && r.how));
+  assert.equal(E.aircraftRows(new Map(), florida, now, opt).find((r) => r.kind === 'fighter').estimate, null);
+});
+test('a hand count stands in only until that day is archived', () => {
+  const b = [{ id: 'buildup-cuba', signals: [{ supports: true, asOf: '2026-12-26', hand: { kind: 'tanker', place: 'Florida', aircraft: Array.from({ length: 16 }, (_, i) => 't' + i) } }] }];
+  const hand = E.handCounts(b, new Set()), r = E.aircraftRows(new Map(), florida, now, { ...opt, hand }).find((x) => x.kind === 'tanker');
+  assert.equal(r.count, 16); assert.equal(r.estimate, 20); assert.equal(E.asSignal(r).supports, true);
+  assert.deepEqual(E.handCounts(b, new Set(['2026-12-26'])), []);
+});
+test('hand-checked evidence shows its age and then drops out', () => {
+  const at = (n) => ({ label: 'x', supports: true, asOf: d(n) }), f = (n) => E.ageEvidence([{ id: 'b', signals: [at(n)] }], now);
+  assert.equal(f(2)[0].signals[0].label, 'x'); assert.match(f(20)[0].signals[0].label, /days old, not rechecked/); assert.equal(f(70)[0].signals.length, 0);
+});
+test('ships near the target take a full number only from the estimates file', () => {
+  const s = [ship(1)], one = (e) => E.shipRows(s, cuba, now, 10, e).find((r) => r.kind === 'warship');
+  assert.equal(one([]).count, 1); assert.equal(one([]).estimate, null);
+  assert.equal(one([{ situation: 'cuba', kind: 'warship', estimate: 3, low: 1, high: 6 }]).high, 6);
+});

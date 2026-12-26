@@ -15,15 +15,31 @@
   "confidenceNote": "High that tankers moved to Florida. Low on why. Medium overall.",
   "signals": [
    {
-    "label": "Refueling tankers sent to Florida",
-    "observed": "16 counted one by one from raw aircraft signals: 8 KC-135s from Fairchild, Washington at MacDill, and 8 KC-46s from California, Kansas and New Jersey at or on final approach to Cecil Airport, Jacksonville. 15 came overnight on 25 to 26 December (UTC) and one at 20:01 UTC on the 26th. AFP counted 19.",
-    "baseline": "9 other KC-135s were last heard at MacDill, their permanent base, between 19 and 25 December.",
+    "label": "Tankers counted by hand until the record of 26 December loads",
     "supports": true,
-    "lat": 27.849,
-    "lon": -82.521,
     "asOf": "2026-12-26",
-    "source": "adsb.lol raw tracks",
-    "url": "https://www.adsb.lol/"
+    "hand": {
+     "kind": "tanker",
+     "place": "Florida",
+     "aircraft": [
+      "59-1471",
+      "62-3561",
+      "62-3577",
+      "63-8871",
+      "59-1521",
+      "59-1515",
+      "59-1476",
+      "58-0016",
+      "22-46100",
+      "21-46088",
+      "21-46098",
+      "19-46008",
+      "23-46117",
+      "23-46120",
+      "18-46040",
+      "19-46007"
+     ]
+    }
    },
    {
     "label": "Tankers by AFP's count",
@@ -100,7 +116,7 @@
    "Routine moves, since MacDill is a permanent tanker base"
   ],
   "notFound": [
-   "41 tankers in Florida. Raw signals show 25: 16 new arrivals and 9 already at MacDill. Published totals of 33 to 36 also include tankers based there. Planes that sent no signal, or that no free receiver heard, are missing from this count.",
+   "41 tankers newly sent to Florida. About 20 is the best estimate for 26 December. As the total in Florida, counting those based at MacDill, 41 is within the likely range.",
    "\"All\" US ships heading to Cuba. One warship is confirmed close by. A second, possibly USS Minneapolis-Saint Paul, is unconfirmed. USNS Comfort is on an announced medical mission to Panama and beyond.",
    "Bombers or extra fighter jets moving with the tankers.",
    "Army special operations Black Hawks on the sea base: claimed online, not confirmed.",
@@ -109,6 +125,7 @@
   "assets": [
    "us-t-ah-20",
    "us-lcs-21"
-  ]
+  ],
+  "reviewed": "2026-12-26"
  }
 ]
