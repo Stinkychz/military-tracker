@@ -9,34 +9,37 @@ import * as P from './parse.mjs';
 
 const HOUR = 3600e3, KEEP_REPORTS = 60;
 const WIKI = 'https://en.wikipedia.org/w/api.php', PAGE = 'Territorial control during the Russo-Ukrainian war';
-const ARMY = 'https://armyinform.com.ua/wp-json/wp/v2/posts?per_page=20&_fields=id,date_gmt,link,title,content&search=' + encodeURIComponent('оперативна інформація Генштаб');
+const STAFF = 'https://t.me/s/GeneralStaffZSU'; // the public web page of the General Staff's own channel
 const LOSSES = 'https://raw.githubusercontent.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset/main/data/russia_losses_equipment.json';
 
-async function json(fetchImpl, url) {
-  const r = await fetchImpl(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+// Wikipedia slows down programs that only give a bare name, so say what this is.
+const AGENT = `${UA}/1.0 (automated, open source; every few hours)`;
+async function load(fetchImpl, url, as = 'json') {
+  const r = await fetchImpl(url, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
+  return r[as]();
 }
 const wiki = (params) => `${WIKI}?${new URLSearchParams({ format: 'json', formatversion: '2', redirects: '1', ...params })}`;
 
 const SOURCES = {
   front: { every: HOUR, async read(get, now, old) {
-    const posts = await get(ARMY);
-    if (!Array.isArray(posts)) throw new Error('unexpected answer');
     const reports = Object.fromEntries((old?.reports || []).map((r) => [r.published, r]));
-    let read = 0, why = 'no morning report in the answer';
-    for (const p of posts) {
-      const title = P.text(p.title?.rendered || '');
-      if (!P.isMorningReport(title) || !/^https:\/\//.test(p.link || '')) continue;
-      try {
-        reports[p.date_gmt + 'Z'] = { published: p.date_gmt + 'Z', url: p.link, ...P.frontReport(p.content?.rendered || '') };
-        read++;
-      } catch (e) { why = e.message; }
+    let read = 0, why = 'no morning report on the page';
+    for (const url of [STAFF, `${STAFF}?q=${encodeURIComponent('станом на 08:00')}`]) {
+      const posts = P.channelPosts(await get(url, 'text'));
+      for (const [i, p] of posts.entries()) {
+        if (!P.isMorningReport(p.text.trim().slice(0, 200))) continue;
+        // A long report is split over several posts sent together.
+        const parts = posts.slice(i).filter((q) => q.time - p.time < 10 * 60e3);
+        const published = new Date(p.time).toISOString();
+        try { reports[published] = { published, url: p.url, ...P.frontReport(parts.map((q) => q.text).join('\n')) }; read++; } catch (e) { why = e.message; }
+      }
+      if (read) break;
     }
     if (!read) throw new Error(why);
     const list = Object.values(reports).sort((a, b) => b.published.localeCompare(a.published)).slice(0, KEEP_REPORTS);
     if (now - Date.parse(list[0].published) > 4 * 24 * HOUR) throw new Error(`newest report is from ${list[0].published}`);
-    return { claimedBy: 'Ukraine', source: "Ukraine's General Staff via ArmyInform", covers: 'the day before publication',
+    return { claimedBy: 'Ukraine', source: "General Staff of the Armed Forces of Ukraine", covers: 'the day before publication',
       note: 'Russian attacks counted by Ukraine, a party to the war. Circles show roughly where each named sector is. They are not a front line or troop positions. attacks: null means the report did not give a number.', reports: list };
   } },
   towns: { every: 6 * HOUR, async read(get, now, old, memory) {
@@ -75,7 +78,7 @@ const SOURCES = {
 
 export async function run({ stateFile, out, force = false, now = Date.now(), fetchImpl = fetch }) {
   const st = readJson(stateFile, { sources: {} });
-  const get = (u) => json(fetchImpl, u);
+  const get = (u, as) => load(fetchImpl, u, as);
   await Promise.all(Object.entries(SOURCES).map(async ([name, { every, read }]) => {
     const s = (st.sources[name] ||= { lastTry: 0, lastOk: null, error: null, memory: {} });
     // After a failure, try again in an hour whatever the usual wait is.

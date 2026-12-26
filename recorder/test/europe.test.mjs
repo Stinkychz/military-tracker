@@ -16,7 +16,9 @@ const REPORT = `<p>Загалом протягом минулої доби за�
 <p>На Покровському напрямку наші захисники зупинили 12 штурмових дій агресора.</p>
 <p>На Гуляйпільському напрямку відбулося двадцять дві атаки.</p>
 <p>На Волинському та Поліському напрямках ознак формування наступальних угруповань не виявлено.</p>`;
-const POST = { date_gmt: '2026-12-25T06:00:00', link: 'https://armyinform.com.ua/x/', title: { rendered: 'Оперативна інформація станом на 08:00 25.12.2026' }, content: { rendered: REPORT } };
+const post = (n, time, body) => `<div class="tgme_widget_message" data-post="GeneralStaffZSU/${n}"><div class="tgme_widget_message_text js-message_text" dir="auto">${body.replace(/<p>/g, '').replace(/<\/p>/g, '<br/>')}</div><time datetime="${time}" class="time">06:00</time></div>`;
+const half = REPORT.indexOf('<p>На Краматор');
+const CHANNEL = post(1, '2026-12-25T06:00:00+00:00', '<b>Оперативна інформація станом на 08:00 25.12.2026</b><br/>' + REPORT.slice(0, half)) + post(2, '2026-12-25T06:01:00+00:00', REPORT.slice(half)) + post(3, '2026-12-25T14:00:00+00:00', 'Від початку доби: На Оріхівському напрямку 40 атак.');
 
 test('attack counts in words and digits, and shelling is not an attack', () => {
   assert.equal(P.attackCount('ворог п’ятнадцять разів штурмував'), 15);
@@ -31,7 +33,7 @@ test('front report: numbers go to their sector, unread sectors stay unknown and 
   assert.throws(() => P.frontReport('<p>На Покровському напрямку 12 атак.</p>'));
 });
 test('only whole-day morning reports are used', () => {
-  assert.equal(P.isMorningReport(POST.title.rendered), true);
+  assert.equal(P.isMorningReport('Оперативна інформація станом на 08:00 25.12.2026'), true);
   assert.equal(P.isMorningReport('Від початку доби відбулося 99 боїв'), false);
 });
 
@@ -57,8 +59,8 @@ test('a failed source keeps its last good file and is reported', async () => {
   const fetchImpl = async (u) => {
     u = String(u);
     if (down) return { ok: false, status: 503 };
-    const j = u.includes('armyinform') ? [POST]
-      : u.includes('action=parse') ? { parse: { text: PAGE, revid: 7 } }
+    if (u.includes('t.me')) return { ok: true, text: async () => CHANNEL };
+    const j = u.includes('action=parse') ? { parse: { text: PAGE, revid: 7 } }
       : u.includes('coordinates') ? { query: { pages: [{ title: 'Pokrovsk', coordinates: [{ lat: 48.28, lon: 37.18 }] }, { title: 'Nova Sich', coordinates: [{ lat: 10, lon: 10 }] }] } }
       : [{ date: '2026-12-25', tank: 130 }];
     return { ok: true, json: async () => j };
@@ -66,7 +68,8 @@ test('a failed source keeps its last good file and is reported', async () => {
   await run({ stateFile, out, now: NOW, fetchImpl });
   const read = (n) => JSON.parse(fs.readFileSync(path.join(out, n + '.json')));
   assert.deepEqual(read('towns').towns.map((t) => t.name), ['Pokrovsk']); // a place outside the region is a wrong match
-  assert.equal(read('front').reports[0].total, 101);
+  const [r] = read('front').reports, n = Object.fromEntries(r.sectors.map((s) => [s.id, s.attacks]));
+  assert.deepEqual([r.total, n.pokrovsk, n.orikhiv], [101, 12, null]); // both halves, and not the later post
   down = true;
   await run({ stateFile, out, now: NOW + 7 * 3600e3, fetchImpl });
   assert.equal(read('front').generated, new Date(NOW).toISOString());
