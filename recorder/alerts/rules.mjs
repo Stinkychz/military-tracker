@@ -21,7 +21,7 @@ export const LABEL = {
 };
 const H = 3600, DAY = 86400;
 const FORCE_USED = new Set(['war', 'active']);
-const FORCE = /\b(air ?strikes?|strikes?|struck|attack(s|ed)?|bomb(s|ed|ing|ings)?|missiles?|shell(s|ed|ing)?|invad(es|ed|ing)|invasion|raid(s|ed)?|shoots? down|shot down|sinks?|sank|open(s|ed) fire)\b/i;
+const FORCE = /\b(air ?strikes?|strikes?|struck|attack(s|ed)?|bomb(s|ed|ing|ings)?|missiles?|shell(s|ed|ing)?|invad(es|ed|ing)|invasion|raid(s|ed)?|shoots? down|shot down|sinks?|sank|destroy(s|ed)|open(s|ed) fire)\b/i;
 const NOT_YET = /\b(threat(s|en|ens|ened|ening)?|warn(s|ed|ing)?|could|may|might|would|plans?|planned|prepar\w+|exercises?|drills?|tests?|test-fir\w+|den(y|ies|ied)|anniversary)\b/i;
 const pct = (p) => `${Math.round(p * 100)}%`;
 const topicOf = (s) => String(s || '').replace(/^(buildup|assess)-/, '');
@@ -124,6 +124,23 @@ export function findChanges(state, d, now, R = RULES) {
       items.push({ topic: 'carriers', urgent: false, title: left ? `${s.name} left ${was.place}` : `${s.name} moved to ${s.place}`,
         what: `Was: ${was.place} (${was.asOf}). Now: ${s.place} (${s.asOf}).`, label: 'reported', source: s.source, url: https(s.url), asOf: s.asOf });
     }
+  }
+  if (d.usReports) { // the Navy's own headlines, collected hourly, so usually earlier than the hand-checked positions above
+    const base = first('usReports');
+    state.usReports ||= {};
+    for (const r of d.usReports) {
+      const c = r.ships?.find((s) => /^CVN-\d+$/.test(s.hull));
+      if (!c || !['arrived', 'departed'].includes(r.move) || !r.place) continue;
+      const seen = r.id in state.usReports; state.usReports[r.id] = now;
+      if (seen || base || now - secs(r.date) > R.shipFreshDays * DAY) continue;
+      const id = `us-${c.hull.toLowerCase()}`, was = state.ships[id], status = r.move === 'arrived' ? 'port' : 'underway';
+      if (was && secs(was.asOf) > secs(r.date)) continue; // a newer position is already known
+      if (was && was.status === status && Number.isFinite(r.lat) && km(was.lat, was.lon, r.lat, r.lon) < 50) continue;
+      // Moving the baseline keeps the same trip from alerting again when the hand-checked file catches up.
+      if (was && Number.isFinite(r.lat)) state.ships[id] = { lat: r.lat, lon: r.lon, radiusKm: r.radiusKm || 0, place: r.place, status, asOf: r.date };
+      items.push({ topic: 'carriers', urgent: false, title: `${c.name} ${r.move === 'arrived' ? 'arrived at' : 'left'} ${r.place}`, what: `${r.source} headline: "${r.title}"`, label: 'reported', source: r.source, url: https(r.url), asOf: r.date });
+    }
+    for (const [id, t] of Object.entries(state.usReports)) if (now - t > 30 * DAY) delete state.usReports[id];
   }
   if (d.clues) {
     const base = first('clues');
