@@ -12,6 +12,7 @@ const P = {
   ground: 'M-14-9 L14-9 L14 9 L-14 9Z',
   base: 'M-7-7 L7-7 L7 7 L-7 7Z',
   event: 'M0-12 L12 0 L0 12 L-12 0Z',
+  report: 'M-14 0 A14 14 0 1 0 14 0 A14 14 0 1 0 -14 0Z M-9 9 L9-9 M-13.5 3 L3-13.5 M-3 13.5 L13.5-3',
   sat: 'M-4-6 L4-6 L4 6 L-4 6Z M-17-4 L-6-4 L-6 4 L-17 4Z M6-4 L17-4 L17 4 L6 4Z',
 };
 const DETAIL = {carrier: 'M-3 16 L2-17 M5-3 L8-3 L8 3 L5 3Z', sub: 'M0-9 L0-2', surface: 'M0-6 L0 8', amphib: 'M-3 6 L3 6 L3 14 L-3 14Z', support: 'M-3 5 L3 5 M0 2 L0 8', ground: 'M-14-9 L14 9 M14-9 L-14 9'};

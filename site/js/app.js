@@ -3,21 +3,26 @@ import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, 
 import {createMap} from './map.js';
 import {createTimeline} from './timeline.js';
 import {iconPath, COLOR} from './icons.js';
+import {createReports} from './social.js';
 
 const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)');
 const LAYERS = [
   ['carrier', 'Aircraft carriers', 'carrier', 'Dated reports', true], ['ship', 'Other ships', 'surface', 'Dated reports and live signals', true],
   ['sub', 'Submarines', 'sub', 'Last public sighting only', true], ['aircraft', 'Aircraft', 'aircraft', 'Recorded signals', true],
   ['zones', 'Conflicts and buildups', null, 'Fighting, tension, assessments', true], ['event', 'Events', 'event', 'The week before the time shown', true],
+  ['social', 'Social media reports', 'report', 'Unverified posts, past day', true],
   ['signal', 'Signals lost and returned', 'event', 'Unexplained ones, past day', false],
   ['unit', 'Air and ground units', 'ground', 'Dated reports', false], ['parked', 'Aircraft last seen', 'aircraft', 'Not heard now, past 14 days', false],
   ['base', 'Bases', 'base', 'Worldwide', false], ['sat', 'Military satellites', 'sat', 'Calculated from published orbits', false],
 ];
 const saved = (() => { try { return JSON.parse(localStorage.getItem('mt-view')) || {}; } catch { return {}; } })();
-const S = {on: new Set(saved.on || LAYERS.filter(l => l[4]).map(l => l[0])), nat: new Set(saved.nat || ['us', 'cn', 'ru', 'other']), tab: 'layers', sel: null, list: null, q: '', shown: {}, moving: [], sats: [], ships: 'connecting', ready: false};
-const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({on: [...S.on], nat: [...S.nat]})); } catch {} };
+// A layer added since someone's last visit starts at its own default, not off.
+const KNOWN = saved.known || ['carrier', 'ship', 'sub', 'aircraft', 'zones', 'event', 'signal', 'unit', 'parked', 'base', 'sat'];
+const S = {social: [], on: new Set(saved.on ? [...saved.on, ...LAYERS.filter(l => l[4] && !KNOWN.includes(l[0])).map(l => l[0])] : LAYERS.filter(l => l[4]).map(l => l[0])), nat: new Set(saved.nat || ['us', 'cn', 'ru', 'other']), tab: 'layers', sel: null, list: null, q: '', shown: {}, moving: [], sats: [], ships: 'connecting', ready: false};
+const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({on: [...S.on], nat: [...S.nat], known: LAYERS.map(l => l[0])})); } catch {} };
 const NAT = {us: 'United States', cn: 'China', ru: 'Russia', other: 'Everyone else'};
-let M, T;
+let M, T, post = null; // post: the open social report, kept so that a refresh doesn't reload its posts
+const reports = createReports(() => { clearTimeout(reports.wait); reports.wait = setTimeout(drawReports, 1500); });
 const now = () => T?.time ?? Date.now(), isNow = () => !T?.time;
 
 function glyph(kind, tone, open) {
@@ -28,7 +33,7 @@ function zoneGlyph(kind) {
   const s = el('svg', {viewBox: '-22 -22 44 44', 'aria-hidden': 'true'});
   s.append(el('circle', {svg: true, r: 15, fill: kind === 'fight' ? COLOR.fight : 'none', 'fill-opacity': 0.35, stroke: kind === 'fight' ? COLOR.fight : kind === 'tension' ? COLOR.tension : COLOR.ink, 'stroke-width': 3, 'stroke-dasharray': kind === 'fight' ? null : kind === 'tension' ? '7 5' : '0.1 6', 'stroke-linecap': kind === 'dots' ? 'round' : 'butt'})); return s;
 }
-const mark = x => x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('dots') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : x.kind, nation(x.country), x.lastSeen || (!x.live && x.fix?.precision === 'area'));
+const mark = x => x.isSocial ? glyph('report', 'ink', true) : x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('dots') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : x.kind, nation(x.country), x.lastSeen || (!x.live && x.fix?.precision === 'area'));
 const fighting = c => ['war', 'active'].includes(c.status);
 const STATE = {war: 'War', active: 'Active fighting', ceasefire: 'Ceasefire', tension: 'Tension, no fighting'};
 const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maintenance: 'In maintenance', transit: 'In transit'};
@@ -57,21 +62,21 @@ addEventListener('popstate', e => {
 });
 function pad() { return phone.matches ? {top: 60, bottom: panel.classList.contains('open') ? Math.max(0, $('timeline').getBoundingClientRect().bottom - $('timeline').offsetHeight - innerHeight + $('tabs').offsetHeight + panel.offsetHeight) : 0, left: 0, right: 0} : {top: 0, bottom: 0, left: 0, right: 0}; }
 function find(id) {
-  const m = S.moving.find(x => x.id === id) || S.sats.find(x => x.id === id) || db.lastSeen.find(x => x.id === id); if (m) return m;
+  const m = S.moving.find(x => x.id === id) || S.sats.find(x => x.id === id) || db.lastSeen.find(x => x.id === id) || S.social.find(x => x.id === id) || (post?.x.id === id ? post.x : null); if (m) return m;
   const x = db.byId.get(id); if (!x) return null;
   if (x.fixes) { const fix = fixAt(x, now()); return fix ? {...x, fix, lat: fix.lat, lon: fix.lon} : {...x, fix: null, lat: NaN, lon: NaN}; }
   return x;
 }
 async function pick(id, fly) {
   const x = find(id); if (!x) return; S.sel = id; openPanel(true); render(); panel.scrollTop = 0;
-  try { history.replaceState(history.state, '', x.isSat || x.live ? '#' : '#' + encodeURIComponent(id)); } catch {}
+  try { history.replaceState(history.state, '', x.isSat || x.live || x.isSocial ? '#' : '#' + encodeURIComponent(id)); } catch {}
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) M.select(x, p); }
 }
 function drawSelection(x) { M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
 function close() { S.sel = null; M?.select(null); try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
-const sub = x => x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
+const sub = x => x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
 const row = x => el('button', {class: 'row', type: 'button', onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
 const many = (list, max = 60) => { const box = el('div', {}); const add = n => { box.append(...list.slice(box.childElementCount, n).map(row)); if (list.length > n) { const b = el('button', {class: 'btn', type: 'button', text: `Show ${Math.min(max, list.length - n)} more`, onclick: () => { b.remove(); add(n + max); }}); box.append(b); } }; add(max); return box; };
 const dl = pairs => el('dl', {}, pairs.filter(p => p[1] != null && p[1] !== '').flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {}, v instanceof Node ? v : String(v))]));
@@ -138,22 +143,27 @@ const viewSat = s => [el('h2', {text: s.name}), el('p', {class: 'dim', text: 'Mi
 
 const inWeek = () => { const t = now(); return db.allEvents.filter(e => e.t <= t + DAY / 2 && e.t > t - (e.signal ? 1 : 7) * DAY); };
 function viewLayers() {
-  const count = {carrier: S.shown.carrier, ship: S.shown.ship, sub: S.shown.sub, aircraft: isNow() && !liveStatus(Date.now()).t ? null : S.shown.aircraft, unit: S.shown.unit, event: S.shown.event, signal: S.shown.signal, base: db.bases.length, zones: db.conflicts.length + db.buildups.length, parked: db.lastSeen.length || null, sat: S.sats.length || null};
+  const count = {carrier: S.shown.carrier, ship: S.shown.ship, sub: S.shown.sub, aircraft: isNow() && !liveStatus(Date.now()).t ? null : S.shown.aircraft, unit: S.shown.unit, event: S.shown.event, signal: S.shown.signal, social: S.social.length, base: db.bases.length, zones: db.conflicts.length + db.buildups.length, parked: db.lastSeen.length || null, sat: S.sats.length || null};
   const live = liveStatus(Date.now());
-  const note = id => id === 'aircraft' ? !isNow() ? 'Recorded signals at this time' : !live.t ? 'Live feed not available' : `${live.placed} of ${live.heard} heard share a position` : id === 'ship' && S.ships === 'off' ? 'Dated reports. Live signals are down' : LAYERS.find(l => l[0] === id)[3];
+  const note = id => id === 'social' && S.on.has(id) ? (isNow() ? reports.note : 'Unverified posts from the day before this time') : id === 'aircraft' ? !isNow() ? 'Recorded signals at this time' : !live.t ? 'Live feed not available' : `${live.placed} of ${live.heard} heard share a position` : id === 'ship' && S.ships === 'off' ? 'Dated reports. Live signals are down' : LAYERS.find(l => l[0] === id)[3];
   return [el('h2', {class: 'sr', text: 'Layers'}),
-    ...LAYERS.map(([id, name, icon]) => el('button', {class: 'layer', type: 'button', role: 'switch', 'aria-checked': String(S.on.has(id)), onclick: () => toggle(id)}, id === 'zones' ? zoneGlyph('fight') : glyph(icon, id === 'signal' ? 'tension' : 'ink', id === 'parked'), el('span', {}, el('b', {text: count[id] != null && S.on.has(id) ? `${name}, ${count[id].toLocaleString('en')}` : name}), el('small', {text: note(id)})), el('i'))),
+    ...LAYERS.map(([id, name, icon]) => el('button', {class: 'layer', type: 'button', role: 'switch', 'aria-checked': String(S.on.has(id)), onclick: () => toggle(id)}, id === 'zones' ? zoneGlyph('fight') : glyph(icon, id === 'signal' ? 'tension' : 'ink', id === 'parked' || id === 'social'), el('span', {}, el('b', {text: count[id] != null && S.on.has(id) ? `${name}, ${count[id].toLocaleString('en')}` : name}), el('small', {text: note(id)})), el('i'))),
     el('h3', {text: 'Whose forces'}), el('div', {class: 'chips'}, Object.entries(NAT).map(([k, n]) => el('button', {type: 'button', 'aria-pressed': String(S.nat.has(k)), onclick: () => { S.nat.has(k) ? S.nat.delete(k) : S.nat.add(k); if (!S.nat.size) S.nat = new Set(Object.keys(NAT)); remember(); refresh(); }}, el('span', {class: 'dot', style: `background:var(--${k})`}), n))),
     el('h3', {text: 'Reading the map'}), el('div', {class: 'key'},
       glyph('surface', 'us'), 'Filled: at a known port or position', glyph('surface', 'us', true), 'Outline: only the region is known, or several together', el('span', {style: 'opacity:.45;display:grid'}, glyph('surface', 'us')), 'Faded: an older report',
-      zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension or ceasefire', zoneGlyph('dots'), 'Assessment of a buildup'),
+      glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped area', zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension or ceasefire', zoneGlyph('dots'), 'Assessment of a buildup'),
     el('h3', {text: 'About'}), el('p', {class: 'small dim', text: 'Everything here comes from public sources. Most ships are known only from dated reports, so check the age on each one. Missing from the map does not mean missing from the sea.'}),
     db.newer.size ? el('p', {class: 'warn small', text: 'Some data is in a newer format than this page. Reload to update.'}) : null,
     db.missing.size ? el('p', {class: 'small dim', text: `Not available right now: ${[...db.missing].filter(m => !/\//.test(m)).join(', ') || 'some recorded hours'}.`}) : null,
     el('p', {class: 'small'}, link('https://github.com/Stinkychz/military-tracker', 'Open source on GitHub'))];
 }
+function viewReports() {
+  const none = !isNow() && reports.since && now() < Date.parse(reports.since) ? `Social media reports were first recorded on ${fmtDay(Date.parse(reports.since))}.` : 'No reports in the day before this time. That does not mean nothing happened.';
+  return [el('h3', {style: 'margin-top:0', text: 'Social media reports, unverified'}), S.social.length ? many(S.social, 5) : el('p', {class: 'dim', text: none}),
+    el('p', {class: 'small', style: 'margin-top:12px'}, link('https://github.com/Stinkychz/military-tracker/issues/new?template=report.yml', 'Send in a post from X'), ' (needs a GitHub account)')];
+}
 function viewEvents() {
-  const list = db.allEvents.filter(e => e.t <= now() + DAY / 2 && !e.quiet && (!e.signal || S.on.has('signal'))), out = [el('h2', {class: 'sr', text: 'Events'})];
+  const list = db.allEvents.filter(e => e.t <= now() + DAY / 2 && !e.quiet && (!e.signal || S.on.has('signal'))), out = [el('h2', {class: 'sr', text: 'Events'}), ...(S.on.has('social') ? viewReports() : [])];
   if (!list.length) return [...out, el('p', {class: 'dim', text: 'No events recorded up to this time.'}), el('button', {class: 'btn', type: 'button', text: 'Back to now', onclick: () => T.set(null)})];
   const max = 80; let day = '';
   for (const e of list.slice(0, max)) { if (e.day !== day) { day = e.day; out.push(el('h3', {text: fmtDay(dayMs(day))})); } out.push(row(e)); }
@@ -170,16 +180,24 @@ function render() {
   const focus = document.activeElement, idx = body.contains(focus) ? [...body.querySelectorAll('button')].indexOf(focus) : -1, wasSel = !!S.sel;
   let out;
   const x = S.sel && find(S.sel);
-  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); openPanel(hasList()); render(); }}), ...(x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
-  else if (S.q) { const r = search(S.q, S.moving).map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
+  if (x?.isSocial && post?.x.id === x.id && post.box.isConnected) { if (JSON.stringify(x) !== JSON.stringify(post.x)) { post.x = x; post.view.update(x); } return; }
+  post?.view.close(); post = null;
+  if (x?.isSocial) { const box = el('div'); post = {x, box, view: reports.show(box, x)}; }
+  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); openPanel(hasList()); render(); }}), ...(x.isSocial ? [post.box] : x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
+  else if (S.q) { const r = search(S.q, [...S.moving, ...S.social]).map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
   else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; openPanel(false); render(); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
   body.replaceChildren(...out.flat().filter(n => n != null && n !== false));
   for (const b of $('tabs').children) b.setAttribute('aria-current', String(b.dataset.tab === S.tab && !S.q && (!phone.matches || panel.classList.contains('open'))));
   if (idx >= 0) (body.querySelectorAll('button')[wasSel ? 0 : idx] || body).focus({preventScroll: true});
 }
-function toggle(id) { S.on.has(id) ? S.on.delete(id) : S.on.add(id); remember(); if (id === 'signal') (S.on.has('signal') ? loadLive(true) : Promise.resolve()).then(() => { refresh(); T.draw(); }); if (id === 'sat' && S.on.has('sat')) startSats(); if (id === 'parked' && S.on.has('parked') && !db.lastSeen.length) loadLastSeen().then(() => refresh()); refresh(); }
+function toggle(id) { S.on.has(id) ? S.on.delete(id) : S.on.add(id); remember(); if (id === 'social') reports.set(S.on.has(id)).then(drawReports); if (id === 'signal') (S.on.has('signal') ? loadLive(true) : Promise.resolve()).then(() => { refresh(); T.draw(); }); if (id === 'sat' && S.on.has('sat')) startSats(); if (id === 'parked' && S.on.has('parked') && !db.lastSeen.length) loadLastSeen().then(() => refresh()); refresh(); }
 
+async function drawReports() {
+  if (!S.ready) return;
+  const t = now(), list = S.on.has('social') ? await reports.at(t, isNow()) : []; if (t !== now() && !isNow()) return;
+  S.social = list; M.social(list); if (!T.playing) render();
+}
 let turn = 0;
 async function refresh() {
   if (!S.ready) return;
@@ -192,6 +210,7 @@ async function refresh() {
   for (const k in g) { S.shown[k] = g[k].length; M.set(k, S.on.has(k) ? g[k] : []); }
   const z = S.on.has('zones') && Date.now() - t < 7 * DAY; M.zones(z ? db.conflicts : []); M.buildups(z ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
   if (S.sel) { const x = find(S.sel); if (x && !x.live) drawSelection(x); }
+  if (S.on.has('social')) S.social = await reports.at(t, isNow()); if (mine !== turn) return; M.social(S.on.has('social') ? S.social : []);
   if (!T.playing) render(); status(); credit();
 }
 function status() {
@@ -200,7 +219,7 @@ function status() {
 }
 function credit() {
   const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
-  if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
+  if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); if (S.on.has('social')) c.push(['https://bsky.app/', 'Bluesky'], ['https://www.geonames.org/', 'GeoNames (CC BY)']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
   const open = $('credit').classList.contains('open');
   $('credit').replaceChildren(el('button', {type: 'button', 'aria-expanded': String(open), text: 'Data sources', onclick: e => e.currentTarget.setAttribute('aria-expanded', String($('credit').classList.toggle('open')))}), el('span', {}, ...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t.replace(/^Data: /, ''))])));
 }
@@ -223,14 +242,17 @@ async function main() {
   body.replaceChildren(...Array.from({length: 8}, () => el('div', {class: 'skel'})));
   history.replaceState(null, '', location.href);
   // Reports come first and are drawn at once. Live aircraft join when they arrive.
-  const reports = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; });
+  const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; });
   try {
     M = await createMap($('map'), {onPick: id => { S.fromTab = false; pick(id); }, onList: ids => { close(); S.q = $('q').value = ''; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
-  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, sats() {}, zones() {}, buildups() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
+  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, sats() {}, zones() {}, buildups() {}, social() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
   T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => { S.fromTab = false; pick(id, true); }, onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
-  await reports; S.ready = true; await refresh(); T.draw();
+  await dated; S.ready = true;
+  try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); }
+  T.draw();
   live.then(() => { refresh(); T.draw(); db.coverageReady?.then(() => T.draw()); });
   const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
+  if (S.on.has('social')) reports.set(true).then(drawReports);
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(refresh);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) { clearTimeout(main.s); main.s = setTimeout(refresh, 400); } }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); if (isNow()) refresh(); T.draw(); }, 6e4);
