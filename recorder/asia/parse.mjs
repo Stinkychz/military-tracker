@@ -161,6 +161,72 @@ export function japanSightings(raw, published) {
     passed: PASSAGES.filter(([re]) => re.test(t)).map(([, [, place, lat, lon, radiusKm]]) => ({ place, lat, lon, radiusKm })) };
 }
 
+// ---- Japan Ministry of Defense: North Korean missile launches ----
+// Releases name only a part of the country, so these are wide circles over it, never a launch site.
+const NK_AREAS = [[/東岸/, 'near the east coast of North Korea', 39.8, 127.8, 170], [/西岸/, 'near the west coast of North Korea', 39.2, 125.4, 130], [/内陸/, 'inland North Korea', 40.2, 126.5, 150]];
+/** Missile releases in the ministry's list page, or in the small script its front page uses, which is updated sooner. */
+export function missileList(raw, base) {
+  const found = [...raw.matchAll(/"link":"([^"]+)"[^}]*?"title":"([^"]+)"/g)].map((m) => ({ url: new URL(m[1], base).href, label: m[2] }));
+  const all = (found.length ? found : links(raw, base)).filter((l) => /\/j\/press\/news\/\d{4}\/\d\d\/\w+\.html$/.test(l.url));
+  if (!all.length) throw new Error('missile release list not recognised');
+  return all.filter((l) => /ミサイル等関連情報/.test(l.label)).map((l) => {
+    const [, y, m, d, n] = /news\/(\d{4})\/(\d\d)\/(\d\d)(\w*)\.html$/.exec(l.url) || [];
+    return y && { id: `jp-mod-${y}${m}${d}-${n}`, published: isoDate(y, m, d), url: l.url, stage: /続報/.test(l.label) ? 'details' : /速報/.test(l.label) ? 'first alert' : null };
+  }).filter((l) => l && l.stage);
+}
+export function missileReport(html, published) {
+  const t = narrow(text(html)).replace(/\s+/g, '');
+  const start = t.search(/(?:北朝鮮は)?、?(?:本日|昨日)|北朝鮮から弾道ミサイル/);
+  if (start < 0 || !/ミサイル/.test(t)) throw new Error('missile release wording not recognised');
+  const s = t.slice(start).split(/政府より|総理|これまでの弾道/)[0];
+  const [y, m, d] = published.split('-').map(Number), back = /^(?:北朝鮮は)?、?昨日/.test(s) ? 1 : 0;
+  const at = (h, min) => new Date(Date.UTC(y, m - 1, d - back, +h - 9, +min)).toISOString().slice(0, 16) + 'Z';
+  const flight = '最高高度約?([\\d,]+)km(?:程度)?で、約?([\\d,]+)km';
+  const km = (v) => +v.replace(/,/g, '');
+  let launches = [...s.matchAll(new RegExp(`(\\d{1,2})時(\\d{1,2})分頃(?:に)?発射され、${flight}`, 'g'))].map((x) => ({ at: at(x[1], x[2]), apogeeKm: km(x[3]), rangeKm: km(x[4]) }));
+  if (!launches.length) {
+    const when = /(\d{1,2})時(\d{1,2})分頃/.exec(s), f = new RegExp(flight).exec(s);
+    if (when || f) launches = [{ at: when && at(when[1], when[2]), apogeeKm: f && km(f[1]), rangeKm: f && km(f[2]) }];
+  }
+  const n = /(少なくとも)?(\d+)発の/.exec(s), dir = /((?:北|南)?(?:東|西)|北|南)(?:及び[北南東西]+)?方向/.exec(s);
+  // Where it was fired from comes before "から"; the same words later on describe where it fell.
+  const from = /(?:東岸|西岸|内陸)[^、。]{0,4}(?:から|より)/.exec(s)?.[0], area = from && NK_AREAS.find(([re]) => re.test(from));
+  return { count: n ? +n[2] : null, atLeast: !!n?.[1] || /複数/.test(s), direction: dir ? HEADING[dir[1]] : null, launches,
+    area: area ? { place: area[1], lat: area[2], lon: area[3], radiusKm: area[4] } : null };
+}
+
+// ---- Japan Coast Guard: Chinese coast guard ships around the Senkaku Islands, by day ----
+export const senkakuUrl = (y, m) => `https://www.kaiho.mlit.go.jp/mission/senkaku/data_R${y - 2018}_${m}.pdf`;
+export function senkakuMonth(raw, y, m, url) {
+  const t = narrow(raw), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (!new RegExp(`令和${y - 2018}年${m}月`).test(t.replace(/\s+/g, ''))) throw new Error('Senkaku table is for another month');
+  const asOf = /\((\d+)\/(\d+)現在\)/.exec(t.replace(/\s+/g, '')), upTo = asOf && +asOf[1] === m ? Math.min(+asOf[2], last) : last; // a finished month can be dated the 1st of the next
+  // Two halves side by side: day, ships in the contiguous zone, ships in territorial waters; then the same for the day 16 later.
+  const days = new Map();
+  for (const line of t.split('\n')) {
+    let n = line.replace(/R\d+/, ' ').trim();
+    if (!/^[\d\s]+$/.test(n)) continue;
+    n = n.split(/\s+/).map(Number);
+    if (/R\d+/.test(line) && n[0] === m) n.shift();
+    const d = n[0];
+    if (!(d >= 1 && d <= 16)) continue;
+    const j = n.findIndex((v, i) => i > 0 && i <= 3 && v === d + 16);
+    days.set(d, j < 0 ? n.slice(1) : n.slice(1, j));
+    if (j > 0) days.set(d + 16, n.slice(j + 1));
+  }
+  const out = [];
+  for (let d = 1; d <= upTo; d++) {
+    if (!days.has(d)) throw new Error(`Senkaku table has no row for day ${d}`);
+    const [zone = 0, waters = 0] = days.get(d);
+    out.push({ date: isoDate(y, m, d), contiguousZone: zone, territorialWaters: waters, url });
+  }
+  // The table prints its own totals, so a misread row is caught here.
+  const sums = [...t.replace(/\s+/g, '').matchAll(/のべ(\d+)隻/g)].map((x) => +x[1]);
+  const got = [out.reduce((a, x) => a + x.contiguousZone, 0), out.reduce((a, x) => a + x.territorialWaters, 0)];
+  if (sums.length < 2 || sums[0] !== got[0] || sums[1] !== got[1]) throw new Error(`Senkaku totals do not match (${got} read, ${sums} printed)`);
+  return { days: out, complete: upTo === last };
+}
+
 // ---- Taiwan: the defence ministry's daily count, from an openly licensed table ----
 // The ministry's own site bars automated reading (robots.txt, 2026-12-26), so this is a second-hand copy and is labelled as one.
 const AREAS = { 北部: 'northern', 中部: 'central', 西南: 'southwestern', 東部: 'eastern', 東南: 'southeastern', 西北: 'northwestern' };

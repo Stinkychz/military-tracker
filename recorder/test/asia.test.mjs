@@ -112,6 +112,26 @@ test('Chinese list keeps military notices and skips cancellations', () => {
   const l = P.chinaList(['实弹射击—粤航警1/26', '撤销实弹射击—粤航警2/26', '海上风电场警告—粤航警3/26', '沉船—粤航警4/26', '火箭残骸—琼航警5/26'].map(row).join(''), 'https://www.msa.gov.cn/x/index.jhtml');
   assert.deepEqual(l.map((x) => x.kind), ['military', 'space']);
 });
+test('North Korean missile releases', () => {
+  const base = 'https://www.mod.go.jp/j/press/news/news_ja.js';
+  const l = P.missileList('var newsBox = [{"type": "top","yyyy": "2026","mm": "12","dd": "10","link":"/j/press/news/2026/12/10d.html","print":"","title":"北朝鮮のミサイル等関連情報（続報）について","dicon":""},\n{"type": "top","link":"/j/press/news/2026/12/10c.html","print":"","title":"北朝鮮のミサイル等関連情報（ミサイル落下推定情報）"},{"type": "top","link":"/j/press/news/2026/12/10b.html","print":"","title":"北朝鮮のミサイル等関連情報（速報）"}]', base);
+  assert.deepEqual(l.map((x) => [x.id, x.stage]), [['jp-mod-20261210-d', 'details'], ['jp-mod-20261210-b', 'first alert']]);
+  assert.throws(() => P.missileList('<html>maintenance</html>', base));
+  const r = P.missileReport('<p>１．北朝鮮は本日１６時台、北朝鮮西岸付近から、少なくとも２発の弾道ミサイルを、東方向に向けて発射し、日本海に落下したと推定されます。</p><p>１６時４分頃発射され、最高高度約７０ｋｍ程度で、約５６０ｋｍを超えて飛翔。</p><p>１６時１６分頃発射され、最高高度約７０ｋｍ程度で、約５９０ｋｍを超えて飛翔。</p>', '2026-12-10');
+  assert.deepEqual([r.count, r.atLeast, r.direction], [2, true, 'east']); assert.match(r.area.place, /west coast/);
+  assert.deepEqual(r.launches, [{ at: '2026-12-10T07:04Z', apogeeKm: 70, rangeKm: 560 }, { at: '2026-12-10T07:16Z', apogeeKm: 70, rangeKm: 590 }]);
+  // The coast where it fell is not where it came from.
+  assert.equal(P.missileReport('<p>北朝鮮は、本日１２時３６分頃、弾道ミサイルの可能性があるものを発射しました。朝鮮半島東岸付近に落下したと推定され</p>', '2026-10-29').area, null);
+});
+test('Senkaku counts must match the printed totals', () => {
+  const rows = [...Array(16)].map((_, i) => `   ${i + 1}   ${i === 8 ? '' : 4}   ${i === 6 ? '   2' : ''}   ${i < 15 ? `${i + 17}   4${i === 6 ? '    4' : ''}` : ''}`).join('\nR8   7\n');
+  const page = (n) => `－令和８年７月－\n( 8/1 現在)\n${rows}\n接続水域入域； ３０ 日、のべ ${n} 隻\n領海侵入(接続水域入域の内数)； ２ 日、のべ ６隻`;
+  const r = P.senkakuMonth(page(120), 2026, 7, 'u');
+  assert.equal(r.days.length, 31); assert.equal(r.complete, true);
+  assert.deepEqual([r.days[6].territorialWaters, r.days[8].contiguousZone, r.days[22].territorialWaters], [2, 0, 4]);
+  assert.throws(() => P.senkakuMonth(page(121), 2026, 7, 'u'), /totals/);
+  assert.throws(() => P.senkakuMonth(page(120), 2026, 8, 'u'), /another month/);
+});
 test('robots.txt rules are followed', () => {
   assert.equal(allowed('User-agent: *\nDisallow: /en/', '/news/plaact/1'), true);
   assert.equal(allowed('User-agent: *\nDisallow: /en/', '/en/news/plaact/1'), false);
