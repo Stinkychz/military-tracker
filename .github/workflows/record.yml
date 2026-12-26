@@ -102,6 +102,10 @@ jobs:
         if: always() && hashFiles('recorder/us/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/us/collect.mjs --state _live/state/us.json --out _live
+      - name: Collect readings for the warning signs
+        if: always() && hashFiles('recorder/signs/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 60 node recorder/signs/collect.mjs --state _live/state/signs.json --out _live
       - name: Keep the last good copy of anything this run broke
         run: node recorder/guard.mjs --before _before --after _live
       - name: Check the new data
