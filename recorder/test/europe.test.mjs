@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import * as P from '../europe/parse.mjs';
 import { run } from '../europe/collect.mjs';
+import { steadyFetch } from '../lib/http.mjs';
 import { outline, pointer, reader, summarise } from '../europe/control.mjs';
 import { pageUrl, run as runUnits, unitReports } from '../europe/units.mjs';
 import { airForceReport, interceptReport } from '../europe/strikes.mjs';
@@ -127,7 +128,7 @@ test('a failed source keeps its last good file and is reported', async () => {
   const [r] = read('front').reports, n = Object.fromEntries(r.sectors.map((s) => [s.id, s.attacks]));
   assert.deepEqual([r.total, n.pokrovsk, n.orikhiv], [101, 12, null]); // both halves, and not the later post
   down = true;
-  await run({ stateFile, out, now: NOW + 7 * 3600e3, fetchImpl });
+  await run({ stateFile, out, now: NOW + 7 * 3600e3, fetchImpl, retry: { waits: [] } });
   assert.equal(read('front').generated, new Date(NOW).toISOString());
   assert.match(read('status').sources.front.error, /503/);
 });
@@ -153,4 +154,12 @@ test('russian units: a missing page is not an error, and each day is read once',
   asked.length = 0;
   await runUnits({ stateFile, out, now: NOW + 36e5, fetchImpl });
   assert.ok(!asked.includes(pageUrl('2026-12-24')) && asked.includes(pageUrl('2026-12-26')));
+});
+test('a server error is tried again, a refusal is not', async () => {
+  let n = 0;
+  const answers = (list) => async () => { const s = list[n++]; if (!s) throw new Error('dropped'); return { ok: s === 200, status: s }; };
+  assert.equal((await steadyFetch('https://x.test', {}, { waits: [1, 1], fetchImpl: answers([503, 0, 200]) })).status, 200);
+  n = 0;
+  assert.equal((await steadyFetch('https://x.test', {}, { waits: [1, 1], fetchImpl: answers([429, 200]) })).status, 429);
+  assert.equal(n, 1);
 });

@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { steadyFetch } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 
 const BASE = 'https://raw.githubusercontent.com/zhukovyuri/VIINA/master/Data/';
@@ -112,7 +113,7 @@ export function summarise(places, geo, now) {
 }
 
 async function get(url, init = {}) {
-  const r = await fetch(url, { ...init, headers: { 'User-Agent': AGENT, ...init.headers }, signal: AbortSignal.timeout(90000) });
+  const r = await steadyFetch(url, { ...init, headers: { 'User-Agent': AGENT, ...init.headers } }, { timeout: 60000 });
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
   return Buffer.from(await r.arrayBuffer());
 }
@@ -149,7 +150,7 @@ async function readZip(file, onLine) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
   const st = readJson(arg('state'), { lastTry: 0, lastOk: null, error: null }), now = Date.now(), dir = arg('out');
-  if (now - st.lastTry < (st.error ? 3 : 12) * 3600e3 - 5 * 60e3 && !process.argv.includes('--force')) process.exit(0);
+  if (now - st.lastTry < (st.error ? 0.5 : 12) * 3600e3 - 5 * 60e3 && !process.argv.includes('--force')) process.exit(0);
   st.lastTry = now;
   const tmp = path.join(os.tmpdir(), `control-${process.pid}.zip`);
   try {
