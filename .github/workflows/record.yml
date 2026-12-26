@@ -49,6 +49,10 @@ jobs:
         if: always() && hashFiles('recorder/firing/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/firing/collect.mjs --state _live/state/firing.json --out _live
+      - name: Collect reports on Russia and Ukraine
+        if: always() && hashFiles('recorder/europe/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/europe/collect.mjs --state _live/state/europe.json --out _live/europe
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
