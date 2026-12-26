@@ -321,7 +321,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 ## Alerts
 
-Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert` that mentions the repository owner, which GitHub turns into a notification. Anyone can follow along by watching the repository's issues.
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert`, the public record, and sends it to the free [ntfy](https://ntfy.sh/) phone app. The app's channel name works like a password and is kept in the repository secret `NTFY_TOPIC`; without it, alerts are only posted here. An issue labelled `sent-to-phone` was handed to ntfy, and a failed send is tried again for 6 hours. Anyone can follow along by watching the repository's issues.
 
 | Change | Alerts when |
 |---|---|
