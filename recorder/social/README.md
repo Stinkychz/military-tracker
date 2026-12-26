@@ -7,6 +7,9 @@
 - `old-footage` means a date, wording or reused picture points to older material. A re-saved copy of an old video is not caught.
 - The time shown is when it was posted, not when it happened.
 - Posts that give away where soldiers are right now are shown as a wider area (`widened`).
+- `drill` means the posts describe an exercise.
+- `site/social/social-panel.js` shows one report: `showReport(box, incident)`. It needs no map library.
+- Nothing here uses Claude or any paid service while running: the open page reads Bluesky itself, and GitHub runs the recorder.
 - Recorded files hold post addresses only, no text or usernames. Text is fetched when shown, so deleted posts disappear.
 - X charges for reading posts, so X can't be watched automatically here. A post on X is included when a Bluesky post links to it, or when someone sends it in: open an issue titled `Report:` with the link. The owner's count at once; others wait for the label `accepted`. X's own embed shows the post.
 - Bluesky has far fewer eyewitnesses than X or Telegram, whose terms or prices rule them out. No report does not mean nothing happened.

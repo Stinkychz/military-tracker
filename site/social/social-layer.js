@@ -30,9 +30,12 @@ const STRONG = /air ?strike|missile|rocket fire|drone|uav|shahed|air[- ]?(raid|d
 // Same words, different subject.
 const NOT_MILITARY = /انفجار (ال)?مرفأ|انفجار بندر بیروت|(beirut )?port (blast|explosion) (case|probe|indict\w*|investigation|trial)|propane|gas (leak|line|main|explosion)|boiler|firework|volcan|video ?game|gameplay|playtest|\bgam(e|er|ing)\b|movie|film review|episode|album|playlist|now ?playing|blues explosion|\bband\b|concert|lyric|novel|fanfic|anime|minecraft|population explosion|explosion of (colou?r|flavou?r|joy|interest)|recipe|meteor|asteroid|spacex|starship|super bowl|football|touchdown|trending|top \d+|horoscope|#?history\b|museum|airshow|air show|flypast|flyover|انفجار (سکانی|سكاني|جمعیت|قیمت|غضب|خشم)|انفجار المنطق|газов|салют|феєрверк|фейерверк|test of (the )?siren|siren test/iu;
 // Talk about what might happen, or opinion, is not a sighting.
-const HYPOTHETICAL = /\b(if (the|we|they|trump|he|russia|iran|china|israel|cuba)|what if|would (have|be|make)|could (strike|attack|hit|make|be)|may (strike|attack)|might|prospect of|should (we|they|have)|imagine|threat(en)?s? (to|of|that)|plans? to|weigh(s|ing)|considering|decide (on|whether)|warns? (of|that|against)|vows?|preparing to|opinion|analysis|explain(s|er|ed)|think we|do they|has a range|range of)\b|якби|если бы|لو أن/iu;
+const HYPOTHETICAL = /\b(if (the|we|they|trump|he|russia|iran|china|israel|cuba)|what if|would (have|be|make)|could (strike|attack|hit|make|be)|may (strike|attack)|might|prospect of|should (we|they|have)|imagine|threat(en)?s? (to|of|that)|plans? to|weigh(s|ing)|considering|decide (on|whether)|warns? (of|that|against)|vows?|preparing to|opinion|analysis|explain(s|er|ed)|think we|do they|solidarity|condemn\w*|summon(s|ed)|has a range|range of)\b|якби|если бы|لو أن/iu;
 const FIRSTHAND = /\b(i|we)( (just|can|could|also|still|literally|keep|am|are|'?ve)){0,3} (heard|hear|hearing|saw|see|seeing|felt|feel)\b|\b(woke (me|us)|over (my|our)|outside my|near me|from my|my (window|windows|house|apartment|building|street|neighbou?rhood|city|town|area|roof|balcony|kids|cat|dog)|our (area|city|town|street|building|house))\b|^\W*(just )?heard\b|у нас|у мене|над нами|(^|[^\p{L}])(я|ми|мы) (чу|слыш|бач|виж)\S*|чую|слышу|чути|מעלינו|אצלנו|سمعت|سمعنا|عندنا|فوقنا|شنیدم|شنیدیم|(yo |acabo de |se )(escuch|o[ií])\S*|mi (casa|ventana|barrio)/iu;
 const RELAY = /t\.me\/|telegram|according to|reports? (say|indicate|that)|reported(ly)?\b|sources?\s*:|\bvia\b|breaking|update:|correspondent|journalists?|media|news|eyewitness|witnesses|\bRT\b|ministry|armed forces|general staff|osint|footage|mayor|governor|повідомля|сообща|пишуть|пишут|мер |мэр|وفق|أفاد|گزارش|خبر/iu;
+
+// Sirens and troop moves that are practice. Shown, but said to be a drill.
+const DRILL = /\b(drills?|exercises?|practi[cs](e|es|ed|ing)|rehears\w+|simulat\w+)\b|навчан|учени[яей]|simulacro|مناور|تدریب/iu;
 
 // ---------- how old ----------
 const OLD_WORDS = /\b(throwback|tbt|on this day|years? ago|months? ago|weeks? ago|last (year|month|week)|anniversary|archiv(e|al)|old (video|footage|clip|photo)|file (photo|footage)|remember when|back in (19|20)\d\d|re-?upload(ed)?|from (19|20)\d\d)\b|рок(и|ів) тому|річниц|лет назад|годовщин|архів|архив|קבל|قبل (سنة|عام|أعوام|سنوات)|سال پیش|أرشيف|hace (un |\d+ )?a[nñ]os?|aniversario/iu;
@@ -117,6 +120,8 @@ export class Gazetteer {
   // Returns {place fields, ambiguous} or null.
   locate(text, eventAt, type) {
     const cc = Object.keys(COUNTRY_RE).filter(c => COUNTRY_RE[c].test(unify(text)));
+    if (type === 'ship') for (const c of cc) if (COAST[c] && new RegExp(`(?<![\\p{L}])off (the )?((\\p{L}+ )?coast of )?(${COUNTRIES[c]})['’]?s?( (\\p{L}+ )?coast)?(?![\\p{L}])`, 'iu').test(text) && !this.find(text).some(h => h.options.some(o => o.cc === c && o.r <= 60)))
+      return { place: COAST[c][0], country: c, cc: c, lat: COAST[c][1], lon: COAST[c][2], radiusKm: COAST[c][3], ambiguous: false };
     const scored = this.find(text).map(h => {
       const inCountry = h.options.filter(o => cc.includes(o.cc)), pool = (inCountry.length ? inCountry : h.options).slice().sort((x, y) => (WAR.has(y.cc) - WAR.has(x.cc)) * 3 + ((key(y.name) === key(h.raw)) - (key(x.name) === key(h.raw))) * 1.5 + Math.log10(y.pop / x.pop));
       const p = pool[0], unclear = !inCountry.length && p.cc !== 'XZ' && (cc.length > 0 || (pool.length > 1 && !WAR.has(p.cc)));
@@ -192,6 +197,7 @@ export function classify(post, gaz, why = {}) {
   const flags = [];
   const x = xLink(JSON.stringify(rec.facets || '') + ext + rec.text);
   if (looksOld(text, links, post.time) || (x && post.time - xTime(x) > 60 * HOUR)) flags.push('old-footage');
+  if (type !== 'ship' && DRILL.test(text)) flags.push('drill');
   if (loc.ambiguous) flags.push('place-ambiguous');
   if (!first || links.length || RELAY.test(rec.text)) flags.push('relayed');
   if (Math.abs(post.time - created) > 15 * 60e3) flags.push('time-mismatch');
@@ -241,7 +247,7 @@ export class Incidents {
   list() { return [...this.open.values()].map(publicView).sort((a, b) => a.lastSeen < b.lastSeen ? 1 : -1); }
 }
 export function publicView(i) {
-  const all = f => i._p.every(p => p.flags.includes(f)), flags = ['old-footage', 'place-ambiguous', 'relayed', 'time-mismatch'].filter(all);
+  const all = f => i._p.every(p => p.flags.includes(f)), flags = ['old-footage', 'place-ambiguous', 'relayed', 'time-mismatch', 'drill'].filter(all);
   if (i._p.some(p => p.flags.includes('widened'))) flags.push('widened');
   return { id: i.id, type: i.type, lat: i.lat, lon: i.lon, radiusKm: i.radiusKm, place: i.place, country: i.country, firstSeen: new Date(i._first).toISOString(), lastSeen: new Date(i._last).toISOString(), status: 'unverified', authors: i.authors, firsthand: i.firsthand, confidence: i.authors >= 3 ? 'several' : 'single', flags,
     posts: [...i._p].sort((a, b) => a.flags.length - b.flags.length || a.time - b.time).slice(0, 12).map(p => ({ uri: p.uri, url: postUrl(p.uri), time: new Date(p.time).toISOString(), ...(p.x && { x: p.x }) })) };

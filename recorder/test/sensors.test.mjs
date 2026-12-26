@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { deflateSync } from 'node:zlib';
-import { cut, openCog, toUtm } from '../../site/sensors/cog.mjs';
-import { collect } from '../sensors/collect.mjs';
+import { cut, openCog, stretch, toUtm, washedOut } from '../../site/sensors/cog.mjs';
+import * as airports from '../sensors/airports.mjs';
+import { collect, loadBases } from '../sensors/collect.mjs';
 import * as gps from '../sensors/gps.mjs';
 import * as heat from '../sensors/heat.mjs';
 import { parse } from '../sensors/launches.mjs';
@@ -102,4 +106,43 @@ test('image reader: cuts across tiles, undoes the predictor, leaves the outside 
   const g = await openCog('https://x/'), mid = await cut(g, 1040, 1960, 4), edge = await cut(g, 1000, 2000, 4);
   for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) for (let b = 0; b < 3; b++) assert.equal(mid.data[(y * 4 + x) * 3 + b], val(x + 2, y + 2, b));
   assert.equal(edge.data[0], 0); assert.equal(edge.data[(2 * 4 + 2) * 3 + 1], val(0, 0, 1));
+});
+
+test('bases: every list is read, each base once, other files left alone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bases-')), put = (n, v) => fs.writeFileSync(path.join(dir, n), JSON.stringify(v));
+  put('bases-us.json', [{ id: 'a', lat: 1, lon: 2 }, { id: 'c', lat: null, lon: 2 }]); put('bases-mea.json', [{ id: 'a', lat: 9, lon: 9 }, { id: 'b', lat: 3, lon: 4 }]); put('sub-bases.json', [{ id: 'd', lat: 1, lon: 1 }]);
+  assert.deepEqual(loadBases(dir).map((b) => b.id), ['a', 'b']);
+  assert.ok(loadBases('data').length > 400);
+});
+
+const H = 3600, iran = ['OIII', 'OIIE', 'OIFM'];
+const said = (ids, t) => Object.fromEntries(ids.map((i) => [i, { t, lat: 35, lon: 51 }]));
+const others = ['MUHA', 'MUVR', 'RCTP', 'RCSS', 'LLBG', 'LLER'];
+test('airports: reads quoted reports and refuses a changed file', () => {
+  const csv = 'No errors\nraw_text,station_id,observation_time,latitude,longitude,temp_c\n"METAR OIII 262030Z, X",OIII,2026-12-26T20:30:00.000Z,35.69,51.31,4\n"METAR KJFK",KJFK,2026-12-26T20:30:00.000Z,40,-73,4';
+  assert.deepEqual(airports.parse(csv), { OIII: { t: Date.parse('2026-12-26T20:30:00Z') / 1000, lat: 35.69, lon: 51.31 } });
+  assert.throws(() => airports.parse('<html>'), /columns/);
+});
+test('airports: a whole country quiet for 12 hours is reported, one airport still talking is not', () => {
+  const mem = {}, m2 = {};
+  airports.remember(mem, said([...iran, ...others], now), now); airports.remember(m2, said([...iran, ...others], now), now);
+  for (let h = 1; h <= 13; h++) { airports.remember(mem, said(others, now + h * H), now + h * H); airports.remember(m2, said([...others, 'OIII'], now + h * H), now + h * H); }
+  assert.deepEqual(airports.judge(mem, now + 13 * H).map((s) => [s.id, s.value, s.situation]), [['airports-iran', '3 airports silent for 13 hours', null]]);
+  assert.deepEqual(airports.judge(mem, now + 11 * H), []);
+  assert.deepEqual(airports.judge(m2, now + 13 * H), []);
+});
+test('airports: a pause in our own checks is not silence, and a dead feed is an error', () => {
+  const mem = {};
+  airports.remember(mem, said([...iran, ...others], now), now); airports.remember(mem, said(others, now + 20 * H), now + 20 * H);
+  assert.deepEqual(airports.judge(mem, now + 20 * H), []);
+  const all = {}; airports.remember(all, said([...iran, ...others, 'EPWA', 'EPKK', 'OJAI', 'OJAQ'], now), now);
+  assert.throws(() => airports.judge(all, now + 14 * H), /feed/);
+});
+test('airports: Yom Kippur 2025 is expected, an ordinary day is not', () => {
+  assert.equal(airports.yomKippur(Date.parse('2025-10-01T11:00:00Z') / 1000), true); assert.equal(airports.yomKippur(Date.parse('2025-06-13T11:00:00Z') / 1000), false);
+});
+test('photos: a white-out is noticed and the stretch keeps bright ground apart', () => {
+  assert.equal(washedOut(new Uint8Array([255, 255, 255, 9, 9, 9]), 3), true); assert.equal(washedOut(new Uint8Array(30), 3), false);
+  const band = { data: Uint16Array.from({ length: 700 }, (_, i) => 3000 + i) }, { data } = stretch([band, band, band]);
+  assert.ok(data[0] < 5 && data[699 * 3] > 250 && Math.abs(data[350 * 3] - 128) < 6);
 });
