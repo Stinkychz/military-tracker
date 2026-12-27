@@ -75,7 +75,8 @@ export function addModels(map, {layers, before, from = 4.5}) {
   let draw, shown = [], key = '', last = 0, ok = true;
   const find = () => {
     last = performance.now(); let list = [];
-    if (map.getZoom() >= from) { const seen = new Set(); for (const f of map.queryRenderedFeatures({layers: layers.filter(l => map.getLayer(l))})) { const q = f.properties; if (!q.shape || seen.has(q.id)) continue; seen.add(q.id); list.push({at: f.geometry.coordinates, q}); } }
+    let hits = []; if (map.getZoom() >= from) try { hits = map.queryRenderedFeatures({layers: layers.filter(l => map.getLayer(l))}); } catch { return; } // a tile was just emptied; the next frame asks again
+    { const seen = new Set(); for (const f of hits) { const q = f.properties; if (!q.shape || seen.has(q.id)) continue; seen.add(q.id); list.push({at: f.geometry.coordinates, q}); } }
     const k = JSON.stringify(list.map(x => [x.q.id, x.at, x.q.rot, x.q.tone, x.q.op])); if (k === key) return; key = k; shown = list; map.triggerRepaint();
   };
   map.addLayer({id: 'models', type: 'custom', renderingMode: '3d',

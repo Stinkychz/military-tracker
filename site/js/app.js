@@ -564,7 +564,7 @@ async function main() {
   await map; await breathe(); await draw(); const x = S.sel && find(S.sel); if (x) { drawSelection(x); if (Number.isFinite(x.lat)) M.fit(x, areaFor(x)); } openLink();
   await M.outline; S.mapped = true;
   // Everything below waits until the map is on screen, and gives a tap or a drag the first turn.
-  await pause(); begin(); M.dress?.();
+  await pause(); begin(); M.dress?.().then(soon);
   reports.set(true, false).then(drawReports);
   loadShipNames().then(soon);
   let find; import('../ships/names.mjs').then(m => { find = m.namer({loadRows: shipNameRows}); }).catch(() => {}); // without it, hidden ships keep the name they broadcast
