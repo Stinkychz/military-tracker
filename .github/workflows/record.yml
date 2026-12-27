@@ -151,6 +151,10 @@ jobs:
         if: always() && hashFiles('buildup/outlook/outlook.mjs') != ''
         continue-on-error: true
         run: timeout 30 node buildup/outlook/outlook.mjs --data _site/data
+      - name: Fill in the written analyses # reads the counts, notices and reports from the steps above
+        if: always() && hashFiles('analysis/build.mjs') != ''
+        continue-on-error: true
+        run: timeout 30 node analysis/build.mjs --data _site/data
       - name: Work out what is accounted for and what is missing # reads the finished lists, tracks and estimates in _site
         if: always() && hashFiles('recorder/accounted/build.mjs') != ''
         continue-on-error: true
@@ -166,11 +170,11 @@ jobs:
           cp _alerts/alerts.json _site/data/alerts.json
           rm -f _alerts/.git && cd _alerts && git init -q -b alerts && git add -A && git commit -qm "Checked $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alerts
-      - name: Send alerts # each one is an issue that mentions the owner, so GitHub notifies them
+      - name: Send alerts # each one is an issue, and also goes to the ntfy phone app if the NTFY_TOPIC secret is set
         id: send
         if: steps.alerts.outcome == 'success'
         continue-on-error: true
-        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        env: { GITHUB_TOKEN: '${{ github.token }}', NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}' }
         run: |
           # Alerts link to the map only once there is a page to open.
           [ -f _site/index.html ] && map="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" || map=

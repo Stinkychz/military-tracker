@@ -8,6 +8,7 @@ import {loadRadar, radarAt, findRadar, subRadar, viewRadar, viewRadarArea, baseP
 import {createTimeline} from './timeline.js';
 import {iconPath, COLOR} from './icons.js';
 import {createReports} from './social.js';
+import {analysisOf, analysisLead, analysisMore} from './analysis.js';
 
 const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)');
 // id, name, icon, note, on at first visit
@@ -154,16 +155,18 @@ function odds(a) {
     a.history?.length ? el('ul', {class: 'past-list'}, [...a.history].reverse().map(h => el('li', {}, el('b', {text: `${fmtDay(Date.parse(h.at))}: ${Object.entries(h.p).map(([k, v]) => `${a.outcomes.find(o => o.id === k)?.label || k} ${Math.round(v * 100)}%`)[0]}`}), el('div', {class: 'small dim', text: h.why})))) : null];
 }
 function viewBuildup(b) {
+  const deep = analysisOf(b.id.replace('buildup-', ''), render);
   return [el('h2', {text: b.title}), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}),
-    ...likely(db.outlook.find(o => o.buildupId === b.id)), ...db.assessments.filter(a => a.buildupId === b.id).flatMap(odds),
+    ...analysisLead(deep), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...analysisMore(deep), ...db.assessments.filter(a => a.buildupId === b.id).flatMap(odds),
     el('h3', {text: 'Signs seen'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
     b.alternatives?.length ? el('h3', {text: 'Other explanations'}) : null, el('ul', {class: 'past-list'}, (b.alternatives || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text}))),
     b.notFound?.length ? el('h3', {text: 'Looked for, not confirmed'}) : null, el('ul', {class: 'past-list'}, (b.notFound || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text})))];
 }
 function viewConflict(c) {
+  const deep = analysisOf(c.id, render);
   const ev = db.allEvents.filter(e => e.conflictId === c.id && e.t <= now() + DAY / 2);
   return [el('h2', {text: c.name}), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}),
-    ...likely(db.outlook.find(o => o.conflictId === c.id)),
+    ...analysisLead(deep), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...analysisMore(deep),
     dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
     c.quiet ? el('p', {class: 'warn small', text: 'No recent reports collected. That does not mean it is quiet.'}) : null,
     c.latest?.text ? el('p', {class: 'small'}, `Newest collected report, not reviewed: ${c.latest.text} `, link(c.latest.url, c.latest.source || 'source')) : null,

@@ -1,0 +1,326 @@
+{
+ "v": 1,
+ "conflictId": "us-boat-strikes",
+ "written": "2026-12-26",
+ "goodForDays": 10,
+ "bottomLine": "The US has resumed frequent strikes on small boats it accuses of carrying drugs, with six announced in December after a slow autumn. That boats carried drugs is the US military's own claim, and it has shown no public proof. The most likely course is more strikes on single boats in the Caribbean and the eastern Pacific, while a new Congress, courts and disputes over who was killed make each one harder to defend.",
+ "confidence": "medium",
+ "confidenceWhy": "The US announces its own strikes, so their number is well known. What the boats carried, who died and which aircraft fired are not public.",
+ "forces": [
+  {
+   "side": "United States",
+   "items": [
+    {
+     "name": "Strikes announced so far",
+     "text": "CBS News counts at least 78 strikes and 262 people killed since September 2025. Other counts differ: Stars and Stripes says at least 259 and USNI News has a lower total.",
+     "means": "Small, one-sided attacks from the air on boats at sea. They can kill crews, but they gather no evidence and arrest nobody.",
+     "asOf": "2026-12-23",
+     "source": "CBS News",
+     "url": "https://cbsnews.com/news/us-caribbean-drug-boat-strike-military",
+     "more": [
+      {
+       "source": "Stars and Stripes",
+       "url": "https://www.stripes.com/theaters/americas/2026-12-23/us-strike-drug-boat-kills-2-23842517.html"
+      },
+      {
+       "source": "USNI News",
+       "url": "https://news.usni.org/2026/12/23/2-killed-in-strike-on-alleged-drug-boat"
+      }
+     ]
+    },
+    {
+     "name": "Air wing in Puerto Rico",
+     "text": "The 346th Air Expeditionary Wing has run flights from the reopened Roosevelt Roads base since October 2025, with a new main staff since October 2026.",
+     "means": "A fixed base close to the Caribbean routes means the patrols can go on for years. It serves other missions too. The jets counted here are not proof of boat strikes.",
+     "asOf": "2026-12-23",
+     "source": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/usaf-rotations-puerto-rico-new-deployment-model/",
+     "count": {
+      "kind": "force",
+      "of": "fighter",
+      "situation": "cuba",
+      "place": "Puerto Rico and the eastern Caribbean",
+      "atLeast": 4
+     }
+    },
+    {
+     "name": "Armed drones and gunships",
+     "text": "Analysts at The War Zone read footage from earlier strikes as showing MQ-9 Reaper drones and AC-130J gunships, which are cargo planes fitted with cannon and missiles. The US has not confirmed which aircraft it uses.",
+     "means": "Slow aircraft that can watch a boat for hours and then hit it. They work here because no report found describes a boat able to shoot back at aircraft.",
+     "asOf": "2026-01-02",
+     "source": "The War Zone",
+     "url": "https://www.twz.com/air/missile-fragments-add-to-evidence-mq-9-reaper-drone-carried-out-venezuela-strike"
+    },
+    {
+     "name": "Marines in Puerto Rico",
+     "text": "The 24th Marine Expeditionary Unit, about 1,300 people, took over the Caribbean mission in May 2026. Its last dated sighting there was in October.",
+     "means": "Useful for boarding ships, raids and rescue. No report found ties these Marines to the boat strikes themselves.",
+     "asOf": "2026-10-29",
+     "source": "DVIDS",
+     "url": "https://www.dvidshub.net/image/10063231/lcf-24-stop-bleed",
+     "more": [
+      {
+       "source": "Stars and Stripes",
+       "url": "https://www.stripes.com/branches/marine_corps/2026-05-29/24th-marine-expeditionary-unit-caribbean-mission-21816467.html"
+      }
+     ]
+    },
+    {
+     "name": "Coast Guard cutters",
+     "text": "The cutter Spencer took aboard three survivors of a strike in the eastern Pacific on 18 December. They were later handed to Colombia.",
+     "means": "Cutters can stop a boat, search it and arrest the crew. That is the usual way to do this job, and it produces evidence.",
+     "asOf": "2026-12-22",
+     "source": "MercoPress",
+     "url": "https://en.mercopress.com/2026/12/22/us-and-colombia-give-conflicting-accounts-of-boat-strike-survivors"
+    }
+   ]
+  },
+  {
+   "side": "The boats and groups accused",
+   "items": [
+    {
+     "name": "The boats",
+     "text": "Southern Command described the boat hit on 22 December as a fast boat on a known smuggling route and called the two dead \"narco-terrorists\". It named nobody and showed no evidence of drugs.",
+     "means": "Small civilian craft with a handful of people. They are no military threat to US ships or aircraft.",
+     "asOf": "2026-12-22",
+     "source": "The Rio Times",
+     "url": "https://www.riotimesonline.com/latin-america-defense-monitor-december-20-26-2026/"
+    },
+    {
+     "name": "Groups on the US terrorist list",
+     "text": "The administration has added 22 criminal organizations to its list of foreign terrorist groups and says the US is in an armed conflict with drug cartels.",
+     "means": "The label is the core of the US legal argument. Rights groups and some lawmakers say it doesn't make the killings lawful.",
+     "asOf": "2026-12-17",
+     "source": "Latin Times, citing WOLA",
+     "url": "https://www.latintimes.com/us-boat-strikes-slow-shifting-scrutiny-joint-missions-ecuador-602937",
+     "more": [
+      {
+       "source": "The Rio Times, on the armed conflict claim",
+       "url": "https://www.riotimesonline.com/latin-america-defense-monitor-december-20-26-2026/"
+      }
+     ]
+    },
+    {
+     "name": "People who say they were fishing",
+     "text": "Colombia's navy says the three men rescued on 18 December were fishermen whose boat sank in bad weather. The US military says three \"narco-terrorists\" survived its strike.",
+     "means": "If the fishermen's account holds, at least one strike hit the wrong people, or two events have been mixed up.",
+     "asOf": "2026-12-22",
+     "source": "MercoPress",
+     "url": "https://en.mercopress.com/2026/12/22/us-and-colombia-give-conflicting-accounts-of-boat-strike-survivors",
+     "more": [
+      {
+       "source": "Colombia One",
+       "url": "https://colombiaone.com/2026/12/22/us-boat-strike-colombia-fishermen-pacific-rescue/"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Keep striking single boats for as long as the president wants. A classified plan against cartels, approved in October, is reported to run to 2031.",
+  "Speed up or slow down within days, since the aircraft and bases stay in place. There were as many strikes in December as in the three months before.",
+  "Reach both the Caribbean and the eastern Pacific.",
+  "Scare some crews off and push smugglers to change routes and methods. The Pentagon says this is happening."
+ ],
+ "cannot": [
+  "Stop the cocaine trade by sinking small boats. Cocaine seizures at US borders were about 5 percent higher in the 14 months after the first strike than in the 14 months before, the rights group WOLA found.",
+  "Prove who was on board. A destroyed boat leaves little to check, and the US has not published its intelligence.",
+  "Reach the groups' leaders, money or labs on land. That needs partner governments, or raids on their soil."
+ ],
+ "missing": [
+  {
+   "text": "Public evidence that any boat struck in December carried drugs."
+  },
+  {
+   "text": "The names of the dead from the US side."
+  },
+  {
+   "text": "The Justice Department's legal opinion. Rights groups have sued to see it."
+  },
+  {
+   "text": "The result of the Pentagon inspector general's review. It looks at how targets are chosen and not at whether the strikes are legal."
+  },
+  {
+   "text": "A vote in Congress to authorize the campaign."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "US Southern Command",
+   "text": "Said confirmed intelligence showed the boat hit on 22 December was involved in drug smuggling, and posted a video of the strike. It did not publish that intelligence. No official explanation for the faster pace was found.",
+   "asOf": "2026-12-23",
+   "source": "One America News, quoting the command",
+   "url": "https://www.oann.com/newsroom/southcom-2-narco-terrorists-killed-in-u-s-strike-on-suspected-drug-boat/"
+  },
+  {
+   "who": "Colombia",
+   "text": "Its navy's account of the rescued men leaves out any strike. The two governments are otherwise close partners, and neither had explained the difference.",
+   "asOf": "2026-12-22",
+   "source": "Colombia One",
+   "url": "https://colombiaone.com/2026/12/22/us-boat-strike-colombia-fishermen-pacific-rescue/"
+  },
+  {
+   "who": "UN experts and rights groups",
+   "text": "UN expert Ben Saul called the strikes murders. Rights groups call them unlawful killings.",
+   "asOf": "2026-12-18",
+   "source": "UPI",
+   "url": "https://www.upi.com/Top_News/US/2026/12/18/latam-us-SOUTHCOM-boat-strike-Ben-Saul-murder/3511797578754"
+  },
+  {
+   "who": "Courts",
+   "text": "Relatives of two men from Trinidad sued in January. A group of Ecuadorian fishermen who say they survived US attacks sued in November. No ruling was found.",
+   "asOf": "2026-12-26",
+   "source": "The Rio Times",
+   "url": "https://www.riotimesonline.com/latin-america-defense-monitor-december-20-26-2026/",
+   "more": [
+    {
+     "source": "Final Call News, on the Ecuadorian case",
+     "url": "https://new.finalcall.com/2026/11/23/ecuadorian-fishers-who-survived-manifestly-unlawful-u-s-boat-strikes-sue-trump-administration/"
+    }
+   ]
+  },
+  {
+   "who": "US Congress",
+   "text": "Democrats won both chambers in November and take over in January. Some are reported to want hearings on the strikes. They can demand papers and hold up money, but can't override a veto alone.",
+   "asOf": "2026-12-17",
+   "source": "Latin Times, citing WOLA",
+   "url": "https://www.latintimes.com/us-boat-strikes-slow-shifting-scrutiny-joint-missions-ecuador-602937",
+   "more": [
+    {
+     "source": "Variety, on the election",
+     "url": "https://variety.com/2026/politics/news/midterm-election-results-democrats-win-house-senate-1236938473/"
+    },
+    {
+     "source": "HNGN, on hearings",
+     "url": "https://www.hngn.com/articles/274246/20261226/us-strike-survivors-storm-castaways-colombias-account-differs.htm"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "A faster pace",
+   "now": true,
+   "text": "Six strikes announced in December up to the 22nd, against five in September, October and November together. This is where things stand."
+  },
+  {
+   "title": "More single strikes",
+   "text": "The easiest thing to do is to carry on. Expect short announcements with no names and no exact place."
+  },
+  {
+   "title": "Hearings and court cases",
+   "text": "From January, committees can call officers and ask for full videos and legal papers. That may slow the strikes, or make the military say less."
+  },
+  {
+   "title": "More work with partners on land",
+   "text": "WOLA expects joint missions with governments such as Ecuador's to grow fastest. One in Ecuador ended in a disputed killing, and joint work there is reported to be on hold."
+  },
+  {
+   "title": "A mistake that can't be denied",
+   "text": "If survivors or families prove that a boat was only fishing, a partner country may stop sharing intelligence or bases. That is the likeliest thing to change the campaign from outside."
+  }
+ ],
+ "signs": [
+  {
+   "id": "pace",
+   "label": "Two or more strikes in a week",
+   "means": "Shows the December pace is holding.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(strikes?|struck|airstrikes?)\\b.{0,100}\\b(boats?|vessels?|speedboats?)\\b|\\b(boats?|vessels?|speedboats?)\\b.{0,100}\\b(strikes?|struck|destroyed)\\b",
+    "days": 7,
+    "atLeast": 2
+   },
+   "seen": true
+  },
+  {
+   "id": "land",
+   "label": "US strikes on land in Latin America",
+   "major": true,
+   "means": "The campaign would have left the sea, with far greater risk to civilians and to partners.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(United States|U\\.S\\.|US|American)( \\w+){0,5} (air ?strikes?|strikes|bombs|bombing|raids?)\\b.{0,60}\\b(in|inside|on) (Mexico|Venezuela|Colombia|Ecuador|Guatemala|Honduras|Peru|Bolivia|Haiti)\\b",
+    "not": "\\b(boats?|vessels?|ships?|off the coast|condemn\\w*|protest\\w*)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "halt",
+   "label": "A court or Congress limits the strikes",
+   "major": true,
+   "means": "The first outside brake on the campaign.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(judge|court|Congress|Senate|(?<!White )House)\\b.{0,80}\\b(blocks?|blocked|halts?|halted|bars?|barred|suspends?|suspended|(votes?|voted) to (block|end|halt|stop|limit|restrict|defund))\\b.{0,100}\\b(boats?|vessels?|Southern Spear)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "pause",
+   "label": "The US announces a pause or an end",
+   "major": true,
+   "means": "Would make this text out of date. The strikes also stopped for two months in the summer.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(United States|U\\.S\\.|US|Pentagon|Hegseth|Trump|Southern Command)\\b.{0,80}\\b(pauses?|paused|suspends?|suspended|ends|ended|halts?|halted)\\b.{0,60}\\b(strikes?|campaign|operation)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "survivors",
+   "label": "Survivors, or families who dispute the US account",
+   "means": "Living witnesses are what the campaign can least explain.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(surviv\\w+|fisherm[ae]n|fishers?|castaways?)\\b",
+    "days": 14
+   },
+   "seen": true
+  },
+  {
+   "id": "shotat",
+   "label": "A boat or group fires back at US forces",
+   "major": true,
+   "means": "Would be the first sign of the armed conflict the US says it is in.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(fir(e|es|ed|ing) (on|at|upon)|shoots? at|shot at|attack(s|ed)?)\\b.{0,40}\\b(U\\.S\\.|US|American|Coast Guard)\\b.{0,30}\\b(ship|warship|cutter|aircraft|helicopter|drone|troops|forces|crew)\\b",
+    "not": "\\b(Houthi|Iran\\w*|Iraq\\w*|Yemen\\w*)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "partner",
+   "label": "A partner country stops helping",
+   "means": "Bases and shared intelligence in the region make the campaign cheap.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Colombia|Ecuador|El Salvador|Panama|Trinidad and Tobago|Dominican Republic|Netherlands|United Kingdom|France)\\b.{0,60}\\b(suspends?|suspended|halts?|halted|ends|stops?|stopped|withdraws?)\\b.{0,60}\\b(intelligence|cooperation|access|agreement|sharing)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "review",
+   "label": "Pentagon review of targeting published",
+   "means": "Would be the first official outside look at how boats are chosen.",
+   "text": "No published result was found. It was opened in May 2026 and no end date was given.",
+   "asOf": "2026-05-19",
+   "source": "PBS News",
+   "url": "https://www.pbs.org/newshour/world/pentagon-watchdog-to-evaluate-us-militarys-boat-strikes-in-latin-america"
+  }
+ ],
+ "other": [
+  "The new pace may reflect more boats or better weather, not a decision in Washington. Nobody has explained it.",
+  "It may be part of wider pressure in the Caribbean while Cuba is in the news. No official has linked the two.",
+  "The strikes may be meant mainly as a message to crews and voters. The money spent and the cocaine still arriving fit that reading, but the Pentagon says the pressure works."
+ ],
+ "unknown": [
+  "What any of the boats carried.",
+  "Who most of the dead were.",
+  "Whether the three men Colombia calls fishermen are the same three the US calls survivors of its strike. The ships and the numbers match, but no official has confirmed it.",
+  "The size and command of the US task force. The inspector general said those details can't be released.",
+  "Exactly where the strikes took place."
+ ]
+}

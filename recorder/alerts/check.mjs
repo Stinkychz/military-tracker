@@ -20,7 +20,7 @@ export function load(dir) {
   }
   const clues = [list('official-signals.json'), list('sensor-signals.json')].filter(Boolean).flat();
   return { bad, data: { assessments: list('assessments.json'), conflicts: list('conflicts.json'), buildups: list('buildups.json'), findings: one('buildup-checks.json')?.findings || null,
-    reports: one('conflicts/latest.json')?.reports || null, usReports: one('us/reports.json')?.reports || null, ships: ships.size ? [...ships.values()] : null, clues: clues.length ? clues : null } };
+    reports: one('conflicts/latest.json')?.reports || null, signs: one('warning-signs.json')?.signs || null, usReports: one('us/reports.json')?.reports || null, ships: ships.size ? [...ships.values()] : null, clues: clues.length ? clues : null } };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

@@ -132,6 +132,10 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 
 `buildup/` looks for unusual tanker and cargo flights, warships converging and signals going dark together, and writes `data/buildups.json` and `data/assessments.json`. These are assessments, not confirmed events: each lists its evidence, the ordinary explanations and what could not be confirmed. See `buildup/README.md`.
 
+## Written analyses
+
+Every conflict has a written analysis in `data/analysis/`: the bottom line, forces in place, what they can and can't do, what is missing, how each side reacts, likely steps and warning signs. The judgment is written by Claude, an AI, and dated. Counts, warning signs and whether the text has gone stale are filled in after each recording by fixed rules in `analysis/build.mjs`. The format and rules are in [analysis/README.md](analysis/README.md).
+
 ## Nuclear sites and warheads
 
 - `data/nuclear-sites.json` lists places known or thought to hold, make or be assigned nuclear weapons, compiled by Claude, an AI, from published estimates, mostly by the Federation of American Scientists (FAS). Each record has its source and date; some location lists are from 2014 because nothing newer is public.
@@ -267,7 +271,10 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 
 - A clue counts as unusual only against an earlier reading. Counts need 14 recorded days before anything can be called above normal.
 - A source that fails or changes shape is reported as failed, never as "nothing happening".
+- It also reads FAA reroutes put down to special or military operations, offshore airspace booked for the military near Florida and Guam, whole-airport closures there, new Coast Guard naval notices, and the EU's airspace warnings for every conflict. `recorder/official/NOTICES-TEST.md` says how each did against past operations. Only one can count as unusual: Miami reroutes for "special operations" while no protected visit is under way in Florida.
 - Records a person checked by hand are in `recorder/official/checked.json`. Everything expires after 7 days.
+
+Also left out: the FAA's NOTAM search, US ship alerts (MARAD) and US embassy pages (all refuse automated requests), Japan's sea warnings (robots.txt bars that folder) and Spain's Mediterranean warnings (reuse terms unclear, and few are military).
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
@@ -294,6 +301,7 @@ About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and
 
 About once an hour `recorder/firing/` reads the ship warnings in force worldwide from the US National Geospatial-Intelligence Agency and writes `data/firing-areas.json`: every announced gunnery, missile, rocket and hazardous-operations area with its corners, the original wording and when it ends. `kind` is `military`, `space`, `hazard` or `mine` (a sea mine reported at that point; it may have been cleared since `issued`).
 
+- The same file holds US offshore airspace booked for the military in the next 3 days (`kind` `airspace`, from the FAA, with `windows`) and naval sea areas from the Coast Guard (ids starting `uscg-`). Some of those are standing practice areas that are not in use every day.
 - Countries often announce missile tests as rocket launches, so `space` areas can be either.
 - An area is an announcement. It does not show that anything was fired.
 - The US rewrites most foreign notices as plain "hazardous operations", so `hazard` can be a missile test, gunnery or civil work. `near` names a known test or launch site within 60 km; that is a hint about the purpose, not a statement by the notice.
@@ -321,7 +329,7 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 
 ## Alerts
 
-Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert` that mentions the repository owner, which GitHub turns into a notification. Anyone can follow along by watching the repository's issues.
+Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert`, the public record, and sends it to the free [ntfy](https://ntfy.sh/) phone app. The app's channel name works like a password and is kept in the repository secret `NTFY_TOPIC`; without it, alerts are only posted here. An issue labelled `sent-to-phone` was handed to ntfy, and a failed send is tried again for 6 hours. Anyone can follow along by watching the repository's issues.
 
 | Change | Alerts when |
 |---|---|
@@ -330,6 +338,7 @@ Each run, `recorder/alerts/` compares the data with the last run and writes big 
 | Report of force | A collected report describes force already used in an area listed as tension. Marked as not confirmed |
 | Buildup | A new hand-checked buildup, or the buildup detector raises an alert. A group of lost signals counts only when strong |
 | Aircraft carrier | A newer dated report puts it at sea after a port, or at least 800 km away, or a US Navy headline says one arrived or left |
+| Warning sign | One of the signs in `data/warning-signs.json` is newly seen. Two or more at once for the same area are sent right away |
 | Travel advice | US or UK advice rises for a watched area |
 
 Changes on one subject are combined. Ordinary alerts are at most 4 a day, 6 hours apart per subject, and wait from 10 PM to 7 AM Phoenix time. A conflict starting, a report of force and an odds jump of 20 points or past 50% are sent at once. A file seen for the first time only sets the starting point. The thresholds are starting choices and have not been tuned.

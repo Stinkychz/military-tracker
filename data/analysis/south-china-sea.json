@@ -1,0 +1,306 @@
+{
+ "v": 1,
+ "conflictId": "south-china-sea",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "China is tightening control at reefs the Philippines claims, mostly with coast guard ships and water cannon. In 2026 it blocked a supply run to Second Thomas Shoal and is now also active north and east of Luzon. Neither side seems to want a battle. The most likely course is more blocking and collisions. The main danger is a death at sea that brings in the US treaty.",
+ "confidence": "medium",
+ "confidenceWhy": "Ship counts and the big incidents are published, mostly by Manila. What Beijing will allow at Second Thomas Shoal is not public, and it could change the picture in one day.",
+ "forces": [
+  {
+   "side": "China",
+   "items": [
+    {
+     "name": "Navy and coast guard at the reefs",
+     "text": "The Philippine military counted 26 ships at four features from 8 to 14 December, including 10 at Scarborough Shoal and 7 at Second Thomas Shoal.",
+     "means": "Enough to block small Philippine ships at several places at once. The coast guard goes first and the navy stays behind it.",
+     "asOf": "2026-12-14",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/17/chinese-forces-philippines-pacific-side/"
+    },
+    {
+     "name": "Combat patrols at Scarborough Shoal",
+     "text": "China said its navy and air force ran one on 29 November. USNI reported a destroyer, two frigates and a supply ship nearby, and bombers and fighters over the area.",
+     "means": "A show that China could keep others out by force. The Philippine military said it saw ships but no drill.",
+     "asOf": "2026-11-30",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/11/30/chinese-fighters-bombers-patrol-at-scarborough-shoal-near-philippine-forces",
+     "more": [
+      {
+       "source": "USNI News, on the ships",
+       "url": "https://news.usni.org/2026/12/04/usni-news-western-pacific-pulse-dec-4-2026"
+      },
+      {
+       "source": "The Defense Post, on the Philippine reply",
+       "url": "https://thedefensepost.com/2026/12/01/philippines-china-claim-combat-patrols/"
+      }
+     ]
+    },
+    {
+     "name": "Coast guard with water cannon",
+     "text": "On 5 December a Chinese cutter fired water cannon at the Philippine ship Teresa Magbanua, which was trying to document a Chinese research ship off Ilocos Norte in northern Luzon.",
+     "means": "Hurts people and equipment without counting as gunfire. It also shows China now protects its survey ships far from the usual reefs.",
+     "asOf": "2026-12-07",
+     "source": "NBC News",
+     "url": "https://www.nbcnews.com/world/china/south-china-sea-clash-us-backs-philippines-china-fires-water-cannon-pa-rcna613243"
+    },
+    {
+     "name": "Research and militia ships on the Pacific side",
+     "text": "The Philippine navy's spokesman says Chinese ships now also work around the Philippine Rise, east of Luzon, and the northern islands.",
+     "means": "Mapping the seabed helps submarines. It also stretches a small Philippine fleet over two coasts.",
+     "asOf": "2026-12-17",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/17/chinese-forces-philippines-pacific-side/"
+    }
+   ]
+  },
+  {
+   "side": "Philippines",
+   "items": [
+    {
+     "name": "The outpost at Second Thomas Shoal",
+     "text": "Marines live on an old warship grounded on the reef. In September Chinese warships and cutters blocked a supply run, the first block reported since a 2024 understanding.",
+     "means": "The most fragile point in this dispute. Without supplies the troops must leave or be rescued under pressure.",
+     "asOf": "2026-09-25",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/09/25/chinese-cutters-warships-block-philippine-resupply-mission-to-second-thomas-shoal"
+    },
+    {
+     "name": "Coast guard",
+     "text": "It leads in most standoffs and records them for the public.",
+     "means": "Good at showing what happens, too small to break a blockade.",
+     "asOf": "2026-12-07",
+     "source": "NBC News",
+     "url": "https://www.nbcnews.com/world/china/south-china-sea-clash-us-backs-philippines-china-fires-water-cannon-pa-rcna613243"
+    },
+    {
+     "name": "Warships from Japan",
+     "text": "Manila and Tokyo agreed in May to work on a transfer of Abukuma-class destroyers. None has been handed over.",
+     "means": "Older ships that would add badly needed hulls and submarine hunting, but only in a few years.",
+     "asOf": "2026-11-18",
+     "source": "Manila Times",
+     "url": "https://www.manilatimes.net/2026/11/18/news/national/manila-to-get-fully-armed-destroyers-from-japan/2471581",
+     "more": [
+      {
+       "source": "Japan Institute of International Affairs",
+       "url": "https://www.jiia.or.jp/eng/report/2026/10/research-report/20261014.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "side": "United States",
+   "items": [
+    {
+     "name": "Navy presence",
+     "text": "USNI says the US part in the yearly Sama Sama exercise was smaller this time, because ships are tied up in the Middle East.",
+     "means": "Washington has fewer large ships at hand to back up Manila than in past years.",
+     "asOf": "2026-12-15",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/12/15/u-s-philippines-wrap-south-china-sea-exercise-with-reduced-american-footprint"
+    },
+    {
+     "name": "Typhon missiles on Luzon",
+     "text": "US Army launchers have been in the Philippines since April 2024.",
+     "means": "They can reach ships and land targets far into the South China Sea. They deter a large attack but do nothing about water cannon.",
+     "asOf": "2026-12-22",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/22/typhon-missile-system-guide/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "China can block, ram and spray Philippine ships at several reefs at once and stay for months.",
+  "China can cut supplies to the outpost at Second Thomas Shoal when it chooses, as it did in September.",
+  "China can put more buoys, barriers or platforms at Scarborough Shoal at short notice.",
+  "The Philippines can keep showing up, publish what happens and bring in allies for joint sailing."
+ ],
+ "cannot": [
+  "The Philippines can't force its way through a Chinese blockade alone.",
+  "China can't remove the Marines from the shoal by force without risking the US treaty with Manila.",
+  "The US can't easily put a carrier group there now. Two carriers are in the Arabian Sea and the one based in Japan is in port.",
+  "A code of conduct can't calm things soon. Southeast Asian states and China missed their 2026 target and set no new date."
+ ],
+ "missing": [
+  {
+   "text": "Dredgers or building barges at Scarborough Shoal. Buoys, antennas and a floating platform have been reported, but no artificial island."
+  },
+  {
+   "text": "A new Chinese block of a supply run since September. In October China said it watched one go through."
+  },
+  {
+   "text": "US warships sailing with Philippine supply boats."
+  },
+  {
+   "text": "Shots fired. The violence so far has been water cannon, ramming and, in July, batons."
+  },
+  {
+   "text": "A Chinese order closing the waters around a reef to everyone else."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Beijing",
+   "text": "Says its coast guard acted lawfully on 5 December and that the research ship was doing normal work in Chinese waters.",
+   "asOf": "2026-12-07",
+   "source": "AP via Yahoo News",
+   "url": "https://www.yahoo.com/news/us/articles/us-philippines-condemn-chinas-water-010500336.html"
+  },
+  {
+   "who": "Manila",
+   "text": "Protested over the water cannon and the survey work. Its navy spokesman expects China to combine navy, coast guard and aircraft more closely in 2027.",
+   "asOf": "2026-12-17",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/12/17/chinese-forces-philippines-pacific-side/",
+   "more": [
+    {
+     "source": "Philippine Daily Inquirer, on the protest",
+     "url": "https://www.inquirer.net/498173/ph-files-protest-over-chinas-water-cannon-attacks-marine-research/"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "text": "Its ambassador condemned the water cannon attack and told China to stop unauthorized research in Philippine waters.",
+   "asOf": "2026-12-07",
+   "source": "NBC News",
+   "url": "https://www.nbcnews.com/world/china/south-china-sea-clash-us-backs-philippines-china-fires-water-cannon-pa-rcna613243"
+  },
+  {
+   "who": "US Congress researchers",
+   "text": "Say the 2024 understanding on supply runs seems to have faltered. They cite a July clash in which Chinese personnel hit a Philippine sailor with batons, and the September block.",
+   "asOf": "2026-12-23",
+   "source": "US Congressional Research Service",
+   "url": "https://archive.org/details/crs-if12550.6"
+  },
+  {
+   "who": "Southeast Asian states",
+   "text": "Missed the 2026 target for a code of conduct with China. Talks go on under Singapore in 2027.",
+   "asOf": "2026-11-17",
+   "source": "Malay Mail",
+   "url": "https://www.malaymail.com/news/malaysia/2026/11/17/no-new-deadline-set-for-south-china-sea-code-negotiations-says-anwar/243540",
+   "more": [
+    {
+     "source": "The Online Citizen",
+     "url": "https://news.theonlinecitizen.com/2026/11/16/asean-and-china-miss-2026-deadline-for-south-china-sea-code-as-manila-hands-unfinished-draft-to-singapore"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Pressure on many reefs",
+   "now": true,
+   "text": "Daily Chinese presence, blocking and water cannon, spreading to the waters north and east of Luzon. This is where things stand."
+  },
+  {
+   "title": "The next supply run",
+   "text": "Each run to Second Thomas Shoal is a test. If China lets it pass, the understanding still partly works. A second block would mean it is over."
+  },
+  {
+   "title": "New facts at Scarborough Shoal",
+   "text": "China may add structures or enforce the nature reserve it declared in 2025, for example by detaining fishermen. That would be harder to undo than any clash."
+  },
+  {
+   "title": "If someone is killed",
+   "text": "Manila would ask Washington for treaty talks. Expect US ships and aircraft nearby and a tense standoff first, not a war."
+  },
+  {
+   "title": "If neither side backs down",
+   "text": "The realistic worst case is a short fight at one reef. China would have more ships there, and the US would have to choose between force and pressure."
+  }
+ ],
+ "signs": [
+  {
+   "id": "force",
+   "label": "Several outlets report force used",
+   "major": true,
+   "means": "The standoff has turned into fighting and this analysis no longer applies.",
+   "rule": {
+    "kind": "raised"
+   }
+  },
+  {
+   "id": "cannon",
+   "label": "A new clash at sea with water cannon or ramming",
+   "means": "The normal form of pressure. A cluster in one week means it is speeding up.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(water cannons?|rams?|rammed|ramming|collides?|collision)\\b.{0,160}\\b(Philippine|Filipino|Chinese|China|Shoal|Spratly)\\b|\\b(Philippine|Filipino|Chinese|China)\\b.{0,160}\\b(water cannons?|rams?|rammed|ramming|collides?|collision)\\b",
+    "not": "plane|aircraft|truck|bus|train",
+    "days": 10
+   }
+  },
+  {
+   "id": "block",
+   "label": "A supply run to Second Thomas Shoal is blocked",
+   "major": true,
+   "means": "A second block would show that the 2024 understanding is dead.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(blocks?|blocked|prevents?|halts?|turns? back|abort\\w*)\\b.{0,140}\\b(resupply|supply|supplies|Second Thomas|Ayungin|Sierra Madre)\\b",
+    "not": "cooperat",
+    "days": 14
+   }
+  },
+  {
+   "id": "death",
+   "label": "Someone is killed or shots are fired",
+   "major": true,
+   "means": "The most dangerous turn, and the likeliest way to bring in the US treaty.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Philippine|Filipino|Chinese|China)\\b.{0,160}\\b(kills?|killed|dies|shot dead|opens? fire|fires? (on|at)|warning shots)\\b.{0,160}\\b(Shoal|South China Sea|West Philippine Sea|Spratly|coast guard)\\b",
+    "not": "typhoon|storm|water cannon|insurgent|rebel|Abu Sayyaf|New People",
+    "days": 14
+   }
+  },
+  {
+   "id": "build",
+   "label": "China starts building at Scarborough Shoal",
+   "major": true,
+   "means": "Would give China a permanent post close to Luzon.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(China|Chinese)\\b.{0,120}\\b(builds?|building|construct\\w*|reclamation|reclaims?|dredg\\w+|installs?)\\b.{0,120}\\b(Scarborough|Huangyan|Masinloc)\\b",
+    "days": 21
+   }
+  },
+  {
+   "id": "treaty",
+   "label": "Manila or Washington invokes the defense treaty",
+   "major": true,
+   "means": "Would move the dispute from the coast guards to the militaries.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(invok\\w+|activat\\w+|trigger\\w*)\\b.{0,100}\\bMutual Defen[cs]e Treaty\\b",
+    "not": "\\bnot\\b|declin|rules? out",
+    "days": 14
+   }
+  },
+  {
+   "id": "deal",
+   "label": "A code of conduct or new understanding is agreed",
+   "means": "Would lower the risk at sea, if it covers the reefs in dispute.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(China|Beijing|ASEAN|Philippines|Manila)\\b.{0,140}\\b(signs?|agrees?|concludes?|adopts?)\\b.{0,100}\\b(code of conduct|understanding|provisional arrangement)\\b",
+    "not": "fail|miss|delay",
+    "days": 21
+   }
+  }
+ ],
+ "other": [
+  "China may be answering Manila's ties with Japan and the US, and not following a fixed plan to take more reefs.",
+  "Manila publishes every incident on purpose. Part of the rise in reports may come from more cameras, not only more clashes.",
+  "The quiet October supply run suggests that both sides still have a working channel behind the public anger."
+ ],
+ "unknown": [
+  "The exact terms of the 2024 understanding on supplies. They were never published.",
+  "What the US would do if a Filipino were killed. Asked in November about the treaty, Trump said he was not concerned and that it would be taken care of.",
+  "How long the grounded ship at Second Thomas Shoal can last.",
+  "How many militia boats are present. The December count covers only navy and coast guard ships."
+ ]
+}

@@ -6,6 +6,8 @@ import { UA } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 import * as P from './parse.mjs';
 import * as S from './signals.mjs';
+import * as N from './notices.mjs';
+import * as US from '../lib/us-airspace.mjs';
 import { allCountries } from './places.mjs';
 
 const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
@@ -14,14 +16,21 @@ const now = Date.now();
 const st = readJson(stateFile, { last: 0, history: {}, sources: {} });
 if (now - st.last < 55 * 60e3 && !process.argv.includes('--force')) process.exit(0);
 
-async function get(url, as = 'text') {
+// Until 26 Dec 2026 a slip marked every old US airspace warning as new on the second run. Forgetting them once makes them old news again.
+if (!st.airspaceReset) { if (st.sources.airspace) st.sources.airspace.memory = null; st.airspaceReset = true; }
+
+async function get(url, as = 'text', charset = null) {
   const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r[as]();
+  return charset ? Buffer.from(await r.arrayBuffer()).toString(charset) : r[as]();
 }
 const NGA = Object.fromEntries([['NAVAREA IV', 'IV'], ['NAVAREA XII', 'XII'], ['HYDROLANT', 'LAN'], ['HYDROPAC', 'PAC'], ['HYDROARC', 'ARC']]
   .map(([n, f]) => [n, `https://msi.nga.mil/apology_objects/DailyMem${f}.txt`]));
 const FAA = 'https://www.faa.gov/air_traffic/publications/us_restrictions';
+
+const restrictions = get('https://tfr.faa.gov/tfrapi/getTfrList', 'json').then(P.flightRestrictions);
+restrictions.catch(() => {}); // both sources that use it report the failure themselves
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // Each source returns its records, and what to remember for next time.
 const SOURCES = {
@@ -41,9 +50,29 @@ const SOURCES = {
     const lists = await Promise.all(Object.values(NGA).map(async (u) => P.shipWarnings(await get(u), now))); // one missing list would look like calm seas
     return { out: S.fromShipWarnings(st.history, lists, now, NGA) };
   },
-  restrictions: async () => ({ out: S.fromRestrictions(st.history, P.flightRestrictions(await get('https://tfr.faa.gov/tfrapi/getTfrList', 'json')), now) }),
+  restrictions: async () => ({ out: S.fromRestrictions(st.history, await restrictions, now) }),
   airspace: async (prev) => S.fromForeignAirspace(prev, P.foreignAirspace(await get(FAA), FAA), now),
   president: async () => ({ out: S.fromPresident(P.rss(await get('https://www.whitehouse.gov/presidential-actions/feed/')), now) }),
+  advisories: async (prev) => {
+    const lists = [];
+    for (const day of [now - 86400e3, now]) lists.push(...N.advisoryList(await get(N.dayList(day))));
+    // Each advisory is opened once. Only those over a watched area, at most 25 a run, one at a time.
+    const near = lists.filter((r) => now - r.sent < 86400e3 && N.situationsOf(r.area).length).sort((a, b) => b.sent - a.sent), next = {}, known = prev?.seen || {};
+    let opened = 0;
+    for (const r of near) {
+      if (known[r.id]) { next[r.id] = known[r.id]; continue; }
+      if (opened++ >= 25) break;
+      next[r.id] = { ...r, reason: N.advisoryReason(await get(r.url)).reason };
+      await pause(300);
+    }
+    // The reroutes can outlast the restriction by a day, so a visit explains them for 36 hours after it was last listed.
+    const vipAt = N.vipIn(await restrictions, 'FL') ? now : prev?.vipAt ?? 0;
+    return { out: N.fromAdvisories(Object.values(next), now - vipAt < 36 * 3600e3, now), next: { seen: next, vipAt } };
+  },
+  bookings: async () => ({ out: N.fromMilitaryAirspace(st.history, US.warningAreas(await get(US.SCHEDULE, 'text', 'latin1'), now), now, US.SCHEDULE_PAGE) }),
+  closures: async () => ({ out: N.fromClosures(N.airportClosures(await get('https://nasstatus.faa.gov/api/airport-status-information')), now) }),
+  coastguard: async (prev) => N.fromSeaNotices(prev, (await Promise.all(Object.values(US.COAST_GUARD).map(async (u) => US.seaNotices(await get(u), now)))).flat(), now, US.COAST_GUARD_PAGE),
+  europe: async (prev) => N.fromEuBulletins(prev, N.euBulletins(await get('https://www.easa.europa.eu/en/domains/air-operations/czibs/export-json?page&_format=json', 'json')), now),
 };
 await Promise.all(Object.entries(SOURCES).map(async ([name, read]) => {
   const s = (st.sources[name] ||= { lastOk: null, error: null, memory: null, records: [] });

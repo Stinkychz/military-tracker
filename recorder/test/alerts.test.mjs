@@ -6,7 +6,7 @@ import path from 'node:path';
 import { load } from '../alerts/check.mjs';
 import { findChanges, isNight, newState, release } from '../alerts/rules.mjs';
 import { body, plain, title } from '../alerts/format.mjs';
-import { send } from '../alerts/send.mjs';
+import { ntfy, send } from '../alerts/send.mjs';
 
 const NOW = Date.parse('2026-12-26T20:00:00Z') / 1000, H = 3600; // 13:00 in Phoenix
 const odds = (p) => [{ id: 'assess-cuba', title: 'Will it happen?', asOf: '2026-12-26', outcomes: [{ id: 'force', label: 'Force used', p }], history: [{ why: 'Tankers.', url: 'https://example.org/a' }] }];
@@ -66,6 +66,18 @@ test('carriers are found in any top-level file, and the newest dated copy wins',
   assert.deepEqual(data.ships.map((s) => s.asOf), ['2026-12-25']); assert.equal(bad.length, 1);
   assert.equal(load(path.join(dir, 'missing')).data.ships, null);
 });
+test('a warning sign alerts when it appears, not on the first look or after a gap; two at once are urgent', () => {
+  const s = newState(), sign = (id, state) => ({ id, situation: 'cuba', label: id, state, time: '2026-12-26T19:00:00Z', text: 'T.', limits: 'L.', source: 'S', url: 'https://example.org/s' });
+  const look = (t, a, b) => findChanges(s, { signs: [sign('net', a), sign('air', b)] }, t);
+  assert.equal(look(NOW, 'seen', 'no_data').length, 0);
+  assert.equal(look(NOW + H, 'no_data', 'not_seen').length, 0);
+  assert.equal(look(NOW + 2 * H, 'seen', 'not_seen').length, 0);
+  assert.equal(look(NOW + 20 * H, 'not_seen', 'not_seen').length, 0);
+  const [one] = look(NOW + 60 * H, 'seen', 'not_seen');
+  assert.equal(one.urgent, false); assert.equal(one.label, 'pattern'); assert.match(one.what, /L\.$/);
+  const two = look(NOW + 61 * H, 'seen', 'seen');
+  assert.deepEqual(two.map((i) => [i.title, i.urgent]), [['Warning sign: air', true]]);
+});
 test('a continuing surge alerts once, again only if it grows by half', () => {
   const s = newState(); findChanges(s, { findings: [surge({ state: 'learning' })] }, NOW);
   assert.equal(findChanges(s, { findings: [surge()] }, NOW).length, 1);
@@ -97,8 +109,24 @@ test('text from outside cannot mention people, add links or HTML', () => {
   assert.ok(title({ title: 'a'.repeat(300) }).length <= 110);
 });
 test('an alert already posted is not posted again, and old ones are dropped', async () => {
-  const posted = [], api = async (m, p, d) => (m === 'GET' ? posted : posted.push(d));
+  const posted = [], api = async (m, p, d) => (m === 'GET' ? posted : (posted.push({ ...d, number: 1 }), d));
   const alerts = [{ id: 'x-1', t: NOW, title: 't', items: [{ ...item('x'), found: NOW }] }, { id: 'y-1', t: NOW - 9 * H, title: 't', items: [] }];
-  assert.deepEqual(await send({ alerts, now: NOW, api }), ['x-1']);
-  assert.deepEqual(await send({ alerts, now: NOW, api }), []);
+  assert.deepEqual((await send({ alerts, now: NOW, api })).sent, ['x-1']);
+  assert.deepEqual((await send({ alerts, now: NOW, api })).sent, []);
+});
+test('the phone gets each alert once; a failed send is tried again without a second issue', async () => {
+  const issues = [], got = []; let down = true;
+  const api = async (m, p, d) => {
+    if (m === 'GET') return issues;
+    if (p === '/issues') { const i = { ...d, labels: d.labels.map((name) => ({ name })), number: 7, html_url: 'https://github.com/o/r/issues/7' }; issues.push(i); return i; }
+    assert.equal(p, '/issues/7/labels'); issues[0].labels.push(...d.labels.map((name) => ({ name })));
+  };
+  const post = async (url, o) => { if (down) return { ok: false, status: 429 }; got.push(JSON.parse(o.body)); return { ok: true }; };
+  const run = () => send({ alerts: [{ id: 'cuba-1', t: NOW, urgent: true, title: 'T', items: [{ ...item('cuba'), found: NOW }] }], now: NOW, api, push: ntfy('secret-name', post) });
+  const first = await run();
+  assert.equal(first.failed.length, 1); assert.ok(!first.failed[0].includes('secret-name'));
+  down = false; await run(); await run();
+  assert.equal(issues.length, 1); assert.equal(got.length, 1);
+  assert.equal(got[0].topic, 'secret-name'); assert.equal(got[0].priority, 5); assert.equal(got[0].click, 'https://github.com/o/r/issues/7');
+  assert.ok(!JSON.stringify(issues).includes('secret-name'));
 });

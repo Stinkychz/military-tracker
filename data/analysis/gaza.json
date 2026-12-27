@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "conflictId": "gaza",
+ "written": "2026-12-26",
+ "goodForDays": 10,
+ "bottomLine": "The ceasefire of October 2025 has turned into a slow war. Israel holds roughly 60 percent of Gaza and strikes almost daily, while Hamas still governs most of the people and keeps its weapons. Israel's new government now talks of a deadline of three to four months for Hamas to disarm. The most likely course is more small strikes and stalled talks into spring, when a renewed offensive becomes a real choice.",
+ "confidence": "medium",
+ "confidenceWhy": "The daily pattern and the deadline talk are well reported. Israeli leaders give different dates, and it isn't clear how much of this is meant as pressure.",
+ "forces": [
+  {
+   "side": "Israel",
+   "items": [
+    {
+     "name": "Ground held",
+     "text": "Israel holds more than 60 percent of Gaza, according to army figures from June cited by the Times of Israel. The line agreed in 2025 left it with 53.",
+     "means": "Israel can enter any part of the rest quickly. Most people live on the side it doesn't hold.",
+     "asOf": "2026-12-20",
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/eisenkot-said-planing-to-give-hamas-4-months-to-disarm-or-risk-renewed-israeli-campaign-in-gaza/",
+     "more": [
+      {
+       "source": "Wikipedia, on the 2025 line",
+       "url": "https://en.wikipedia.org/wiki/Yellow_Line_(Gaza)"
+      }
+     ]
+    },
+    {
+     "name": "Daily strikes and raids",
+     "text": "Tanks moved into the south-east of Deir el-Balah on 20 December. Strikes on 25 December hit three sites that Israel called Hamas weapons sites.",
+     "means": "Enough to keep Hamas under pressure and to kill commanders. Not enough to take away its weapons or its rule.",
+     "asOf": "2026-12-25",
+     "source": "Asharq Al-Awsat",
+     "url": "https://english.aawsat.com/arab-world/5356773-israeli-strikes-hit-across-gaza",
+     "more": [
+      {
+       "source": "Al Jazeera",
+       "url": "https://www.aljazeera.com/news/2026/12/20/israeli-attacks-kill-4-in-gaza-as-eisenkot-continues-netanyahus-policies"
+      }
+     ]
+    },
+    {
+     "name": "Plans for a full offensive",
+     "text": "Channel 12 reported that Defense Minister Liberman told the army to plan for retaking Gaza City and the camps in the centre.",
+     "means": "A plan is not an order. Carrying it out would take several divisions and many reservists, while troops are also tied down in Lebanon and Syria.",
+     "asOf": "2026-12-20",
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/eisenkot-said-planing-to-give-hamas-4-months-to-disarm-or-risk-renewed-israeli-campaign-in-gaza/"
+    }
+   ]
+  },
+  {
+   "side": "Hamas",
+   "items": [
+    {
+     "name": "Fighters",
+     "text": "Israeli estimates reported by Channel 12 in September give its armed wing 25,000 to 30,000 people, many of them new recruits. Hamas denied the report.",
+     "means": "Enough to rule the streets and fight a guerrilla war. New recruits are easier to replace than trained commanders.",
+     "asOf": "2026-09-28",
+     "source": "Meir Amit Center, on the Channel 12 report",
+     "url": "https://www.terrorism-info.org.il/en/spotlight-on-terrorism-and-the-israeli-palestinian-conflict-september-24-october-6-2026/"
+    },
+    {
+     "name": "Tunnels and workshops",
+     "text": "The Meir Amit Center, an Israeli research group, said in autumn that Hamas was still keeping up tunnels and rocket workshops.",
+     "means": "It can hide, wait and rebuild. It rarely fires rockets now, probably because that would give Israel a reason to attack.",
+     "asOf": "2026-10-06",
+     "source": "Meir Amit Center, on the Channel 12 report",
+     "url": "https://www.terrorism-info.org.il/en/spotlight-on-terrorism-and-the-israeli-palestinian-conflict-september-24-october-6-2026/"
+    }
+   ]
+  },
+  {
+   "side": "International force",
+   "items": [
+    {
+     "name": "Stabilization force for Rafah",
+     "text": "Its US commander said on 3 December that up to 500 troops could arrive within 60 days, starting in Rafah. Morocco, Kosovo and Albania have signed agreements. No arrival was found in reports by 26 December.",
+     "means": "Far too small to disarm anyone. It could guard one area under Israeli control and train police.",
+     "asOf": "2026-12-23",
+     "source": "Al Jazeera",
+     "url": "https://aljazeera.com/news/2026/12/23/international-force-to-deploy-to-gaza-by-february-board-of-peace-official",
+     "more": [
+      {
+       "source": "Times of Israel",
+       "url": "https://www.timesofisrael.com/liveblog_entry/gaza-force-chief-says-500-troops-to-deploy-to-rafah-will-eventually-facilitate-demilitarization/"
+      },
+      {
+       "source": "Dawn",
+       "url": "https://www.dawn.com/news/2048905/500-foreign-troops-in-gaza-within-60-days-isf-chief"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "can": [
+  "Israel can strike anywhere in Gaza and push its line forward piece by piece.",
+  "Israel can prepare a large offensive while the deadline runs.",
+  "Hamas can keep governing, taxing and recruiting where Israeli troops don't go.",
+  "The international force can start a trial zone in Rafah."
+ ],
+ "cannot": [
+  "Israel can't disarm Hamas with the forces and strikes used now. Two years of full war did not do it.",
+  "Hamas can't push the army back or break the closure.",
+  "The international force can't do the job for Israel. It is hundreds of troops, against a planned 20,000.",
+  "Rebuilding can't start in earnest while Israel ties it to disarmament and Hamas ties disarmament to an Israeli withdrawal."
+ ],
+ "missing": [
+  {
+   "text": "A large call-up of Israeli reservists or evacuation orders for Gaza City. No reports of either were found."
+  },
+  {
+   "text": "One agreed deadline. Liberman says three months, reports say four or 15 April, and Eisenkot has spoken of up to 18 months."
+  },
+  {
+   "text": "A Hamas offer with dates for handing over weapons. The think tank INSS says it has accepted disarmament only in principle."
+  },
+  {
+   "text": "The first foreign soldiers inside Gaza."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Israel",
+   "text": "Liberman told the US-backed Board of Peace that Israel will disarm Hamas by all means if the board fails within three months. Eisenkot did not commit to that date, but says the army will do it by force if the plan fails.",
+   "asOf": "2026-12-22",
+   "source": "JNS",
+   "url": "https://www.jns.org/news/israel-news/liberman-to-board-of-peace-hamas-must-disarm-in-3-months",
+   "more": [
+    {
+     "source": "JNS",
+     "url": "https://www.jns.org/news/israel-news/en-route-to-meet-trump-eisenkot-noncommittal-on-libermans-three-month-deadline-for-hamas-disarmament"
+    },
+    {
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/liveblog_entry/idf-will-disarm-hamas-by-force-if-board-of-peace-plans-fail-pm-says-he-told-trump/"
+    },
+    {
+     "source": "Times of Israel, on the 18 months",
+     "url": "https://www.timesofisrael.com/eisenkot-reiterates-pledge-to-dismantle-hamas-within-18-months-of-taking-office/"
+    }
+   ]
+  },
+  {
+   "who": "Trump",
+   "text": "Reported to have said he would back new Israeli action if Hamas refuses to disarm, and that timing is up to Eisenkot.",
+   "asOf": "2026-12-23",
+   "source": "Common Dreams",
+   "url": "https://commondreams.org/news/eisenkot-trump"
+  },
+  {
+   "who": "Board of Peace",
+   "text": "Its envoy Nickolay Mladenov asks that disarmament and the handover of government be given a real chance.",
+   "asOf": "2026-12-21",
+   "source": "Express Tribune",
+   "url": "https://tribune.com.pk/story/2646653/gaza-disarmament-transfer-of-power-must-be-given-real-chance-board-of-peace-envoy"
+  },
+  {
+   "who": "Egypt",
+   "text": "Signed an agreement to train recruits for a new Palestinian police force. Nearly 400 are expected to start in January.",
+   "asOf": "2026-12-18",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/18/egypt-signs-agreement-with-board-of-peace-gaza-body-for-police-training"
+  },
+  {
+   "who": "Gaza's Health Ministry",
+   "text": "Counts about 1,820 people killed since the ceasefire began, 81 of them since Eisenkot took office on 10 December. The ministry is run by Hamas and does not separate fighters from civilians.",
+   "asOf": "2026-12-26",
+   "source": "Newzino",
+   "url": "https://newzino.com/story/israeli-fire-kills-at-least-4-people-in-gaza-and-other-mideast-news-6593fb"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Slow war",
+   "now": true,
+   "text": "Strikes and small advances almost every day, few rockets in return, and talks that don't move."
+  },
+  {
+   "title": "The clock runs",
+   "text": "Israel is likely to raise pressure as the deadline nears: a line pushed forward, more strikes on commanders, tighter control of aid."
+  },
+  {
+   "title": "A trial in Rafah",
+   "text": "The first few hundred foreign troops are due by February, a Board of Peace official said. If they arrive, Israel has a reason to wait. If they don't, the case for force grows."
+  },
+  {
+   "title": "Decision in spring",
+   "text": "Either a partial deal, such as heavy weapons handed over in stages, or an order to retake Gaza City."
+  },
+  {
+   "title": "If the offensive comes",
+   "text": "Expect evacuation orders first, then divisions moving on the north and centre. Hamas would fight from tunnels, and hundreds of thousands would flee again."
+  }
+ ],
+ "signs": [
+  {
+   "id": "offensive",
+   "label": "A large Israeli offensive starts",
+   "major": true,
+   "means": "The ceasefire would be over and this text no longer applies.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Israel|Israeli|IDF)\\b.*\\b(launch(es|ed)?|begin(s)?|began|start(s|ed)?|resum(e|es|ed))\\b.*\\b(ground (offensive|operation|invasion|assault)|major offensive|full-scale|war)\\b.*\\bGaza\\b",
+    "not": "threat|warn|vow|would|could|plan|since the|Lebanon",
+    "days": 7
+   }
+  },
+  {
+   "id": "evacuate",
+   "label": "Evacuation orders for Gaza City or whole districts",
+   "major": true,
+   "means": "Usually comes days before troops move in.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(evacuat\\w+)\\b.*\\b(Gaza City|Deir (el|al)-Balah|Nuseirat|Khan Yunis|Khan Younis|northern Gaza|central Gaza)\\b",
+    "not": "medical|patients?|hospital|wounded",
+    "days": 7
+   }
+  },
+  {
+   "id": "deaths",
+   "label": "A single event kills 30 or more",
+   "major": true,
+   "means": "Several times the usual daily toll. It would show that the limits have changed.",
+   "rule": {
+    "kind": "report",
+    "match": "(?<![\\d,.])([3-9]\\d|[1-9]\\d{2})\\s+(Palestinians|people|civilians|others)\\b.*\\bkilled\\b|\\bkill(s|ed|ing)?\\s+(at least |about |around |more than |over )?([3-9]\\d|[1-9]\\d{2})\\b(?!,)",
+    "not": "since (the )?(ceasefire|October|start|beginning)|total|death toll|overall",
+    "days": 7
+   }
+  },
+  {
+   "id": "disarm",
+   "label": "Hamas agrees to hand over weapons",
+   "major": true,
+   "means": "The one step that could unlock withdrawal and rebuilding.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bHamas\\b.*\\b(agree(s|d)?|accept(s|ed)?|begin(s)?|began|start(s|ed)?|sign(s|ed)?)\\b.*\\b(disarm\\w*|weapons|decommission\\w*|demilitari[sz]\\w*)\\b",
+    "not": "reject|refus|in principle|unless|den(y|ies|ied)",
+    "days": 14
+   }
+  },
+  {
+   "id": "isf",
+   "label": "Foreign troops enter Gaza",
+   "means": "The first real test of the peace plan.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(International Stabili[sz]ation Force|ISF|Moroccan|Kosov\\w+|Albanian|Ugandan|Kazakh\\w*|foreign)\\b.*\\b(troops|soldiers|contingent|force)\\b.*\\b(enter(s|ed)?|arriv(e|es|ed)|deploy(s|ed)?)\\b.*\\b(Gaza|Rafah)\\b",
+    "not": "\\bwill\\b|would|plan|prepar|within",
+    "days": 14
+   }
+  },
+  {
+   "id": "rockets",
+   "label": "Rockets fired from Gaza",
+   "means": "Rare now. A salvo would give Israel a reason to bring the deadline forward.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(rockets?|missiles?)\\b.*\\b(fired|launched)\\b.*\\bfrom (the )?Gaza\\b|\\b(Hamas|Islamic Jihad)\\b.*\\b(fires|fired|launches|launched)\\b.*\\brockets?\\b",
+    "not": "October 7|7 October|2023",
+    "days": 7
+   }
+  },
+  {
+   "id": "gps",
+   "label": "GPS trouble for aircraft around Israel",
+   "means": "Can show that Israel expects missiles or drones. It is more often about Iran, Yemen or Lebanon than Gaza.",
+   "rule": {
+    "kind": "gps",
+    "label": "Israel, Lebanon and Cyprus",
+    "atLeast": 10
+   }
+  }
+ ],
+ "other": [
+  "The deadline is pressure, not a plan. A new government gains time, looks firm and can still accept a partial deal.",
+  "Israel may prefer things as they are: it holds most of the land at a low cost and leaves the people to Hamas.",
+  "Hamas may be waiting for the army to wear itself out, as Israel is short of troops on several fronts."
+ ],
+ "unknown": [
+  "How many trained fighters and long-range rockets Hamas has left. All figures come from Israel.",
+  "What Trump and Eisenkot really agreed on timing.",
+  "Which countries will actually send soldiers, and when.",
+  "How many of the dead since the ceasefire were fighters."
+ ]
+}

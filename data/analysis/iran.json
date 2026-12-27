@@ -1,0 +1,396 @@
+{
+ "v": 1,
+ "conflictId": "iran",
+ "written": "2026-12-26",
+ "goodForDays": 5,
+ "bottomLine": "The war is stuck between fighting and peace. The US squeezes Iran with a naval blockade, and ships are hit almost daily around the Gulf, while both sides mostly hold back from big attacks on each other's soil. US and Israeli forces are close enough to start again quickly, but Trump says it is not urgent. The most likely next step is more of the same at sea and in Iraq, with a wider strike possible at short notice.",
+ "confidence": "medium",
+ "confidenceWhy": "The ship attacks, the blockade and the carriers are well documented. Whether big strikes resume depends mostly on one decision by Trump, and his public signals point both ways.",
+ "forces": [
+  {
+   "side": "United States",
+   "items": [
+    {
+     "name": "Two aircraft carriers",
+     "text": "USS George H.W. Bush and USS Theodore Roosevelt were both listed in the Arabian Sea on 21 December, each with its own wing of aircraft. The Bush had its cruise extended again.",
+     "means": "Together they can strike day after day without using airfields in Gulf states. The Bush is the weak spot: the longer a ship stays out, the more it needs relief.",
+     "asOf": "2026-12-21",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026"
+    },
+    {
+     "name": "Destroyers and cruisers",
+     "text": "At least ten destroyers and two cruisers were listed for the Arabian Sea or the wider region on 21 December.",
+     "means": "They shoot down missiles and drones, enforce the blockade and carry cruise missiles. Escorting ships through the strait would use up many of them at once.",
+     "asOf": "2026-12-21",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026"
+    },
+    {
+     "name": "Marines at sea",
+     "text": "USS Makin Island and USS John P. Murtha carry the 13th Marine Expeditionary Unit. The third ship of the group, USS Anchorage, was reported in Singapore on 22 December.",
+     "means": "Enough to board ships, raid an island or pull people out. Far too few to hold part of Iran's coast.",
+     "asOf": "2026-12-22",
+     "source": "USNI News",
+     "url": "https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026",
+     "more": [
+      {
+       "source": "USNI News, on USS Anchorage",
+       "url": "https://news.usni.org/2026/12/25/usni-news-western-pacific-pulse-dec-25-2026"
+      }
+     ]
+    },
+    {
+     "name": "Naval blockade",
+     "text": "US Central Command says it has turned back 175 merchant ships and disabled eight since July. The latest, the cargo ship Ken G, was disabled after leaving Bandar Abbas.",
+     "means": "This is the main US pressure on Iran now. It works slowly, and each disabled ship gives Iran a reason to hit others.",
+     "asOf": "2026-12-22",
+     "source": "JINSA",
+     "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+    },
+    {
+     "name": "Troops and bases on land",
+     "text": "As many as 50,000 US troops and about 19 larger sites were in the region in late November.",
+     "means": "They support strikes and air defense, not an invasion. They are also the targets Iran can reach most easily.",
+     "asOf": "2026-11-24",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/11/24/how-the-iran-war-is-reshaping-the-us-military-presence-in-the-middle-east"
+    },
+    {
+     "name": "Air defense missiles",
+     "text": "The think tank CSIS estimated in July that fewer than 827 Patriot and 278 THAAD missiles were left in US stocks. The White House and Pentagon dispute that supplies are dangerously low.",
+     "means": "These are the missiles that stop ballistic missiles. If the estimate is about right, a long exchange is costly, which argues for short strikes.",
+     "asOf": "2026-07-29",
+     "source": "CNN, citing CSIS",
+     "url": "https://www.cnn.com/2026/07/29/politics/us-weapons-stockpiles-dwindle-iran-war",
+     "more": [
+      {
+       "source": "Al Jazeera, on the official denial",
+       "url": "https://www.aljazeera.com/news/2026/8/5/us-officials-push-back-on-reports-of-dangerously-low-munitions-supplies"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "side": "Israel",
+   "items": [
+    {
+     "name": "Air force and home defense",
+     "text": "Israel drilled for a large missile attack on 23 December. Its military chief told new pilots they may soon fly \"important and decisive missions\". The paper Maariv reads new arms deliveries and other steps as preparation for a new attack on Iran.",
+     "means": "Israel can strike Iran from its own bases. Its new prime minister says air strikes can't bring down the government in Tehran, so limited targets fit better than a long campaign.",
+     "asOf": "2026-12-23",
+     "source": "JINSA",
+     "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+    }
+   ]
+  },
+  {
+   "side": "Iran and allied groups",
+   "items": [
+    {
+     "name": "Ballistic missiles",
+     "text": "Israeli officials put the number able to reach Israel at about 1,700 in November, down from about 2,500 before the war. US officials gave a range of 1,500 to 2,500 and called it a low-confidence estimate.",
+     "means": "Enough for many more salvos at Israel, US bases and Gulf cities. The count is uncertain because much of it is underground.",
+     "asOf": "2026-11-05",
+     "source": "Kurdistan24, on the Israeli estimate",
+     "url": "https://www.kurdistan24.net/en/story/950841",
+     "more": [
+      {
+       "source": "Times of Israel, citing the Wall Street Journal",
+       "url": "https://www.timesofisrael.com/liveblog_entry/us-intelligence-believes-iran-could-still-have-up-to-2500-missiles-report/"
+      }
+     ]
+    },
+    {
+     "name": "Drones",
+     "text": "The same Israeli estimate speaks of about 80,000 drones, meant mostly for targets in the Gulf. It does not say how many are attack drones.",
+     "means": "Cheap and hard to use up. Even a small share getting through can stop a port, a refinery or a tanker.",
+     "asOf": "2026-11-05",
+     "source": "Kurdistan24, on the Israeli estimate",
+     "url": "https://www.kurdistan24.net/en/story/950841"
+    },
+    {
+     "name": "Attacks on shipping",
+     "text": "A Reuters count found 21 attacks in the 50 days from 11 October. Sources told Reuters that Iran hides among smugglers' boats to hit tankers off Oman.",
+     "means": "Iran doesn't need a navy for this. A few boats, drones and mines keep insurers and crews afraid.",
+     "asOf": "2026-12-04",
+     "source": "Iran International, citing Reuters",
+     "url": "https://www.iranintl.com/en/202612046925",
+     "count": {
+      "kind": "shipAttacks",
+      "atLeast": 5,
+      "days": 7
+     }
+    },
+    {
+     "name": "Sea mines",
+     "text": "Iran's military says 14 tankers hit mines in two days near Hormuz. US Central Command rejects such claims and says the main routes were cleared and stay clear.",
+     "means": "The claim alone slows traffic. If mines are really in the lanes, clearing them under fire takes a long time.",
+     "asOf": "2026-12-25",
+     "source": "Gulf News",
+     "url": "https://gulfnews.com/uae/middle-east-war-trump-claims-us-controls-irans-oil-and-hormuz-as-tehran-says-three-us-drones-downed-1.500795685",
+     "more": [
+      {
+       "source": "CNBC",
+       "url": "https://www.cnbc.com/2026/12/14/trump-iran-war-hormuz-oil-.html"
+      }
+     ]
+    },
+    {
+     "name": "Militias in Iraq",
+     "text": "Kataib Hezbollah claimed a drone attack on Kuwait. Iran or its Iraqi allies have probably hit at least seven ships in Iraqi waters since 15 December, says the Critical Threats Project.",
+     "means": "A second front that Tehran can deny. It puts Kuwait and Iraq's oil exports at risk without a launch from Iran.",
+     "asOf": "2026-12-26",
+     "source": "The National",
+     "url": "https://thenationalnews.com/news/gulf/2026/12/26/iraqs-kataib-hezbollah-claims-responsibility-for-drone-attack-on-kuwait",
+     "more": [
+      {
+       "source": "Critical Threats Project",
+       "url": "https://www.criticalthreats.org/analysis/iran-update-december-24-2026"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The US can restart strikes within days, from two carriers and from land bases, on missile sites, boats and coastal positions.",
+  "The US can keep the blockade going and board or disable ships that run it.",
+  "Israel can strike targets in Iran from its own bases, though its leaders want US agreement first.",
+  "Iran can keep hitting ships, Kuwait and US bases at a low level for a long time, directly or through Iraqi groups."
+ ],
+ "cannot": [
+  "The US can't invade. One Marine unit at sea and troops spread over about 19 sites are not an invasion force.",
+  "Air strikes alone are unlikely to end this. Israel's prime minister said so on 23 December, and the think tank JINSA, which favors pressure on Iran, says force must be part of a wider plan.",
+  "Neither navy can make the strait fully safe. Warships can escort some tankers, but not every ship from Basra to the Gulf of Oman.",
+  "Iran can't break the blockade in open battle. Its answer is to make shipping costly for everyone else."
+ ],
+ "missing": [
+  {
+   "text": "A third carrier. The next one, USS Dwight D. Eisenhower, was still at Norfolk and is expected to relieve the Bush in early 2027, not add to it."
+  },
+  {
+   "text": "Published reports of new bombers or a fresh wave of refueling planes moving to the region in late December. None were found, but these aircraft seldom broadcast, so this is weak evidence."
+  },
+  {
+   "text": "A public deadline or ultimatum from Washington. Trump talks of surrender but has set no date."
+  },
+  {
+   "text": "A date for direct talks between Washington and Tehran."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Trump",
+   "text": "Told Axios that new strikes are not urgent, while saying he is still thinking about them. On 22 December he said a decision would come if Iran doesn't \"surrender, or virtually surrender\".",
+   "asOf": "2026-12-23",
+   "source": "Axios",
+   "url": "https://www.axios.com/2026/12/23/eisenkot-trump-meeting-iran-strikes",
+   "more": [
+    {
+     "source": "JINSA",
+     "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+    }
+   ]
+  },
+  {
+   "who": "Inside the US government",
+   "text": "Semafor reported that several officials want to strike before a Democratic majority takes over Congress in early January. The incoming Senate Armed Services chairman has called the defense secretary to testify on 12 January.",
+   "asOf": "2026-12-23",
+   "source": "JINSA",
+   "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+  },
+  {
+   "who": "Israel",
+   "text": "Prime Minister Eisenkot says he and Trump agreed to stop Iran from getting chemical weapons. He calls toppling the government by air strikes a mistaken goal.",
+   "asOf": "2026-12-23",
+   "source": "Axios",
+   "url": "https://www.axios.com/2026/12/23/eisenkot-trump-iran-chemical-weapons",
+   "more": [
+    {
+     "source": "JINSA",
+     "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+    }
+   ]
+  },
+  {
+   "who": "Iran",
+   "text": "The foreign minister says the war ends when the US accepts Iran's terms. The Revolutionary Guards threaten Gulf oil and gas and US computing sites if strikes resume.",
+   "asOf": "2026-12-26",
+   "source": "The Hill",
+   "url": "https://thehill.com/policy/defense/6302602-iran-threatens-us-ai-infrastructure/",
+   "more": [
+    {
+     "source": "Al Jazeera",
+     "url": "https://aljazeera.com/news/2026/12/25/as-trump-again-threatens-iran-what-are-the-wars-prospects-in-2027"
+    }
+   ]
+  },
+  {
+   "who": "Pakistan, Oman and the UN",
+   "text": "Pakistan and Oman pledged on 22 December to keep mediating. The UN reported progress in talks with Iran's foreign minister on safe passage for merchant ships.",
+   "asOf": "2026-12-22",
+   "source": "JINSA",
+   "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
+  },
+  {
+   "who": "Gulf states and the Security Council",
+   "text": "Council members urged Iran in early December to respect free passage. The UN chief called the danger to sailors intolerable.",
+   "asOf": "2026-12-04",
+   "source": "Iran International",
+   "url": "https://www.iranintl.com/en/202612040201",
+   "more": [
+    {
+     "source": "The National",
+     "url": "https://www.thenationalnews.com/news/us/2026/12/04/hormuz-shipping-iran-un/"
+    }
+   ]
+  },
+  {
+   "who": "Russia and China",
+   "text": "They vetoed a resolution on reopening the strait in April. No newer position was found, and nothing shows either of them joining the fighting.",
+   "asOf": "2026-04-07",
+   "source": "UN News",
+   "url": "https://news.un.org/en/story/2026/04/1167261"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Blockade against ship attacks",
+   "now": true,
+   "text": "The US turns ships back, tankers are hit almost daily, and Iraqi groups fire drones at Kuwait. Reports differ on the rest: Al Jazeera speaks of low-level US attacks on parts of Iran, while the daily review of 24 December had no US operations to report."
+  },
+  {
+   "title": "Revenge for the killings in Iraq",
+   "text": "Iran promised a \"painful revenge\" for the drone strike of 21 December that killed Revolutionary Guard officers. A larger attack on a US base or on Kuwait is the most likely form."
+  },
+  {
+   "title": "A US decision in January",
+   "text": "Pressure to act comes from officials who want it done before the new Congress. Pressure to wait comes from oil prices, thin missile stocks and mediators. Watch for a deadline."
+  },
+  {
+   "title": "If ordered, a short and heavy round",
+   "text": "Missile and drone sites, coastal boats and nuclear sites are the likely targets, with Israel taking part. Iran would answer on Gulf energy, US bases and Israel."
+  },
+  {
+   "title": "Or a narrow deal on shipping",
+   "text": "Safe passage for merchant ships in return for easing the blockade is a smaller step than peace, and it is what the UN talks are about."
+  }
+ ],
+ "signs": [
+  {
+   "id": "strikes",
+   "label": "Repeated US or Israeli strikes inside Iran",
+   "major": true,
+   "means": "The pause on big attacks is over and this text no longer applies. It needs two matching reports, because single small strikes already happen.",
+   "rule": {
+    "kind": "report",
+    "match": "(\\b(US|U\\.S\\.|United States|American|CENTCOM|Israel|Israeli)\\b.*\\b(air ?strikes?|strikes?|bomb(s|ed|ing)?|missiles?)\\b.*\\b(in|on|across|inside|against|near) (Iran\\b|Tehran|Isfahan|Bandar Abbas|Bushehr|Shiraz|Tabriz|Natanz|Fordow|Kharg|Qeshm|Iranian (territory|soil|cities|nuclear|missile|military|air)))",
+    "not": "threat|warn|would|could|\\bmay\\b|plan(s|ned|ning)?\\b|resum\\w+ if|in Iraq|anniversary",
+    "days": 7,
+    "atLeast": 2
+   }
+  },
+  {
+   "id": "deal",
+   "label": "A ceasefire or shipping deal",
+   "major": true,
+   "means": "Would lower the risk to ships first and end the blockade later, if it holds.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Iran|Iranian|Tehran)\\b.*\\b(sign(s|ed)?|agree(s|d)? (to|on)|reach(es|ed)?|announce(s|d)?)\\b.*\\b(ceasefire|truce|peace (deal|agreement)|memorandum|safe passage)\\b|\\b(ceasefire|truce|peace (deal|agreement)|memorandum)\\b.*\\b(Iran|Iranian|Tehran)\\b.*\\b(signed|takes effect|took effect|agreed|reached)\\b",
+    "not": "reject|violat|collaps|den(y|ies|ied)|no ceasefire|Gaza|Lebanon|Yemen|Houthi|Hezbollah",
+    "days": 7
+   }
+  },
+  {
+   "id": "ships",
+   "label": "Ship attacks reach 15 in a week",
+   "means": "About ten were collected in the seven days before this was written. A jump would point to a deliberate push by Iran.",
+   "rule": {
+    "kind": "shipAttacks",
+    "atLeast": 15,
+    "days": 7
+   }
+  },
+  {
+   "id": "gulfenergy",
+   "label": "Oil, gas or power sites hit in a Gulf state",
+   "major": true,
+   "means": "Iran's main threat if strikes resume. It would pull Gulf governments closer to the war.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Iran|Iranian|IRGC|Kata'?ib Hezbollah|drones?|missiles?)\\b.*\\b(refiner(y|ies)|oil (field|facility|terminal|depot)|gas (plant|field|facility)|desalination|power (plant|station)|data cent(er|re)s?)\\b.*\\b(Kuwait|UAE|United Arab Emirates|Qatar|Bahrain|Oman|Saudi Arabia|Abu Dhabi|Dubai)\\b",
+    "not": "Houthi|Yemen|threat|warn|intercept",
+    "days": 7
+   }
+  },
+  {
+   "id": "usdead",
+   "label": "US troops reported killed",
+   "means": "Deaths would put strong pressure on Trump to answer with heavier strikes.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(US|U\\.S\\.|American)\\b (\\w+ ){0,3}(soldiers?|troops?|service ?members?|sailors?|airm[ae]n|marines?|personnel)\\b.*\\b(killed|dead|die[sd]?)\\b|\\bkill(s|ed|ing)?\\b.*\\b(US|U\\.S\\.|American) (soldiers?|troops?|service ?members?|sailors?|airm[ae]n|marines?|personnel)\\b",
+    "not": "accident|crash|\\bnon-combat",
+    "days": 7
+   }
+  },
+  {
+   "id": "carrier",
+   "label": "A US carrier within 1,100 km of the strait",
+   "means": "A move north from the Arabian Sea would shorten flights to Iran. Reported positions are only rough areas, so a miss proves little.",
+   "rule": {
+    "kind": "force",
+    "of": "carrier",
+    "situation": "iran",
+    "atLeast": 1
+   }
+  },
+  {
+   "id": "bombers",
+   "label": "Bombers seen at bases near Iran",
+   "means": "Heavy bombers are what strikes on deep nuclear sites need. They usually fly from much farther away, so this is a late sign.",
+   "rule": {
+    "kind": "force",
+    "of": "bomber",
+    "situation": "iran",
+    "atLeast": 1
+   }
+  },
+  {
+   "id": "shipwarning",
+   "label": "Official ship warnings for firing near Iran",
+   "means": "Areas can be closed to ships before planned firing. Attacks without warning won't show here.",
+   "rule": {
+    "kind": "notice",
+    "of": "ship_warning",
+    "situation": "iran"
+   }
+  },
+  {
+   "id": "gps",
+   "label": "GPS trouble for aircraft over the Gulf",
+   "seen": true,
+   "means": "Already happening. It shows jamming against drones and missiles, not who is doing it.",
+   "rule": {
+    "kind": "gps",
+    "label": "Persian Gulf",
+    "atLeast": 20
+   }
+  }
+ ],
+ "other": [
+  "The threats are the plan. Talk of strikes, plus the blockade, may be meant to force Iran to accept terms without another round of bombing.",
+  "Iran may think time is on its side: US midterm results, missile stocks and shipping costs all make waiting attractive. Its daily power cuts argue the other way.",
+  "Some of the ship fires blamed on mines may be drones or missiles. Both sides gain from their own version."
+ ],
+ "unknown": [
+  "How many missiles and launchers Iran really has left.",
+  "Whether mines are in the main shipping lanes. Iran and the US say opposite things.",
+  "Where US bombers and cruise missile submarines are.",
+  "Who fired at each ship. Most attacks are never claimed.",
+  "What Iran and Washington are telling each other through mediators."
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "conflictId": "myanmar",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "The military has regained the initiative in much of the country with conscripts, air strikes and Chinese help, but is on the defensive in Rakhine, where it holds only Sittwe, Kyaukphyu and Manaung. A 36-hour Christmas pause ended on 26 December. The most likely next months: more bombing, fighting for Kyaukphyu and Bhamo, and a February peace conference that the strongest armed groups stay out of.",
+ "confidence": "medium",
+ "confidenceWhy": "The overall trend is documented by several research groups. Battle reports from Rakhine and Kachin come mostly from local or resistance-friendly outlets, and no report was found on whether the Christmas pause held.",
+ "forces": [
+  {"side": "Myanmar's military", "items": [
+   {"name": "Conscripted troops", "text": "Close to 150,000 men have been added through conscription since 2024, by analyst Anthony Davis's estimate. Many are barely trained.", "means": "Lets the army attack in several states at once and replace its losses. It gives numbers, not skill.", "asOf": "2026-08-30", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground"},
+   {"name": "Air force", "text": "One monitoring group counted 520 air strikes from April to June. Strikes on 19 and 20 December in Karenni and Rakhine killed at least 18 people, by local and resistance accounts. One on a camp in Demoso on 22 December killed five women.", "means": "The military's clearest advantage. The other side has no combat planes and little air defense, so holding a town means being bombed in it.", "asOf": "2026-12-24", "source": "Mizzima", "url": "https://eng.mizzima.com/2026/12/24/42298", "more": [{"source": "Al Jazeera, on the 520 strikes", "url": "https://www.aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground"}, {"source": "Myanmar Now, on the 18 deaths", "url": "https://myanmar-now.org/en/news/four-young-siblings-among-18-killed-in-myanmar-junta-weekend-airstrikes/"}]},
+   {"name": "Navy and sea supply in Rakhine", "text": "The military is bringing reinforcements to Kyaukphyu by sea as fighting spreads on several fronts there.", "means": "Explains how cut-off garrisons survive. If the naval bases fall, supply by sea ends and the towns probably follow.", "asOf": "2026-12-12", "source": "Mizzima", "url": "https://eng.mizzima.com/2026/12/12/41867"},
+   {"name": "Ground regained", "text": "The research group ISP-Myanmar says the military has retaken 22 of 101 lost towns, about 9 percent of the lost territory. In Karenni it said it took Hpasawng in February, though resistance sources disputed full control.", "means": "It is winning back towns and main roads, not the countryside.", "asOf": "2026-08-30", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground", "more": [{"source": "DVB, on Hpasawng", "url": "https://english.dvb.no/military-claims-control-over-karenni-states-hpasawng-dili-slams-naypyidaw-expulsion-of-top-diplomat/"}]}
+  ]},
+  {"side": "Armed groups fighting the military", "items": [
+   {"name": "Arakan Army (Rakhine)", "text": "Began a new push near Sittwe on 12 December and has stepped up attacks around Kyaukphyu since mid-November, taking at least three bases there.", "means": "The strongest force still fighting. It can besiege towns, but the military can still bomb and supply them from the sea.", "asOf": "2026-12-22", "source": "Myanmar Peace Monitor", "url": "https://mmpeacemonitor.org/en/en-news/fighting-expands-across-kyaukphyu-as-arakan-army-steps-up-offensives/", "more": [{"source": "BNI, on Sittwe", "url": "https://www.bnionline.net/en/news/arakan-army-launches-offensive-near-sittwe-junta-defends-positions-air-support"}]},
+   {"name": "Kachin Independence Army", "text": "Says it holds much of the city of Bhamo, has surrounded the bases left there and pushed back columns coming from Mongmit and Shwegu. These are its own claims.", "means": "Bhamo decides who controls the upper Irrawaddy river. It is the main test of whether the military's recovery reaches the north.", "asOf": "2026-12-15", "source": "The Irrawaddy", "url": "https://www.irrawaddy.com/news/war-against-the-junta/kachin-forces-beat-back-myanmar-regime-advance-in-battle-for-bhamo.html"},
+   {"name": "Karenni and other resistance forces", "text": "Karenni forces have held the Mawchi mines, a key source of income, since 2024. ACLED's analyst says opposition groups in general have moved from big offensives to defensive guerrilla war.", "means": "Can deny the military control of the hills, but not hold towns against sustained bombing.", "asOf": "2026-08-30", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground", "more": [{"source": "The Irrawaddy, on Mawchi", "url": "https://www.irrawaddy.com/news/burma/myanmar-army-massing-to-retake-mawchi-mines-funding-karenni-resistance.html"}]},
+   {"name": "Ammunition", "text": "Fighters who gave up Falam in Chin State in April said they ran out of bullets. China pressed the United Wa State Army to stop selling weapons, which added to shortages across the country.", "means": "The resistance's main limit after air power. It favors small raids over long battles.", "asOf": "2026-08-30", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground"}
+  ]}
+ ],
+ "can": [
+  "The military can bomb almost anywhere and retake towns one at a time when it masses troops and aircraft.",
+  "The Arakan Army can keep Sittwe and Kyaukphyu under pressure and may take one of them if sea supply is cut.",
+  "Resistance groups can keep large rural areas out of the military's hands for a long time."
+ ],
+ "cannot": [
+  "The military can't win outright. ACLED's analyst expects a long war of attrition with no politically decisive victory.",
+  "The resistance can't protect towns from the air, which is why it has given many up.",
+  "A national peace deal can't be made in February without the Arakan Army, the Kachin and the main opposition, who are all outside the process."
+ ],
+ "missing": [
+  {"text": "Any sign that the Arakan Army or the Kachin will attend the February conference."},
+  {"text": "A halt to air strikes. The pause covered 36 hours and kept what the military called a right to self-defense."},
+  {"text": "Weapons that would let the resistance shoot down jets in numbers."},
+  {"text": "A confirmed fall of a main base in Sittwe or Kyaukphyu."}
+ ],
+ "reactions": [
+  {"who": "Min Aung Hlaing", "text": "The army chief who became president in April ordered the Christmas pause. Local talks are planned for 28 to 30 December and a national conference for 5 to 9 February.", "asOf": "2026-12-24", "source": "Mizzima", "url": "https://eng.mizzima.com/2026/12/24/42277"},
+  {"who": "National Unity Government", "text": "The main opposition called the pause untrustworthy. Its spokesperson said a short ceasefire doesn't erase \"years of daily torture and killings of civilians\". Monitors counted 65 air strikes after the military's truce of April 2025.", "asOf": "2026-12-24", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/12/23/myanmar-to-pause-offensives-over-christmas-as-air-strikes-continue", "more": [{"source": "Eastern Herald, on the earlier truce", "url": "https://easternherald.com/2026/12/24/myanmar-36-hour-christmas-truce-airstrikes-continue/"}]},
+  {"who": "Arakan Army", "text": "Told the military to stop its air strikes and offensives before calling on others to disarm.", "asOf": "2026-12-21", "source": "BNI", "url": "https://bnionline.net/en/news/aa-tells-myanmar-junta-halt-airstrikes-and-offensives-calling-disarmament"},
+  {"who": "China", "text": "Backs talks and has brokered truces in the north. Min Aung Hlaing is due at a summit in Guilin from 27 to 29 December. His negotiators asked Beijing in November to bring the northern groups to the conference.", "asOf": "2026-12-26", "source": "Bangkok Post", "url": "https://www.bangkokpost.com/world/3378823/myanmar-leader-to-visit-china-ahead-of-peace-conference", "more": [{"source": "Stimson Center", "url": "https://www.stimson.org/2026/myanmars-peace-talks-are-coming-home/"}]},
+  {"who": "Northern groups under Chinese pressure", "text": "The MNDAA and TNLA, which won large areas in 2023 and 2024, left the fight after Chinese pressure. That freed troops for other fronts.", "asOf": "2026-08-30", "source": "Al Jazeera", "url": "https://www.aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground"}
+ ],
+ "steps": [
+  {"title": "Bomb and talk", "now": true, "text": "The military offers pauses and talks while its offensives and air strikes go on in several states."},
+  {"title": "Local talks, then a trip to China", "text": "Watch which groups send people to the talks of 28 to 30 December. Smaller and northern groups are the likeliest."},
+  {"title": "Dry season fighting", "text": "Expect pushes for Bhamo and around Sittwe and Kyaukphyu, plus attempts on Karenni areas such as Mawchi."},
+  {"title": "February conference", "text": "The Stimson Center expects more ceasefires with single groups, not a national settlement. Each one frees troops for the fronts that remain."},
+  {"title": "If a Rakhine port town falls", "text": "The military would lose its hold on the state, and China would have to deal directly with the Arakan Army over its projects at Kyaukphyu."}
+ ],
+ "signs": [
+  {"id": "ports", "label": "Sittwe or Kyaukphyu falls to the Arakan Army", "major": true, "means": "Would be the military's worst loss in a long time and touch Chinese projects.", "rule": {"kind": "report", "match": "\\b(Arakan Army|AA|rebels?)\\b[^.]{0,80}\\b(captures?|captured|seizes?|seized|takes? control of|took control of|overruns?|overran) (the )?((state |regional |port |strategic )*(city|capital|town),? (of )?)?(Sittwe|Kyauk ?[Pp]h?yu)\\b(?! township)|\\b(Sittwe|Kyauk ?[Pp]h?yu) (falls|has fallen)\\b", "days": 14}},
+  {"id": "bhamo", "label": "One side takes all of Bhamo", "major": true, "means": "Decides the river route in the north.", "rule": {"kind": "report", "match": "\\b(captures?|captured|recaptures?|recaptured|retakes?|retook|seizes?|seized|takes? (full )?control of|took (full )?control of) (the )?((strategic |river )*(city|town) of )?Bhamo\\b(?! (township|district))", "days": 14}},
+  {"id": "retake", "label": "The military retakes a town", "means": "Shows whether this year's recovery goes on.", "rule": {"kind": "report", "match": "\\b(Myanmar('s)? (military|army|junta|Armed Forces)|junta|Tatmadaw|regime (troops|forces))\\b[^.]{0,80}\\b(captures?|captured|recaptures?|recaptured|retakes?|retook|regains? control|takes? control of)\\b", "days": 14}},
+  {"id": "join", "label": "The Arakan Army or the Kachin agree to a truce or talks", "major": true, "means": "They are the two strongest groups still outside. This would change the outlook.", "rule": {"kind": "report", "match": "\\b(Arakan Army|Kachin Independence (Army|Organi[sz]ation))\\b[^.]{0,100}\\b(agree(s|d)?|sign(s|ed)?|join(s|ed)?|accept(s|ed)?)\\b[^.]{0,60}\\b(cease-?fire|truce|talks|conference)\\b", "not": "\\b(reject\\w*|refus\\w*|violat\\w*)\\b", "days": 14}},
+  {"id": "strikes", "label": "Several deadly air strikes in two weeks", "seen": true, "means": "The normal pattern now. If it stops, the talks may be real.", "rule": {"kind": "report", "match": "\\b(air ?strikes?|air raids?|bomb(s|ed|ing|ings)?|paramotors?|drones?)\\b[^.]{0,160}\\b(kill\\w*|dead|deaths?)\\b|\\b(kill\\w*|dead|deaths?)\\b[^.]{0,160}\\b(air ?strikes?|air raids?|bomb(s|ed|ing|ings)?|paramotors?|drones?)\\b", "days": 14, "atLeast": 2}},
+  {"id": "china", "label": "China steps in over Rakhine or a new truce", "means": "Chinese pressure has already ended two groups' offensives.", "rule": {"kind": "report", "match": "\\b(China|Chinese|Beijing)\\b[^.]{0,120}\\b(cease-?fire|truce|mediat\\w+|broker\\w*|Kyauk ?[Pp]h?yu|Arakan Army|Kachin)\\b", "days": 14}}
+ ],
+ "other": [
+  "The military is slowly winning. Conscription and Chinese help solved its worst problems, and its enemies are short of bullets.",
+  "Its recovery is shallow. It holds towns with barely trained men, and the biggest remaining rivals are still advancing in Rakhine.",
+  "The peace offers are mainly for Beijing and other neighbors, to win recognition for the government formed in April."
+ ],
+ "unknown": [
+  "Whether the Christmas pause was kept. No reports from 25 or 26 December were found.",
+  "How many trained troops the military really has. Public estimates differ widely and conscript totals are never published.",
+  "What China told the Arakan Army about Kyaukphyu.",
+  "Casualties among fighters on both sides."
+ ]
+}

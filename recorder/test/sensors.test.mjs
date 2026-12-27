@@ -146,3 +146,9 @@ test('photos: a white-out is noticed and the stretch keeps bright ground apart',
   const band = { data: Uint16Array.from({ length: 700 }, (_, i) => 3000 + i) }, { data } = stretch([band, band, band]);
   assert.ok(data[0] < 5 && data[699 * 3] > 250 && Math.abs(data[350 * 3] - 128) < 6);
 });
+test('air traffic is compared with the same time of day, and never counts as a warning sign', () => {
+  const r = gps.REGIONS[0], t = 1.8e9, past = Array.from({ length: 14 }, (_, i) => [t - (i + 1) * 86400, 1, 100]);
+  assert.match(gps.traffic(r, 40, past, t).label, /Far fewer/); assert.equal(gps.traffic(r, 40, past, t).supports, false);
+  assert.match(gps.traffic(r, 90, past, t).label, /^Aircraft heard/);
+  assert.match(gps.traffic(r, 40, past.map(([x, p, n]) => [x - 6 * 3600, p, n]), t).normal, /0 of 14/); assert.match(gps.traffic(r, 40, [[t - 86400, 1]], t).normal, /not known yet/);
+});

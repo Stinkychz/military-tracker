@@ -41,7 +41,7 @@ export function rings(shape) {
 // A ring that crosses the date line must keep counting past 180, or it is drawn right around the globe.
 const unwrap = r => r.map((p, i, a) => { if (i) { while (p[0] - a[i - 1][0] > 180) p[0] -= 360; while (p[0] - a[i - 1][0] < -180) p[0] += 360; } return p; });
 const middle = list => { const p = list.flat(); return {lon: p.reduce((s, q) => s + q[0], 0) / p.length, lat: p.reduce((s, q) => s + q[1], 0) / p.length}; };
-const WHAT = {military: 'Announced military firing', space: 'Announced rocket launch or debris area', hazard: 'Announced hazard at sea', mine: 'Sea mine reported'};
+const WHAT = {military: 'Announced military firing', space: 'Announced rocket launch or debris area', hazard: 'Announced hazard at sea', mine: 'Sea mine reported', airspace: 'Airspace booked for the military'};
 
 function readFiring(file, closures) {
   const nga = good(file?.areas).map(a => ({...a, x: 'firing', name: WHAT[a.kind] || WHAT.hazard, place: a.near || '', from: Date.parse(a.issued), until: Date.parse(a.expires), rings: (a.shapes || []).flatMap(rings), lines: (a.shapes || []).filter(s => s.line?.length > 1).map(s => unwrap(s.line.map(([p, q]) => [q, p])))}));
@@ -144,9 +144,11 @@ export function groupHomes(f, kind = '') {
 }
 /** Ground units by home base. Ukraine's are left off the map on purpose while its bases are under attack, as with its missile units. */
 export const HELD = ['UA'];
+/** Only a unit's own base or town counts as its home. For the rest just a region or the parent formation's home is known, so a marker would mislead. */
+export const ownHome = u => ['base', 'town'].includes(u.precision) && Number.isFinite(u.lat);
 export async function loadArmies() {
   if (X.armyFile) return X.armyFile; const f = await opt('ground/units.json', true, true); if (!Array.isArray(f?.units)) return null;
-  X.armyFile = f; X.armies = groupHomes({units: f.units.filter(u => !HELD.includes(u.country))}, 'army-'); finish(); return f;
+  X.armyFile = f; X.armies = groupHomes({units: f.units.filter(u => ownHome(u) && !HELD.includes(u.country))}, 'army-'); finish(); return f;
 }
 export async function loadPhotos() { X.photos ||= opt('sensor-photos.json', true).then(p => { if (!p?.items) X.photos = null; return p; }); return X.photos; }
 

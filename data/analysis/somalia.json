@@ -1,0 +1,300 @@
+{
+ "v": 1,
+ "conflictId": "somalia",
+ "written": "2026-12-26",
+ "goodForDays": 10,
+ "bottomLine": "Somalia is fighting two wars at once. US and Turkish air power helps hold off al-Shabaab, while federal troops lost most of Baidoa this month to fighters loyal to an ousted regional leader. African Union troops may stay through 2027, but Uganda has begun to leave. The most likely next step is a tense standoff in Baidoa, slow al-Shabaab gains in the gaps, and steady air strikes.",
+ "confidence": "medium",
+ "confidenceWhy": "The Baidoa defeat, the UN vote and the number of US strikes are well reported. Who holds which rural town is not, and all sides overstate enemy losses.",
+ "forces": [
+  {
+   "side": "Somali government and partners",
+   "items": [
+    {
+     "name": "Somali National Army",
+     "text": "About 32,000 soldiers on paper, but only some 19,000 who can really be deployed.",
+     "means": "Enough for one main front at a time. Sending units to Baidoa takes them from the war with al-Shabaab.",
+     "asOf": "2026-04-01",
+     "source": "Military Africa, citing the EU asylum agency",
+     "url": "https://www.military.africa/2026/04/somalias-armed-forces-expanded-better-supported-and-still-incomplete/"
+    },
+    {
+     "name": "African Union mission",
+     "text": "Up to 11,826 troops and police, allowed to stay until the end of 2027 by a UN vote on 23 December. It must close or hand over 21 positions by then.",
+     "means": "It guards the airports, bases and towns the government depends on. It seldom goes on the attack, and its soldiers have often waited months for pay.",
+     "asOf": "2026-12-26",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/25/aussom-what-to-know-about-the-african-union-mission-in-somalia/"
+    },
+    {
+     "name": "Uganda's contingent",
+     "text": "An estimated 6,500 troops. It has started to leave in stages and handed over five bases around Barawe in November.",
+     "means": "By these figures, more than half of the whole mission. Each base it leaves must be held by a Somali army that is already stretched.",
+     "asOf": "2026-12-26",
+     "source": "The Defense Post",
+     "url": "https://thedefensepost.com/2026/12/25/aussom-what-to-know-about-the-african-union-mission-in-somalia/",
+     "more": [
+      {
+       "source": "The Eastleigh Voice, on the five bases",
+       "url": "https://eastleighvoice.co.ke/regional/424463/au-mission-hands-over-five-military-bases-to-somali-forces"
+      }
+     ]
+    },
+    {
+     "name": "US air strikes",
+     "text": "US Africa Command acknowledged its 107th strike of the year in Somalia after hitting an al-Shabaab command site near Jameeco on 9 December.",
+     "means": "Strikes break up gatherings and kill commanders. They can't hold a town, and they did not stop the losses in the center of the country.",
+     "asOf": "2026-12-13",
+     "source": "Antiwar.com, citing US Africa Command",
+     "url": "https://news.antiwar.com/2026/12/13/us-launches-another-airstrike-in-somalia-as-record-breaking-bombing-campaign-continues/"
+    },
+    {
+     "name": "Turkish F-16s in Mogadishu",
+     "text": "Three jets arrived in January. Turkey denied on 8 December that they had bombed Baidoa.",
+     "means": "A second foreign air force for the government. Using it against Somali rivals and not al-Shabaab would be a big change, which is why the denial matters.",
+     "asOf": "2026-12-08",
+     "source": "Military Africa",
+     "url": "https://www.military.africa/2026/12/turkiye-denies-f-16-strikes-baidoa-somalia/",
+     "more": [
+      {
+       "source": "The War Zone, on the jets",
+       "url": "https://www.twz.com/air/turkish-f-16-vipers-seen-operating-out-of-mogadishus-international-airport"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "side": "Al-Shabaab",
+   "items": [
+    {
+     "name": "Fighters",
+     "text": "One research estimate gives 7,000 to 12,000, plus clan militia forced to serve, and says the group controls about 30 percent of the country.",
+     "means": "It can attack in several regions at once and rule large rural areas. It is not strong enough to face massed air power in the open.",
+     "asOf": "2026-11-30",
+     "source": "ICT, an Israeli research institute",
+     "url": "https://ict.org.il/al-shabaab-in-somalia-a-situational-overview/"
+    },
+    {
+     "name": "Hold on parts of Hiiraan",
+     "text": "Local reporting in November described al-Shabaab gains and civilians fleeing Moqokori, Mahas and Hees. The army was reported to have retaken Hees.",
+     "means": "Each town it takes gives it more people to tax and more room to move. The army can win one back, but keeping it is harder.",
+     "asOf": "2026-11-01",
+     "source": "Hiiraan Online",
+     "url": "https://www.hiiraan.com/news4/2026/Nov/206755/havoc_for_civilians_caught_in_the_crossfire_of_conflict_in_hiran_region.aspx"
+    },
+    {
+     "name": "Steady raids near the capital",
+     "text": "Its media claimed 16 attacks and two places seized between 9 and 16 December, in Hiiraan, Lower Shabelle and near Mogadishu. These are its own claims.",
+     "means": "Constant small attacks tie down troops on many roads.",
+     "asOf": "2026-12-16",
+     "source": "Daniele Garofalo Monitoring",
+     "url": "https://www.danielegarofalomonitoring.com/p/eyes-on-jihadism-monitoring-of-jihadist-023"
+    }
+   ]
+  },
+  {
+   "side": "Rivals of the federal government",
+   "items": [
+    {
+     "name": "Laftagareen's forces in Baidoa",
+     "text": "Fighters loyal to the ousted president of South West state took the city, an African Union memo seen by AP said. It put 1,500 to 2,000 federal troops as still in Baidoa.",
+     "means": "A Somali regional army beat the federal one in a major city. Other regions that oppose the president will have noticed.",
+     "asOf": "2026-12-13",
+     "source": "AP via ABC News",
+     "url": "https://abcnews.com/International/wireStory/fighters-loyal-former-state-president-control-somali-city-138886133"
+    },
+    {
+     "name": "Federal troops stuck at the airport",
+     "text": "Garowe Online, a Somali outlet, says about 1,000 are inside the African Union compound and about half have been disarmed.",
+     "means": "The African Union mission is now standing between two Somali sides, which is not what it was sent for.",
+     "asOf": "2026-12-26",
+     "source": "Garowe Online",
+     "url": "https://www.garoweonline.com/en/news/somalia/south-west-state/stranded-troops-at-baidoa-airport-put-au-mission-in-a-bind"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The US and Turkey can hit al-Shabaab leaders and groups of fighters in most of the south.",
+  "The government can defend Mogadishu while African Union troops hold the airport and key bases.",
+  "Al-Shabaab can take small towns, attack along the main roads and strike close to the capital.",
+  "Regional forces can defeat federal troops on their home ground, as Baidoa showed."
+ ],
+ "cannot": [
+  "The army can't fight al-Shabaab and rival regions together. It has perhaps 19,000 deployable soldiers for the whole country.",
+  "Al-Shabaab can't easily take and hold Mogadishu while foreign troops and aircraft defend it.",
+  "Air strikes can't replace the African Union bases that are due to close."
+ ],
+ "missing": [
+  {
+   "text": "A new joint offensive against al-Shabaab. Somalia and Uganda asked for one on 23 November, and none was found to have begun."
+  },
+  {
+   "text": "Firm money for the African Union mission. The UK is the only donor found to have promised funds beyond 2026."
+  },
+  {
+   "text": "A ceasefire or a deal in Baidoa."
+  },
+  {
+   "text": "A deal on elections between the president and the opposition, who say his term ended in May."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "UN Security Council",
+   "text": "Voted 15 to 0 on 23 December to extend the African Union mission to 31 December 2027 and asked for a plan for what follows.",
+   "asOf": "2026-12-26",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/12/25/aussom-what-to-know-about-the-african-union-mission-in-somalia/"
+  },
+  {
+   "who": "United States",
+   "text": "Has acknowledged more than 100 strikes this year, but opposes making UN members pay for the African Union mission.",
+   "asOf": "2026-12-13",
+   "source": "Antiwar.com, citing US Africa Command",
+   "url": "https://news.antiwar.com/2026/12/13/us-launches-another-airstrike-in-somalia-as-record-breaking-bombing-campaign-continues/",
+   "more": [
+    {
+     "source": "The Defense Post, on funding",
+     "url": "https://thedefensepost.com/2026/12/25/aussom-what-to-know-about-the-african-union-mission-in-somalia/"
+    }
+   ]
+  },
+  {
+   "who": "Somali government",
+   "text": "Said al-Shabaab was behind the attack on Baidoa and claimed more than 100 militants killed. AP and others describe a fight with Laftagareen's forces.",
+   "asOf": "2026-12-07",
+   "source": "Somalia's defence ministry on X",
+   "url": "https://x.com/MoDSomaliya/status/2129865026601173004",
+   "more": [
+    {
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/7/dozens-reported-killed-in-second-day-of-clashes-in-somalia"
+    }
+   ]
+  },
+  {
+   "who": "UN experts",
+   "text": "Reported in October that attacks on Baidoa in August and September showed possible cooperation between al-Shabaab and local militia. They did not confirm direct coordination.",
+   "asOf": "2026-10-23",
+   "source": "Dawan Africa",
+   "url": "https://www.dawan.africa/news/un-experts-say-al-shabaab-took-part-in-baidoa-attacks"
+  },
+  {
+   "who": "Ethiopia",
+   "text": "Its troops guard Baidoa's airport. Bloomberg reported in October that it plans to withdraw more than 3,000 soldiers from Somalia. Neither government confirmed that.",
+   "asOf": "2026-10-01",
+   "source": "Hiiraan Online, citing Bloomberg",
+   "url": "https://www.hiiraan.com/security4/2026/Oct/206422/ethiopia_plans_to_withdraw_more_than_3000_troops_from_somalia_amid_fighting_at_home.aspx"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Two wars and a standoff",
+   "now": true,
+   "text": "Laftagareen holds most of Baidoa, federal troops sit at the airport, and the war with al-Shabaab goes on elsewhere."
+  },
+  {
+   "title": "Bargaining over the airport",
+   "text": "Expect talks about moving the stranded troops and the federal ally Aden Madobe out. A new federal assault is possible but would need units from other fronts."
+  },
+  {
+   "title": "Al-Shabaab uses the gap",
+   "text": "It is likely to press weak towns in Hiiraan, Bay and Lower Shabelle, above all where Ugandan or Ethiopian troops are leaving."
+  },
+  {
+   "title": "The election quarrel reaches Mogadishu",
+   "text": "Troops loyal to different politicians clashed in the capital in June. Disputed election laws passed in December could bring that back."
+  },
+  {
+   "title": "A handover that is too fast",
+   "text": "If foreign troops leave quicker than the army can fill bases, a string of towns could fall. That is the bigger danger for 2027."
+  }
+ ],
+ "signs": [
+  {
+   "id": "mogadishu",
+   "label": "Somali troops or politicians' forces clash in Mogadishu",
+   "major": true,
+   "means": "The political fight would be inside the capital and could split the army.",
+   "rule": {
+    "kind": "report",
+    "match": "(?=.*\\bMogadishu\\b)(?=.*\\b(clash(es)?|gunfight|gun battle|fighting|heavy gunfire)\\b)(?=.*\\b(opposition|rival|politician|former president|mutin\\w+|militia loyal)\\b)"
+   }
+  },
+  {
+   "id": "baidoa",
+   "label": "New fighting in Baidoa",
+   "seen": true,
+   "means": "Pulls more federal troops away from al-Shabaab. It began on 6 December.",
+   "rule": {
+    "kind": "report",
+    "match": "(?=.*\\bBaidoa\\b)(?=.*\\b(clash(es)?|fighting|attack(s|ed)?|shell(ing|ed)?|captur(e|es|ed)|killed)\\b)"
+   }
+  },
+  {
+   "id": "deal",
+   "label": "A deal between Mogadishu and its rivals",
+   "means": "Would let the army turn back to al-Shabaab.",
+   "rule": {
+    "kind": "report",
+    "match": "(?=.*\\b(ceasefire|truce|agreement|deal|accord)\\b)(?=.*\\b(Baidoa|South ?west|Laftagareen|Jubaland|Puntland|opposition)\\b)",
+    "not": "call(s|ed|ing)? for|urg(e|es|ed|ing)|violat|collaps|reject|den(y|ies|ied)|refus|rul(e|es|ed) out|end of the|breach|despite|UAE|Ethiopia port",
+    "days": 14
+   }
+  },
+  {
+   "id": "towns",
+   "label": "Al-Shabaab captures a town",
+   "means": "One town is routine. Several in a week, or one on the road to Mogadishu, is not.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bal-?Shabaab\\b.{0,60}\\b(captur(e|es|ed)|seiz(e|es|ed)|overr[ua]ns?|takes? (control|over)|took (control|over))\\b.{0,80}\\b(town|city|district|village|base)\\b",
+    "not": "recaptur|retak|retook|captured by|commander|from al-?Shabaab"
+   }
+  },
+  {
+   "id": "capital",
+   "label": "Al-Shabaab strikes the airport, palace or a hotel in Mogadishu",
+   "means": "Shows its networks inside the city are working.",
+   "rule": {
+    "kind": "report",
+    "match": "(?=.*\\bal-?Shabaab\\b)(?=.*\\bMogadishu\\b)(?=.*\\b(mortars?|suicide|car bomb\\w*|hotel|airport|Villa Somalia|presidential palace|storm(s|ed)?)\\b)",
+    "not": "foil|thwart|northwest of|north of|west of|miles from|km from"
+   }
+  },
+  {
+   "id": "exit",
+   "label": "African Union troops leave faster than planned",
+   "major": true,
+   "means": "The army can't fill many bases at once. The plan runs to 2029.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Uganda|Ethiopia|Burundi|Kenya|African Union|AUSSOM)\\w*\\b.{0,80}\\b(complet\\w+ (its |the |their )?withdrawal|withdraws? all|early withdrawal|accelerat\\w+ .{0,20}withdrawal|immediate withdrawal|pulls? out of Somalia)\\b"
+   }
+  },
+  {
+   "id": "pirates",
+   "label": "Pirates seize a ship",
+   "means": "Piracy grows when the state is weak. At least 16 attacks were counted from April to late November.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(pirates?|piracy|hijack(s|ed|ing)?)\\b",
+    "not": "anti-piracy (drill|exercise|patrol)|plane|aircraft",
+    "days": 14
+   }
+  }
+ ],
+ "other": [
+  "The government may still come out ahead. The UN mission was saved, foreign air power is growing, and the army has done better in Lower Shabelle, by Crisis Group's account.",
+  "Baidoa may stay local. South West state has its own long quarrel, and other regions may prefer to bargain.",
+  "Both sides may be using al-Shabaab as a label. Mogadishu calls its Baidoa enemy al-Shabaab, so claims about who fought whom need care."
+ ],
+ "unknown": [
+  "Who holds each town in Hiiraan today. Reports from November conflict and December news is thin.",
+  "How many US and Turkish troops are on the ground.",
+  "How many died in Baidoa. Reports range widely and none is independently checked.",
+  "Whether al-Shabaab and any regional militia truly work together."
+ ]
+}

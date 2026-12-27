@@ -1,0 +1,269 @@
+{
+ "v": 1,
+ "conflictId": "haiti",
+ "written": "2026-12-26",
+ "goodForDays": 10,
+ "bottomLine": "Police, private contractors and about 2,000 to 2,500 Salvadoran troops have moved from holding the line in Port-au-Prince to attacking gang strongholds. They can now enter places the police could not. There is no sign yet of enough people to hold them. The most likely next weeks bring more costly pushes along the southern road, more people fleeing, and gangs moving more than collapsing.",
+ "confidence": "medium",
+ "confidenceWhy": "The operations and the main forces are widely reported. Results are not: the newest operation has no published toll, and claims of cleared areas come from the police.",
+ "forces": [
+  {
+   "side": "Haitian government and its partners",
+   "items": [
+    {
+     "name": "Haitian police and the Task Force",
+     "text": "Police said 16 armored vehicles and several drones were used in the operation in Village-de-Dieu on 23 December. The Task Force is a government unit that works with contractors of the US firm Vectus Global.",
+     "means": "Armor and drones let them break into dense streets. Holding those streets needs many more officers, day and night.",
+     "asOf": "2026-12-23",
+     "source": "The Rio Times",
+     "url": "https://www.riotimesonline.com/latin-america-defense-monitor-december-20-26-2026/",
+     "more": [
+      {
+       "source": "UPI, on the contractors",
+       "url": "https://www.upi.com/Top_News/World-News/2026/12/03/latam-haiti-regains-control-from-gangs/3621796309771/"
+      }
+     ]
+    },
+    {
+     "name": "Salvadoran troops",
+     "text": "About 2,000 to 2,500, there since October with armored vehicles and attack helicopters. Most act under a deal with Haiti that has not been published, outside the UN-backed force.",
+     "means": "This is what made the attacks possible. It rests on one president's decision, and nobody outside knows the rules for using force or when it ends.",
+     "asOf": "2026-12-17",
+     "source": "Latin Times",
+     "url": "https://www.latintimes.com/haiti-police-honor-salvadoran-soldiers-carrefour-602946",
+     "more": [
+      {
+       "source": "The Conversation, on equipment and command",
+       "url": "https://theconversation.com/el-salvador-is-exporting-the-bukele-model-to-haiti-but-the-gang-offensive-is-a-gamble-for-both-nations-296390"
+      }
+     ]
+    },
+    {
+     "name": "Gang Suppression Force",
+     "text": "The UN-backed force had about 2,000 people in November out of an approved 5,500 or so. ABC News reported that it has not taken part in the Carrefour offensive.",
+     "means": "At full size it could guard roads and cleared districts. At under half, it holds a few areas and leaves the attacking to others.",
+     "asOf": "2026-11-11",
+     "source": "The Conversation",
+     "url": "https://theconversation.com/el-salvador-is-exporting-the-bukele-model-to-haiti-but-the-gang-offensive-is-a-gamble-for-both-nations-296390",
+     "more": [
+      {
+       "source": "ABC News, on Carrefour",
+       "url": "https://abcnews.com/International/wireStory/rights-chief-denounces-killings-anti-gang-offensive-thousands-138948099"
+      }
+     ]
+    },
+    {
+     "name": "Armed drones",
+     "text": "Drone strikes killed at least 1,243 people in 141 operations from March 2025 to January 2026. At least 60 of them had no link to gangs and 17 were children.",
+     "means": "Drones can kill leaders without a street battle, as with Mathias Saintil in November. In crowded areas they also kill neighbors.",
+     "asOf": "2026-11-11",
+     "source": "The Conversation",
+     "url": "https://theconversation.com/el-salvador-is-exporting-the-bukele-model-to-haiti-but-the-gang-offensive-is-a-gamble-for-both-nations-296390"
+    }
+   ]
+  },
+  {
+   "side": "Armed gangs",
+   "items": [
+    {
+     "name": "Viv Ansanm alliance",
+     "text": "Dozens of gangs work together under this name. The UN drugs office says gangs have heavy weapons. Published estimates of their size differ widely.",
+     "means": "Together they can fight in several districts at once, so pressure in one place can be answered in another.",
+     "asOf": "2026-11-11",
+     "source": "The Conversation",
+     "url": "https://theconversation.com/el-salvador-is-exporting-the-bukele-model-to-haiti-but-the-gang-offensive-is-a-gamble-for-both-nations-296390"
+    },
+    {
+     "name": "The Village-de-Dieu gang, 5 Segonn",
+     "text": "Led by Johnson André, known as Izo. It sits in Martissant beside National Route 2, the road from the capital to the south.",
+     "means": "Whoever holds this stretch can tax or cut travel to the whole south of the country.",
+     "asOf": "2026-12-24",
+     "source": "The Rio Times",
+     "url": "https://www.riotimesonline.com/haiti-martissant-offensive-village-de-dieu-gang/"
+    },
+    {
+     "name": "Gangs in Carrefour",
+     "text": "Local reporting says they used homes as bases, blocked routes and beat people who tried to flee.",
+     "means": "Hiding among residents slows the attackers and makes every strike more likely to hit civilians.",
+     "asOf": "2026-12-07",
+     "source": "The Haitian Times",
+     "url": "https://haitiantimes.com/2026/12/07/carrefour-residents-face-gang-reprisals-as-security-forces-advance/"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The government side can break into gang strongholds with armor, helicopters and drones, and stay for days.",
+  "It can kill or drive out individual gang leaders.",
+  "It can retake key sites. Police took back the coast guard's main base in early December.",
+  "The gangs can ambush patrols, block roads and trap whole districts. Three Salvadoran soldiers were killed in Carrefour on 15 December."
+ ],
+ "cannot": [
+  "Hold all the cleared areas. The UN-backed force is far below its approved size, and analysts warn that gains may be short-lived.",
+  "Act as one army. The police, contractors, Salvadorans and UN-backed force answer to different chains of command.",
+  "Protect civilians in these battles so far. The UN counted at least 297 people killed in Carrefour from 2 to 10 December, without saying how many were gang members."
+ ],
+ "missing": [
+  {
+   "text": "The other half of the UN-backed force. Bangladesh has readied 317 people, a small part of the gap."
+  },
+  {
+   "text": "Any published result from Village-de-Dieu: no deaths, arrests or ground retaken."
+  },
+  {
+   "text": "National Route 2 open and safe for normal traffic. No report of that was found."
+  },
+  {
+   "text": "The capture or death of the best-known gang leaders, Izo and Jimmy Chérizier. No report of either was found."
+  },
+  {
+   "text": "A published agreement with El Salvador that says who commands and for how long."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "El Salvador",
+   "text": "President Bukele said 293 soldiers are coming home and will be replaced by 293 others, so the force keeps its size.",
+   "asOf": "2026-12-23",
+   "source": "The Rio Times",
+   "url": "https://www.riotimesonline.com/latin-america-defense-monitor-december-20-26-2026/"
+  },
+  {
+   "who": "UN human rights chief",
+   "text": "Volker Türk said the death toll raises questions about how the Carrefour operations were run, and asked for an independent investigation.",
+   "asOf": "2026-12-15",
+   "source": "The Haitian Times",
+   "url": "https://haitiantimes.com/2026/12/15/un-reports-nearly-300-killed-anti-gang-operation-in-haiti-carrefour/"
+  },
+  {
+   "who": "UN Security Council",
+   "text": "Extended the Gang Suppression Force to 31 March 2027. The US ambassador said in September that about 1,500 were there and the rest would come in the following months.",
+   "asOf": "2026-09-29",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/9/29/un-extends-mandate-of-gang-suppression-force-in-haiti-for-six-months"
+  },
+  {
+   "who": "Bangladesh",
+   "text": "Says 317 soldiers and police are ready to join, with 87 already in Haiti to prepare.",
+   "asOf": "2026-12-14",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/12/14/bangladesh-troops-haiti/"
+  },
+  {
+   "who": "People in the capital",
+   "text": "The UN said more than 30,000 were displaced across the capital area in two weeks. Thousands have also marched in support of the Salvadoran troops.",
+   "asOf": "2026-12-17",
+   "source": "Latin Times",
+   "url": "https://www.latintimes.com/haiti-police-honor-salvadoran-soldiers-carrefour-602946"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Pushes into gang strongholds",
+   "now": true,
+   "text": "Carrefour since 2 December and Village-de-Dieu since 23 December, both on the southern side of the capital. This is where things stand."
+  },
+  {
+   "title": "A fight for the southern road",
+   "text": "The two areas point to one goal: opening National Route 2. Expect repeated operations, since one day of armor rarely settles a dense district."
+  },
+  {
+   "title": "Gangs strike back or move",
+   "text": "Likely replies are ambushes, burning homes, blocking exits, and attacks in areas where fewer troops are watching."
+  },
+  {
+   "title": "Holding, or losing it again",
+   "text": "If more foreign troops arrive, posts can stay in cleared streets. If they don't, the gangs can return once the armor leaves."
+  },
+  {
+   "title": "The political test",
+   "text": "The UN mandate ends on 31 March and elections have slipped into 2027. Violence, or a dispute over civilian deaths, could break the deal the whole push rests on."
+  }
+ ],
+ "signs": [
+  {
+   "id": "leader",
+   "label": "A top gang leader killed or captured",
+   "means": "Could split the alliance, or start a fight over who takes his place.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(kill\\w*|captur\\w*|arrest\\w*)\\b.{0,60}\\b(Izo|Johnson Andr[eé]|Ch[eé]rizier|Barbecue|Vitel'?homme|Lanmo ?San ?Jou|gang leader)\\b|\\b(Izo|Johnson Andr[eé]|Ch[eé]rizier|Vitel'?homme|gang leader)\\b.{0,60}\\b(is|was|are|been) (killed|captured|arrested|shot dead)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "salvador",
+   "label": "El Salvador ends or cuts its mission",
+   "major": true,
+   "means": "The attacks depend on these troops. Without them the police go back to holding the line.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(El Salvador|Salvadoran|Bukele)\\b.{0,100}\\b(withdraw\\w*|pull\\w* out|end(s|ed|ing)? (its|the) (mission|deployment|operation))\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "government",
+   "label": "The government falls or the prime minister leaves",
+   "major": true,
+   "means": "The deals with El Salvador and the contractors were made by this government.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(prime minister|Fils-Aim[eé]|transitional council|government)\\b.{0,60}\\b(resign\\w*|oust\\w*|dismiss\\w*|dissolv\\w*|assassinat\\w*|overthrow\\w*|step(s|ped)? down)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "massacre",
+   "label": "Dozens killed in one attack or operation",
+   "means": "Either gang revenge or a bloody assault. Both would add pressure to stop or investigate.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bmassacre\\w*|\\bkill(s|ed|ing)? (at least |more than |over )?([3-9]\\d|\\d{3,})\\b(?! (suspected |alleged |armed )?(gang|gangsters|bandits|criminals|fighters))|\\b([3-9]\\d|\\d{3,}) (people|civilians|residents) (are|were|have been) killed",
+    "days": 7
+   }
+  },
+  {
+   "id": "airport",
+   "label": "Airport or an embassy closed or attacked",
+   "means": "Shows the gangs can still reach the most guarded places in the capital.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bairport\\b.{0,80}\\b(clos\\w*|suspend\\w*|shut\\w*|attack\\w*|gunfire)\\b|\\bembassy\\b.{0,80}\\b(evacuat\\w*|attack\\w*|clos\\w*|gunfire)\\b|\\b(attack\\w*|gunfire)\\b.{0,60}\\b(airport|embassy)\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "foreigndead",
+   "label": "More foreign troops killed",
+   "means": "Losses test how long other countries stay.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Salvadoran|Chadian|Kenyan|Guatemalan|Jamaican|Bangladeshi|Mongolian|Sri Lankan|foreign)\\b.{0,40}\\b(soldiers?|troops?|police|officers?|personnel)\\b.{0,40}\\bkilled\\b|\\bkill(s|ed|ing)?\\b.{0,40}\\b(Salvadoran|Chadian|Kenyan|Guatemalan|Jamaican|Bangladeshi) (soldiers?|troops?|police|officers?)\\b",
+    "not": "gang members|suspected gang",
+    "days": 7
+   }
+  },
+  {
+   "id": "fullforce",
+   "label": "UN-backed force near its approved size",
+   "means": "The clearest sign that cleared areas can be held.",
+   "text": "Not reached. About 2,000 people out of an approved 5,500 or so in November, with 317 more promised by Bangladesh.",
+   "asOf": "2026-12-14",
+   "source": "The Defense Post",
+   "url": "https://thedefensepost.com/2026/12/14/bangladesh-troops-haiti/"
+  }
+ ],
+ "other": [
+  "The gangs may be giving up ground on purpose, to return when the troops move on. That would look the same as a retreat for some weeks.",
+  "The pushes may be aimed at the calendar as much as the map: safer holidays, and something to show before elections and the end of the UN mandate.",
+  "The tide may really have turned. Several analysts call the Salvadoran arrival a turning point, though others doubt it can last."
+ ],
+ "unknown": [
+  "What happened inside Village-de-Dieu after 23 December.",
+  "How many of the 297 people killed in Carrefour were civilians. The UN did not say.",
+  "How much of the capital the gangs still hold. Published estimates in recent months run from about 70 to 90 percent.",
+  "What rules the Salvadoran troops and the contractors follow on using force.",
+  "What happened to four Salvadoran airmen missing since an ambush on 18 October."
+ ]
+}

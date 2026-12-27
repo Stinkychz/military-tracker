@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "conflictId": "pakistan-insurgencies",
+ "written": "2026-12-26",
+ "goodForDays": 14,
+ "bottomLine": "Pakistan is fighting two separate insurgencies: Islamist militants in the north-west and Baloch separatists in the south-west. Neither can hold cities or defeat the army, and the army has not been able to stop either. December brought a rebound after a quieter November. The most likely next step is more raids, bombings and small drone attacks, answered by army sweeps and sometimes by strikes in Afghanistan.",
+ "confidence": "medium",
+ "confidenceWhy": "The pattern of attacks is well counted by a Pakistani research group. Who carried out single attacks, and how many fighters died, comes mostly from the army or the militants and is rarely checked by anyone else.",
+ "forces": [
+  {
+   "side": "Pakistan",
+   "items": [
+    {
+     "name": "Army and police",
+     "text": "The army reported killing 74 militants in raids over several days in November, 31 of them in Balochistan since 3 November. These are its own counts.",
+     "means": "It can raid and clear any single place. The hard part is staying everywhere at once, across two regions with long roads and mountains.",
+     "asOf": "2026-11-13",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/11/13/pakistan-military-reports-it-killed-74-terrorists-during-raids"
+    },
+    {
+     "name": "Air strikes across the border",
+     "text": "Pakistan hit Paktika in Afghanistan on 23 December and said it killed 19 Pakistani Taliban members. The UN mission said at least eight civilians died. Pakistan also struck Nimroz on 7 December.",
+     "means": "It can hit camps the army can't reach on foot. It also brings Afghan retaliation, and it does nothing about fighters already inside Pakistan.",
+     "asOf": "2026-12-23",
+     "source": "Long War Journal",
+     "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php"
+    },
+    {
+     "name": "Naval and coast guard posts on the Makran coast",
+     "text": "The chief minister of Balochistan was briefed at the coast guard battalion headquarters in Pasni on 19 December, after the attack there.",
+     "means": "These posts guard the coast road near the Chinese-run port of Gwadar. They have become targets themselves.",
+     "asOf": "2026-12-19",
+     "source": "Dawn",
+     "url": "https://www.dawn.com/news/2052343/balochistan-cm-bugti-reviews-security-situation-during-pasni-visit"
+    }
+   ]
+  },
+  {
+   "side": "Militants in the north-west",
+   "items": [
+    {
+     "name": "Pakistani Taliban (TTP)",
+     "text": "A UN sanctions team estimated 6,000 to 7,000 TTP fighters in Afghanistan, and said the Afghan Taliban help with money, training and weapons. The Afghan Taliban reject the report.",
+     "means": "A base across the border lets the group rest, train and return. Raids inside Pakistan alone can't finish it.",
+     "asOf": "2026-12-05",
+     "source": "The Thursday Times, on UN report S/2026/928",
+     "url": "https://thursdaytimes.com/2026/12/05/news/international/un-panel-ttp-fighters-afghanistan-command-centre-logar-s-2026-928/",
+     "more": [
+      {
+       "source": "Amu TV, on the Taliban reply",
+       "url": "https://amu.tv/258250/"
+      }
+     ]
+    },
+    {
+     "name": "Small armed drones",
+     "text": "A research group, PICSS, counted 21 attacks with quadcopters in November, up from 11 in October. Most were in Khyber Pakhtunkhwa. Quadcopters are small hovering drones that can drop explosives.",
+     "means": "Cheap drones let small groups hit guarded posts without a frontal attack. They cause few deaths each but wear down police.",
+     "asOf": "2026-12-02",
+     "source": "Arab News, citing PICSS",
+     "url": "https://www.arabnews.pk/pakistan/militant-attacks-decline-in-pakistan-in-november-but-quadcopter-attacks-surge-report-3008619"
+    },
+    {
+     "name": "Suicide bombers",
+     "text": "A bomber killed at least 27 people at a funeral in Khyber district on 24 December. Police blamed the TTP, which denied it. Nobody claimed it.",
+     "means": "One person can still cause mass deaths in a crowd. An unclaimed bombing also leaves open a smaller group or a local feud.",
+     "asOf": "2026-12-24",
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan"
+    }
+   ]
+  },
+  {
+   "side": "Baloch separatists",
+   "items": [
+    {
+     "name": "Baloch Liberation Front (BLF)",
+     "text": "It claimed the raid on the Reko Diq copper and gold mine on 4 and 5 December, where eight people were killed, three of them foreigners. It also claimed the attacks near Pasni on 15 December but denied killing the civilians there.",
+     "means": "It can plan large attacks on guarded sites and take hostages. Its attackers mostly die doing so: Pakistan said all seven at the mine were killed.",
+     "asOf": "2026-12-23",
+     "source": "Long War Journal",
+     "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php",
+     "more": [
+      {
+       "source": "The Express Tribune, on Pasni",
+       "url": "https://tribune.com.pk/story/2645739/soldier-and-10-civilians-martyred-6-terrorists-killed-in-pasni-clearance-operation-ispr"
+      },
+      {
+       "source": "Eurasia Review opinion piece, on the denial",
+       "url": "https://www.eurasiareview.com/24122026-what-the-pasni-attack-reveals-about-baloch-separatist-networks-oped/"
+      }
+     ]
+    },
+    {
+     "name": "Baloch Liberation Army (BLA)",
+     "text": "It claimed 19 attacks across Balochistan in a few days in late December and said 35 soldiers died. Nobody independent has confirmed that.",
+     "means": "The claims show reach over a wide area more than they show losses. Many small attacks force the army to spread out.",
+     "asOf": "2026-12-26",
+     "source": "Morung Express, carrying IANS",
+     "url": "https://www.morungexpress.com/bla-claims-responsibility-for-19-attacks-across-balochistan-says-35-pakistani-personnel-killed"
+    }
+   ]
+  }
+ ],
+ "can": [
+  "The militants can hit roads, police posts, mines and crowds almost anywhere in the two regions, and can stop foreign projects without holding any land.",
+  "Baloch groups can close a highway for hours and carry a raid into a guarded industrial site.",
+  "Pakistan can clear a chosen district and strike camps in Afghanistan at short notice.",
+  "Either insurgency can set off a new round between Pakistan and Afghanistan. The mine attack did so on 7 December."
+ ],
+ "cannot": [
+  "The militants can't take and hold a city. No report found describes them with aircraft, armor or heavy artillery.",
+  "Pakistan can't end the north-western insurgency from the air. The UN team places thousands of fighters across the border, among a government that denies hosting them.",
+  "The two insurgencies don't fight as one army. Pakistan calls them a single network run with Indian help, but Long War Journal says that evidence has not been independently verified, and India and the Afghan Taliban deny it."
+ ],
+ "missing": [
+  {
+   "text": "An announced large army offensive with whole districts told to leave. None was found in December reporting."
+  },
+  {
+   "text": "A joint claim by the Pakistani Taliban and a Baloch group for the same attack."
+  },
+  {
+   "text": "Talks or a truce with any of the main groups."
+  },
+  {
+   "text": "A town held by militants for more than a short time."
+  },
+  {
+   "text": "A date for the mine to reopen. Its owner has given none."
+  }
+ ],
+ "reactions": [
+  {
+   "who": "Pakistan's army",
+   "text": "Its spokesman said on 21 December that \"the threat continues\" and blamed India, the Afghan Taliban, the TTP and Baloch groups together.",
+   "asOf": "2026-12-21",
+   "source": "Long War Journal",
+   "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php"
+  },
+  {
+   "who": "Afghan Taliban",
+   "text": "Deny sheltering militants. Claimed air strikes on an intelligence site in North Waziristan after Pakistan's strike of 23 December. Pakistan rejected that claim.",
+   "asOf": "2026-12-24",
+   "source": "AP via WSLS",
+   "url": "https://www.wsls.com/news/world/2026/12/24/afghanistan-claims-retaliatory-overnight-strikes-on-a-pakistani-intelligence-site/"
+  },
+  {
+   "who": "India",
+   "text": "Denies backing Baloch separatists or having any part in the mine attack.",
+   "asOf": "2026-12-23",
+   "source": "Long War Journal",
+   "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php"
+  },
+  {
+   "who": "Barrick, the mine's owner",
+   "text": "Moved out all staff, kept operations suspended and invoked force majeure, a contract clause for events beyond a company's control.",
+   "asOf": "2026-12-15",
+   "source": "IntelliNews",
+   "url": "https://www.intellinews.com/barrick-confirms-reko-diq-evacuation-as-balochistan-seeks-restart-talks-within-a-year/",
+   "more": [
+    {
+     "source": "Mining.com",
+     "url": "https://www.mining.com/barrick-invokes-force-majeure-at-reko-diq-in-pakistan/"
+    }
+   ]
+  },
+  {
+   "who": "United Nations and mediators",
+   "text": "The UN mission in Afghanistan called for calm and a lasting ceasefire. Several rounds of mediation, including by Qatar and China, have not produced one.",
+   "asOf": "2026-12-24",
+   "source": "Business Standard",
+   "url": "https://www.business-standard.com/world-news/afghanistan-claims-retaliatory-strike-on-pakistani-intelligence-facility-126122400290_1.html"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Two wars of attrition",
+   "now": true,
+   "text": "Raids, roadside attacks, bombings and small drones, with army sweeps in reply. PICSS counted 1,522 militant attacks in the first eleven months of 2026, 53 percent more than a year earlier. This is where things stand."
+  },
+  {
+   "title": "Another large attack",
+   "text": "The likely targets are police and army posts, the coast road, trains, mines and Chinese projects. Baloch groups gain most from sites with foreign workers."
+  },
+  {
+   "title": "Pakistan answers across the border",
+   "text": "If many die or foreigners are hit, strikes in Afghanistan are the quickest reply. That happened on 7 December and again on 23 December."
+  },
+  {
+   "title": "A bigger ground operation",
+   "text": "If attacks keep rising, expect a named operation in one or two districts, with people told to leave first. It would push fighters out for a while."
+  },
+  {
+   "title": "Afterwards",
+   "text": "Without a deal with Kabul, or a political answer in Balochistan, cleared areas tend to need clearing again. November's drop in attacks did not last into December."
+  }
+ ],
+ "signs": [
+  {
+   "id": "massdeaths",
+   "label": "An attack kills 50 or more people",
+   "major": true,
+   "means": "Pressure for a big army operation or strikes in Afghanistan would jump.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bkill(s|ed|ing) (at least |more than |over |around )?([5-9]\\d|\\d{3,})\\b(?! (militants|insurgents|terrorists|fighters|rebels|separatists))|\\b([5-9]\\d|\\d{3,}) (people|civilians|soldiers|passengers|worshippers|mourners|security personnel|police officers) (are|were|have been) killed",
+    "days": 7
+   }
+  },
+  {
+   "id": "operation",
+   "label": "Pakistan announces a large ground offensive",
+   "major": true,
+   "means": "The step from raids to clearing whole districts, with many people displaced.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(launch\\w*|begin\\w*|start\\w*|announc\\w*)\\b.{0,60}\\b(ground offensive|military offensive|major offensive|large-scale (military )?operation|full-scale (military )?operation)\\b",
+    "not": "(BLA|BLF|TTP|Taliban|separatists?|militants?|insurgents?) (launch|begin|start|announc)",
+    "days": 7
+   }
+  },
+  {
+   "id": "town",
+   "label": "Militants take a town or base",
+   "major": true,
+   "means": "Neither insurgency has shown it can hold ground. This would change that.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(militants?|insurgents?|separatists?|gunmen|BLA|BLF|TTP|Taliban|Army|Front)\\b.{0,40}\\b(seiz\\w+|captur\\w+|overr[au]n\\w*|takes? control of|took control of)\\b.{0,40}\\b(town|city|district|base|cantonment|headquarters)\\b",
+    "not": "(security forces|Pakistan(i)? Army|troops|police).{0,30}(seiz|captur|retak|recaptur)",
+    "days": 7
+   }
+  },
+  {
+   "id": "truce",
+   "label": "A truce or talks with a militant group",
+   "major": true,
+   "means": "The first real way out of either fight.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(ceasefire|truce|peace (talks|deal|agreement|accord))\\b",
+    "days": 7
+   }
+  },
+  {
+   "id": "foreigners",
+   "label": "Foreigners or Chinese projects attacked",
+   "means": "Hits investment and brings pressure from Beijing or other capitals.",
+   "rule": {
+    "kind": "report",
+    "match": "\\b(Chinese|foreign|Australian|South African|Canadian) (nationals?|citizens?|workers?|engineers?)\\b|\\b(attack\\w*|storm\\w*|bomb\\w*|raid\\w*)\\b.{0,80}\\b(Gwadar|Reko Diq|CPEC)\\b",
+    "days": 14
+   }
+  },
+  {
+   "id": "hostages",
+   "label": "Hostages taken on a train, bus or work site",
+   "means": "Baloch fighters did this at Reko Diq in December. It draws attention abroad.",
+   "rule": {
+    "kind": "report",
+    "match": "\\bhostages?\\b|\\bhijack\\w*|\\babduct\\w*",
+    "days": 14
+   }
+  },
+  {
+   "id": "mine",
+   "label": "Reko Diq mine starts work again",
+   "means": "Would show that Pakistan can protect a large foreign project in Balochistan.",
+   "text": "Not restarted. The owner said all staff were moved out and gave no restart date.",
+   "asOf": "2026-12-15",
+   "source": "IntelliNews",
+   "url": "https://www.intellinews.com/barrick-confirms-reko-diq-evacuation-as-balochistan-seeks-restart-talks-within-a-year/"
+  },
+  {
+   "id": "quadcopters",
+   "label": "Militant drone attacks keep rising",
+   "means": "Shows the fighters adapting faster than the posts they attack.",
+   "text": "Rose from 11 in October to 21 in November, by one research group's count. December is not yet published.",
+   "asOf": "2026-12-02",
+   "source": "Arab News, citing PICSS",
+   "url": "https://www.arabnews.pk/pakistan/militant-attacks-decline-in-pakistan-in-november-but-quadcopter-attacks-surge-report-3008619",
+   "seen": true
+  }
+ ],
+ "other": [
+  "December may be a short burst, not a new high. PICSS counted 135 attacks in November against 154 in October, with Balochistan falling from 75 to 47.",
+  "More fighters killed can look like success for the army. It can also mean bigger attacks and more clashes. The two are hard to tell apart from totals.",
+  "The Khyber bombing may have come from a small splinter group or a local feud. The TTP denied it and nobody claimed it."
+ ],
+ "unknown": [
+  "Who sent the Khyber bomber.",
+  "How many soldiers and fighters really died in Balochistan in December. The BLF said 46 security personnel died near Pasni, the army said one.",
+  "How many troops Pakistan has in each region. No reliable current figure was found.",
+  "How far the Afghan Taliban can control the TTP, even if they wanted to."
+ ]
+}

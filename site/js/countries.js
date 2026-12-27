@@ -14,7 +14,9 @@ export const loadCountries = () => loading.all ||= Promise.all(Object.entries(FI
 const cat = id => X.accounted?.categories?.find(c => c.id === id), of = (id, c) => cat(id)?.countries?.find(q => q.country === c);
 /** "2,987 placed recently, 1,739 too long ago, 53,701 never" from the four states that add up to the full number. */
 export const split = c => [[c.confirmed, 'placed recently'], [c.estimated, 'in a likely area only'], [c.stale, 'placed too long ago'], [c.never, 'never placed']].filter(q => q[0]).map(([n, t]) => `${num(n)} ${t}`).join(', ');
-const count = c => `${c.minimum ? 'at least ' : ''}${num(c.known)}`;
+export const count = c => `${c.minimum ? 'at least ' : ''}${num(c.known)}${c.high > c.known ? `–${num(c.high)}` : ''}`;
+/** Kinds without a placed or missing split say what else is known: home bases, and how many countries publish no figure. */
+export const restOf = c => split(c) || [c.homeKnown ? `${num(c.homeKnown)} with a known home base` : '', c.withoutFigure ? `no figure for ${num(c.withoutFigure)} countries` : ''].filter(Boolean).join(', ').replace(/^./, q => q.toUpperCase());
 
 /** Every country named in any file, largest known force of aircraft first, warhead holders on top. */
 export function countryList() {
@@ -26,7 +28,7 @@ export const subCountry = c => [c.heads ? `${num(c.heads)} warheads` : '', c.pla
 /** The page listing all countries. */
 export function viewCountries(ui) {
   const cats = X.accounted?.categories || [];
-  return [el('h2', {text: 'Countries and totals'}), p('What is known to exist worldwide, and how much of it public sources can place.', 'gap'), cats.length ? tally(cats.map(c => [c.label, cap(count(c)), split(c)])) : p('Totals are not available right now.', 'dim'),
+  return [el('h2', {text: 'Countries and totals'}), p('What is known to exist worldwide, and how much of it public sources can place.', 'gap'), cats.length ? tally(cats.map(c => [c.label, cap(count(c)), restOf(c)])) : p('Totals are not available right now.', 'dim'),
     X.accounted?.waiting?.length ? p(`Not counted yet: ${X.accounted.waiting.join(', ').toLowerCase()}.`, 'small dim') : null,
     p('“Never placed” is a gap in public sources. It does not mean something is hidden.', 'small dim'), el('h3', {text: 'Countries'}), ui.many(countryList())];
 }
@@ -35,7 +37,8 @@ export function viewCountry(x, ui) {
   if (!loading.done) loadCountries().then(ui.again);
   const top = [[f, 'Nuclear warheads', f && num(f.total), f && `${num(f.deployed)} deployed, ${num(f.stored)} stored${f.retired ? `, ${num(f.retired)} retired` : ''}`], [air, 'Military aircraft', air && cap(count(air)), air && split(air)], [ship, 'Ships', ship && cap(count(ship)), ship && split(ship)], [sub, 'Submarines', sub && cap(count(sub)), sub && split(sub)]];
   const man = F.people?.countries?.[c], people = Array.isArray(F.people?.countries) ? F.people.countries.find(q => q.country === c) : man;
-  if (people?.active) top.push([1, 'Active troops', people.active.lo === people.active.hi ? num(people.active.hi) : `${num(people.active.lo)}–${num(people.active.hi)}`, people.active.lo === people.active.hi ? '' : 'Sources disagree']);
+  const parts = (people?.estimates || []).filter(e => e.kind === 'part' && e.who);
+  if (people?.active) top.push([1, 'Active troops', people.active.lo === people.active.hi ? num(people.active.hi) : `${num(people.active.lo)}–${num(people.active.hi)}`, parts.length ? `Separate forces: ${parts.map(e => `${e.who}, ${num(e.hi)}`).join('; ')}` : people.active.lo === people.active.hi ? '' : 'Sources disagree']);
   const land = F.cover?.countries?.[c], tanks = land?.tanks;
   if (tanks && tanks.hi != null) top.push([1, 'Tanks', `${tanks.unknownTypes ? 'At least ' : ''}${tanks.lo === tanks.hi ? num(tanks.hi) : `${num(tanks.lo)}–${num(tanks.hi)}`}`, '']);
   if (land?.units) top.push([1, 'Named ground units', num(land.units), `${num(land.unitsPlaced)} with a known home base`]);
