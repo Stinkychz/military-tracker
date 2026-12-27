@@ -58,6 +58,7 @@ test('when collection has stopped or signs cannot be read, the page says so', ()
 test('the likeliest outcome is named without its death counts', () => {
   const o = { conflictId: 'x', windowEnds: '2027-04-20', outcomes: [{ label: 'It goes on at about this level: 8,598 to 34,390 deaths', p: 0.65 }] };
   assert.match(standing(c, { ...base, outlook: [o] }, now).lead, /Most likely by 20 Apr: it goes on at about this level, 65%\./);
+  assert.match(standing(c, { ...base, outlook: [{ ...o, lead: { label: 'Another deadly attack', p: 0.8, ends: '2027-02-19' } }] }, now).lead, /Most likely by 19 Feb: another deadly attack, 80%\./);
 });
 test('an unusual movement and aircraft that fell silent overhead are in the short read', () => {
   const rows = [{ situation: 'iran', kind: 'tanker', place: 'the Gulf states', count: 0, estimate: null, flying: Array(9).fill('x'), asOf: new Date(now).toISOString() }];
