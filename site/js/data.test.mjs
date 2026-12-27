@@ -14,6 +14,11 @@ test('a live aircraft without a position is counted but not placed', async () =>
   const m = await movingAt(1000e3, true); assert.equal(m.length, 1); assert.deepEqual([m[0].lat, m[0].lon, m[0].seen], [5, 6, 990e3]);
 });
 test('page files are stamped, so browsers never mix versions', () => { execFileSync(process.execPath, [new URL('../../tools/stamp.mjs', import.meta.url).pathname, '--check']); });
+test('searching for a kind of ship gives those ships, before events that mention the word, and a repeated notice once', () => {
+  const was = {...db}, clue = id => ({id, x: 'clue', title: 'Advice for carrier crews'});
+  Object.assign(db, {assets: [{id: 'n', name: 'USS Nimitz', type: 'Nimitz-class aircraft carrier'}, {id: 'm', name: 'Carrier Bay', type: 'Base ship'}], extra: [clue('c1'), clue('c2')], sites: [], buildups: [], conflicts: [], bases: [], lastSeen: [], allEvents: [{id: 'e', isEvent: true, name: 'Bulk carrier struck', title: 'Bulk carrier struck'}]});
+  for (const q of ['carrier', 'Carriers']) assert.deepEqual(search(q, []).map(x => x.id), ['n', 'm', 'c1', 'e'], q); assert.deepEqual(search('(', []), []); Object.assign(db, was);
+});
 test('search puts situations first, then names, then other mentions', () => {
   const was = {...db}; Object.assign(db, {assets: [{id: 'k', name: 'Future USS John F. Kennedy', type: 'Ford-class'}, {id: 'g', name: 'USS Gerald R. Ford'}], buildups: [{id: 'b'}], conflicts: [], bases: [], allEvents: [], lastSeen: [], byId: new Map([['b', {id: 'b', isBuildup: true, title: 'Forces near Ford Island'}]])});
   assert.deepEqual(search('ford', []).map(x => x.id), ['b', 'g', 'k']); Object.assign(db, was);

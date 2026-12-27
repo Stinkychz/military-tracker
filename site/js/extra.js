@@ -3,6 +3,8 @@
 import {view as estimates} from '../estimates/estimates-layer.mjs';
 import {db, opt, good, reindex} from './data.js';
 import {circle, country, dayMs, dayOf, DAY} from './util.js';
+/** The US and the UK can both give advice on one place, so a taken id gets a number. Two items with one id would open as the same item. */
+export function clueId(c, i, used) { const id = 'clue-' + (c.id || `${c.kind}-${c.situation || ''}-${c.place || i}`); let own = id; for (let n = 2; used.has(own); n++) own = `${id}-${n}`; used.add(own); return own; }
 export const X = {abroad: [], homes: [], homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
@@ -95,7 +97,8 @@ export async function loadExtra() {
   step('patrols.json', () => X.patrol = good(patrols?.patrols).filter(placed).map(p => ({...p, x: 'patrol', name: 'Patrol aircraft searched or trained here', note: patrols.note, t: Date.parse(p.start), source: p.source || patrols.source, url: p.url || patrols.url})));
   step('exercises.json', () => X.exercise = good(ex).map(e => ({...e, x: 'exercise'})));
   step('sensor-signals.json', () => {
-    const all = [...(Array.isArray(sens) ? sens : sens?.signals || []), ...(Array.isArray(off) ? off : off?.signals || []), ...(Array.isArray(prep) ? prep : [])].map((c, i) => ({...c, id: 'clue-' + (c.id || `${c.kind}-${c.situation || ''}-${c.place || i}`), x: 'clue', name: c.label, t: Date.parse(c.time)}));
+    const used = new Set();
+    const all = [...(Array.isArray(sens) ? sens : sens?.signals || []), ...(Array.isArray(off) ? off : off?.signals || []), ...(Array.isArray(prep) ? prep : [])].map((c, i) => ({...c, id: clueId(c, i, used), x: 'clue', name: c.label, t: Date.parse(c.time)}));
     X.clue = all.filter(c => c.supports === true); X.planned = all.filter(c => c.kind === 'launch').sort((a, b) => a.t - b.t); X.other = all.filter(c => c.supports !== true && c.kind !== 'launch'); X.sensStatus = sensStatus;
   });
   step('anomalies.json', () => { X.anomaly = anom ? {...anom, items: good(anom.items).map(a => ({...a, x: 'anomaly', name: a.title}))} : null; X.accounted = acc; });

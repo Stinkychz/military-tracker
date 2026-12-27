@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome, sameUnit} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
+import {clueId, warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome, sameUnit} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
   assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
@@ -43,4 +43,8 @@ test('a paused aircraft check is said in words, and single aircraft are kept apa
 test('an estimate finds the hand-checked report of the same ship by country and hull number', () => {
   const same = sameUnit([{id: 'us-ddg-75', layer: 'ship', country: 'US', hull: 'DDG-75'}, {id: 'a', layer: 'ship', country: 'CN', hull: '57'}, {id: 'b', layer: 'ship', country: 'CN', hull: '57'}, {id: 'sh-x', layer: 'ship', country: 'RU', hull: ''}]);
   assert.equal(same({id: 'sh-us-ddg-75', country: 'US', hull: 'DDG 75'}), 'us-ddg-75'); assert.equal(same({id: 'sh-cn-57', country: 'CN', hull: '57'}), 'sh-cn-57'); assert.equal(same({id: 'sh-x', country: 'RU', hull: ''}), 'sh-x'); assert.equal(same({id: 'sh-gb', country: 'GB', hull: 'DDG-75'}), 'sh-gb');
+});
+test('two clues about one place never share an id', () => {
+  const used = new Set(), c = {kind: 'travel_advice', situation: 'cuba', place: 'Cuba'};
+  assert.deepEqual([clueId(c, 0, used), clueId(c, 1, used), clueId({...c, id: 'own'}, 2, used)], ['clue-travel_advice-cuba-Cuba', 'clue-travel_advice-cuba-Cuba-2', 'clue-own']);
 });

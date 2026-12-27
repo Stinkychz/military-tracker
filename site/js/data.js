@@ -166,8 +166,16 @@ export function assetsAt(t) { return db.assets.flatMap(a => { const fix = fixAt(
 export const freshness = age => age <= 3 ? 1 : age <= 14 ? 0.85 : age <= 45 ? 0.62 : 0.42;
 export function search(q, moving) {
   const w = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = x => { const s = `${x.name} ${x.title || ''} ${x.hull || ''} ${x.type || ''} ${x.place || ''} ${x.group || ''} ${x.reg || ''} ${x.broadcast || ''}`.toLowerCase(); return w.every(y => s.includes(y)); };
-  // Situations named by the search come first, then anything with the words in its own name, then the rest.
-  const rank = x => { const n = `${x.title || x.name} ${x.name || ''}`.toLowerCase(); return w.every(y => n.includes(y)) ? (x.isBuildup || x.isConflict ? 0 : 1) : 2; };
-  return [...db.assets, ...moving, ...db.lastSeen, ...[...db.buildups, ...db.conflicts].map(c => db.byId.get(c.id)), ...db.bases, ...db.extra, ...db.sites, ...db.allEvents].filter(hit).map((x, i) => ({x, i, r: rank(x)})).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.x);
+  const has = (s, y) => s.includes(y) || y.length > 4 && y.endsWith('s') && s.includes(y.slice(0, -1)); // "carriers" finds "carrier"
+  const hit = x => { const s = `${x.name} ${x.title || ''} ${x.hull || ''} ${x.type || ''} ${x.place || ''} ${x.group || ''} ${x.reg || ''} ${x.broadcast || ''}`.toLowerCase(); return w.every(y => has(s, y)); };
+  // Situations named by the search come first, then every ship or aircraft of the kind searched for ("carrier"), then anything with the
+  // words in its own name, then events whose headline has them (so a struck bulk carrier comes after the carriers), then the rest.
+  const kind = new RegExp(`(^|[^\\p{L}])${w.join(' ').replace(/s$/, '').replace(/[^\p{L}\p{N} ]/gu, '.')}s?$`, 'u');
+  const rank = x => {
+    if (w.length && !x.isEvent && !x.isBase && kind.test((x.type || '').toLowerCase())) return 1;
+    const n = `${x.title || x.name} ${x.name || ''}`.toLowerCase(); return !w.every(y => has(n, y)) ? 4 : x.isBuildup || x.isConflict ? 0 : x.isEvent ? 3 : 2;
+  };
+  // One notice can be kept once for every place it bears on. In a list it reads as the same line again and again.
+  const told = new Set(), again = x => { if (x.x !== 'clue') return false; const k = `${x.title || x.name}`; return told.has(k) || !told.add(k); };
+  return [...db.assets, ...moving, ...db.lastSeen, ...[...db.buildups, ...db.conflicts].map(c => db.byId.get(c.id)), ...db.bases, ...db.extra, ...db.sites, ...db.allEvents].filter(hit).filter(x => !again(x)).map((x, i) => ({x, i, r: rank(x)})).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.x);
 }
