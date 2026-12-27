@@ -70,7 +70,15 @@ Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, fu
 - The map is drawn at no more than 2 pixels per screen pixel.
 - Data that hasn't changed is not handed to the map again, and empty layers are switched off (`put()` in `map.js`).
 - The fine coastline (3.6 MB) and the drawn atmosphere are left out on phones.
-- Heavy work starts after the first draw.
+- The map library, the page's scripts and the dated reports load side by side. The headline and lists show before the map is up.
+- Before the first map, load only what it shows. Everything else goes in `more()` in `app.js`. Estimates and live posts wait for `lookCloser()`: a zoom or an open list on a phone.
+- After a file arrives, call `soon()`, not `refresh()`: files that arrive together then share one redraw.
+- A light outline (`geo/countries-light.json`, simplified from the 50m file) draws first. A phone gets the 50m one past zoom 2.2.
+- No single piece of work should hold the page long. `breathe()` lets a tap go first.
+
+### Without internet
+
+`sw.js` keeps the page's own files, and `opt(file, true, true)` in `data.js` keeps each data file as it arrived. After one visit the page opens offline and says how old its data is. A file loaded without that last `true` is not kept. A new script with a stamp is picked up by itself; add any other new page file to `ALSO` in `sw.js`.
 
 ## Check before merging
 
@@ -80,7 +88,7 @@ Look at 320, 360, 412, 820, 1280, 1920 and 3440 px wide, and a phone on its side
 
 `node checks/screens/check.mjs` reads the page and the map themselves, without pictures, at 14 sizes from a 320 px phone to 3440 px, plus a phone with everything enlarged to 200%. It runs on GitHub for every pull request. It needs `npm install --no-save playwright-core@1.63.0` and Chrome.
 
-- It looks for: text cut off or off the screen, controls covered or under 44 px on touch, marks that overlap, sit off the globe, are too small or lie under a panel, a chosen place hidden behind its sheet, and a map that never stops redrawing. It lists how many marks show at each zoom.
+- It looks for: text cut off or off the screen, controls covered or under 44 px on touch, marks that overlap, sit off the globe, are too small or lie under a panel, a chosen place hidden behind its sheet, a map that never stops redrawing, and a page that won't open offline after one visit. It lists how many marks show at each zoom.
 - It also times loading and movement with a processor slowed four times and slow mobile data. Painting is skipped, so a real phone's graphics chip adds to those numbers.
 - `--size 390x844` checks one size. `--json <file>` writes every number.
 - It fails only when a size is worse than `checks/screens/limits.json`. After an improvement, run it with `--accept` to lower the limits. Raise a limit only for a reason you can write in the pull request.

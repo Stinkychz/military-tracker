@@ -1,6 +1,6 @@
 // The layers beyond ships, aircraft and conflicts: nuclear sites, the front in Ukraine, announced areas, clues, sightings, patrols, exercises.
 // Each file loads on its own, so one that is missing or broken only empties its own layer.
-import {loadEstimates} from '../estimates/estimates-layer.mjs';
+import {view as estimates} from '../estimates/estimates-layer.mjs';
 import {db, opt, good, reindex} from './data.js';
 import {circle, country, dayMs, dayOf, DAY} from './util.js';
 export const X = {abroad: [], homes: [], homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
@@ -119,7 +119,7 @@ export async function loadSites() {
 }
 /** Where units that nobody has reported lately probably are. A big file, so it loads after everything else and only once it is wanted. */
 export async function loadLikely() {
-  const v = await loadEstimates(); if (!v) return; X.estView = v;
+  const d = await opt('estimates.json', true, true); if (!Array.isArray(d?.items)) return; const v = X.estView = estimates(d);
   X.est = good(v.data.items).filter(placed).map(i => ({...i, x: 'est', id: 'est-' + i.id, unit: i.id, air: i.kind === 'air', source: i.from?.source, url: i.from?.url}));
 }
 /** Leaves out units that are heard live, and ones whose dated marker already stands inside the estimated area. */

@@ -1,6 +1,6 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
-import {createMap, CLOSER} from './map.js';
+import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
+import {createMap, breathe, CLOSER} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, weak, conflictExtra, basePicture} from './extra-views.js';
@@ -64,6 +64,7 @@ const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maint
 const hasList = () => !!(S.q || S.list || S.page || S.fromTab);
 const depth = () => !panel.classList.contains('open') ? 0 : 1 + !!S.page + !!(S.sel && hasList());
 function openPanel(on) {
+  if (on) lookCloser();
   if (!phone.matches) return;
   const was = panel.classList.contains('open'); panel.classList.toggle('open', on); if (!on) { panel.classList.remove('tall'); if (was) M?.settle(); }
   syncBack();
@@ -247,7 +248,7 @@ function viewLayers() {
       glyph('sub', 'us', 'dots'), 'Dotted: estimated, nobody has seen it there', glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped circle', zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension or ceasefire', zoneGlyph('announced'), 'Announced, searched or approximate area', zoneGlyph('dots'), 'Assessment of a buildup', glyph('nuke', 'other'), 'Nuclear site, with estimated warheads'),
     el('h3', {text: 'About'}), el('p', {class: 'small dim', text: 'Everything here comes from public sources. Most ships are known only from dated reports, so check the age on each one. Missing from the map does not mean missing from the sea.'}),
     db.newer.size ? el('p', {class: 'warn small', text: 'Some data is in a newer format than this page. Reload to update.'}) : null,
-    db.missing.size ? el('p', {class: 'small dim', text: `Not available right now: ${[...db.missing].filter(m => !/\//.test(m)).join(', ') || 'some recorded hours'}.`}) : null,
+    navigator.onLine === false ? el('p', {class: 'warn small', text: 'You are offline. This is what was saved on this device at your last visit.'}) : db.missing.size ? el('p', {class: 'small dim', text: `Not available right now: ${[...db.missing].filter(m => !/\//.test(m)).join(', ') || 'some recorded hours'}.`}) : null,
     el('p', {class: 'small'}, link('https://github.com/Stinkychz/military-tracker', 'Open source on GitHub'))];
 }
 function viewReports() {
@@ -340,10 +341,11 @@ async function refresh() {
   for (const k in g) { S.shown[k] = g[k].length; M.set(k, S.on.has(k) ? g[k] : []); }
   S.shown.base = db.bases.filter(ok).length; M.set('site', S.on.has('base') && S.nat.has('us') ? db.sites : []); M.troops(S.on.has('troops') ? [...X.troops?.countries || [], ...X.abroad].filter(c => who(c) && c.activeDuty >= 100 && Number.isFinite(c.lat)) : []);
   const ra = radarAt(t); M.radar(S.on.has('radar') ? ra : []);
-  M.past(!isNow());
+  M.past(!isNow()); await breathe(); if (mine !== turn) return;
   Object.assign(e, {patrol: e.patrol.filter(who), units: e.units.filter(who)}); drawAreas(e);
   Object.assign(S.shown, {radar: ra.reduce((n, a) => n + a.found.length, 0) || null, home: X.homes.length ? g.home.length : null, army: X.armies.length ? g.army.length : null, missile: e.missile.length, social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
   S.items = {...g, radar: ra, missile: e.missile, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly.filter(a => !weak(a)), ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
+  await breathe(); if (mine !== turn) return;
   const z = S.on.has('zones') && Date.now() - t < 7 * DAY; M.zones(z ? withFront(e) : []); M.buildups(z ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
   if (S.sel) { const x = find(S.sel); if (x && !x.live) drawSelection(x); }
   if (S.on.has('social')) S.social = await reports.at(t, isNow()); if (mine !== turn) return; M.social(S.on.has('social') ? S.social : []);
@@ -382,7 +384,7 @@ function topStory() {
 function status() {
   const s = liveStatus(Date.now()), n = $('live');
   n.classList.toggle('on', isNow() && !!s.t && Date.now() - s.t < 15 * 6e4);
-  n.textContent = !isNow() ? 'Looking back in time' : !S.tried ? 'Loading aircraft' : !s.t ? 'Live aircraft unavailable' : `Updated ${agoMin(s.t, Date.now()).replace(/ minutes?/, ' min')}`;
+  n.textContent = !isNow() ? 'Looking back in time' : !S.tried ? 'Loading aircraft' : !s.t ? 'Live aircraft unavailable' : `${navigator.onLine === false ? 'Offline, saved' : 'Updated'} ${agoMin(s.t, Date.now()).replace(/ minutes?/, ' min')}`;
 }
 function credit() {
   const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
@@ -406,32 +408,45 @@ async function startSats() {
 }
 function say(text) { const f = $('fail'); f.textContent = text; f.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => f.hidden = true, 7000); }
 
+// Stands in until the map is up, or for good where a browser can't draw one. The lists work without it.
+const NO_MAP = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, radar() {}, social() {}, night() {}, select() {}, fly() {}, region() {}, show() {}, flat() {}, settle() {}};
+const pause = () => new Promise(r => globalThis.requestIdleCallback ? requestIdleCallback(r, {timeout: 1200}) : setTimeout(r, 60));
+// Files arrive in a burst. Drawing everything again for each one is what froze phones, so they share one redraw.
+function soon() { soon.wait ??= setTimeout(async () => { await pause(); soon.wait = null; await refresh(); T.draw(); openLink(); }, 350); }
+function openLink() { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (h && !S.sel && find(h)) pick(h, true); }
+// The big files: estimated positions, and the place names that live posts are matched to. A phone waits until someone zooms in or opens a list.
+let closer = null;
+function lookCloser() {
+  return closer ??= (async () => { await started; await pause(); await loadLikely(); soon(); if (S.on.has('social')) { await pause(); await reports.set(true); } S.closer = true; })();
+}
+let begin; const started = new Promise(r => begin = r);
 async function main() {
   body.replaceChildren(...Array.from({length: 8}, () => el('div', {class: 'skel'})));
   history.replaceState(null, '', location.href);
-  // Reports come first and are drawn at once. Live aircraft join when they arrive.
+  // The dated reports, the live aircraft and the map load side by side, and each is shown as soon as it is there.
   const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; });
-  try {
-    M = await createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = null; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
-  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, radar() {}, social() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}, settle() {}}; clearTimeout(say.t); }
-  const near = () => document.body.classList.toggle('near', M.map.getZoom() > 3); M.map.on?.('zoom', near);
+  M = NO_MAP;
+  const map = createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = null; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }}).then(m => {
+    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); }; M.map.on('zoom', near);
+  }).catch(e => { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); clearTimeout(say.t); });
   T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => { S.fromTab = false; S.page = null; pick(id, true); }, onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
-  await dated; S.ready = true;
-  try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); }
-  T.draw();
-  live.then(() => { refresh(); T.draw(); db.coverageReady?.then(() => T.draw()); });
-  const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
-  const open = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && !S.sel && find(h)) pick(h, true); };
-  loadPrep().then(() => refresh());
-  loadExtra().then(async () => { if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); await refresh(); T.draw(); open(); loadLikely().then(() => { open(); refresh(); }); });
-  // Placing the posts takes a phone about a second of work, so it waits until the map has been drawn.
-  if (S.on.has('social')) setTimeout(() => reports.set(true).then(drawReports), 2500);
-  loadRadar().then(async () => { await refresh(); open(); });
-  if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(refresh);
-  loadShipNames().then(refresh);
-  import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) { clearTimeout(main.s); main.s = setTimeout(refresh, 400); } }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
-  setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); if (isNow()) refresh(); T.draw(); }, 6e4);
-  setInterval(async () => { if (!document.hidden) { await loadStatic(); await loadExtra(); await loadPrep(); await loadLikely(); await loadRadar(); refresh(); } }, 15 * 6e4);
+  const draw = async () => { try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); } };
+  await dated; S.ready = true; await draw(); T.draw(); live.then(soon);
+  await map; await breathe(); await draw(); const x = S.sel && find(S.sel); if (x) { drawSelection(x); if (Number.isFinite(x.lat)) M.fly(x, pad()); } openLink();
+  await M.outline; S.mapped = true;
+  // Everything below waits until the map is on screen, and gives a tap or a drag the first turn.
+  await pause(); begin();
+  if (S.on.has('social')) reports.set(true, false).then(drawReports);
+  loadShipNames().then(soon);
+  import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
+  if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
+  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadRadar(), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
+  await more(); soon(); S.full = true;
+  if (!phone.matches || location.hash.length > 1) lookCloser().then(soon);
+  setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); await loadCoverage(); if (isNow()) refresh(); T.draw(); }, 6e4);
+  const again = async () => { if (document.hidden) return; await loadStatic(); await more(); if (closer) await loadLikely(); soon(); };
+  setInterval(again, 15 * 6e4); addEventListener('online', async () => { await loadLive(S.on.has('signal')); await again(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 for (const b of $('tabs').children) b.addEventListener('click', () => { const again = phone.matches && panel.classList.contains('open') && S.tab === b.dataset.tab && !S.sel && !S.list && !S.q && !S.page; close(); S.list = null; S.page = null; S.q = $('q').value = ''; S.tab = b.dataset.tab; S.fromTab = true; openPanel(!again); render(); panel.scrollTop = 0; });
 $('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; S.page = null; openPanel(!!S.q); render(); });
