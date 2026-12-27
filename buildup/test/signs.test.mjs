@@ -34,6 +34,10 @@ test('Comfort: staying near Cuba after it should have passed, and the sign ends'
   assert.equal(state('cuba-comfort'), 'no_data'); assert.equal(state('cuba-comfort', at(22.8, -78.5)), 'seen');
   assert.equal(state('cuba-comfort', at(8.9, -79.5)), 'not_seen'); assert.equal(state('cuba-comfort', { ...at(22.8, -78.5, now - 3 * DAY) }), 'not_seen');
   assert.equal(state('cuba-comfort', { now: now + 20 * DAY }), undefined);
+  const news = (title, country) => ({ ...at(25.5, -79.8, now - 6 * DAY), reports: [{ title, country, place: 'Panama', date: '2026-12-30', ships: [{ hull: 'T-AH-20' }], source: 'DVIDS', url: 'https://a' }] });
+  assert.equal(state('cuba-comfort', news('USNS Comfort (T-AH 20) arrives in Panama', 'PA')), 'not_seen');
+  assert.equal(state('cuba-comfort', news('USNS Comfort (T-AH 20) to visit Panama', 'PA')), 'no_data');
+  assert.equal(state('cuba-comfort', news('USNS Comfort (T-AH 20) arrives in Miami', 'US')), 'no_data');
 });
 test('a failed source keeps its old readings and is asked once an hour', async () => {
   let n = 0; const st = await collect({ internet: { ok: 1, tried: 0, readings: [{ t: now - 9 }] } }, now, { internet: async () => { n++; throw new Error('down'); } });

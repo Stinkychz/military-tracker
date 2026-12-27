@@ -29,7 +29,10 @@ const RULES = {
     const usual = r.length >= 48 ? median(r.slice(0, -1).map((x) => x.addresses)) : sign.addresses, cut = l.share < 0.5 || l.addresses < 0.6 * usual;
     return { state: cut ? 'seen' : 'not_seen', time: iso(l.t), text: `${Math.round(l.share * 100)}% of listening points abroad can reach ${sign.country}'s state network, which announces ${Math.round((l.addresses / usual) * 100)}% of its usual addresses.`, ...src };
   },
-  ship({ sign, now, ships, assets }) {
+  ship({ sign, now, ships, assets, reports = [] }) {
+    // A Navy report that it reached another country settles the question, however old its last position is.
+    const done = reports.find((r) => r.country && !['US', sign.countryCode].includes(r.country) && /\b(arriv(?:es|ed|al)|anchors|moors)\b/i.test(r.title) && r.ships?.some((s) => 'us-' + s.hull.toLowerCase() === sign.ship) && now - Date.parse(r.date) / 1000 < 30 * DAY && now >= Date.parse(r.date) / 1000);
+    if (done) return { state: 'not_seen', time: iso(Date.parse(done.date) / 1000), text: `${sign.name} went on past ${sign.country}: the US Navy reports it in ${done.place}.`, source: done.source, url: done.url };
     const at = [];
     for (const s of ships) if (s.id === sign.ship) at.push({ t: Date.parse(s.asOf) / 1000, lat: s.lat, lon: s.lon, place: s.place, source: s.source, url: s.url });
     for (const [id, a] of assets) if (id.startsWith('ms-') && new RegExp(sign.radioName, 'i').test(a.name || '') && a.country === 'US') { const p = a.p.at(-1); if (p) at.push({ t: p[0], lat: p[1], lon: p[2], place: 'at sea', source: 'Open Waters AIS', url: 'https://openwaters.io/ais/' }); }
