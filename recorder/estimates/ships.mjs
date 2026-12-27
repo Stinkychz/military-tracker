@@ -6,7 +6,7 @@ import { UA } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
 import { rss } from '../official/parse.mjs';
 import { dvidsPage, dvidsUnitFeed } from '../us/parse.mjs';
-import { fromCaption } from './sightings.mjs';
+import { fromCaption, hullsIn } from './sightings.mjs';
 
 // DVIDS page names of ships, and of the fleets whose pages carry ships that have none.
 export const PAGES = `USNF-7F USNF-5F TF70CSF-5 CG-64 CG59 CG62 CG65 CG70 CVN68 CVN70 CVN75 CVN76 CVN77 CVN78 USS-JCS-CNV74 USSAL-CVN72 USSDDE-CVN69 USSGW USSTR-CVN71 DDG-101 DDG-103 DDG-110 DDG-115 DDG-117 DDG-119 DDG-120
@@ -23,11 +23,13 @@ export async function collect(st, now, get, wait = (ms) => new Promise((s) => se
     const page = PAGES[(st.turn + i) % PAGES.length];
     try {
       st.feeds[page] ||= dvidsUnitFeed(await ask(`https://www.dvidshub.net/unit/${page}`));
-      let one = 0;
+      const times = new Map();
       for (const x of rss(await ask(st.feeds[page]))) {
         const posted = Date.parse(x.date);
         if (st.seen[x.link] || now - posted > 30 * DAY || !/^https:\/\/www\.dvidshub\.net\/(news|image|video)\/\d+/.test(x.link)) continue;
-        if (one++ < 4) todo.set(x.link, { ...x, posted }); else st.seen[x.link] = posted; // photos of one day repeat each other
+        // Photos of one day repeat each other, so a few for each ship do. A fleet's page carries many ships. One that names no ship can't be used, so its page isn't opened.
+        const who = hullsIn(`${x.title}. ${x.text}`).join(), n = times.get(who) || 0; times.set(who, n + 1);
+        if (who && n < 4) todo.set(x.link, { ...x, posted }); else st.seen[x.link] = posted;
       }
       ok++;
     } catch (e) { st.error = `${page}: ${e.message}`; }

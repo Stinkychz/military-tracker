@@ -4,7 +4,7 @@ const KEY = 'mt-follow';
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
 const write = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } };
 /** A buildup and the conflict it belongs to are followed as one. */
-export const keyOf = x => x.id.replace('buildup-', '');
+export const keyOf = x => x.isBuildup && x.conflictId || x.id.replace('buildup-', '');
 export const follows = x => Number.isFinite(read()[keyOf(x)]);
 /** Following starts from now, so old news isn't counted as new. */
 export function follow(x, on, t = Date.now()) { const o = read(); if (on) o[keyOf(x)] = t; else delete o[keyOf(x)]; return write(o); }

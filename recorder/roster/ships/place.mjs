@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Adds each ship's last publicly known place to the ship list: hand-checked reports, US Navy and Japanese releases, and radio signals.
 // Never a guess: a ship nobody has publicly placed keeps last: null, and a home port is not a sighting.
-// Usage: node recorder/roster/ships/place.mjs --roster _roster --live _live --static data --state _live/state/ship-places.json
+// Usage: node recorder/roster/ships/place.mjs --roster _roster --live _live --static data --state _live/state/ship-places.json [--visits <file>] [--news <file>]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { km, validPos } from '../../lib/geo.mjs';
@@ -9,7 +9,7 @@ import { listDays, readJson, writeJson } from '../../lib/store.mjs';
 import { bare, slug } from './names.mjs';
 import { coverage } from './build.mjs';
 import { SEAS, latOf, lonOf } from '../../estimates/sea.mjs';
-import { seaCells } from '../../estimates/sightings.mjs';
+import { C5F, seaCells } from '../../estimates/sightings.mjs';
 
 const DAY = 86400e3;
 const hullKey = (h) => slug(h || '').replace(/-/g, '').replace(/^([a-z]*)0+(?=\d)/, '$1');
@@ -98,6 +98,8 @@ export function sightings(units, { checked = [], us = [], japan = [], signals = 
 const areas = new Map();
 export function seaArea(names) {
   const key = names.join('|'); if (areas.has(key)) return areas.get(key);
+  // Captions from the Middle East name only the fleet's area. The circle takes in the Arabian Sea, both gulfs and most of the Red Sea.
+  if (key === C5F.join('|')) { const at = { lat: 19, lon: 58.5, radiusKm: 2000 }; areas.set(key, at); return at; }
   const cells = names.every((n) => SEAS.includes(n)) ? seaCells(names) : []; let at = null;
   if (cells.length) {
     const pts = cells.map((c) => [latOf(c), lonOf(c)]), rad = Math.PI / 180, v = [0, 0, 0];
@@ -111,6 +113,12 @@ export function seaArea(names) {
 }
 const FEEDS = { digitraffic: ['Fintraffic / digitraffic.fi, CC BY 4.0', 'https://www.digitraffic.fi/en/'], openwaters: ['Open Waters AIS volunteer receivers and Norwegian Coastal Administration', 'https://openwaters.io/ais/'] };
 
+/** "In the Atlantic" a day after "50 km off Miami" says less, not more. The exact place stays while the vague one surrounds it, for five days. A port gives way: a ship seen at sea has left it. */
+export function sharper({ last }, reports) {
+  if (!(last.radiusKm > 300) || last.how === 'signal') return null;
+  return reports.filter(({ last: p }) => { const gap = ms(last.t) - ms(p.t); return gap > 0 && gap <= 5 * DAY && p.how === 'report' && p.radiusKm > 0 && p.radiusKm <= last.radiusKm * 0.8 && !['port', 'maintenance'].includes(p.status) && km(p.lat, p.lon, last.lat, last.lon) <= last.radiusKm; })
+    .sort((a, b) => ms(b.last.t) - ms(a.last.t) || a.last.radiusKm - b.last.radiusKm)[0] || null;
+}
 /** Sets `last` on every unit from new sightings and what earlier runs kept, and returns what to keep for next time. */
 const HISTORY = 400 * DAY;
 export function place(roster, sources, kept = {}, now = Date.now()) {
@@ -120,6 +128,7 @@ export function place(roster, sources, kept = {}, now = Date.now()) {
   for (const [id, last] of Object.entries(kept)) offer(id, last, false);
   const all = sightings(roster.units, sources), byId = new Map(roster.units.map((u) => [u.id, u]));
   for (const s of all) offer(s.id, s.last, s.checked);
+  for (const [id, b] of best) { const p = sharper(b, [...all.filter((s) => s.id === id), ...(kept[id] ? [{ last: kept[id], checked: false }] : [])]); if (p) best.set(id, { last: p.last, hand: p.checked }); }
   // Every dated written report, one a day for each ship, so others can see how ships move. Radio signals have their own tracks.
   const rows = new Map(); for (const [id, last] of Object.entries(kept)) all.push({ id, last, checked: false });
   for (const { id, last, checked } of all) {
@@ -136,6 +145,11 @@ export function place(roster, sources, kept = {}, now = Date.now()) {
   return keep;
 }
 
+/** US ships with a checked report that no fleet list has yet, such as a carrier on trials. Their hull numbers are unique, so later reports of them can still be followed. */
+export function unlisted(units, checked) {
+  const have = new Set(units.filter((u) => u.country === 'US').map((u) => hullKey(u.hull)));
+  return checked.filter((r) => r.country === 'US' && SHIP_KINDS.includes(r.kind) && /^[A-Z-]+\d+$/.test(r.hull || '') && !have.has(hullKey(r.hull))).map((r) => ({ id: `rep-${r.id}`, name: r.name, hull: r.hull, class: r.type, type: r.type, kind: r.kind, country: 'US', operator: '', status: 'active', homePort: '', mmsi: '', last: null }));
+}
 /** What the map draws: ships with a dated place that no checked report already shows, or that is newer than the checked report `reportId`. */
 export const placedOnly = (roster) => ({ v: 1, generated: roster.placed, note: 'Last publicly known place of ships. Old places are not where a ship is now.', units: roster.units.filter((u) => u.last && (!u.reportId || u.newer) && u.status !== 'building').map(({ id, name, hull, class: c, kind, country, last, reportId }) => ({ id, name, hull, class: c, kind, country, last, ...(reportId ? { reportId } : {}) })) });
 /** Which Wikipedia article is about which ship on the map, so the page can show its photo. */
@@ -154,12 +168,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!roster) console.log('No ship list yet');
   else {
     const list = (f) => [readJson(path.join(fixed, f), [])].flat();
+    const checked = ['reported.json', 'reported-europe.json', 'reported-mea.json'].flatMap(list), listed = roster.units, more = unlisted(listed, checked);
+    roster.units = [...listed, ...more];
     const keep = place(roster, {
-      checked: ['reported.json', 'reported-europe.json', 'reported-mea.json'].flatMap(list),
+      checked,
       us: readJson(path.join(live, 'us/reports.json'), {}).reports, japan: readJson(path.join(live, 'asia/latest.json'), {}).japan, signals: newestSignals(live),
-      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || []), ...(readJson(path.join(live, 'port-calls.json'), {}).sightings || []).filter((s) => !/^SS/.test(s.hull))],
+      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || []), ...(readJson(arg('news'), {}).sightings || []), ...(readJson(path.join(live, 'port-calls.json'), {}).sightings || []).filter((s) => !/^SS/.test(s.hull))],
     }, readJson(arg('state'), {}));
-    writeJson(file, roster); writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster)); writeJson(path.join(arg('roster'), 'ship-articles.json'), articles(roster)); if (arg('state')) writeJson(arg('state'), keep);
+    writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster));
+    // The ship list itself keeps to what the fleet lists hold.
+    roster.units = listed; roster.coverage = coverage(listed, roster.fleets); writeJson(file, roster); writeJson(path.join(arg('roster'), 'ship-articles.json'), articles(roster)); if (arg('state')) writeJson(arg('state'), keep);
     console.log(`${roster.units.filter((u) => u.last).length} of ${roster.units.length} ships have a last known place`);
   }
 }
