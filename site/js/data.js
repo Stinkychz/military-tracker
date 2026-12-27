@@ -77,10 +77,27 @@ export function reindex() {
   db.allEvents = [...db.events, ...db.more, ...signalEvents].sort((a, b) => b.t - a.t);
   db.byId = new Map([...db.extra, ...db.sites, ...db.bases, ...db.allEvents, ...db.buildups.map(b => ({...b, isBuildup: true})), ...db.conflicts.map(c => ({...c, isConflict: true})), ...db.assets].map(x => [x.id, x]));
 }
+// Aircraft positions go to a small file on GitHub as soon as they are read, a minute or more before the page's own data is published, and once more between two recordings.
+// GitHub allows 60 of these requests an hour without an account, so the file is asked for every 75 seconds at most.
+const BETWEEN = 'https://api.github.com/repos/Stinkychz/military-tracker/contents/aircraft.json?ref=live';
+let published = null, between = null, askAt = 0;
+/** The published recording with its aircraft replaced by a newer reading, if there is one. Ships stay as they are. */
+export function freshest(live, b) {
+  if (!live || !(b?.generated > live.generated) || !b.assets) return live;
+  return {...live, generated: b.generated, assets: {...Object.fromEntries(Object.entries(live.assets || {}).filter(([id]) => !id.startsWith('ac-'))), ...b.assets}};
+}
+export async function loadBetween(now = Date.now()) {
+  if (now < askAt) return; askAt = now + 75e3;
+  try {
+    const r = await fetch(BETWEEN, {headers: {accept: 'application/vnd.github.raw+json'}, signal: AbortSignal.timeout(15000)});
+    if (!r.ok) { const reset = +r.headers.get('x-ratelimit-reset') * 1000; askAt = Math.max(now + 5 * 6e4, r.headers.get('x-ratelimit-remaining') === '0' ? reset : 0); return; }
+    const b = await r.json(); if (b?.v === 1) { between = b; db.live = freshest(published, between); }
+  } catch { askAt = now + 5 * 6e4; }
+}
 // Signal changes run to thousands a day, so they load only when that layer is on.
 export async function loadLive(signals = false) {
   const [live, index] = await Promise.all([opt('live.json', true, true), opt('index.json', true, true)]);
-  if (live) db.live = live;
+  if (live) { published = live; db.live = freshest(published, between); }
   if (index) {
     db.index = index;
     const days = (index.days || []).slice(-30), ev = signals ? await Promise.all(days.slice(-7).map(d => opt(`events/${d}.json`, d === days.at(-1)))) : [];
