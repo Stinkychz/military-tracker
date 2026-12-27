@@ -2,7 +2,7 @@
 // that the data calls something else ("bomber" is a B-52, "Kiev" is Kyiv, "K35R" is a KC-135 tanker).
 import {db} from './data.js';
 import {country} from './util.js';
-import {typeName} from './photo.js';
+import {airType, whose} from './photo.js';
 
 // Everyday words, and what they are called in the data. Left: what people type, longest first. Right: a pattern.
 const SAME = [
@@ -44,8 +44,8 @@ export function patterns(q) {
 export const matcher = q => { const w = patterns(q); return s => w.length > 0 && w.every(re => re.test(s)); };
 
 export function search(q, moving) {
-  const has = matcher(q), type = x => x.live || x.lastSeen ? typeName(x.type, x.country) : x.type || '';
-  const all = x => [x.name, x.title, x.hull, type(x), x.type, x.place, x.fix?.place, x.group, x.reg, x.broadcast, x.op, x.operator, x.kind?.includes?.('-') ? x.kind.replaceAll('-', ' ') : '', x.isEvent ? '' : x.country && country(x.country)].filter(v => typeof v === 'string').join(' | ');
+  const has = matcher(q), type = x => x.live || x.lastSeen ? airType(x) : x.type || '';
+  const all = x => [x.name, x.title, x.hull, type(x), x.type, x.place, x.fix?.place, x.group, x.reg, x.broadcast, x.op, whose(x), x.operator, x.kind?.includes?.('-') ? x.kind.replaceAll('-', ' ') : '', x.isEvent ? '' : x.country && country(x.country)].filter(v => typeof v === 'string').join(' | ');
   // Situations named by the search come first, then every ship or aircraft of the kind searched for ("carrier"), then anything with the
   // words in its own name, then events whose headline has them (so a struck bulk carrier comes after the carriers), then the rest.
   const rank = x => {
