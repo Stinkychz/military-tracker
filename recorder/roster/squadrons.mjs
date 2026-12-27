@@ -206,7 +206,7 @@ export function homeBases(articles, where = {}, listed = {}) {
       if (ids.has(id)) id = `${id}-${slug(u.base)}`;
       for (let n = 2, first = id; ids.has(id); n++) id = `${first}-${n}`;
       ids.add(id);
-      const out = { id, name: u.name, country: a.country, operator: /naval/i.test(u.name) ? 'Navy' : /\barmy\b/i.test(u.name) ? 'Army' : a.service, kind: u.kind, aircraft: u.aircraft, homeBase: { name: u.base, lat: at?.[0] ?? null, lon: at?.[1] ?? null }, source, ...(u.holds && { holds: u.holds }) };
+      const out = { id, name: u.name, country: a.country, operator: u.operator || (/naval/i.test(u.name) ? 'Navy' : /\barmy\b/i.test(u.name) ? 'Army' : a.service), kind: u.kind, aircraft: u.aircraft, homeBase: { name: u.base, lat: at?.[0] ?? null, lon: at?.[1] ?? null }, source, ...(u.holds && { holds: u.holds }), ...(u.most && { most: u.most }) };
       units.push(out); seen.set(key, [...old, out]);
     }
   }

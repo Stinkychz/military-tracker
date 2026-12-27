@@ -1,0 +1,35 @@
+{
+  "about": "Russian helicopter units, which the list of Russian air bases mostly leaves out. The list says how things stood in 2023; bases near Ukraine may have been emptied since. Types are from each unit's own article, and a unit without types there gets none here. The 15th brigade is said to have about a hundred helicopters.",
+  "country": "RU",
+  "service": "Air Force",
+  "asOf": "2023-12-31",
+  "sources": {
+    "ru": {
+      "title": "Army aviation of the Russian Federation (Russian Wikipedia)",
+      "url": "https://ru.wikipedia.org/wiki/Армейская_авиация_Российской_Федерации"
+    },
+    "sy": {
+      "title": "Syzran Higher Military Aviation School",
+      "url": "https://en.wikipedia.org/wiki/Syzran_Higher_Military_Aviation_School",
+      "asOf": "2026-12-27"
+    }
+  },
+  "units": [
+    {"name": "696th Guards Research and Instructor Helicopter Regiment", "kind": "helicopter", "base": "Torzhok Helicopter Base", "lat": 57.044, "lon": 35.002, "aircraft": "", "source": "ru"},
+    {"name": "16th Guards Army Aviation Brigade", "kind": "helicopter", "base": "Zernograd Air Base", "lat": 46.835, "lon": 40.38, "aircraft": "Mi-28N, Mi-8", "source": "ru"},
+    {"name": "39th Independent Guards Helicopter Regiment", "kind": "helicopter", "base": "Dzhankoy Air Base, Crimea", "lat": 45.701, "lon": 34.419, "aircraft": "", "source": "ru"},
+    {"name": "487th Independent Helicopter Regiment", "kind": "helicopter", "base": "Budyonnovsk Air Base", "lat": 44.83, "lon": 44.013, "aircraft": "Mi-8, Mi-24, Mi-28N, Mi-35M", "source": "ru"},
+    {"name": "55th Independent Guards Helicopter Regiment", "kind": "helicopter", "base": "Korenovsk Air Base", "lat": 45.447, "lon": 39.424, "aircraft": "", "source": "ru"},
+    {"name": "15th Army Aviation Brigade", "kind": "helicopter", "base": "Veretye Air Base, Ostrov", "lat": 57.3, "lon": 28.433, "aircraft": "Ka-52, Mi-28N, Mi-35M, Mi-26, Mi-8", "source": "ru", "most": 100},
+    {"name": "332nd Independent Guards Helicopter Regiment", "kind": "helicopter", "base": "Pushkin Airport", "lat": 59.685, "lon": 30.338, "aircraft": "Mi-28, Mi-35, Mi-8", "source": "ru"},
+    {"name": "440th Independent Guards Helicopter Regiment", "kind": "helicopter", "base": "Vyazma Air Base (Dvoyevka)", "lat": 55.148, "lon": 34.383, "aircraft": "Ka-52, Mi-8", "source": "ru"},
+    {"name": "17th Guards Army Aviation Brigade", "kind": "helicopter", "base": "Kamensk-Uralsky Air Base", "lat": 56.437, "lon": 61.987, "aircraft": "Mi-24P, Mi-8, Mi-26", "source": "ru"},
+    {"name": "337th Independent Guards Helicopter Regiment", "kind": "helicopter", "base": "Novosibirsk Tolmachevo Airport", "lat": 55.02, "lon": 82.619, "aircraft": "Mi-24P, Mi-8", "source": "ru"},
+    {"name": "18th Guards Army Aviation Brigade", "kind": "helicopter", "base": "Khabarovsk Tsentralny Airfield", "lat": 48.463, "lon": 135.152, "aircraft": "Ka-52, Mi-8, Mi-26", "source": "ru"},
+    {"name": "112th Independent Helicopter Regiment", "kind": "helicopter", "base": "Cheryomushki Air Base, Chita", "lat": 52.073, "lon": 113.433, "aircraft": "Mi-28NM, Mi-8", "source": "ru"},
+    {"name": "319th Independent Helicopter Regiment", "kind": "helicopter", "base": "Chernigovka Air Base", "lat": 44.322, "lon": 132.545, "aircraft": "Ka-52, Mi-8", "source": "ru"},
+    {"name": "131st Training Aviation Regiment", "kind": "helicopter", "base": "Saratov Sokol Airfield", "lat": 51.541, "lon": 45.848, "aircraft": "Mi-2, Mi-8", "source": "sy"},
+    {"name": "484th Training Helicopter Regiment", "kind": "helicopter", "base": "Syzran, Troyekurovka Air Base", "lat": 53.225, "lon": 48.55, "aircraft": "Mi-24", "source": "sy"},
+    {"name": "626th Training Helicopter Regiment", "kind": "helicopter", "base": "Pugachyov Heliport", "lat": 52.033, "lon": 48.82, "aircraft": "Mi-2, Mi-8, Mi-24", "source": "sy"}
+  ]
+}

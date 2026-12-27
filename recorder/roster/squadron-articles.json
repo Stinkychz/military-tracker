@@ -6,7 +6,6 @@
   "BE": [["Belgian Air Force", "Air Force", "list"]],
   "BG": [["Bulgarian Air Force", "Air Force", "list"]],
   "BH": [["Royal Bahraini Air Force", "Air Force", "table"]],
-  "CN": [["Eastern Theater Command Air Force", "Air Force", "table"], ["Southern Theater Command Air Force", "Air Force", "table"], ["Northern Theater Command Air Force", "Air Force", "table"], ["Western Theater Command Air Force", "Air Force", "table"], ["Central Theater Command Air Force", "Air Force", "table"]],
   "DE": [["German Air and Space Force", "Air Force", "list"]],
   "ES": [["Structure of the Spanish Air and Space Force", "Air Force", "list"]],
   "FR": [["Saint-Dizier – Robinson Air Base", "Air Force", "base"], ["Orléans – Bricy Air Base", "Air Force", "base"], ["Évreux-Fauville Air Base", "Air Force", "base"], ["Cognac – Châteaubernard Air Base", "Air Force", "base"], ["Cazaux Air Base", "Air Force", "base"], ["French Air and Space Force", "Air Force", "list", { "only": "Airborne Command|Refuel" }], ["List of French Air and Space Force aircraft squadrons", "Air Force", "names", { "bases": { "BA 116": "Luxeuil Air Base", "BA 133": "Nancy – Ochey Air Base", "BA 115": "Orange-Caritat Air Base", "BA 188": "Djibouti–Ambouli International Airport", "BA 118": "Mont-de-Marsan Air Base", "BA 104": "Al Dhafra Air Base", "BA 113": "Saint-Dizier – Robinson Air Base" } }], ["French Naval Aviation", "Navy", "table"]],
