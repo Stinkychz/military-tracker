@@ -374,6 +374,19 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 | `europe/confirmed.json` | [Oryx, collected by Lee Drake](https://github.com/leedrake5/Russia-Ukraine), MIT, every 6 hours | Losses on both sides with a photo or video each. Real losses are higher |
 | `europe/losses.json` | Ukraine's General Staff through [Petro Ivaniuk's dataset](https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset), MIT, every 6 hours | Russian equipment losses as Ukraine claims them, not confirmed |
 
+## Areas of control and front lines
+
+`control/index.json` lists the wars with a map of who holds what: the `sides`, every date there is a file for, the source and its licence, and `precision` (`line` for a line drawn from current settlement data, `approx` for a rough area from the best dated source).
+
+- `control/<war>/<date>.json`: each side's area as polygons, its size in square km, its share of the country, and `front`, the lines where the sides meet with the attacker on the left. Neighbouring areas share exactly the same points.
+- `control/<war>/moves.json`: ground that changed hands in the last 7, 30 and 90 days and between dates (`moves`), each patch with its size and the direction the line moved, and the size of each side's area week by week (`steps`). Patches under 5 square km count in the total but are not drawn.
+
+Ukraine comes from [VIINA](https://github.com/zhukovyuri/VIINA) (ODbL), read twice a day by `recorder/europe/control.mjs`. It starts the day before the full invasion, with Crimea and the breakaway areas of 2014 as [Natural Earth](https://www.naturalearthdata.com/) (public domain) draws them, kept only where VIINA agrees. What to know when quoting it:
+
+- Shares are of all Ukraine, Crimea included. A place counts with all the land nearer to it than to any other place, so the line is only as fine as the distance between villages, and gains over a week or a month are rough. Other counts of the same month differ by tens to hundreds of square km.
+- The source is usually a few days behind. `latest` is the day it describes.
+- `node recorder/control/report.mjs <control folder>` prints all of it as numbers.
+
 ## Alerts
 
 Each run, `recorder/alerts/` compares the data with the last run and writes big changes to `data/alerts.json`. `send.mjs` posts each one as an issue labelled `alert`, the public record, and sends it to the free [ntfy](https://ntfy.sh/) phone app. The app's channel name works like a password and is kept in the repository secret `NTFY_TOPIC`; without it, alerts are only posted here. An issue labelled `sent-to-phone` was handed to ntfy, and a failed send is tried again for 6 hours. Anyone can follow along by watching the repository's issues.
