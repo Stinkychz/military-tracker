@@ -96,13 +96,13 @@ export function aircraftRows(assets, situation, now, { classes, known, enough, d
 }
 
 const SHIP = { carrier: 'carrier', amphib: 'amphib', surface: 'warship', sub: 'sub' };
-/** Ships near the target from dated reports, with full numbers from estimates.json when that file has them. */
+/** Ships near the target. estimates.json gives all three numbers when it has a row, so they agree with each other; `reported` is how many dated reports placed there in the last days, some of which have since left. */
 export function shipRows(ships, situation, now, freshDays, estimates) {
   const [lat, lon] = situation.target;
   return Object.entries(SHIP).map(([from, kind]) => {
     const near = ships.filter((s) => s.kind === from && situation.attackers.includes(s.country) && now - Date.parse(s.asOf) / 1000 <= freshDays * DAY && (s.radiusKm || 0) <= situation.nearKm && km(lat, lon, s.lat, s.lon) <= situation.nearKm);
     const e = estimates.find((x) => x.situation === situation.id && x.kind === kind && [x.estimate, x.low, x.high].every(Number.isFinite));
-    return { situation: situation.id, country: situation.attackers, kind, place: `within ${situation.nearKm} km of ${situation.name}`, count: near.length, estimate: e?.estimate ?? null, low: e?.low ?? null, high: e?.high ?? null,
+    return { situation: situation.id, country: situation.attackers, kind, place: `within ${situation.nearKm} km of ${situation.name}`, count: Number.isFinite(e?.confirmed) ? e.confirmed : near.length, reported: near.length, estimate: e?.estimate ?? null, low: e?.low ?? null, high: e?.high ?? null,
       asOf: near.map((s) => s.asOf).sort().at(-1) || null, how: e?.how || 'No full number yet: counted from dated reports only, and ships that nobody reported are missing.', source: 'Dated ship reports', url: 'https://news.usni.org/category/fleet-tracker', ships: near.map((s) => s.name) };
   });
 }
