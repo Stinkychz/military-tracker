@@ -33,6 +33,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 | `followButton()` | Follow a conflict. Followed ones come first in the list with "3 new". Remembered in the browser only |
 | `.row` | Any item that opens something |
 | `photo(x)` | A photo of the ship or aircraft, under its name. Always with photographer and license. Says so when it shows only the same type or class. Its space is held while it loads, and closes when there is none |
+| `shareButton(x, say)` | Beside Follow on a conflict or buildup. Opens the phone's share menu, or copies the link to its page in `conflict/`. Those pages use the same colors and type, need no scripts, and hold only what the map shows |
 | `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
 | `oddsPast()` | How a situation's odds moved. One stepped line, shown only once they have moved |
