@@ -21,14 +21,14 @@ export const shortNum = n => n < 1000 ? String(n) : n < 9950 ? `${Math.round(n /
 const SHORT = ['case', ['<', ['get', 'n'], 1000], ['to-string', ['get', 'n']], ['<', ['get', 'n'], 9950], ['concat', ['to-string', ['/', ['round', ['/', ['get', 'n'], 100]], 10]], 'k'], ['concat', ['to-string', ['round', ['/', ['get', 'n'], 1000]]], 'k']];
 const CLUSTERED = ['aircraft', 'home', 'army', 'estair', 'est', 'missile', 'nuke', 'parked', 'social-dot', 'signal', 'sea', 'unit', 'event', 'carrier'];
 
-// The dark side of the Earth, in three steps so that dusk fades: sunset, then the sun 6 and 12 degrees below the horizon.
-function nightShade(t) {
+// The dark side of the Earth, in three steps so that dusk fades: sunset, then the sun 6 and 12 degrees below the horizon. A phone gets one step, since each paints half the globe again.
+function nightShade(t, dusk = [0, -6, -12]) {
   // Solar position good to about half a degree, which is finer than the shading.
   const rad = Math.PI / 180, d = t / DAY + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * rad;
   const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = 0.40909;
   const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
   const sun = ((ra / rad - (280.46062 + 360.98564737 * d)) % 360 + 540) % 360 - 180, lats = Array.from({length: 121}, (_, i) => -90 + i * 1.5);
-  return fc([0, -6, -12].map(alt => {
+  return fc(dusk.map(alt => {
     const low = Math.sin(alt * rad), cols = [];
     for (let x = -180; x <= 180; x += 3) {
       const h = lats.map(y => Math.sin(dec) * Math.sin(y * rad) + Math.cos(dec) * Math.cos(y * rad) * Math.cos((x - sun) * rad) - low);
@@ -75,7 +75,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   // Only borders between countries are drawn as lines: a drawn coast never quite fits the one in the satellite picture.
   const put2 = d => { map.getSource('land').setData(d.land); map.getSource('borders').setData(d.lines); }, land = n => countries(n).then(put2), outline = light.then(put2).catch(() => {});
   let paint; const earth = dressEarth(map, {small, after: new Promise(r => { paint = r; })});
-  src('night'); lay('night', 'fill', 'night', {'fill-color': TONE.space, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.26, 7, 0.08], 'fill-antialias': false});
+  src('night'); lay('night', 'fill', 'night', {'fill-color': TONE.space, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, small ? 0.42 : 0.26, 7, small ? 0.14 : 0.08], 'fill-antialias': false});
   await breathe();
   // Zones go under everything that can be tapped.
   // An area is a soft patch without an outline: red where there is fighting, a fainter amber where there is tension. Only a chosen area gets a line around it.
@@ -295,7 +295,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
       put('radar-name', fc(areas.map(a => pt(a.box[0], a.box[3], {id: a.id, n: `${a.found.length} ships by radar, ${agoMin(a.seen, Date.now())}`}))));
       put('radar', fc(areas.flatMap(a => a.found.map(s => pt(s.lon, s.lat, {id: s.id, big: s.lengthM >= 150, op: s.seenBefore >= 2 ? 0.5 : 1})))));
     },
-    night(t) { if (Math.abs(t - (have.nightAt || 0)) > 3e5) { have.nightAt = t; put('night', nightShade(t)); } },
+    night(t) { if (Math.abs(t - (have.nightAt || 0)) > 3e5) { have.nightAt = t; put('night', nightShade(t, small ? [-4] : undefined)); } },
     select(x, fixes, area = areaOf(x)) {
       const g = id => map.getSource(id), none = fc([]);
       if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }

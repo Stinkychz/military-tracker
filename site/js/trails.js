@@ -32,10 +32,10 @@ export const sailed = (list, t) => list.map(x => ({id: x.id, tone: nation(x.coun
 /** Adds the lines and the lights. Returns a function that takes the paths to show. */
 export function addTrails(map, {before, calm}) {
   const tone = ['match', ['get', 'tone'], 'us', COLOR.us, 'cn', COLOR.cn, 'ru', COLOR.ru, COLOR.other];
-  map.addSource('trail', {type: 'geojson', data: fc([])});
+  map.addSource('trail', {type: 'geojson', data: fc([]), tolerance: 0.6});
   const wide = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b], paint = (color, width, op) => ({'line-color': color, 'line-width': width, 'line-opacity': op});
-  map.addLayer({id: 'trail-under', type: 'line', source: 'trail', filter: ['!', ['get', 'gap']], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: paint('#050a12', wide(2.6, 5), ['*', 0.5, ['get', 'op']])}, before);
-  map.addLayer({id: 'trail', type: 'line', source: 'trail', filter: ['!', ['get', 'gap']], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: paint(tone, wide(1.3, 2.6), ['get', 'op'])}, before);
+  map.addLayer({id: 'trail-under', type: 'line', source: 'trail', minzoom: 3.5, filter: ['!', ['get', 'gap']], paint: paint('#050a12', wide(2.6, 5), ['*', 0.5, ['get', 'op']])}, before);
+  map.addLayer({id: 'trail', type: 'line', source: 'trail', filter: ['!', ['get', 'gap']], paint: paint(tone, wide(1.3, 2.6), ['get', 'op'])}, before);
   map.addLayer({id: 'trail-gap', type: 'line', source: 'trail', filter: ['get', 'gap'], paint: {...paint(tone, wide(1.1, 2), ['*', 0.8, ['get', 'op']]), 'line-dasharray': [2, 2.5]}}, before);
   const light = calm ? null : lights(map);
   return (list, t) => {
@@ -50,7 +50,7 @@ export const unwrap = path => { let last = path[0][0]; return path.map(([o, a, t
 const MOST = 70, SPEED = 34, TAIL = 20, REST = 1.6, EVERY = 45;
 function lights(map) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.id = 'lights'; c.setAttribute('aria-hidden', 'true'); map.getCanvasContainer().append(c);
-  let list = [], ways = [], stale = true, timer = 0, clean = true; const ratio = Math.min(devicePixelRatio || 1, 2);
+  let list = [], ways = [], stale = true, timer = 0, clean = true; const small = matchMedia('(max-width:760px)').matches, ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
   const size = () => { const m = map.getCanvas(); c.width = m.clientWidth * ratio; c.height = m.clientHeight * ratio; c.style.width = m.clientWidth + 'px'; c.style.height = m.clientHeight + 'px'; stale = true; };
   const lay = () => {
     stale = false; const t = map.transform, globe = map.getProjection()?.type === 'globe', w = c.width / ratio, h = c.height / ratio;
@@ -61,8 +61,8 @@ function lights(map) {
   };
   const at = (pts, d) => { let i = 1; while (i < pts.length - 1 && pts[i][2] < d) i++; const a = pts[i - 1], b = pts[i], k = Math.max(0, Math.min(1, (d - a[2]) / (b[2] - a[2] || 1))); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
   const draw = now => {
-    timer = setTimeout(() => requestAnimationFrame(draw), EVERY); if (document.hidden) return;
-    if (map.isMoving() && ways.length > 40) { if (!clean) { g.clearRect(0, 0, c.width, c.height); clean = true; } return; } // while the map moves, the map comes first
+    timer = setTimeout(() => requestAnimationFrame(draw), small ? EVERY * 1.4 : EVERY); if (document.hidden) return;
+    if (map.isMoving() && (small || ways.length > 40)) { if (!clean) { g.clearRect(0, 0, c.width, c.height); clean = true; } return; } // while the map moves, the map comes first
     if (stale) lay(); if (!clean) g.clearRect(0, 0, c.width, c.height); clean = !ways.length; g.setTransform(ratio, 0, 0, ratio, 0, 0); g.lineCap = 'round';
     for (const w of ways) {
       const run = w.long / SPEED + 0.7, d = ((now / 1000 + w.start * (run + REST)) % (run + REST)) / run * (w.long + TAIL); if (d > w.long + TAIL) continue;

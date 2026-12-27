@@ -46,17 +46,18 @@ function arrow(col) {
   f.addColorStop(0, col); f.addColorStop(1, col + '30'); g.lineJoin = 'round'; g.strokeStyle = TONE.space; g.lineWidth = 3; g.stroke(p); g.fillStyle = f; g.fill(p); g.strokeStyle = COLOR.ink; g.lineWidth = 1.1; g.stroke(p); return g.getImageData(0, 0, 48 * R, 48 * R);
 }
 
+// Lines that can't be told apart from far away start closer in, because every layer costs a phone time in every frame.
 /** Adds the layers. The returned function takes a list of drawWar() results. */
 export function addWars(map, {before}) {
-  const ramp = (...v) => ['interpolate', ['linear'], ['zoom'], ...v], src = id => map.addSource(id, {type: 'geojson', data: fc([]), tolerance: 0.2}), lay = (id, type, source, paint, more = {}, layout = {}) => map.addLayer({id, type, source, paint, layout, ...more}, before);
+  const ramp = (...v) => ['interpolate', ['linear'], ['zoom'], ...v], src = id => map.addSource(id, {type: 'geojson', data: fc([]), tolerance: 0.6}), lay = (id, type, source, paint, more = {}, layout = {}) => map.addLayer({id, type, source, paint, layout, ...more}, before);
   ['war-ground', 'war-line', 'war-gain', 'war-arrow', 'war-past'].forEach(src);
-  lay('war-edge', 'line', 'war-ground', {'line-color': ['get', 'color'], 'line-width': ramp(1, 0.8, 6, 2), 'line-opacity': ['case', ['get', 'old'], 0.3, ['get', 'soft'], 0.5, 0.75]}, {filter: ['!', ['get', 'contested']]}, {'line-join': 'round'});
+  lay('war-edge', 'line', 'war-ground', {'line-color': ['get', 'color'], 'line-width': ramp(1, 0.8, 6, 2), 'line-opacity': ['case', ['get', 'old'], 0.3, ['get', 'soft'], 0.5, 0.75]}, {minzoom: 2.5, filter: ['!', ['get', 'contested']]}, {'line-join': 'round'});
   // Strong from far away, where the ground is small, and lighter close in, where towns and roads must show through.
   lay('war-ground', 'fill', 'war-ground', {'fill-color': ['get', 'color'], 'fill-antialias': false, 'fill-opacity': ramp(1, ['case', ['get', 'old'], 0.23, ['get', 'soft'], 0.42, 0.5], 5, ['case', ['get', 'old'], 0.13, ['get', 'soft'], 0.24, 0.28], 9, ['case', ['get', 'old'], 0.04, ['get', 'soft'], 0.08, 0.14])});
   lay('war-gain', 'fill', 'war-gain', {'fill-color': ['get', 'color'], 'fill-opacity': 0.75}); lay('war-gain-edge', 'line', 'war-gain', {'line-color': COLOR.ink, 'line-width': 1, 'line-opacity': 0.7}, {minzoom: 5});
   lay('war-past', 'line', 'war-past', {'line-color': COLOR.ink, 'line-width': 1.8, 'line-dasharray': [2.5, 2], 'line-opacity': 0.9});
   // One dark line with each side's colour along its own edge, so the front reads as two armies facing each other.
-  lay('war-front-edge', 'line', 'war-line', {'line-color': TONE.space, 'line-width': ramp(1, 3, 5, 9, 9, 13)}, {}, {'line-join': 'round'});
+  lay('war-front-edge', 'line', 'war-line', {'line-color': TONE.space, 'line-width': ramp(1, 3, 5, 9, 9, 13)}, {minzoom: 2.5}, {'line-join': 'round'});
   for (const [id, side, k] of [['war-front-left', 'left', -1], ['war-front-right', 'right', 1]]) lay(id, 'line', 'war-line', {'line-color': ['get', side], 'line-width': ramp(1, 1, 5, 3, 9, 4.5), 'line-offset': ramp(1, 0.5 * k, 5, 2 * k, 9, 3 * k)}, {}, {'line-join': 'round'});
   lay('war-arrow', 'symbol', 'war-arrow', {}, {minzoom: 4}, {'icon-image': ['get', 'icon'], 'icon-rotate': ['get', 'turn'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-size': ramp(4, ['*', 0.5, ['get', 'size']], 8, ['*', 1.3, ['get', 'size']]), 'symbol-sort-key': ['-', 0, ['get', 'rank']], 'icon-padding': 0});
   const set = (id, list) => map.getSource(id).setData(fc(list));

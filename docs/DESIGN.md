@@ -164,3 +164,7 @@ Real speed can't be seen from a whole-world view: an aircraft there moves less t
 ## What loads late
 
 `models-layer.js`, `war-layer.js`, `war-view.js` and `trails.js` load after the first map, through `M.dress()` and `LATER` in `tools/stamp.mjs`. Keep them out of the first download.
+
+## Drawing cost
+
+Every layer is painted again in every frame, and a phone feels it. Before adding one, start it at the zoom where it can be seen, never paint under something opaque (the plain land is switched off once the pictures are there), and keep see-through shapes from lying on each other: a phone gets night in one step, not three.
