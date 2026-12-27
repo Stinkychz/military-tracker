@@ -6,6 +6,9 @@ const SEAS = { 'ATLANTIC OCEAN': [32, -50, 2500], 'PACIFIC OCEAN': [15, -170, 40
   'ARABIAN SEA': [16, 64, 900], 'ARABIAN GULF': [26.8, 51.5, 400], 'PERSIAN GULF': [26.8, 51.5, 400], 'GULF OF OMAN': [24.8, 58.5, 250], 'GULF OF ADEN': [12.5, 48, 450], 'RED SEA': [20, 38.5, 900],
   'MEDITERRANEAN SEA': [35, 18, 1700], 'BALTIC SEA': [57, 19.5, 500], 'BLACK SEA': [43.3, 34.5, 450], 'NORTH SEA': [56, 3, 450], 'NORWEGIAN SEA': [68, 2, 700], 'CARIBBEAN SEA': [15, -75, 1100], 'GULF OF AMERICA': [25, -90, 700], 'GULF OF MEXICO': [25, -90, 700],
   'SEA OF JAPAN': [40, 135, 600], 'YELLOW SEA': [35.5, 123.5, 400], 'CORAL SEA': [-18, 157, 1000], 'TASMAN SEA': [-39, 160, 900], 'BERING SEA': [58, -178, 900], 'BAY OF BENGAL': [14, 88, 800], 'NORTH ATLANTIC OCEAN': [45, -35, 1800] };
+// Places far from the middle of their country, where the country's own circle would point at the wrong island. Tried after the base list and before the whole country.
+const REGIONS = { OKINAWA: ['JP', 26.5, 127.95, 60, 'Okinawa, Japan'], HOKKAIDO: ['JP', 43.4, 142.8, 250, 'Hokkaido, Japan'], JEJU: ['KR', 33.38, 126.55, 50, 'Jeju, South Korea'], SICILY: ['IT', 37.6, 14.1, 160, 'Sicily, Italy'], SARDINIA: ['IT', 40.1, 9.1, 150, 'Sardinia, Italy'], CRETE: ['GR', 35.25, 24.8, 140, 'Crete, Greece'], PALAWAN: ['PH', 9.8, 118.7, 230, 'Palawan, Philippines'] };
+const regionOf = (loc) => { const text = ` ${flat(loc.place)} `, r = Object.entries(REGIONS).find(([n, v]) => v[0] === loc.country && text.includes(` ${n} `))?.[1]; return r ? { place: r[4], country: r[0], lat: r[1], lon: r[2], radiusKm: r[3], precision: 'area' } : null; };
 const flat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
 const title = (s) => s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()).replace(/\b(Of|The|De|La)\b(?!$)/g, (w, _, i) => (i ? w.toLowerCase() : w));
 export const undisclosed = (loc) => /undisclosed|\bcentcom\b|^\s*$/i.test(`${loc.place} ${loc.country}`);
@@ -45,6 +48,7 @@ export function placed(loc, bases, found) {
   const c = countries[loc.country];
   if (!c) return { place: title(loc.place || loc.country), country: null, lat: null, lon: null, radiusKm: null, precision: 'none' };
   if (inside(found, loc.country)) return { place: `${lookupName(loc)}, ${c[0]}`, country: loc.country, lat: found.lat, lon: found.lon, radiusKm: 50, precision: 'area' };
+  const region = regionOf(loc); if (region) return region;
   return { place: loc.place ? `${title(loc.place)}, ${c[0]}` : c[0], country: loc.country, lat: c[1], lon: c[2], radiusKm: Math.max(50, c[3]), precision: 'area' };
 }
 /** A headline that names one country and no port gets the country's name but no position: a ship is not in the middle of it. */

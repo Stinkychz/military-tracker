@@ -1,7 +1,5 @@
 name: Aircraft and ship rosters
-on:
-  schedule:
-    - cron: '41 5 * * *'
+on: # also started by keep-running.mjs when due; see timer.yml
   workflow_dispatch:
   push:
     branches: [main]

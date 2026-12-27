@@ -12,7 +12,8 @@ for i in $(seq $((N < 3 ? N : 3)) -1 1) $(seq $((N < 7 ? N : 7)) -1 4) $(seq "$N
   day=$(date -u -d "-$i day" +%F); have=$(node -p "try{JSON.parse(fs.readFileSync('$OUT/state/versions.json'))['$day']??0}catch{0}")
   [ "$have" = "$RULES" ] && continue
   year=${day%%-*}
-  list=$(curl -fsSL --retry 3 "https://raw.githubusercontent.com/adsblol/globe_history_$year/main/PREFERRED_RELEASES.txt")
+  # Each year has its own archive, which can appear days after New Year. Until then its days are skipped and the older ones still load.
+  list=$(curl -fsSL --retry 3 "https://raw.githubusercontent.com/adsblol/globe_history_$year/main/PREFERRED_RELEASES.txt") || { echo "::warning::$day: no list for $year yet"; continue; }
   urls=$(grep "/v${day//-/.}-planes-readsb-" <<<"$list" | head -1 | tr ',' '\n' || true)
   # Some days list a whole .tar beside the split .tar.aa, .tar.ab: two copies, and joining them breaks the archive.
   if grep -q '\.tar\.aa$' <<<"$urls"; then urls=$(grep '\.tar\.a[a-z]$' <<<"$urls"); fi

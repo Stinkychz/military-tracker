@@ -6,10 +6,10 @@ An open source map of military ships, aircraft and submarines, built only from p
 
 | Job | When | What it does |
 |---|---|---|
-| Record positions | About every 5 minutes, each run lining up the next one; GitHub's own timer is the second starter | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
+| Record positions | About every 5 minutes, each run lining up the next one; GitHub's own timer (`timer.yml`) is the second starter | Reads the live feeds, saves positions, notices lost and returned signals, publishes the site |
 | Fill gaps from the daily archive | Once a day | Rebuilds each finished day of military flights from adsb.lol's full archive, so the 5-minute samples and early signal alerts are replaced by complete ones |
 
-`next.yml` does the lining up: it waits 5 minutes on the `recording-timer` environment's wait timer (Settings > Environments), which uses no machine, then starts the recording and any hourly or daily job that is overdue. Without that wait timer it starts nothing, and only GitHub's own timer runs, which can be late or skip. Nothing here needs a paid service or an AI assistant to keep running.
+`next.yml` does the lining up: it waits 5 minutes on the `recording-timer` environment's wait timer (Settings > Environments), which uses no machine, then starts the recording and any hourly or daily job that is overdue. Without that wait timer it starts nothing, and only GitHub's own timer runs, which can be late or skip. GitHub switches timers off after 60 days without changes to the code. Only `timer.yml` has one, so nothing else stops when that happens. Nothing here needs a paid service or an AI assistant to keep running.
 
 Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 

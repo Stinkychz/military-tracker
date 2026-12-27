@@ -34,12 +34,16 @@
     },
     {
      "name": "Air strikes",
-     "text": "On 26 December Israel hit an apartment in Dohat al-Hoss, aiming at military chief Bilal Abu Issa. It says he is likely dead. It also hit a missile plant in the Bekaa Valley on 23 December.",
+     "text": "On 26 December Israel hit an apartment in Dohat al-Hoss, aiming at military chief Bilal Abu Issa. Hezbollah confirmed early on 27 December that he was killed. It also hit a missile plant in the Bekaa Valley on 23 December.",
      "means": "Israel can find and hit leaders almost anywhere in Lebanon with little risk to its pilots.",
      "asOf": "2026-12-26",
      "source": "Times of Israel",
      "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/",
      "more": [
+      {
+       "source": "AP via KRMG",
+       "url": "https://krmg.com/2026/12/26/israel-targets-hezbollah-military-official-the-first-strike-near-lebanese-capital-in-months/"
+      },
       {
        "source": "JINSA",
        "url": "https://jinsa.org/wp-content/uploads/2026/12/Iran-War-Update-12.23.2026-1.pdf"
@@ -133,7 +137,7 @@
  ],
  "missing": [
   {
-   "text": "A statement from Hezbollah on whether Abu Issa is dead, and on what it will do."
+   "text": "A statement from Hezbollah on how it will answer the killing of Abu Issa."
   },
   {
    "text": "Israeli evacuation orders for whole districts of Beirut, or a large call-up of reservists. No reports of either were found."
@@ -306,7 +310,7 @@
   "Politics in Israel. The new government may want to show it is as tough as the last one."
  ],
  "unknown": [
-  "Whether Abu Issa is dead and who would replace him.",
+  "Who will replace Abu Issa.",
   "How many Israeli soldiers are in Lebanon now. No current number was found.",
   "How many rockets and drones Hezbollah really has. Estimates differ widely and come mostly from Israel.",
   "Whether Iran wants Hezbollah to answer now or to wait."

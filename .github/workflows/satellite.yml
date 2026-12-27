@@ -1,7 +1,5 @@
 name: Find ships by satellite
-on:
-  schedule:
-    - cron: '17 * * * *'
+on: # also started by keep-running.mjs when due; see timer.yml
   workflow_dispatch:
   push:
     branches: [main, claude/project-thread-ifbgyg]
