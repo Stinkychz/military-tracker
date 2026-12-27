@@ -219,6 +219,8 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 
 `recorder/subs/roster.mjs` reads Wikipedia's fleet lists once a day and writes `data/roster/submarines.json` after every recording: each named boat (`units`), classes known only by number (`fleets`), totals by country (`coverage`), and dated public sightings from the past year (`sightings`). `recorder/subs/navies.json` says which page and table each navy is read from.
 
+`recorder/portcalls/collect.mjs` reads, every six hours, which US nuclear submarines and carriers are in Yokosuka and Sasebo, from the lists [Kanagawa Prefecture](https://www.pref.kanagawa.jp/docs/bz3/cnt/f417274/) and [Sasebo City](https://www.city.sasebo.lg.jp/kankyo/kanhoz/chosa.html) publish. It writes `port-calls.json`: `visits` with arrival and departure times (Yokosuka to the minute, Sasebo only the day) and `sightings`, which the ship and submarine lists read. Only facts are kept, with a link. Ships are matched through `ships.json`; a name that isn't in it is reported as a warning and left out. A ship that left is last known at the port on the day it left, not where it is now.
+
 - `last` is the newest public report of where a boat was. It is not where the boat is now. `null` means no dated public sighting was found, which is the case for most boats.
 - `homePort` is where a boat is based, not a sighting. Coordinates are in `recorder/subs/ports.json`.
 - Sightings come from `data/reported.json` and `recorder/subs/older.json` (checked by hand), the US Navy reports, and Japan's Joint Staff releases. A Japanese release rarely names the boat, so those stay in `sightings` and are not given to a named one.

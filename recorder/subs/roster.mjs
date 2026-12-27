@@ -105,12 +105,13 @@ function idFor(u, taken) {
 
 const STATE = { arrived: 'port', departed: 'underway' };
 /** Dated public sightings from the hand-checked lists and the automatic report readers, newest first. */
-export function sightings({ checked = [], us = [], japan = [] }) {
+export function sightings({ checked = [], us = [], japan = [], ports = [] }) {
   const out = [];
   for (const r of checked) for (const p of [...(r.track || []), { ...r, date: r.asOf, main: true }]) out.push({ country: r.country, hull: r.hull || null, name: r.name, class: r.type, t: p.date, lat: p.lat, lon: p.lon, radiusKm: p.radiusKm ?? null, place: p.place, status: p.main ? r.status : null, how: 'report', source: p.main ? r.source : null, url: p.url });
   // Releases often carry only the day they were published, so a checked record of the same arrival has the better date.
   const sameTrip = (hull, r) => out.some((c) => hullKey(c.hull) === hullKey(hull) && km(c.lat, c.lon, r.lat, r.lon) < 50 && Date.parse(r.date) - Date.parse(c.t) >= 0 && Date.parse(r.date) - Date.parse(c.t) <= 7 * 86400e3);
   for (const r of us) if (r.lat !== null && r.precision !== 'none' && STATE[r.move]) for (const s of r.ships || []) if (/^SS/.test(s.hull || '') && !sameTrip(s.hull, r)) out.push({ country: 'US', hull: s.hull, name: s.name, class: null, t: r.date, lat: r.lat, lon: r.lon, radiusKm: r.radiusKm ?? null, place: r.place, status: STATE[r.move], how: 'report', source: r.source, url: r.url });
+  for (const { country, hull, name, ...s } of ports) if (/^SS/.test(hull)) out.push({ country, hull, name, class: null, ...s });
   const known = new Set(out.map((s) => `${s.url}`.replace(/e?\.pdf$/, '')));
   for (const r of japan) {
     const kind = (r.what || []).find((w) => /submarine(?! (?:rescue|support|tender))/i.test(w));
@@ -190,7 +191,7 @@ export async function run({ stateFile, fixed, live, out, force = false, now = Da
     if (part) (byCountry[n.country] ||= { parts: [] }).parts.push(part);
   }
   if (!Object.keys(st.lists).length) return { st, roster: null };
-  const seen = sightings({ checked: [...readJson(path.join(fixed, 'reported.json'), []).filter((r) => r.kind === 'sub'), ...own('./older.json')], us: readJson(path.join(live, 'us/reports.json'), {}).reports || [], japan: readJson(path.join(live, 'asia/latest.json'), {}).japan || [] });
+  const seen = sightings({ checked: [...readJson(path.join(fixed, 'reported.json'), []).filter((r) => r.kind === 'sub'), ...own('./older.json')], us: readJson(path.join(live, 'us/reports.json'), {}).reports || [], japan: readJson(path.join(live, 'asia/latest.json'), {}).japan || [], ports: readJson(path.join(live, 'port-calls.json'), {}).sightings || [] });
   const since = new Date(now - 365 * 86400e3).toISOString().slice(0, 10);
   const roster = { ...build(byCountry, seen, new Date(now).toISOString()), sightings: seen.filter((s) => s.t >= since), checkedAt: st.ok ? new Date(st.ok).toISOString() : null, errors: st.errors };
   writeJson(path.join(out, 'roster/submarines.json'), roster);

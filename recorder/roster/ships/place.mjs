@@ -157,7 +157,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const keep = place(roster, {
       checked: ['reported.json', 'reported-europe.json', 'reported-mea.json'].flatMap(list),
       us: readJson(path.join(live, 'us/reports.json'), {}).reports, japan: readJson(path.join(live, 'asia/latest.json'), {}).japan, signals: newestSignals(live),
-      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || [])],
+      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || []), ...(readJson(path.join(live, 'port-calls.json'), {}).sightings || []).filter((s) => !/^SS/.test(s.hull))],
     }, readJson(arg('state'), {}));
     writeJson(file, roster); writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster)); writeJson(path.join(arg('roster'), 'ship-articles.json'), articles(roster)); if (arg('state')) writeJson(arg('state'), keep);
     console.log(`${roster.units.filter((u) => u.last).length} of ${roster.units.length} ships have a last known place`);
