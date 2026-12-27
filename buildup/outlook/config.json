@@ -171,7 +171,13 @@
   "iran": {
    "kind": "war",
    "dyads": "^Government of Iran - Government of Israel",
-   "states": 1
+   "states": 1,
+   "blockade": {
+    "what": "A US naval blockade of Iran has been running since July 14",
+    "checked": "2026-12-26",
+    "source": "Gulf News, citing US Central Command",
+    "url": "https://gulfnews.com/world/mena/174-ships-turned-back-us-tightens-naval-blockade-on-iran-as-uss-levin-patrols-arabian-sea-1.500790917"
+   }
   },
   "yemen-saudi": {
    "kind": "war",
@@ -306,10 +312,10 @@
    "kind": "tension",
    "between": "Thailand and Cambodia",
    "lastForce": {
-    "date": "2025-12-27",
-    "what": "Fighting ended with the ceasefire of 27 December 2025",
-    "source": "The Nation Thailand",
-    "url": "https://www.nationthailand.com/news/politics/40075020"
+    "date": "2026-02-24",
+    "what": "The Thai army said both sides fired in Sisaket province; Cambodia denied it",
+    "source": "The Star, citing AFP",
+    "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/02/24/thai-army-says-exchanged-fire-with-cambodia-at-border"
    },
    "dyads": "^(?=.*Government of Cambodia)(?=.*Government of Thailand)"
   },
