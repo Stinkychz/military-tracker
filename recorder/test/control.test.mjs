@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { reader, withEarlier } from '../europe/control.mjs';
-import { covers, km2, ringKm2, shape, simplify } from '../control/shapes.mjs';
+import { areas, bearing, covers, km2, ringKm2, simplify, topology } from '../control/shapes.mjs';
 import { build, chooseDates, pack, timeline, write } from '../control/ukraine.mjs';
 
 const cell = (x, y) => [[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]];
@@ -25,14 +25,22 @@ const years = () => ({
 test('control shapes: size on the globe, holes, and shared borders removed', () => {
   assert.ok(Math.abs(ringKm2(cell(30, 0)[0]) - 12364) < 5); // one degree square at the equator
   const ring = [];
-  for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) if (x !== 1 || y !== 1) ring.push(cell(30 + x, 48 + y));
-  const s = shape(ring);
+  for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) if (x !== 1 || y !== 1) ring.push([x * 3 + y, [cell(30 + x, 48 + y)]]);
+  const draw = (list) => areas(topology(new Map(list)), () => 'RU').areas.RU, s = draw(ring);
   assert.equal(s.length, 1); assert.equal(s[0].length, 2);
-  assert.ok(Math.abs(km2(s) / km2(ring) - 1) < 0.001);
+  assert.ok(Math.abs(km2(s) / km2(ring.flatMap((r) => r[1])) - 1) < 0.001);
   assert.ok(covers(s, [30.5, 48.5]) && !covers(s, [31.5, 49.5]));
   // Two cells that touch only at a corner are two areas, not a figure of eight.
-  assert.equal(shape([cell(30, 48), cell(31, 49)]).length, 2);
+  assert.equal(draw([[1, [cell(30, 48)]], [2, [cell(31, 49)]]]).length, 2);
   assert.equal(simplify([[0, 0], [1, 0.0001], [2, 0], [2, 2], [0, 0]], 0.01).length, 4);
+});
+test('control shapes: the front is only where the sides meet, with the attacker on its left', () => {
+  const grid = new Map(); // a 3 by 3 block, Russian in the east; one cell given with its points the other way round
+  for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) grid.set(x * 3 + y, [cell(30 + x, 48 + y).map((r) => (x === 1 ? [...r].reverse() : r))]);
+  const d = areas(topology(grid), (id) => (id >= 6 ? 'RU' : 'UA'), { attacker: 'RU' });
+  assert.deepEqual(d.front, [[[32, 51], [32, 48]]]); // going south, the east is on the left
+  for (const p of d.front[0]) for (const side of ['RU', 'UA']) assert.ok(d.areas[side][0][0].some((q) => q.join() === p.join()));
+  assert.equal(bearing([30, 48], [31, 48]), 90); assert.equal(bearing([30, 48], [30, 47]), 180);
 });
 test('control history: a year is kept as its first day and its changes', () => {
   const y = years()[2022];
@@ -60,7 +68,10 @@ test('control files: shares add up, gains name the winner, old dated files are c
   const back = m.moves.find((x) => x.side === 'UA' && !x.days);
   assert.deepEqual([back.from, back.to, back.places], ['2022-03-25', '2022-04-01', 1]);
   assert.ok(!m.moves.some((x) => x.days === 7)); // nothing moved that week
-  assert.ok(m.moves.every((x) => x.polygons.length));
+  assert.ok(m.moves.every((x) => x.patches.every((p) => p.polygons.length && p.km2 > 0)));
+  const east = m.moves.find((x) => x.side === 'RU' && x.from === '2022-02-23');
+  assert.deepEqual([east.places, east.patches.length, east.patches[0].toward], [2, 1, 89]); // from cell 1 toward cell 4
+  assert.ok(m.files['2022-02-23'].areas.UA.length && m.files['2022-02-23'].front.length);
   assert.equal(m.steps[0].date, '2022-02-23'); assert.equal(m.steps.at(-1).date, '2023-01-20');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'control-'));
   fs.mkdirSync(path.join(dir, 'ukraine')); for (const n of ['2022-07-04', '2023-01-12']) fs.writeFileSync(path.join(dir, 'ukraine', n + '.json'), '{}');

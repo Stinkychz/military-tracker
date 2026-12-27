@@ -1,6 +1,5 @@
 // Geometry for areas of control: size on the globe, borders of a group of cells, and simplified shapes small enough for a phone.
 const R = 6371.0072, rad = Math.PI / 180; // radius of the sphere with the Earth's surface area, km
-const round = (v) => Math.round(v * 1000) / 1000;
 
 /** Signed area of a ring of [lon, lat] on the globe, in square km. */
 const signed = (ring) => {
@@ -75,8 +74,10 @@ export function simplify(ring, tol) {
   };
   let far = 0, best = -1;
   for (let i = 1; i < n; i++) { const d = off(ring[i], ring[0], ring[0]); if (d > best) { best = d; far = i; } }
-  keep[0] = keep[far] = keep[n] = 1;
-  const todo = [[0, far], [far, n]];
+  // A closed ring needs a second fixed point; an open line has its two ends.
+  const closed = ring[0].join() === ring[n].join();
+  keep[0] = keep[n] = 1; if (closed) keep[far] = 1;
+  const todo = closed ? [[0, far], [far, n]] : [[0, n]];
   while (todo.length) {
     const [a, b] = todo.pop();
     let m = 0, d = tol;
@@ -98,8 +99,79 @@ function nest(rings) {
   return outers.map((o) => [o.ring, ...o.holes]);
 }
 
-/** The area covered by a group of touching cells, as simplified polygons. Specks smaller than `least` square km are left out of the drawing. */
-export function shape(cells, { tol = 0.005, least = 1 } = {}) {
-  return nest(outline(cells).flatMap(untangle).filter((r) => ringKm2(r) >= least).map((r) => simplify(r, tol)).filter((r) => r.length > 3))
-    .map((p) => p.map((r) => r.map(([x, y]) => [round(x), round(y)])));
+const key = ([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`;
+/** Every border between two neighbouring cells, once, with the cell on its left and on its right. `cells` is a map of id to polygons. */
+export function topology(cells) {
+  const edges = new Map();
+  for (const [id, polygons] of cells) for (const rings of polygons) for (const [i, ring] of rings.entries()) {
+    const flip = (signed(ring) > 0) !== (i > 0), r = ring.map(key).filter((p, n, a) => n === 0 || p !== a[n - 1]); // inside of the cell on the left
+    if (flip) r.reverse();
+    for (let n = 1; n < r.length; n++) {
+      const same = r[n - 1] < r[n], k = same ? `${r[n - 1]} ${r[n]}` : `${r[n]} ${r[n - 1]}`;
+      const e = edges.get(k) || edges.set(k, { a: same ? r[n - 1] : r[n], b: same ? r[n] : r[n - 1], l: [], r: [] }).get(k), [mine, back] = same ? [e.l, e.r] : [e.r, e.l];
+      // Rounding can fold a cell flat, so that it runs along an edge both ways. Then it has no ground on either side of it.
+      if (back.at(-1) === id) back.pop(); else mine.push(id);
+    }
+  }
+  return [...edges.values()].map(({ a, b, l, r }) => ({ a, b, left: l[0] ?? null, right: r[0] ?? null })).filter((e) => e.left !== e.right);
 }
+
+/** Runs of border with the same holder on each side, simplified once, so that neighbours share exactly the same points. */
+function chains(topo, holder, tol) {
+  const next = new Map(), add = (p, e) => (next.get(p) || next.set(p, []).get(p)).push(e);
+  for (const e of topo) {
+    const left = e.left === null ? null : holder(e.left), right = e.right === null ? null : holder(e.right);
+    if (left === right) continue;
+    const x = { a: e.a, b: e.b, left, right }; add(e.a, x); add(e.b, x);
+  }
+  // Direction along an edge from point p, and who is then on the left.
+  const from = (e, p) => (e.a === p ? { to: e.b, left: e.left, right: e.right } : { to: e.a, left: e.right, right: e.left });
+  const passes = (p) => { const l = next.get(p); if (l.length !== 2) return false; const [m, n] = l.map((e) => from(e, p)); return m.left === n.right && m.right === n.left; };
+  const out = [], used = new Set();
+  const walk = (p, e) => {
+    const { left, right } = from(e, p), points = [p];
+    for (let at = p, cur = e; ;) {
+      used.add(cur); at = from(cur, at).to; points.push(at);
+      if (at === p || !passes(at)) break;
+      cur = next.get(at).find((x) => x !== cur);
+      if (!cur || used.has(cur)) break;
+    }
+    out.push({ left, right, points: thin(points.map((q) => q.split(',').map(Number)), tol) });
+  };
+  for (const p of next.keys()) if (!passes(p)) for (const e of next.get(p)) if (!used.has(e)) walk(p, e);
+  for (const p of next.keys()) for (const e of next.get(p)) if (!used.has(e)) walk(p, e);
+  return out;
+}
+function thin(points, tol) {
+  const n = points.length - 1, closed = points[0].join() === points[n].join();
+  const r = simplify(points, tol);
+  return closed && r.length < 4 && n > 2 ? points : r;
+}
+/** Joins runs end to start. */
+function join(list) {
+  const by = new Map(), out = [], ends = new Set(list.map((l) => l.at(-1).join())), used = new Set();
+  for (const l of list) (by.get(l[0].join()) || by.set(l[0].join(), []).get(l[0].join())).push(l);
+  for (const l of [...list.filter((l) => !ends.has(l[0].join())), ...list]) {
+    if (used.has(l)) continue;
+    let line = [];
+    for (let c = l; c;) { used.add(c); line = line.concat(line.length ? c.slice(1) : c); c = by.get(line.at(-1).join())?.find((x) => !used.has(x)); }
+    out.push(line);
+  }
+  return out;
+}
+
+/** The area of each holder as polygons, and the front: the line where `attacker` meets anyone else, with the attacker on its left. Coasts and state borders are not front. */
+export function areas(topo, holder, { tol = 0.005, attacker = null } = {}) {
+  const runs = chains(topo, holder, tol), who = new Set(runs.flatMap((r) => [r.left, r.right]).filter((h) => h !== null)), out = {};
+  const facing = (r, h) => (r.left === h ? r.points : [...r.points].reverse());
+  for (const h of who) out[h] = nest(join(runs.filter((r) => r.left === h || r.right === h).map((r) => facing(r, h))).flatMap(untangle).filter((r) => r.length > 3));
+  const front = join(runs.filter((r) => r.left !== null && r.right !== null && (r.left === attacker) !== (r.right === attacker)).map((r) => facing(r, attacker)));
+  return { areas: out, front };
+}
+
+/** Bearing in degrees from one point to another. */
+export function bearing([x1, y1], [x2, y2]) {
+  const f1 = y1 * rad, f2 = y2 * rad, d = (x2 - x1) * rad;
+  return Math.round((Math.atan2(Math.sin(d) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(d)) / rad + 360) % 360);
+}
+export const distanceKm = ([x1, y1], [x2, y2]) => Math.hypot((x2 - x1) * Math.cos((y1 + y2) / 2 * rad), y2 - y1) * 111.2;

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJson, writeJson } from '../lib/store.mjs';
-import { km2, polygonsOf, shape } from './shapes.mjs';
+import { areas, bearing, distanceKm, km2, polygonsOf, topology } from './shapes.mjs';
 
 const DAY = 864e5, WAR = '2022-02-24';
 const compactDay = (d) => d.replaceAll('-', '');
@@ -63,6 +63,7 @@ export function chooseDates(from, to) {
   return [...out].filter((d) => d >= from && d <= to && (d >= WAR || d in MARKS)).sort();
 }
 
+const TOL = 0.003, LEAST = 5; // how much a line is simplified, in degrees, and the smallest patch drawn, in square km
 const NAME = { U: 'UA', R: 'RU', C: 'contested' };
 /** Everything the map needs: the state at each date, the ground that changed hands, and the size of each side's area week by week. */
 export function build(line, geo) {
@@ -72,27 +73,45 @@ export function build(line, geo) {
     const p = polygonsOf(f.geometry), size = km2(p);
     cells.set(Math.trunc(f.properties.geonameid), { p, size }); whole += size;
   }
+  const topo = topology(new Map([...cells].map(([id, c]) => [id, c.p])));
   const sizes = (s) => {
     const k = { RU: 0, contested: 0 };
     for (const [id, v] of s) k[NAME[v]] += cells.get(id)?.size || 0;
     return { RU: Math.round(k.RU), UA: Math.round(whole - k.RU - k.contested), contested: Math.round(k.contested) };
   };
-  const draw = (ids) => shape(ids.flatMap((id) => cells.get(id)?.p || []), { tol: 0.003 });
-  const pick = (s, v) => [...s].filter(([, x]) => x === v).map(([id]) => id);
   const state = new Map(), get = (d) => state.get(d) || state.set(d, line.on(d)).get(d);
   const dates = chooseDates(line.from, line.to);
   const files = Object.fromEntries(dates.map((date) => {
-    const s = get(date), k = sizes(s);
-    return [date, { date, ...(MARKS[date] ? { label: MARKS[date] } : {}), areas: { RU: draw(pick(s, 'R')), contested: draw(pick(s, 'C')) },
+    const s = get(date), k = sizes(s), d = areas(topo, (id) => NAME[s.get(id) || 'U'], { tol: TOL, attacker: 'RU' });
+    return [date, { date, ...(MARKS[date] ? { label: MARKS[date] } : {}), areas: { RU: d.areas.RU || [], UA: d.areas.UA || [], contested: d.areas.contested || [] }, front: d.front,
       share: Object.fromEntries(Object.entries(k).map(([n, v]) => [n, +(v / whole * 100).toFixed(2)])), km2: k }];
   }));
   const gained = (from, to) => {
     const a = get(from), b = get(to), out = [];
     for (const [v, side] of [['R', 'RU'], ['U', 'UA']]) {
-      const ids = [...new Set([...a.keys(), ...b.keys()])].filter((id) => (b.get(id) || 'U') === v && (a.get(id) || 'U') !== v);
-      if (ids.length) out.push({ from, to, side, km2: Math.round(ids.reduce((n, id) => n + (cells.get(id)?.size || 0), 0)), places: ids.length, polygons: draw(ids) });
+      const won = new Set([...new Set([...a.keys(), ...b.keys()])].filter((id) => cells.has(id) && (b.get(id) || 'U') === v && (a.get(id) || 'U') !== v));
+      if (won.size) out.push({ from, to, side, km2: Math.round([...won].reduce((n, id) => n + cells.get(id).size, 0)), places: won.size, patches: patches(won, (id) => (a.get(id) || 'U') === v, (id) => (b.get(id) || 'U') === v) });
     }
     return out;
+  };
+  /** Ground won, one entry per connected piece. `toward` runs from the old line along the piece to the new one. */
+  const patches = (won, had, has) => {
+    const up = new Map([...won].map((id) => [id, id])), root = (id) => { while (up.get(id) !== id) id = up.get(id); return id; };
+    for (const e of topo) if (won.has(e.left) && won.has(e.right)) up.set(root(e.left), root(e.right));
+    const all = new Map();
+    for (const id of won) { const r = root(id), p = all.get(r) || all.set(r, { size: 0, places: 0, old: [0, 0, 0], new: [0, 0, 0] }).get(r); p.size += cells.get(id).size; p.places++; }
+    for (const e of topo) {
+      if (won.has(e.left) === won.has(e.right)) continue;
+      const mine = won.has(e.left) ? e.left : e.right, other = mine === e.left ? e.right : e.left;
+      if (other === null) continue;
+      const [p, q] = [e.a, e.b].map((x) => x.split(',').map(Number)), l = distanceKm(p, q), to = had(other) ? 'old' : !has(other) ? 'new' : null;
+      if (to) { const s = all.get(root(mine))[to]; s[0] += (p[0] + q[0]) / 2 * l; s[1] += (p[1] + q[1]) / 2 * l; s[2] += l; }
+    }
+    const big = new Map([...all].filter(([, p]) => p.size >= LEAST)), d = areas(topo, (id) => (won.has(id) && big.has(root(id)) ? root(id) : null), { tol: TOL });
+    return [...big].map(([id, p]) => {
+      const mid = (s) => [s[0] / s[2], s[1] / s[2]], known = p.old[2] && p.new[2] && distanceKm(mid(p.old), mid(p.new)) > 0.3;
+      return { km2: Math.round(p.size), places: p.places, toward: known ? bearing(mid(p.old), mid(p.new)) : null, polygons: d.areas[id] || [] };
+    }).sort((x, y) => y.km2 - x.km2);
   };
   const to = line.to, moves = [];
   for (const days of [7, 30, 90]) moves.push(...gained(plus(to, -days), to).map((m) => ({ days, ...m })));
