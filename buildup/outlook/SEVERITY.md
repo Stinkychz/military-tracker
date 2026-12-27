@@ -7,6 +7,14 @@ Tankers: 20 or more were reported in Iraq 1990 (32), Iraq 1998 (25), Serbia 1999
 
 **Wars, 1 to 5.** Deaths recorded by UCDP in the last 90 known days: 25, 250, 1,000 and 10,000 are the steps. Compared with the average 90 days over the nine months before.
 
+Deaths reach the records 4 to 8 weeks late, so newer events can raise the level, never lower it (added 2026-12-27, after Iran read "Almost quiet" while ships were hit almost daily). Over the last 30 days, from conflict-events.json, ship-attacks.json and conflicts/latest.json:
+- Any attack: at least 2.
+- Attacks on 8 or more different days, one report of 250 or more killed, or a running blockade: at least 3.
+- A blockade and attacks on 8 or more days: at least 4.
+
+The highest applies, and the page says whether deaths or recent events set it. Attacks are found by words such as "struck" or "killed", so a stray report can count. Killed is the highest single report, never a sum, and running totals ("since ...") are skipped. A blockade is entered by hand in config.json with its source and stops counting 60 days after `checked`. The lists miss a lot outside the Gulf, so a low count of days is not proof of calm. A truce since the last death records does not show.
+US boat strikes have no usable death records, so only reports set their level: any attack 2, 8 days 3.
+
 **Tensions, 1 to 3.** Force in the past 30 days, the past year, or neither.
 
 **How bad each Cuba outcome would be.** Deaths on all sides in the first 90 days, UCDP GED 26.1 and 2026 candidate files, best estimate, for past US operations whose deaths the records separate from other fighting:

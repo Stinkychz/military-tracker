@@ -19,7 +19,7 @@ test('every situation has an entry, and its odds add to 100% with the likeliest 
 });
 test("Cuba's outcomes keep the tested 90-day odds of force", () => {
   const f = (x) => x.outcomes.filter((o) => ['strikes', 'raid', 'invasion'].includes(o.id)).reduce((s, o) => s + o.p, 0);
-  assert.ok(Math.abs(f(one('cuba')) - 0.3) < 0.051); assert.equal(one('cuba').outcomes[0].id, 'standoff'); assert.match(one('cuba').headline, /^No attack: 70%/);
+  assert.ok(Math.abs(f(one('cuba')) - 0.3) < 0.051); assert.equal(one('cuba').outcomes[0].id, 'standoff'); assert.match(one('cuba').headline, /^No attack: 70%/); assert.deepEqual(one('cuba').lead, { label: 'No attack', p: 0.7 });
   assert.match(one('cuba', conflicts, deaths, force(0.6)).headline, /^An attack/); assert.equal(one('cuba', conflicts, deaths, []).basis, 'none');
 });
 test('odds of a war getting much worse are held at 30%', () => {
@@ -59,12 +59,28 @@ test('seriousness counts the kinds of force at their mark', () => {
   assert.equal(peers.byKinds.reduce((s, r) => s + r[1], 0), 36);
 });
 test('seriousness of a war follows recorded deaths and compares with its usual pace', () => {
-  const w = gravity.war({ '2026-11-20': 1200, '2026-05-01': 300 }, '2026-11-30'); assert.equal(w.gravity.level, 4); assert.match(w.compare, /^1,200 deaths.*against 98 in.* It has become deadlier/);
-  assert.equal(gravity.war({}, '2026-11-30').gravity.level, 1); assert.deepEqual([10, 200, 9999].map((d) => gravity.tension(d).level), [3, 2, 1]);
+  const w = gravity.war({ '2026-11-20': 1200, '2026-05-01': 300 }, '2026-11-30', now); assert.equal(w.gravity.level, 4); assert.match(w.compare, /^1,200 deaths.*against 98 in.* Deaths had gone up by then/);
+  assert.equal(gravity.war({}, '2026-11-30', now).gravity.level, 1); assert.deepEqual([10, 200, 9999].map((d) => gravity.tension(d).level), [3, 2, 1]);
 });
 test('seriousness never changes the odds, and Cuba shows what each attack would cost', () => {
   const a = [{ ...force(0.3)[0], ...sig({ air: 1 }), because: [{ date: '1990-01-31' }], history: [{ at: '2026-12-24', p: { force: 0.15 } }, { at: '2026-12-25', p: { force: 0.3 } }] }];
   const get = (extra) => outlook(conflicts, deaths, a, cfg, now, extra).items.find((i) => i.conflictId === 'cuba'), x = get({ forces: [tk(25)] }), y = get({});
   assert.deepEqual(x.outcomes, y.outcomes); assert.ok(x.outcomes.filter((o) => o.harm).length === 3);
   assert.match(x.compare, /under 1% in any 90 days.*30% now\. The odds were 15% on Dec 24/);
+});
+test('newer attacks and a blockade raise a level that old death records leave too low', () => {
+  const hit = (n, x = {}) => Array.from({ length: n }, (_, i) => ({ conflictId: 'iran', type: 'naval', date: `2026-12-${String(26 - i).padStart(2, '0')}`, title: 'Tanker struck', note: '', ...x }));
+  const lv = (reports, block = null, d = {}, t = now) => { const s = gravity.recent('iran', reports, t); return gravity.war(d, '2026-11-30', t, s, block).gravity; }, block = { what: 'A blockade', checked: '2026-12-26' };
+  assert.deepEqual([lv([]), lv(hit(1)), lv(hit(8)), lv([], block), lv(hit(8), block), lv(hit(8), block, {}, now + 61 * 86400e3)].map((g) => g.level), [1, 2, 3, 3, 4, 1]);
+  assert.equal(lv(hit(9, { type: 'deployment' })).level, 1); assert.equal(lv(hit(9, { date: '2026-12-26' })).level, 2); assert.equal(lv(hit(9, { conflictId: 'syria' })).level, 1);
+  assert.equal(lv(hit(1, { note: 'The UN counted at least 297 people killed.' })).level, 3); assert.equal(lv(hit(1), null, { '2026-11-20': 20000 }).word, 'Extreme fighting');
+  assert.deepEqual([lv(hit(1)).setBy, lv(hit(1), null, { '2026-11-20': 20000 }).setBy], ['recent events', 'deaths']);
+});
+test('a death toll is read from one report, not from running totals', () => {
+  assert.deepEqual(['At least 56 Chadian soldiers are killed and 145 others injured.', 'About 1,800 people killed since the ceasefire.', 'A senior source said at least 150 fighters were killed.', 'An airstrike killed 1,250 people.', 'No deaths were reported in 2026.'].map(gravity.toll), [56, 0, 150, 1250, 0]);
+});
+test('Iran no longer reads as quiet, and its old odds carry a warning', () => {
+  const reports = Array.from({ length: 10 }, (_, i) => ({ conflictId: 'iran', type: 'naval', date: `2026-12-${26 - i}`, title: 'Tanker struck', note: '' })), i = outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'iran');
+  assert.equal(i.gravity.level, 4); assert.match(i.how, /too calm/);
+  assert.equal(outlook(conflicts, deaths, force(0.3), cfg, now, { reports: [{ conflictId: 'us-boat-strikes', type: 'strike', date: '2026-12-22', title: 'US strike kills two on boat' }] }).items.find((x) => x.conflictId === 'us-boat-strikes').gravity.level, 2);
 });
