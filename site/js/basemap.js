@@ -27,8 +27,11 @@ export function dressEarth(map, {over = 'border', small = false, after = Promise
   // The pictures wait for the plain map, or they would share a slow connection with it and hold it up. The sharp ones start where the small files get soft.
   after.then(() => {
     const add = (id, source, more) => { map.addSource(id, source); map.addLayer({id, type: 'raster', source: id, paint: look, ...more}, over); };
-    add('earth-low', SOURCES.low, {maxzoom: NEAR}); add('earth-far', SOURCES.far, {minzoom: small ? 2.5 : 1.8, maxzoom: NEAR + 2});
+    add('earth-low', SOURCES.low, {maxzoom: 4}); add('earth-far', SOURCES.far, {minzoom: small ? 2.5 : 1.8, maxzoom: NEAR + 2});
     add('earth-near', SOURCES.near, {minzoom: NEAR, paint: {...look, 'raster-brightness-max': 1, 'raster-contrast': 0.12, 'raster-opacity': ramp(NEAR, 0, NEAR + 1.2, 1)}}); if (map.getLayer('shade')) map.moveLayer('shade', over);
+    // Once the pictures are there, the plain land under them would only be painted for nothing.
+    const cover = e => { if (e.sourceId !== 'earth-low' || !e.isSourceLoaded || !e.tile || e.tile.state !== 'loaded') return; map.off('sourcedata', cover); map.setLayoutProperty('land', 'visibility', 'none'); };
+    map.on('sourcedata', cover);
   });
   map.setPaintProperty('border', 'line-color', '#c9d8ea'); map.setPaintProperty('border', 'line-opacity', ramp(1, 0.3, 5, 0.5));
   let hills = false, worn = false;
