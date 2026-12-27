@@ -1,3 +1,5 @@
+// The 3D models arrive after the first map. Until then ships and aircraft are plain shapes.
+let above = null; export const showAbove = f => { above = f; };
 // Top-down silhouettes, drawn once per kind and nation. Filled = the place is known. Outline = only a region is known. Dots = estimated.
 export const COLOR = {us: '#5aa9ff', cn: '#ff74a8', ru: '#b690ff', other: '#46d6ae', fight: '#ff5547', tension: '#ffb83d', ink: '#f1f5fa', dim: '#9fafc2'};
 /** Surfaces shared by the map, its markers and the timeline. The same values are in app.css. */
@@ -37,6 +39,7 @@ export function drawIcon(id) {
     g.fillStyle = TONE.space; g.beginPath(); g.arc(0, 0, 19, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = 1.8; g.stroke();
     g.fillStyle = col; if (fill === 'solid') g.fill(p); else { g.lineWidth = 1.4; g.stroke(p); } return done();
   }
+  if (above && fill === 'solid' && SEEN_FROM_ABOVE[kind]) { fromTop(g, SEEN_FROM_ABOVE[kind], col); return done(); }
   // A dark edge keeps the marker apart from whatever is under it.
   g.strokeStyle = TONE.space; g.lineWidth = 5; g.stroke(p);
   if (kind === 'heli') g.stroke(new Path2D(ROTOR));
@@ -45,6 +48,14 @@ export function drawIcon(id) {
   if (more) g.stroke(more);
   if (kind === 'heli') { g.strokeStyle = col; g.lineWidth = 2; g.stroke(new Path2D(ROTOR)); }
   return done();
+}
+// Known ships and aircraft are small pictures of the 3D models, seen from straight above, so they look the same far out and close in.
+const SEEN_FROM_ABOVE = {carrier: 'carrier', amphib: 'amphib', surface: 'destroyer', patrol: 'patrol', support: 'support', sub: 'sub', aircraft: 'jet', heli: 'heli'};
+function fromTop(g, shape, col) {
+  const k = shape === 'heli' ? 38 : 43, wide = {jet: 1, heli: 1, carrier: 1.45, amphib: 1.7}[shape] || 1.9, tone = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)), parts = above(shape); // slim hulls are widened, or they would be a thin line at this size
+  const each = paint => { for (const t of parts) { g.beginPath(); for (let i = 0; i < 6; i += 2) g[i ? 'lineTo' : 'moveTo'](t.at[i] * k * wide, -t.at[i + 1] * k); g.closePath(); paint(t); } };
+  g.strokeStyle = TONE.space; g.lineWidth = 3.6; each(() => g.stroke());
+  each(t => { const grey = (t.c[0] * 0.3 + t.c[1] * 0.59 + t.c[2] * 0.11) / 255, s = Math.min(1, t.c[3] * 1.25), c = t.c.slice(0, 3).map((v, i) => Math.min(255, Math.round((v * (1 - s) + tone[i] * (0.4 + 0.8 * grey) * s) * t.light))); g.fillStyle = g.strokeStyle = `rgb(${c})`; g.lineWidth = 0.25; g.fill(); g.stroke(); });
 }
 // Several of one kind close together: one pill with the shape and how many. It takes a side's color only when all of them are on that side.
 function drawGroup(id) {

@@ -123,7 +123,7 @@ const clean = n => /[A-Z1-9]/i.test(n || '') ? n.trim() : '';
 const toMoving = (id, a, p, now) => ({id, live: true, name: clean(a.name) || a.reg || id.replace(/^ac-/, '').toUpperCase(), type: a.type || '', model: a.model, role: a.role, maybe: a.maybe, reg: a.reg, op: a.op, country: a.country, layer: a.kind === 'ship' ? 'ship' : 'aircraft', kind: a.kind === 'ship' ? 'surface' : 'aircraft', lat: p[1], lon: p[2], alt: p[3], kt: p[4], hdg: p[5], seen: p[0] * 1000, path: Array.isArray(a.p?.[0]) ? a.p : [], feed: a.feed, ref: a.ref, old: now - p[0] * 1000 > 30 * 6e4});
 
 const hours = new Map();
-function hourFile(ms) {
+export function hourFile(ms) {
   const d = dayOf(ms), h = String(new Date(ms).getUTCHours()).padStart(2, '0'), k = `tracks/${d}/${h}.json`;
   if (!db.index?.days?.includes(d)) return Promise.resolve(null);
   if (!hours.has(k) || Date.now() - hours.get(k).at > 3e5) hours.set(k, {at: Date.now(), p: opt(k)});

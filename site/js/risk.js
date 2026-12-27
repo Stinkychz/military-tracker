@@ -80,13 +80,17 @@ export function riskPage(pick, toMap, now = Date.now()) {
   const body = a.country === 'CU' ? cubaProvince(a) : a.country === 'US' ? usArea(a) : warRegion(a);
   return [head, choose, see, old ? p(`This has not been updated for ${old} days. Don’t rely on it.`, 'warn') : null, body[0], p('A quiet map does not mean safe. An attack can come without any warning here. Follow your official alerts first.', 'warn small'), ...folded(body.slice(1), 'risk-' + a.id), key()];
 }
+const OTHERS = ['war-ground', 'war-edge', 'war-gain', 'war-gain-edge', 'war-past', 'area-fill', 'area-line', 'area-dash', 'zone-fill', 'zone-glow', 'buildup-fill', 'buildup-glow'];
 const SHADE = [0, 0.12, 0.24, 0.42, 0.62];
 const key = () => el('p', {class: 'small dim', text: 'On the map, a stronger color means more likely in Ukraine and Russia, and more exposed if the US attacks in Cuba. The two can’t be compared. No shading means under 5% or no estimate, not safe.'});
 
 /** Shades the regions while the page is open, and takes the shading away when it closes. */
 let shapes = null, shown = false;
+/** Other colored areas mix with the amber: the green of land Ukraine holds would read as safe. They step aside while the page is open; the front line stays. */
+export function aside(map, on) { for (const l of OTHERS) if (map?.getLayer?.(l)) map.setLayoutProperty(l, 'visibility', on ? 'none' : 'visible'); }
 export async function shade(map, on) {
   shown = on; if (!map?.getSource) return;
+  aside(map, on);
   if (!on) { for (const l of ['risk', 'risk-line', 'risk-mine']) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', 'none'); return; }
   if (!shapes) { const r = await fetch('geo/areas.json').catch(() => null); if (!r?.ok || !globalThis.topojson) return; const t = await r.json(); shapes = topojson.feature(t, t.objects.areas); }
   const by = new Map(areaList().map(a => [a.id, a])), data = {type: 'FeatureCollection', features: shapes.features.map(f => ({...f, properties: {id: f.properties.id, op: SHADE[by.has(f.properties.id) ? stepOf(by.get(f.properties.id)) : 0]}}))};

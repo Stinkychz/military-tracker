@@ -89,6 +89,31 @@ Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, fu
 - A house with a number is the aircraft and ships that belong at that base or port, never where they are. A dotted house, one for each country, holds those whose base or port nobody names, so the numbers always add up to the full count. Houses start at zoom 4.4 and give way to everything that was seen. What is heard live is part of the count and is not added.
 - Nothing overlaps. `PRIORITY` in `map.js` decides who keeps the space, and a new layer needs a place in it.
 
+## The Earth
+
+It should look like the board of a strategy game: the real world, seen from above, with armies on it.
+
+- `js/basemap.js` lays NASA's satellite picture over the plain land and sea, and a sharper one from zoom 7. Both are toned down, so markers stay the brightest things. Without internet, or when a picture server is down, the plain map shows through.
+- Seen from afar the globe is upright. From zoom 4 it leans back by itself, 48 degrees at most, and mountains rise from zoom 5.5. Nobody has to learn a gesture for it. Never set a pitch in `easeTo`: the lean follows the zoom.
+- A device that can't draw the mountains smoothly while moving loses them by itself and keeps the rest.
+- Only borders between countries are drawn as lines. A drawn coast never quite fits the one in the picture.
+- Pictures must be free, without an account, and licensed for an open project. EOX's mosaic is free only in its 2016 version.
+
+## Models
+
+- `js/models.js` builds each ship, aircraft and vehicle from plain shapes. They are drawn for this project, so nobody else owns them. Keep each under 1,600 triangles.
+- A model takes the place of a marker from zoom 4.5 on. It never adds a marker, a name or a tap target: the map decides what fits, and `js/models-layer.js` draws what it chose. Far out, the small markers are pictures of the same models from above.
+- Only a known place gets a model. An outline or dotted marker stays flat at every zoom, so that a guess never looks as solid as a sighting.
+- A model stands for a type, not one exact ship: `shapeOf()` picks it from the item's kind and type. An unknown aircraft type gets the ordinary jet.
+- Models are far larger than life. Without a reported heading, all stand at the same angle. White water behind a ship means it reports a speed of 3 knots or more.
+
+## Ground held in a war
+
+- `js/war-layer.js` shades each side's ground in its own colour, with the front as one dark line that carries both colours. Bright patches are ground won, arrows show which way the line moved, dashed lines are older fronts.
+- An approximate map (`precision: "approx"`) is paler and never gets a front line.
+- A war with mapped ground has no patch or circle for the same fighting.
+- The slider, the gains and the comparison are on the war's own page (`js/war-view.js`), not on the map.
+
 ## Motion
 
 150 to 300 ms, only to show where something came from or that a tap worked. The dot beside "Updated" is the only thing that moves by itself. All of it stops when the visitor's device asks for less motion.
@@ -121,3 +146,16 @@ Look at 320, 360, 412, 820, 1280, 1920 and 3440 px wide, and a phone on its side
 - `--size 390x844` checks one size. `--json <file>` writes every number.
 - It fails only when a size is worse than `checks/screens/limits.json`. After an improvement, run it with `--accept` to lower the limits. Raise a limit only for a reason you can write in the pull request.
 - It uses saved data, so new data never fails it. After changing the shape of a data file or adding one, run `node checks/screens/snapshot.mjs`, then `--accept`.
+
+## Trails
+
+Real speed can't be seen from a whole-world view: an aircraft there moves less than a pixel a minute. `trails.js` shows movement honestly instead.
+
+- A line is the path an aircraft was recorded flying in the last 6 hours, in its side's color, fainter with age. It is dashed across a gap of more than 40 minutes in the record. Trips under 60 km are left out.
+- A carrier gets a dashed line between its dated reports of the last 30 days. That is not its route.
+- A light runs along each line in the direction flown. It shows direction only. It lives on its own canvas (`#lights`) so the map can rest, it stops while the page is hidden, and it is off for people who asked for reduced motion.
+- Never draw a trail ahead of the last signal.
+
+## What loads late
+
+`models-layer.js`, `war-layer.js`, `war-view.js` and `trails.js` load after the first map, through `M.dress()` and `LATER` in `tools/stamp.mjs`. Keep them out of the first download.

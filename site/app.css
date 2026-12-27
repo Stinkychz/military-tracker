@@ -184,3 +184,14 @@ details{border-top:1px solid var(--line)}details:first-of-type{margin-top:16px}s
 #watch>div b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #watch .btn{margin:0;min-height:44px}
 #watch iframe{flex:1;width:100%;border:0}
+
+/* The ground each side holds: one bar, the line's gains, and a slider under a chart of the same width */
+.held{display:flex;gap:2px;height:14px;margin-top:12px;border-radius:7px;overflow:hidden}.held i{display:block;min-width:2px}
+.sides{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:14px;color:var(--dim)}.sides span{display:flex;align-items:center;gap:8px}.sides i{width:10px;height:10px;border-radius:3px}
+.ground .seg{margin:0 0 16px;width:max-content}.time{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.reach{position:relative;margin-top:28px}.reach svg{display:block;width:100%;height:66px}.reach .cursor{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}.reach .peak{position:absolute;top:-20px;font-size:13px;color:var(--dim);white-space:nowrap}
+.ground input[type=range]{appearance:none;display:block;width:calc(100% + 24px);height:44px;margin:-22px -12px 0;background:none;position:relative;cursor:pointer}
+.ground input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(var(--rule),var(--rule)) center/calc(100% - 24px) 4px no-repeat}.ground input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
+.ground input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--ink);border:4px solid var(--panel)}.ground input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid var(--panel)}
+.ground .chips{align-items:center;margin-top:4px}
+#lights { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
