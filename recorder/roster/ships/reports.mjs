@@ -8,7 +8,10 @@ import { pathToFileURL } from 'node:url';
 import { km } from '../../lib/geo.mjs';
 import { UA, steadyFetch } from '../../lib/http.mjs';
 import { readJson, writeJson } from '../../lib/store.mjs';
-import { bare } from './names.mjs';
+import { soft } from './names.mjs';
+import { chinaShips, chinesePage, fromChinese, shipsNamed, training } from './chinese.mjs';
+import { fromRussianPost, postsIn, russianShips } from './russian.mjs';
+export { soft };
 
 const GAZ = JSON.parse(fs.readFileSync(new URL('./places.json', import.meta.url)));
 const fold = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o');
@@ -54,17 +57,18 @@ function situate(list, i, published, same = false) {
   return { t, ...at, place: duty ? `${at.place}, on escort duty (day of the report)` : t === published && report ? `${at.place} (day of the report)` : at.place, status };
 }
 /** China: "the guided-missile frigate Yueyang (Hull 575) ... arrives at the Port of Safaga, Egypt, on the morning of November 29, 2026". */
-export function fromChina({ text, published, url }) {
-  const list = sentences(text.replace(/[^.]*\bPhoto by\b[^)]*\)/g, (x) => x.replace(/\([^)]*$/, '.')).replace(/\s+/g, ' ')), out = [];
+export function fromChina({ text, published, url }, find) {
+  const list = sentences(text.replace(/[^.]*\bPhoto by\b[^)]*\)/g, (x) => x.replace(/\([^)]*$/, '.')).replace(/\s+/g, ' ')), out = [], source = 'China Military Online';
   list.forEach((s, i) => {
-    const ships = [...s.matchAll(/([\p{Lu}][\p{L}'’]+(?: \p{Lu}[\p{L}'’]+){0,2}) ?\(Hull (\d{1,4})\)/gu)]; if (!ships.length) return;
-    const at = situate(list, i, published); if (!at) return;
-    for (const [, name, hull] of ships) if (!/^(?:KM|RSS|HMS|USS|INS|KRI|KD|BRP|PNS|BNS|HTMS)\b/.test(name)) out.push({ country: 'CN', name: name.replace(/^.*\b(?:Frigate|Destroyer|Dock|Ship|Cruiser|Carrier|Corvette) /, ''), hull, ...at, source: 'China Military Online', url });
+    const ships = shipsNamed(s, find); if (!ships.length) return;
+    const at = situate(list, i, published);
+    if (at) { for (const u of ships) out.push({ country: 'CN', name: u.name, hull: u.hull, ...at, source, url }); return; }
+    // A caption that names a ship in training and no place: out with its own fleet that day.
+    const days = daysIn(s, published), t = days.length === 1 && days[0] ? days[0] : !days.length && !/\b(?:last|previous|earlier|late|early|mid)\b/i.test(s) ? published : null;
+    if (t && !placeIn(s) && !MAYBE.test(s)) for (const u of ships) { const r = training(s, u, t, source, url, text); if (r) out.push(r); }
   });
   return out;
 }
-/** Spellings of Russian names differ: Soobrazitelnyy, Soobrazitelny, Soobrazitelniy. */
-export const soft = (s) => bare(s).replace(/yy/g, 'y').replace(/iy\b/g, 'y').replace(/ii\b/g, 'y').replace(/^(?:admiral flota sovetskogo soyuza|admiral flota|fleet admiral|admiral of the fleet) /, 'admiral ');
 /** Russia: "the frigate Marshal Shaposhnikov ... arrived in Da Nang on December 10". Names come from the ship list, after a word for a ship. */
 export function fromRussia({ text, published, url, source = 'TASS' }, units, same = true) {
   const list = sentences(text.replace(/\s+/g, ' ')), out = [], names = new Map();
@@ -82,6 +86,8 @@ export function fromRussia({ text, published, url, source = 'TASS' }, units, sam
 
 const strip = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, ' ').replace(/<\/(?:p|div|h\d|li)>|<br[^>]*>/gi, '. ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:quot|ldquo|rdquo);/g, '"').replace(/&(?:#39|#8217|rsquo);/g, "'").replace(/[\s.]*\. (?=\.)/g, ' ').replace(/\s+/g, ' ');
 export function chinaPage(html) { const t = strip(html), published = t.match(/\b(20\d\d-\d\d-\d\d) \d\d:\d\d/)?.[1]; return published ? { published, text: t.slice(t.indexOf(published) + 19).replace(/About Us[\s\S]*$/, '').replace(/Related News[\s\S]*$/, '') } : null; }
+const CHINESE = ['http://www.81.cn/hj_208557/index.html', 'http://www.81.cn/hj_208557/jdt_208558/index.html', 'http://www.81.cn/tp_207717/index.html'];
+const MOD = 'https://t.me/s/mod_russia?q=', WORDS_RU = ['фрегат', 'корвет', 'БДК', 'крейсер', 'ракетный корабль', 'противолодочный корабль', 'тральщик', 'отряд кораблей', 'патрульный корабль', 'разведывательный корабль', 'учебный корабль', 'Каспийской флотилии', 'Балтийского флота корабль', 'Черноморского флота корабль'];
 const SITE = 'http://eng.chinamil.com.cn/2025xb/', SECTIONS = ['C_251453/TE', 'C_251453/EC', 'C_251453/M_251459', 'M_251449/P_251468', 'H_251454/L_251456'];
 const HOUR = 3600e3, EVERY = 2 * HOUR, KEEP = 400 * 24 * HOUR;
 
@@ -105,9 +111,15 @@ export function fromBlog(item, source, units) {
 export async function collect(st, units, now, get, limit = 40) {
   st.seen ||= {}; st.sightings ||= []; st.errors = [];
   const add = (list) => { for (const x of list) if (!st.sightings.some((y) => y.country === x.country && y.hull === x.hull && y.name === x.name && y.t === x.t && y.lat === x.lat)) st.sightings.push(x); };
-  const links = new Set();
+  const links = new Set(), find = chinaShips(units), names = russianShips(units);
   for (const s of SECTIONS) try { for (const m of (await get(`${SITE}${s}/index.html`)).matchAll(/href="((?:[^"]*\/)?\d{8}\.html)"/g)) links.add(new URL(m[1], `${SITE}${s}/`).href); } catch (e) { st.errors.push(`China Military Online ${s}: ${e.message}`); }
-  for (const url of [...links].filter((u) => !st.seen[u]).slice(0, limit)) try { const p = chinaPage(await get(url)); st.seen[url] = now; if (p) add(fromChina({ ...p, url })); } catch (e) { st.errors.push(`${url}: ${e.message}`); }
+  for (const url of [...links].filter((u) => !st.seen[u]).slice(0, limit)) try { const p = chinaPage(await get(url)); st.seen[url] = now; if (p) add(fromChina({ ...p, url }, find)); } catch (e) { st.errors.push(`${url}: ${e.message}`); }
+  // A few searches of the ministry's public channel page each time, in turn, so the whole set is read about twice a day.
+  st.turn = (st.turn || 0) % WORDS_RU.length;
+  for (let k = 0; k < 3; k++) { const q = WORDS_RU[st.turn]; st.turn = (st.turn + 1) % WORDS_RU.length; try { for (const p of postsIn(await get(MOD + encodeURIComponent(q)))) if (!st.seen[p.url]) { st.seen[p.url] = now; add(fromRussianPost(p, names)); } } catch (e) { st.errors.push(`Russian Ministry of Defence: ${e.message}`); } }
+  const zh = new Set();
+  for (const l of CHINESE) try { for (const m of (await get(l)).matchAll(/href="((?:[^"]*\/)?\d{8}\.html)"/g)) { const u = new URL(m[1], l).href; if (/hj_208557|tp_207717/.test(u)) zh.add(u); } } catch (e) { st.errors.push(`China Military Online (Chinese): ${e.message}`); }
+  for (const url of [...zh].filter((u) => !st.seen[u]).slice(0, limit)) try { const p = chinesePage(await get(url)); st.seen[url] = now; if (p) add(fromChinese({ ...p, url }, find)); } catch (e) { st.errors.push(`${url}: ${e.message}`); }
   try {
     const items = [...(await get('https://tass.com/rss/v2.xml')).matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => ({ head: strip(m[1].match(/<title>([\s\S]*?)<\/title>/)?.[1] || '') + ' ' + strip(m[1].match(/<description>([\s\S]*?)<\/description>/)?.[1] || ''), url: m[1].match(/https:\/\/tass\.com\/[a-z-]+\/\d+/)?.[0] }));
     for (const x of items.filter((x) => x.url && !st.seen[x.url] && /\b(navy|naval|fleet|frigate|corvette|warship|cruiser|destroyer|ships?)\b/i.test(x.head)).slice(0, limit)) { const p = tassPage(await get(x.url)); st.seen[x.url] = now; if (p) add(fromRussia({ ...p, url: x.url }, units)); }
