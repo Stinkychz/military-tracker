@@ -1,5 +1,5 @@
 import {readdirSync, readFileSync} from 'node:fs'; import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
-import {fixAt, freshness, db, liveStatus, movingAt, search} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
+import {fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
   assert.equal(fixAt(ship, dayMs('2026-11-30')), null);
@@ -25,4 +25,11 @@ test('local time shows the day only when it differs', () => {
 test('no page file holds a leftover merge conflict', () => {
   const root = new URL('../', import.meta.url), text = readdirSync(root, {recursive: true}).filter(f => /\.(html|css|js|mjs|json)$/.test(f));
   for (const f of text) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /^(<{7}|>{7}) /m, f);
+});
+test('a live ship gets its real name from its radio number, unless the countries disagree', async () => {
+  const s = {id: 'ms-1', mmsi: 1, name: 'US GOV VESSEL', country: 'US', category: 'government', basis: 'b', lat: 1, lon: 2, t: 990}, r = {id: 'sh-1', name: 'USS Example', hull: 'DDG-1', type: 'Example-class destroyer', country: 'US', report: 'us-example'};
+  assert.equal(shipNamed({...s, country: 'CN'}, r), null); assert.equal(shipNamed(s, undefined), null);
+  db.shipRadio = {1: r}; setShips([s], 1000e3); const m = db.ships.get('ms-1');
+  assert.deepEqual([m.name, m.broadcast, m.type, m.ref, m.lat], ['USS Example', 'US GOV VESSEL', 'Example-class destroyer', 'us-example', 1]);
+  assert.equal(search('gov vessel', [m]).length, 1); db.shipRadio = {}; setShips([], 0);
 });

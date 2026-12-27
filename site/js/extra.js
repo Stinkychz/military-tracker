@@ -124,7 +124,7 @@ export async function loadLikely() {
 }
 /** Leaves out units that are heard live, and ones whose dated marker already stands inside the estimated area. */
 export function likelyNow(list, moving, assets) {
-  const live = new Set(moving.flatMap(m => [m.id, m.ref])), at = new Map(assets.map(a => [a.id, a]));
+  const live = new Set(moving.flatMap(m => [m.id, m.ref, m.unit])), at = new Map(assets.map(a => [a.id, a]));
   return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
 }
 /** Squadrons by the base they belong to, one marker per base. They deploy, so this never says where the aircraft are. */

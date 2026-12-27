@@ -1,5 +1,5 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, pathOf} from './data.js';
+import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
 import {createMap, CLOSER} from './map.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, conflictExtra, basePicture} from './extra-views.js';
@@ -124,7 +124,9 @@ function viewLive(x) {
   const air = x.layer !== 'ship';
   return [el('h2', {text: x.name}), el('p', {class: 'dim', text: [x.type || (air ? 'Aircraft type not known' : ''), x.op, country(x.country)].filter(Boolean).join(', ')}),
     el('div', {class: 'fresh'}, el('b', {text: `${x.lastSeen ? 'Last seen' : 'Heard'} ${agoMin(x.seen, x.lastSeen ? Date.now() : now())}`}), el('span', {class: 'dim', text: x.lastSeen ? `${x.why || 'No signal since.'} It may have left without being heard.` : 'This is the position it broadcast.'})),
-    dl([['Time', fmtBoth(x.seen)], ['Altitude', air && x.alt != null ? `${Math.round(x.alt).toLocaleString('en')} ft` : null], ['Speed', x.kt != null ? `${Math.round(x.kt)} knots` : null], ['Heading', x.hdg != null ? `${Math.round(x.hdg)}°` : null], ['Registration', x.reg], ['Length', x.lengthM ? `${x.lengthM} m` : null], ['Shown because', x.basis]]),
+    dl([['Time', fmtBoth(x.seen)], ['Altitude', air && x.alt != null ? `${Math.round(x.alt).toLocaleString('en')} ft` : null], ['Speed', x.kt != null ? `${Math.round(x.kt)} knots` : null], ['Heading', x.hdg != null ? `${Math.round(x.hdg)}°` : null], ['Registration', x.reg], ['Length', x.lengthM ? `${x.lengthM} m` : null], ['Hull number', x.hull], ['Home port', x.homePort], x.broadcast ? ['Calls itself', x.broadcast] : ['Shown because', x.basis]]),
+    x.broadcast ? el('p', {class: 'small'}, 'Named by its radio number. ', x.article ? link(`https://en.wikipedia.org/wiki/${encodeURIComponent(x.article.replace(/ /g, '_'))}`, 'About this ship') : null) : null,
+    ...(x.ref && find(x.ref) ? [el('h3', {text: 'Dated report'}), row(find(x.ref))] : []),
     el('p', {class: 'small'}, 'Source: ', air ? link('https://www.adsb.lol/', 'adsb.lol') : link('https://openwaters.io/ais/', 'Open Waters AIS')),
     x.direct ? el('p', {class: 'small dim', text: 'Ship signals can be wrong or faked, and a ship picks its own type.'}) : null];
 }
@@ -374,6 +376,7 @@ async function main() {
   if (S.on.has('social')) reports.set(true).then(drawReports);
   loadRadar().then(async () => { await refresh(); open(); });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(refresh);
+  loadShipNames().then(refresh);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) { clearTimeout(main.s); main.s = setTimeout(refresh, 400); } }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); if (isNow()) refresh(); T.draw(); }, 6e4);
   setInterval(async () => { if (!document.hidden) { await loadStatic(); await loadExtra(); await loadLikely(); await loadRadar(); refresh(); } }, 15 * 6e4);

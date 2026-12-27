@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { gone, readFleet, shipsIn, clean, skipped } from '../roster/ships/wiki.mjs';
 import { readArticle } from '../roster/ships/article.mjs';
 import { parseBlock } from '../roster/ships/dump.mjs';
+import { byRadio } from '../lib/ship-radio.mjs';
 import { assemble, classKey, coverage, filled, kindOf, lone, parsePages } from '../roster/ships/build.mjs';
 import { place } from '../roster/ships/place.mjs';
 
@@ -101,4 +102,9 @@ test('places: radio signals match by number, then by exact name', () => {
   const r = fleet(), t = NOW / 1000 - 60, sig = (id, name) => ({ id, name, country: 'FI', p: [t, 60, 22, null, 0, 0], feed: 'digitraffic' });
   place(r, { signals: [sig('ms-230000001', 'WHATEVER'), sig('ms-230000002', 'UISKO'), sig('ms-230000003', 'UISK')] }, {}, NOW);
   assert.deepEqual(r.units.slice(3).map((u) => [u.last?.t, u.mmsi]), [[t, '230000001'], [t, '230000002']]);
+});
+
+test('the radio number lookup leaves out shared numbers and ships still being built', () => {
+  const u = (id, mmsi, status = 'active') => ({ id, name: id, mmsi, status, country: 'US' });
+  assert.deepEqual(Object.keys(byRadio([u('a', '369970406'), u('b', '368926295'), u('c', '368926295'), u('d', '338000001', 'building'), u('e', '')])), ['369970406']);
 });

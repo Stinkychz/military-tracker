@@ -175,6 +175,7 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Aircraft that don't broadcast, or that no volunteer receiver can hear, are missing.
 - Many warships don't broadcast while at sea, and Russian and Chinese warships almost never do. Their positions come from dated reports.
 - Live ship signals are heard by receivers on shore, so the open ocean is mostly empty.
+- A live ship whose radio number is in the ship list is shown under its real name, with the name it broadcasts beside it. The browser does the matching with `data/roster/ship-radio.json`, which holds no positions.
 - Submarine positions are only what was publicly reported.
 
 ## Ships
