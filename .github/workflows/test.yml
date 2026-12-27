@@ -11,3 +11,13 @@ jobs:
       - run: node --test recorder/test/*.mjs buildup/test/*.mjs analysis/test/*.mjs checks/*.test.mjs site/js/*.test.mjs
       - name: Check the data's accuracy
         run: node checks/check.mjs --static data --strict
+  # Reads the page and the map at 14 screen sizes, from phones to extra wide, and fails when a size gets worse than checks/screens/limits.json allows.
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright-core@1.63.0
+      - run: node checks/screens/check.mjs

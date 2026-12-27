@@ -75,3 +75,13 @@ Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, fu
 ## Check before merging
 
 Look at 320, 360, 412, 820, 1280, 1920 and 3440 px wide, and a phone on its side. Tap targets are at least 44 px on touch screens. Then run `node tools/stamp.mjs` and the tests.
+
+### The screen check
+
+`node checks/screens/check.mjs` reads the page and the map themselves, without pictures, at 14 sizes from a 320 px phone to 3440 px, plus a phone with everything enlarged to 200%. It runs on GitHub for every pull request. It needs `npm install --no-save playwright-core@1.63.0` and Chrome.
+
+- It looks for: text cut off or off the screen, controls covered or under 44 px on touch, marks that overlap, sit off the globe, are too small or lie under a panel, a chosen place hidden behind its sheet, and a map that never stops redrawing. It lists how many marks show at each zoom.
+- It also times loading and movement with a processor slowed four times and slow mobile data. Painting is skipped, so a real phone's graphics chip adds to those numbers.
+- `--size 390x844` checks one size. `--json <file>` writes every number.
+- It fails only when a size is worse than `checks/screens/limits.json`. After an improvement, run it with `--accept` to lower the limits. Raise a limit only for a reason you can write in the pull request.
+- It uses saved data, so new data never fails it. After changing the shape of a data file or adding one, run `node checks/screens/snapshot.mjs`, then `--accept`.

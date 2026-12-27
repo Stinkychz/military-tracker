@@ -1,0 +1,46 @@
+{
+ "sizes": {
+  "3440x1300": {
+   "Map marks under a panel": 3
+  },
+  "2560x1300": {
+   "Map marks under a panel": 3
+  },
+  "1920x1080": {},
+  "1440x810": {
+   "Map marks under a panel": 3
+  },
+  "1390x800": {
+   "Map marks under a panel": 3
+  },
+  "1280x720": {
+   "Map marks under a panel": 3
+  },
+  "1024x768": {},
+  "900x700": {},
+  "844x390": {
+   "Map marks under a panel": 5
+  },
+  "740x360": {
+   "Map marks under a panel": 6
+  },
+  "390x844": {},
+  "360x640": {
+   "Map marks under a panel": 3
+  },
+  "320x568": {
+   "Map marks under a panel": 7
+  },
+  "195x422": {
+   "Map marks under a panel": 5,
+   "Text off the screen": 1,
+   "Map names cut at the edge": 1
+  }
+ },
+ "speed": {
+  "downloaded before the first map, KB": 884,
+  "downloaded in all, KB": 1588,
+  "page frozen while loading, ms in all": 5454,
+  "work per frame while moving, ms": 58
+ }
+}

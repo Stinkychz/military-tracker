@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+// Checks the page at every screen size by reading the page and the map themselves. No screenshots.
+//   node checks/screens/check.mjs                 all sizes, on the fixed test data; fails if anything is worse than limits.json
+//   node checks/screens/check.mjs --size 390x844  one size (repeatable), --json <file> writes every number, --accept rewrites limits.json
+// Needs playwright-core (or playwright) and a Chrome: npm install --no-save playwright-core@1.63.0
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import zlib from 'node:zlib'; import {createRequire} from 'node:module'; import {fileURLToPath} from 'node:url';
+import {audit, drawn} from './in-page.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..'), args = process.argv.slice(2);
+const opt = n => args.flatMap((a, i) => a === '--' + n ? [args[i + 1]] : []);
+// The last one is a 390 px phone with everything enlarged to 200%.
+const SIZES = [[3440, 1300], [2560, 1300], [1920, 1080], [1440, 810], [1390, 800], [1280, 720], [1024, 768], [900, 700], [844, 390], [740, 360], [390, 844], [360, 640], [320, 568], [195, 422]];
+const sizes = opt('size').length ? opt('size').map(s => s.split('x').map(Number)) : SIZES;
+const VIEWS = [['Cuba', [-80, 24]], ['Europe', [20, 48]], ['East Asia', [125, 28]]], ZOOMS = [1.2, 2.5, 4, 6];
+
+// --- the page on fixed data and a fixed clock
+const snap = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(here, 'snapshot.json.gz')))), TYPE = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2'};
+const served = {bytes: 0};
+const server = http.createServer((q, s) => {
+  const p = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html', f = path.join(root, p.startsWith('data/') ? '' : 'site', path.normalize('/' + p));
+  const kept = p.startsWith('data/') && snap.files[p.slice(5)], b = kept ? Buffer.from(kept) : fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null; // a data file newer than the saved ones comes from data/
+  if (!b) return s.writeHead(404).end();
+  const z = /woff2$/.test(p) ? b : zlib.gzipSync(b, {level: 6}); served.bytes += z.length;
+  s.writeHead(200, {'content-type': TYPE[p.split('.').pop()] || 'application/octet-stream', ...(z === b ? {} : {'content-encoding': 'gzip'}), 'cache-control': 'no-store'}).end(z);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${server.address().port}/`;
+// The live ship service must not be called by a test. These are made-up ships, about as many as the real service returns.
+const PORTS = [[-76.3, 36.9], [-117.2, 32.7], [-1.1, 50.8], [5.9, 43.1], [24.9, 59.4], [139.7, 35.3], [129.7, 33.2], [10.7, 59.4], [-81.4, 30.4], [28.9, 41], [121.6, 25.1], [103.9, 1.3]];
+const ships = Array.from({length: 240}, (_, i) => { const [x, y] = PORTS[i % PORTS.length]; return {type: 'Feature', geometry: {type: 'Point', coordinates: [x + Math.sin(i * 7) * 3, y + Math.cos(i * 5) * 2]}, properties: {mmsi: 230100000 + i, name: 'TEST SHIP ' + i, flag: 'FI', type: 35, sog: 8, heading: i * 13 % 360, length: 80, seen: new Date(snap.at - 6e5).toISOString()}}; });
+
+const req = createRequire(import.meta.url); let pw; for (const n of [process.env.PLAYWRIGHT, 'playwright-core', 'playwright'].filter(Boolean)) { try { pw = req(n); break; } catch {} }
+if (!pw) { console.error('Install playwright-core first.'); process.exit(2); }
+const browser = await pw.chromium.launch({...(process.env.CHROME ? {executablePath: process.env.CHROME} : process.env.CI ? {channel: 'chrome'} : {}), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']});
+async function open([width, height], motion) {
+  const touch = Math.min(width, height) <= 500, c = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1, reducedMotion: motion ? 'no-preference' : 'reduce', timezoneId: 'America/Phoenix'}), p = await c.newPage(), errors = []; p.setDefaultTimeout(15000);
+  p.on('pageerror', e => errors.push(e.message));
+  // The page's clock starts a minute after the data was saved, so ages and the timeline are the same on every run.
+  await p.addInitScript(at => { const D = Date, gap = at - D.now(); globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + gap); } static now() { return D.now() + gap; } }; }, snap.at + 6e4);
+  // Nothing looks at the picture, so the graphics calls that would paint it are skipped. Placing marks is ordinary script and still runs in full.
+  await p.addInitScript(() => { for (const G of [globalThis.WebGL2RenderingContext, globalThis.WebGLRenderingContext]) if (G) for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) if (G.prototype[f]) G.prototype[f] = () => {}; });
+  await c.route(u => !u.href.startsWith(url), (r, q) => q.url().startsWith('https://ais.openwaters.io/v1/vessels?q=23&') ? r.fulfill({json: {features: ships.slice(0, 49)}}) : /ais\.openwaters\.io\/v1\/vessels\?q=/.test(q.url()) ? r.fulfill({json: {features: ships.slice(49).filter((_, i) => i % 58 === (q.url().match(/q=(\d\d)/)?.[1] ?? 99) - 20)}}) : r.abort());
+  return {c, p, errors, touch};
+}
+const ready = p => p.waitForFunction(() => globalThis.tracker?.state.ready && tracker.state.tried && tracker.db.byId.size, null, {timeout: 60000});
+// Settled: every file drawn and the marks placed twice over with nothing left to load. Answers whether the map also came to rest, which means it stopped redrawing.
+// A map that never rests redraws the same picture 60 times a second, which heats a phone and drains its battery.
+const still = (p, patience = 900) => p.evaluate(patience => new Promise(r => { const m = tracker.map, t0 = performance.now(), placed = new Set(); let calm = 0, t; const look = () => {
+  const now = performance.now(), busy = !m.loaded() || m.isMoving(); if (busy) { t = now; placed.clear(); } placed.add(m.style.placement); calm = !busy && !m._placementDirty ? calm + 1 : 0;
+  if (calm > 5) r(true); else if ((now - t > patience && placed.size > 2) || now - t0 > 9000) r(false); else requestAnimationFrame(look); }; t = t0; m.triggerRepaint(); requestAnimationFrame(look); }), patience);
+
+// --- what is measured
+const found = {}, count = {}, info = {}, t0 = Date.now(), clock = args.includes('--times') ? t => console.error(((Date.now() - t0) / 1000).toFixed(1), t) : () => {};
+const add = (group, text, at) => { (found[group] ??= {})[text] ??= []; found[group][text].push(at); count[at.split(' ')[0]] ??= {}; const k = count[at.split(' ')[0]]; k[group] = (k[group] || 0) + 1; };
+async function one(size) {
+  const at = size.join('x'), {c, p, errors, touch} = await open(size); count[at] ??= {};
+  await p.goto(url); await ready(p); await p.waitForTimeout(1500); await still(p);
+  const look = async view => { for (const [g, t] of await p.evaluate(audit)) add(g, t, `${at} ${view}`); clock(`${at} ${view}`); };
+  const map = async view => { const r = await p.evaluate(drawn); for (const [g, t] of r.problems) if (view === 'first screen' || g !== 'Map marks under a panel') add(g, t, `${at} ${view}`); (info[at] ??= {})[view] = r.count; clock(`${at} ${view} map`); };
+  await look('first screen'); await map('first screen');
+  for (const t of ['layers', 'events', 'situations']) { await p.click(`[data-tab=${t}]`); await p.waitForTimeout(350); await look(t); }
+  await p.evaluate(() => { const b = tracker.db.buildups[0]; document.querySelectorAll('#body .row').forEach(r => { if (b && r.textContent.includes(b.title)) r.click(); }); }); await p.waitForTimeout(500); await still(p); await look('details');
+  if (touch) { const r = await p.evaluate(() => { const x = tracker.state.sel && tracker.db.byId.get(tracker.state.sel), q = x && tracker.map.project([x.lon, x.lat]), o = tracker.map.getCanvas().getBoundingClientRect(), e = q && document.elementFromPoint(q.x + o.x, q.y + o.y); return !q || e?.tagName === 'CANVAS'; }); if (!r) add('Hidden selection', 'The place just opened is behind the panel', `${at} details`); }
+  await p.evaluate(() => (document.querySelector('#shut')?.offsetParent ? document.querySelector('#shut') : document.querySelector('.back'))?.click()); await p.waitForTimeout(400);
+  const plot = await p.locator('.plot').boundingBox(); await p.mouse.click(plot.x + plot.width / 2, plot.y + plot.height - 5); await p.waitForTimeout(400); await look('looking back');
+  if (await p.locator('#now').isVisible()) await p.click('#now', {timeout: 4000}).catch(() => add('Too small to tap', 'Back to now can not be tapped', `${at} looking back`));
+  let restless = false; // once per size: which view it happens at is luck
+  for (const [name, center] of VIEWS) for (const zoom of ZOOMS) { await p.evaluate(v => { tracker.map.jumpTo({...v, padding: {top: 0, bottom: 0, left: 0, right: 0}}); }, {center, zoom}); if (!await still(p) && !restless && !await still(p, 2500)) { restless = true; add('Map never stops redrawing', 'Nothing moves, but the same picture is drawn again without end', `${at} ${name} zoom ${zoom}`); } await map(`${name} zoom ${zoom}`); }
+  for (const e of errors) add('Page error', e.slice(0, 160), at); await c.close();
+}
+// Speed on a mid-range phone: 4 times slower processor, slow mobile data. Painting is skipped, so this is the script's own work; a real phone's graphics chip adds to it.
+async function speed(size) {
+  const {c, p} = await open(size, true), s = await c.newCDPSession(p); await s.send('Network.enable'); await s.send('Network.emulateNetworkConditions', {offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 1e5}); await s.send('Emulation.setCPUThrottlingRate', {rate: 4});
+  await p.addInitScript(() => { globalThis.long = []; new PerformanceObserver(l => long.push(...l.getEntries().map(e => e.duration))).observe({type: 'longtask', buffered: true}); });
+  const t = performance.now(); served.bytes = 0; await p.goto(url, {waitUntil: 'commit'});
+  await p.waitForFunction(() => globalThis.tracker?.state.ready, null, {timeout: 60000, polling: 100}); const first = performance.now() - t, kb = served.bytes / 1024; await ready(p); await p.waitForTimeout(8000); const total = served.bytes / 1024, load = await p.evaluate(() => { const l = long.splice(0); return [l.reduce((a, b) => a + b, 0), Math.max(0, ...l)]; });
+  const move = await p.evaluate(async () => { const m = tracker.map, r = m._render.bind(m), work = []; m._render = (...a) => { const t = performance.now(), v = r(...a); work.push(performance.now() - t); return v; };
+    for (const [center, zoom] of [[[-60, 30], 2.5], [[10, 45], 3.5], [[30, 40], 5], [[60, 30], 1.5]]) await new Promise(done => { m.easeTo({center, zoom, duration: 1200}); m.once('moveend', done); }); m._render = r; work.sort((a, b) => a - b); return {frames: work.length, middle: work[work.length >> 1], slow: work[Math.floor(work.length * 0.95)]}; });
+  await c.close(); const n = Math.round; return {'first map, seconds': +(first / 1000).toFixed(1), 'downloaded before the first map, KB': n(kb), 'downloaded in all, KB': n(total), 'page frozen while loading, ms in all': n(load[0]), 'longest freeze while loading, ms': n(load[1]), 'work per frame while moving, ms': n(move.middle), 'slowest frames while moving, ms': n(move.slow), 'frames in 5 seconds of moving': move.frames};
+}
+let fast; try {
+  if (!args.includes('--no-speed')) fast = await speed([390, 844]); // alone, so nothing else slows it
+  const queue = [...sizes]; await Promise.all(Array.from({length: 3}, async () => { while (queue.length) { const s = queue.shift(); try { await one(s); } catch (e) { add('Check could not finish', e.message.split('\n')[0], s.join('x')); } } }));
+} finally { await browser.close(); server.close(); }
+
+// --- report, and compare with the accepted limits
+for (const g in found) { console.log(`\n${g}`); for (const [t, w] of Object.entries(found[g]).sort((a, b) => b[1].length - a[1].length).slice(0, 25)) console.log(`  ${t}  [${w.slice(0, 5).join(', ')}${w.length > 5 ? `, and ${w.length - 5} more` : ''}]`); }
+console.log('\nMarkers and names drawn'); for (const s of sizes) console.log(' ', s.join('x').padEnd(10), Object.entries(info[s.join('x')] || {}).map(([k, v]) => `${k} ${v}`).join(', '));
+if (fast) { console.log('\nSpeed, 390x844, slow phone and slow mobile data'); for (const k in fast) console.log(`  ${k}: ${fast[k]}`); }
+const file = path.join(here, 'limits.json'), lim = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {sizes: {}, speed: {}}, worse = [];
+if (opt('json')[0]) fs.writeFileSync(opt('json')[0], JSON.stringify({found, count, info, speed: fast}, null, 1));
+// Sizes and work are steady from run to run; seconds are not, so times get a wide margin.
+const JUDGED = {'downloaded before the first map, KB': 1.1, 'downloaded in all, KB': 1.1, 'page frozen while loading, ms in all': 2, 'work per frame while moving, ms': 2};
+// Marks get two to spare, because a group near a panel can fall either way between runs.
+if (args.includes('--accept')) { for (const s in count) lim.sizes[s] = Object.fromEntries(Object.entries(count[s]).map(([g, n]) => [g, n + (/^(Map m|M)arks/.test(g) ? 2 : 0)])); if (fast) for (const k in JUDGED) lim.speed[k] = Math.ceil(fast[k] * JUDGED[k]); fs.writeFileSync(file, JSON.stringify(lim, null, 1) + '\n'); console.log('\nAccepted as the new limits.'); process.exit(0); }
+for (const s in count) for (const g in count[s]) if (count[s][g] > (lim.sizes[s]?.[g] || 0)) worse.push(`${s}: ${g}, ${count[s][g]} now, ${lim.sizes[s]?.[g] || 0} allowed`);
+if (fast) for (const k in lim.speed) if (fast[k] > lim.speed[k]) worse.push(`${k}: ${fast[k]} now, ${lim.speed[k]} allowed`);
+console.log(worse.length ? '\nWorse than allowed:\n  ' + worse.join('\n  ') : '\nNothing is worse than allowed.'); process.exit(worse.length ? 1 : 0);
