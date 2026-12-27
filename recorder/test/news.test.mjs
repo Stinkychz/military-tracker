@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import zlib from 'node:zlib';
-import { clean, conflictOf, group, headline } from '../news/sort.mjs';
+import { clean, conflictOf, group, headline, isNews } from '../news/sort.mjs';
 import { readFile, run, timeOf, unzip } from '../news/collect.mjs';
 
 const NOW = Date.UTC(2026, 11, 27, 7, 30), H = 3600e3;
@@ -56,4 +56,20 @@ test('a run reads what it has not read, keeps going past a missing file, and an 
   asked = []; await run({ state, now: NOW, fetchImpl: site }); assert.ok(!asked.some((u) => u.includes('20261227073000.')), 'read once');
   const b = await run({ state, now: NOW + H, fetchImpl: async () => new Response('', { status: 404 }) }); assert.equal(b.items.length, 1); assert.equal(b.lastOk, NOW); assert.equal(b.errors.length, 1);
   assert.equal((await run({ state, now: NOW + 49 * H, fetchImpl: async () => new Response('', { status: 404 }) })).items.length, 0);
+});
+
+test('a psychic, a theory or a class in yoga is not news, and words about force are not force', () => {
+  for (const t of ['Polish psychic predicts US-Israeli strike on Iran in March 2027', 'Dominican diesel seizure fuels Cuba invasion theories', 'Yoga now part of armed forces in nearly 25 countries: PM Modi', 'Ukrainian Culture in 2026: Art, Theater and Music Amid the War']) assert.equal(isNews(t), false, t);
+  const act = (title) => group([{ t: 1, title, site: 'reuters.com', url: 'https://reuters.com/a', c: 'iran' }])[0].act;
+  assert.equal(act('Iran vows more missile strikes if talks fail this week'), undefined);
+  assert.equal(act('Israeli strikes hit missile depot outside Tehran, army says'), true);
+});
+test('a militia in Iraq is not Lebanon, North Korean missiles on Kyiv are Ukraine, and a page without a date says so', () => {
+  assert.equal(conflictOf('Kataib Hezbollah orders fighters to stand down as mediation goes on'), 'iran');
+  assert.equal(conflictOf('Hezbollah to suspend airport blockade'), 'lebanon');
+  assert.equal(conflictOf('Zelensky says Russia used North Korean missiles on Kyiv power plant'), 'ukraine');
+  assert.equal(conflictOf('North Korea fires ballistic missile toward sea'), 'korea');
+  assert.equal(isNews('63 years after USS Thresher disaster, a family is reunited at sea'), false);
+  const h = headline({ title: 'Israeli strikes hit missile depot outside Tehran, army says', site: 'reuters.com', url: 'https://reuters.com/a', seen: 1e12, published: null });
+  assert.equal(h.seen, true); assert.equal(group([h])[0].seen, true);
 });
