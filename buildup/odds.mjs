@@ -3,6 +3,7 @@
 const DAY = 86400;
 const secs = (d) => Date.parse(d) / 1000, iso = (t) => new Date(t * 1000).toISOString(), sig = (x) => 1 / (1 + Math.exp(-x));
 export const r5 = (p) => Math.round(p * 20) / 20;
+const STALE_DAYS = 21;
 const MOVES = ['air', 'naval', 'ground'];
 
 /** The state of the evidence on one day. `flip` is the set of disputed entries to read the other way. */
@@ -40,8 +41,10 @@ export function assess(sit, m, now, forces = []) {
   const { evidence, lastForce, situation, ...rest } = sit, W = m.windowDays;
   const live = liveMoves(forces, situation, m), all = [];
   const cur = stateAt(sit, m, now, new Set(), live), unsure = evidence.flatMap((e, i) => (e.unsure ? [i] : []));
-  for (const end of ['low', 'estimate', 'high']) for (let b = 0; b < 2 ** unsure.length; b++)
-    all.push(odds(stateAt(sit, m, now, new Set(unsure.filter((_, j) => (b >> j) & 1)), liveMoves(forces, situation, m, end)), m));
+  // Old evidence fades from the estimate, but nobody has looked since, so the range must not shrink: it also keeps what the evidence gave when last checked.
+  const checked = evidence.map((e) => e.checked || e.date).sort().at(-1), old = Math.floor((now - secs(checked)) / DAY), stale = old > STALE_DAYS;
+  for (const t of stale ? [now, secs(checked)] : [now]) for (const end of ['low', 'estimate', 'high']) for (let b = 0; b < 2 ** unsure.length; b++)
+    all.push(odds(stateAt(sit, m, t, new Set(unsure.filter((_, j) => (b >> j) & 1)), liveMoves(forces, situation, m, end)), m));
   const show = (p) => ({ force: r5(p), none: +(1 - r5(p)).toFixed(2) }), p = show(odds(cur, m));
   // The past is recomputed from the same dated evidence, so an estimate that fades with age shows up here too.
   const history = [], first = secs(evidence.map((e) => e.date).sort()[0]), today = secs(iso(now).slice(0, 10));
@@ -58,8 +61,7 @@ export function assess(sit, m, now, forces = []) {
     const s = { ...cur, signals: { ...cur.signals, ...c.signals }, threats: cur.threats + (c.threats || 0) }; s.moves = MOVES.filter((k) => s.signals[k]).length;
     return { label, p: r5(odds(s, m)) };
   });
-  const checked = evidence.map((e) => e.checked || e.date).sort().at(-1);
-  return { ...rest, asOf: iso(now), evidenceChecked: checked, windowDays: W, windowEnds: iso(now + W * DAY).slice(0, 10),
+  return { ...rest, asOf: iso(now), evidenceChecked: checked, stale, ...(stale ? { staleNote: `Not updated: the evidence was last checked ${old} days ago, on ${checked}. Statements and moves since then may be missing, so the range is kept wide.` } : {}), windowDays: W, windowEnds: iso(now + W * DAY).slice(0, 10),
     outcomes: [{ id: 'force', label: `Force used within ${W} days`, p: p.force }, { id: 'none', label: `No force within ${W} days`, p: p.none }],
     range: { outcome: 'force', low: r5(Math.min(...all)), high: r5(Math.max(...all)), why: rest.rangeWhy || 'What the same rules give if the disputed evidence goes the other way.' },
     tested: true, testedNote: m.testedNote, method: m.version, ifs,

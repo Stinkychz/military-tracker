@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { outlook, round, war, tension } from '../outlook/outlook.mjs';
-import { merge, parseCsv, span, update } from '../outlook/deaths.mjs';
+import { merge, mergeOthers, parseCsv, span, update } from '../outlook/deaths.mjs';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const cfg = read('../outlook/config.json'), conflicts = read('../../data/conflicts.json'), deaths = read('../outlook/deaths.json');
 const now = Date.parse('2026-12-26T22:00:00Z'), force = (p) => [{ id: 'assess-cuba', outcomes: [{ id: 'force', p }, { id: 'none', p: 1 - p }] }];
@@ -83,4 +83,15 @@ test('Iran no longer reads as quiet, and its old odds carry a warning', () => {
   const reports = Array.from({ length: 10 }, (_, i) => ({ conflictId: 'iran', type: 'naval', date: `2026-12-${26 - i}`, title: 'Tanker struck', note: '' })), i = outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'iran');
   assert.equal(i.gravity.level, 4); assert.match(i.how, /too calm/);
   assert.equal(outlook(conflicts, deaths, force(0.3), cfg, now, { reports: [{ conflictId: 'us-boat-strikes', type: 'strike', date: '2026-12-22', title: 'US strike kills two on boat' }] }).items.find((x) => x.conflictId === 'us-boat-strikes').gravity.level, 2);
+});
+test('deaths among civilians and between armed groups raise the level but never the odds', () => {
+  const r = (t, c, n, g = 'A - B') => ({ type_of_violence: t, country: c, dyad_name: g, date_end: '2026-11-20', best: n }), w = { from: '2026-11-01', to: '2026-11-30' };
+  const o = mergeOthers({}, [r('2', 'Colombia', '40'), r('3', 'Colombia', '5'), r('1', 'Colombia', '9'), r('3', 'Nigeria', '7'), r('3', 'Nigeria', '8', 'JAS - Civilians')], w, cfg.situations);
+  assert.equal(o.colombia['2026-11-20'], 45); assert.equal(o['lake-chad']['2026-11-20'], 8); assert.equal(o.ukraine, undefined);
+  const get = (d) => outlook(conflicts, d, force(0.3), cfg, now).items.find((x) => x.conflictId === 'colombia'), a = get(deaths), b = get({ ...deaths, others: undefined });
+  assert.deepEqual(a.outcomes, b.outcomes); assert.equal(a.base, b.base); assert.ok(a.gravity.level > b.gravity.level);
+});
+test('a calm top outcome says it comes from old records when attacks are frequent', () => {
+  const reports = Array.from({ length: 9 }, (_, i) => ({ conflictId: 'yemen-saudi', type: 'strike', date: `2026-12-${26 - i}`, title: 'Strike', note: '' }));
+  assert.match(outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'yemen-saudi').headline, /^Fighting eases, going by records to Nov 30$/); assert.equal(one('ukraine').headline, 'It goes on at about this level');
 });

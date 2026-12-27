@@ -42,3 +42,8 @@ test('counted forces use the full number, and a doubtful full number widens the 
   const a = assess(sit([ev('threat', '2026-12-20')]), m, at('2026-12-26'), tankers(9, 7, 14)); assert.ok(a.range.high > a.outcomes[0].p);
 });
 test('an unknown signal is an error, not a silent zero', () => assert.throws(() => stateAt(sit([ev('airr', '2026-12-20')]), m, at('2026-12-26'))));
+test('old evidence is marked and never narrows the range', () => {
+  const sits = JSON.parse(fs.readFileSync(new URL('../situations.json', import.meta.url))), m = JSON.parse(fs.readFileSync(new URL('../method.json', import.meta.url))), sit = sits.find((s) => s.situation === 'cuba');
+  const at = (d) => assess(sit, m, Date.parse(d + 'T00:00:00Z') / 1000), width = (a) => a.range.high - a.range.low, fresh = at('2026-12-28');
+  assert.equal(fresh.stale, false); for (const d of ['2027-01-27', '2027-02-25', '2027-06-01']) { const a = at(d); assert.equal(a.stale, true); assert.match(a.staleNote, /^Not updated/); assert.ok(width(a) >= width(fresh) - 1e-9, `${d} ${a.range.low}-${a.range.high}`); }
+});

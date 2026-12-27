@@ -1,5 +1,6 @@
 // How serious a situation is now, beside the odds and never mixed into them. Fixed rules, explained in SEVERITY.md.
 const DAY = 86400e3, n0 = (x) => Math.round(x).toLocaleString('en-US');
+export const day = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const BUILDUP = ['No unusual moves', 'Some moves', 'Serious', 'Very serious', 'War footing'], WAR = ['Almost quiet', 'Low-level fighting', 'Serious fighting', 'Severe fighting', 'Extreme fighting'];
 const RAISED = ['Almost quiet', 'Attacks continue', 'Serious', 'Very serious', 'Extreme'];
 const TENSION = ['No recent force', 'Force used in the past year', 'Force used in the past month'];
@@ -31,9 +32,9 @@ export function recent(id, reports, now) {
   }
   return { days: days.size, most, last };
 }
-export function war(days, dataTo, now, seen = { days: 0, most: 0 }, blockade = null) {
-  const end = Date.parse(dataTo), sum = (a, b) => Object.entries(days).reduce((s, [d, v]) => { const back = (end - Date.parse(d)) / DAY; return s + (back >= a && back < b ? v : 0); }, 0);
-  const d90 = sum(0, 90), usual = (sum(90, 365) * 90) / 275, byDeaths = 1 + [25, 250, 1000, 10000].filter((x) => d90 >= x).length;
+export function war(days, dataTo, now, seen = { days: 0, most: 0 }, blockade = null, others = {}) {
+  const end = Date.parse(dataTo), add = (src, a, b) => Object.entries(src).reduce((s, [d, v]) => { const back = (end - Date.parse(d)) / DAY; return s + (back >= a && back < b ? v : 0); }, 0), sum = (a, b) => add(days, a, b) + add(others, a, b);
+  const d90 = sum(0, 90), state = add(days, 0, 90), usual = (sum(90, 365) * 90) / 275, byDeaths = 1 + [25, 250, 1000, 10000].filter((x) => d90 >= x).length;
   const often = seen.days >= 8, shut = blockade && now - Date.parse(blockade.checked) < 60 * DAY, byNow = Math.max(seen.days ? 2 : 1, often || shut || seen.most >= 250 ? 3 : 1, often && shut ? 4 : 1), level = Math.max(byDeaths, byNow), raised = byNow > byDeaths;
   const turn = d90 + usual < 25 ? '' : d90 > usual * 1.5 ? ' Deaths had gone up by then.' : d90 < usual / 1.5 ? ' Deaths had fallen by then.' : ' That is about the usual pace.';
   const facts = [seen.days ? `Attacks were reported on at least ${seen.days} of the last 30 days, most recently ${seen.last}. The lists miss many, so the real number is probably higher.` : 'No attacks were collected in the last 30 days. That does not prove there were none.'];
@@ -41,7 +42,7 @@ export function war(days, dataTo, now, seen = { days: 0, most: 0 }, blockade = n
   if (shut) facts.push(`${blockade.what}, checked ${blockade.checked}${blockade.source ? ` (${blockade.source})` : ''}.`);
   facts.push(raised ? `Deaths recorded up to ${dataTo} alone would give level ${byDeaths}. Newer events raise it.` : `Deaths recorded up to ${dataTo} set this level. Newer events can raise it but never lower it, so a truce since then would not show.`);
   return { gravity: { level, of: 5, word: raised ? RAISED[level - 1] : WAR[level - 1], setBy: raised ? 'recent events' : 'deaths', deathsTo: dataTo, facts, note: 'Fixed rules: 25, 250, 1,000 and 10,000 recorded deaths in 90 days are the steps. In the last 30 days, any attack means at least level 2; attacks on 8 days, 250 deaths in one report, or a blockade at least 3; a blockade with attacks on 8 days at least 4.' },
-    compare: `${raised && seen.days ? `Attacks were reported on at least ${seen.days} of the last 30 days. ` : ''}${n0(d90)} deaths in fighting were recorded in the 90 days to ${dataTo}, against ${n0(usual)} in an average 90 days over the nine months before.${turn}${raised ? ' Nothing after that date is counted yet.' : ''}` };
+    compare: `${raised && seen.days ? `Attacks were reported on at least ${seen.days} of the last 30 days. ` : ''}${n0(d90)} deaths were recorded in the 90 days to ${dataTo}${d90 > state ? ` (${n0(state)} in fighting with government forces, ${n0(d90 - state)} between armed groups or among civilians attacked)` : ''}, against ${n0(usual)} in an average 90 days over the nine months before.${turn}${raised ? ' Nothing after that date is counted yet.' : ''}` };
 }
 /** A situation without usable death records still gets a level from what was reported. */
 export const unscored = (now, seen) => seen.days ? { level: seen.days >= 8 ? 3 : 2, of: 5, word: RAISED[seen.days >= 8 ? 2 : 1], setBy: 'recent events', facts: [`Attacks were reported on at least ${seen.days} of the last 30 days, most recently ${seen.last}.`], note: 'Set by reports of the last 30 days only: 8 days with attacks make level 3.' } : null;
@@ -51,9 +52,9 @@ export function tension(since) {
 }
 /** Today's odds against an ordinary 90 days for the same two countries, and how they have moved. */
 export function compare(a, now) {
-  const f = a.outcomes.find((o) => o.id === 'force').p, last = a.because?.[0]?.date, pc = (p) => `${Math.round(p * 100)}%`, day = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const f = a.outcomes.find((o) => o.id === 'force').p, last = a.because?.[0]?.date, pc = (p) => `${Math.round(p * 100)}%`;
   const spells = last ? Math.floor((now - Date.parse(last)) / DAY / 90) : 0, usual = spells >= 20 ? 1 / (spells + 2) : null;
   const h = (a.history || []).map((x) => ({ at: x.at, p: x.p.force })), before = h.filter((x) => x.p !== f).slice(-2);
-  return [usual ? `Normal for these two is ${usual < 0.01 ? 'under 1%' : `about ${pc(usual)}`} in any 90 days: the records show no US force there since ${last.slice(0, 4)}. It is ${pc(f)} now.` : null,
+  return [a.staleNote || null, usual ? `Normal for these two is ${usual < 0.01 ? 'under 1%' : `about ${pc(usual)}`} in any 90 days: the records show no US force there since ${last.slice(0, 4)}. It is ${pc(f)} now.` : null,
     before.length ? `The odds were ${before.map((x) => `${pc(x.p)} on ${day(x.at)}`).join(', then ')}.` : null].filter(Boolean).join(' ');
 }

@@ -33,16 +33,19 @@ export function span(name) {
   return { from: iso(Date.UTC(y, a - 1, 1)), to: iso(Date.UTC(y, b, 0)) };
 }
 /** Replaces the days a file covers, so a corrected file never counts anyone twice. */
-export function merge(days, rows, { from, to }, situations) {
-  for (const [id, s] of Object.entries(situations)) {
-    if (!s.dyads) continue; // tensions and buildups are followed too, to score their odds later
-    const d = days[id] ??= {}, rx = new RegExp(s.dyads);
-    for (const k of Object.keys(d)) if (k >= from && k <= to) delete d[k];
-    for (const r of rows) {
-      const k = r.date_end?.slice(0, 10);
-      if (r.type_of_violence === '1' && k >= from && k <= to && rx.test(r.dyad_name) && +r.best > 0) d[k] = (d[k] || 0) + +r.best;
-    }
-  }
+function replace(days, rows, { from, to }, id, test) {
+  const d = days[id] ??= {};
+  for (const k of Object.keys(d)) if (k >= from && k <= to) delete d[k];
+  for (const r of rows) { const k = r.date_end?.slice(0, 10); if (k >= from && k <= to && +r.best > 0 && test(r)) d[k] = (d[k] || 0) + +r.best; }
+}
+/** Fighting that involves a government: the only deaths the odds and their scores use. Tensions and buildups are followed too, to score them later. */
+export function merge(days, rows, when, situations) {
+  for (const [id, s] of Object.entries(situations)) if (s.dyads) { const rx = new RegExp(s.dyads); replace(days, rows, when, id, (r) => r.type_of_violence === '1' && rx.test(r.dyad_name)); }
+  return days;
+}
+/** Fights between armed groups and attacks on civilians in the same country. Used for seriousness only, never for the odds. */
+export function mergeOthers(days, rows, when, situations) {
+  for (const [id, s] of Object.entries(situations)) if (s.others) { const c = new RegExp(s.others.country), g = new RegExp(s.others.groups || ''); replace(days, rows, when, id, (r) => (r.type_of_violence === '2' || r.type_of_violence === '3') && c.test(r.country) && g.test(r.dyad_name)); }
   return days;
 }
 export async function update(st, situations, now, get) {
@@ -55,20 +58,21 @@ export async function update(st, situations, now, get) {
     const rows = parseCsv(await r.text());
     if (rows.length < 500 || !('dyad_name' in rows[0])) throw new Error(`${n}: only ${rows.length} usable rows`);
     // A long file published after a month that is already in keeps the month up to its own end.
-    merge(st.days, rows, s, situations); st.files.push(n); if (s.to > st.dataTo) st.dataTo = s.to;
+    merge(st.days, rows, s, situations); mergeOthers(st.others ??= {}, rows, s, situations); st.files.push(n); if (s.to > st.dataTo) st.dataTo = s.to;
   }
   const old = new Date(now - KEEP_DAYS * DAY).toISOString().slice(0, 10);
-  for (const d of Object.values(st.days)) for (const k of Object.keys(d)) if (k < old) delete d[k];
+  for (const d of [...Object.values(st.days), ...Object.values(st.others || {})]) for (const k of Object.keys(d)) if (k < old) delete d[k];
   return todo.length;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1], now = Date.now(), here = (f) => path.join(import.meta.dirname, f);
   const st = read(arg('state'), null) || { lastTry: 0, ...read(here('deaths.json')) };
+  st.others ??= read(here('deaths.json')).others; // a state saved before these were counted
   if (process.argv.includes('--force') || now - st.lastTry > 23 * 3600e3) {
     st.lastTry = now;
     try { console.log(`UCDP: ${await update(st, read(here('config.json')).situations, now, (u) => steadyFetch(u, { headers: { 'User-Agent': UA } }, { timeout: 40000 }))} new files, deaths known to ${st.dataTo}`); }
     catch (e) { st.lastTry = now - 20 * 3600e3; console.log(`::warning::UCDP failed, keeping the last figures: ${String(e.message || e).slice(0, 200)}`); }
     save(arg('state'), st);
   }
-  save(path.join(arg('out'), 'war-deaths.json'), { v: 1, generated: new Date(now).toISOString(), dataTo: st.dataTo, source: 'Uppsala Conflict Data Program, candidate events', url: PAGE, days: st.days });
+  save(path.join(arg('out'), 'war-deaths.json'), { v: 1, generated: new Date(now).toISOString(), dataTo: st.dataTo, source: 'Uppsala Conflict Data Program, candidate events', url: PAGE, days: st.days, others: st.others });
 }
