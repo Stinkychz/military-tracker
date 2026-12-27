@@ -21,7 +21,7 @@ export function toShip(p, lon, lat, t) {
   const c = classify(p);
   if (!c || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || (!lat && !lon)) return null;
   const n = (v, max) => (Number.isFinite(v) && v >= 0 && v < max ? v : null);
-  return { id: 'ms-' + p.mmsi, mmsi: p.mmsi, name: (p.name || '').trim() || 'Unnamed ship', country: p.flag || '', type: p.type ?? null, call: p.callsign || '', imo: p.imo || null, ...c,
+  return { id: 'ms-' + p.mmsi, mmsi: p.mmsi, name: (p.name || '').trim() || 'Unnamed ship', country: c.category === 'doubtful' ? '' : p.flag || '', type: p.type ?? null, call: p.callsign || '', imo: p.imo || null, ...c,
     lengthM: p.length >= 5 && p.length <= 400 ? p.length : null, lat, lon, kt: n(p.sog, 80), hdg: n(p.heading ?? p.cog ?? p.hdg, 360), cog: n(p.cog, 360), t, source: String(p.source || '').split(':')[0] };
 }
 
