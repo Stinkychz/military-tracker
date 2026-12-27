@@ -35,7 +35,7 @@ export function span(name) {
 /** Replaces the days a file covers, so a corrected file never counts anyone twice. */
 export function merge(days, rows, { from, to }, situations) {
   for (const [id, s] of Object.entries(situations)) {
-    if (s.kind !== 'war') continue;
+    if (!s.dyads) continue; // tensions and buildups are followed too, to score their odds later
     const d = days[id] ??= {}, rx = new RegExp(s.dyads);
     for (const k of Object.keys(d)) if (k >= from && k <= to) delete d[k];
     for (const r of rows) {

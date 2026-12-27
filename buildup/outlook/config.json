@@ -266,7 +266,8 @@
     "what": "Finland shot down an object it says was very likely a Russian cruise missile",
     "source": "Al Jazeera",
     "url": "https://www.aljazeera.com/news/2026/12/25/finland-says-it-likely-shot-down-an-armed-russian-cruise-missile"
-   }
+   },
+   "dyads": "^(?=.*Government of Russia)(?=.*Government of (Poland|Estonia|Latvia|Lithuania|Finland|Sweden|Norway|Denmark|Romania|Bulgaria|Turkey|Germany|France|United Kingdom|United States of America|Canada|Netherlands|Belgium|Italy|Spain|Greece|Czech Republic|Slovakia|Hungary))"
   },
   "taiwan": {
    "kind": "tension",
@@ -276,7 +277,8 @@
     "what": null,
     "source": null,
     "url": null
-   }
+   },
+   "dyads": "^(?=.*Government of China)(?=.*Government of Taiwan)"
   },
   "south-china-sea": {
    "kind": "tension",
@@ -286,7 +288,8 @@
     "what": "A Chinese coast guard ship rammed a Philippine supply vessel, Manila said",
     "source": "US News, citing Reuters",
     "url": "https://www.usnews.com/news/world/articles/2026-09-18/china-vessel-rams-and-damages-philippine-fishing-boat-coast-guard-says"
-   }
+   },
+   "dyads": "^(?=.*Government of China)(?=.*Government of Philippines)"
   },
   "korea": {
    "kind": "tension",
@@ -296,7 +299,8 @@
     "what": "South Korea fired warning shots at North Korean soldiers who crossed the line",
     "source": "The Japan Times",
     "url": "https://www.japantimes.co.jp/news/2026/08/16/asia-pacific/south-korea-north-korea-warning-shots/"
-   }
+   },
+   "dyads": "^(?=.*Government of North Korea)(?=.*Government of South Korea)"
   },
   "thailand-cambodia": {
    "kind": "tension",
@@ -306,14 +310,33 @@
     "what": "Fighting ended with the ceasefire of 27 December 2025",
     "source": "The Nation Thailand",
     "url": "https://www.nationthailand.com/news/politics/40075020"
-   }
+   },
+   "dyads": "^(?=.*Government of Cambodia)(?=.*Government of Thailand)"
   },
   "cuba": {
-   "kind": "buildup"
+   "kind": "buildup",
+   "dyads": "^(?=.*Government of Cuba)(?=.*Government of United States of America)"
   },
   "us-boat-strikes": {
    "kind": "none",
    "why": "No odds yet. The death records behind this method don't follow these strikes month by month."
   }
+ },
+ "usual": {
+  "about": "Usual shares, saved with each forecast so its score can be compared. See ../scorecard/RULES.md.",
+  "war": [
+   0.292,
+   0.213,
+   0.372,
+   0.123
+  ],
+  "tension": [
+   0.922,
+   0.078
+  ],
+  "buildup": [
+   0.667,
+   0.333
+  ]
  }
 }

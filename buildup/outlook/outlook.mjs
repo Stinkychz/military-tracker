@@ -41,7 +41,7 @@ export function outlook(conflicts, deaths, assessments, cfg, now, { forces = [],
       const b = Math.max(r.d90, cfg.war.base), quiet = r.d90 < 5;
       const outcomes = list([['stops', quiet ? `It stays quiet: under ${Math.ceil(b * 0.1)} deaths` : `Fighting nearly stops: under ${n0(Math.max(b * 0.1, 1))} deaths`], ['eases', `Fighting eases: ${n0(b * 0.1)} to ${n0(b * 0.5)} deaths`],
         ['same', `It goes on at about this level: ${n0(b * 0.5)} to ${n0(b * 2)} deaths`], ['worse', `It gets much worse: over ${n0(b * 2)} deaths`]], r.p, 0.05);
-      items.push({ ...base, ...g, outcomes, headline: outcomes[0].label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
+      items.push({ ...base, ...g, base: b, outcomes, headline: outcomes[0].label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
         basisNote: 'Tested on 8,500 past forecasts from 2012 to 2025. Its top pick came true 52% of the time.',
         how: `${n0(r.d90)} deaths in fighting were recorded in the 90 days to ${deaths.dataTo}. Anything after that date, including truces and new offensives, is not in the odds yet. Recorded deaths are below the true number.` });
     } else if (s.kind === 'tension') {
