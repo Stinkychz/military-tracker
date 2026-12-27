@@ -113,7 +113,7 @@ export function write(dir, map, made, about) {
   putInIndex(dir, {
     id: map.id, sides: Object.fromEntries(Object.entries(map.sides).map(([k, v]) => [k, { tone: 'other', ...v }])), area: map.area, attacker: map.attacker, defender: map.defender, precision: 'approx',
     source: `Wikimedia Commons, "${map.file}", by ${about.artist || 'volunteers'} and others`, url: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(map.file.replaceAll(' ', '_'))}`, license: about.license, licenseUrl: about.licenseUrl,
-    note: 'Read by color from a map volunteers draw from news and social media reports, so it shows wide areas of control, not a surveyed line. Each date is the day a version of the map was posted. Shares are of the whole country; large parts may be empty desert or forest that no one patrols.',
+    note: 'Read by color from a map volunteers draw from news and social media reports, so it shows wide areas of control, not a surveyed line. Each date is the day a version of the map was posted. Shares are of the whole country; large parts may be empty desert or forest that no one patrols.' + (map.note ? ' ' + map.note : ''),
     checked: about.checked, km2: made.km2, dates: made.dates, labels: {}, latest: made.latest,
   });
 }
@@ -132,7 +132,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     try {
       const { list: versions, whole } = await versionsOf(map.file, !s.deep && !fresh);
       if (!versions.length) throw new Error('Commons lists no versions of the map');
-      const meta = versions[0].extmetadata || {}, outline = country(map.outline), grid = countryGrid(outline, map.step), want = choose(versions.filter((v) => v.timestamp >= (map.since || '')), now);
+      const meta = versions[0].extmetadata || {}, outline = country(map.outline), grid = countryGrid(outline, map.step), usable = versions.filter((v) => v.timestamp >= (map.since || '') && v.timestamp < (map.until || '9')), want = choose(usable, now);
+      if (!want.length) throw new Error('no version of the map fits the dates it is set up for');
       if (!/^(CC0|CC BY|Public domain)/i.test(meta.LicenseShortName?.value || '')) throw new Error(`the map's licence is now "${plain(meta.LicenseShortName?.value)}"`);
       let news = 0;
       for (const v of want) {
@@ -150,7 +151,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       for (const d of Object.keys(s.readings)) if (!good.has(d) && d >= first) { delete s.readings[d]; news++; }
       s.more = want.some((v) => s.readings[v.timestamp.slice(0, 10)]?.sha !== v.sha1 && !s.bad[v.sha1]);
       if (!s.more && whole) s.deep = true;
-      s.error = s.bad[want[0].sha1] ? `the newest version, ${want[0].timestamp.slice(0, 10)}, can't be read: ${s.bad[want[0].sha1]}` : null;
+      s.error = s.bad[want[0].sha1] ? `the newest version, ${want[0].timestamp.slice(0, 10)}, can't be read: ${s.bad[want[0].sha1]}` : usable.length < versions.length && map.until && versions[0].timestamp >= map.until ? `a newer version, ${versions[0].timestamp.slice(0, 10)}, has to be fitted by hand` : null;
       const about = { artist: plain(meta.Artist?.value), license: plain(meta.LicenseShortName?.value), licenseUrl: /^https:\/\/creativecommons\.org\//.test(meta.LicenseUrl?.value || '') ? meta.LicenseUrl.value : null, checked: new Date(now).toISOString() };
       if (Object.keys(s.readings).length) write(arg('out'), map, build(map, grid, Object.fromEntries(Object.entries(s.readings).map(([d, r]) => [d, unpack(r.cells)]))), about);
       s.lastOk = now;

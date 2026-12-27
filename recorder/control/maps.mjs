@@ -1,6 +1,7 @@
 // The wars whose areas of control are read from a map picture on Wikimedia Commons that volunteers keep up to date.
 // `view` is where the picture's edges lie: [west, east, north, south]. It was fitted to the country's outline, and every reading checks it again.
 // `since` leaves out older versions that marked a side only with dots, which would read as no ground held.
+// `until` pins a map whose fit can't be checked by outline: a newer version is reported, not read, until someone fits it.
 // `colors` is [side, red, green, blue], or by hue for maps with hills shaded in (see raster.mjs). Side null is a color for everything outside the war; `true` at the end marks one the legend uses too.
 const OUTSIDE = [[null, 224, 224, 224], [null, 198, 236, 255]];
 export const MAPS = [
@@ -46,5 +47,12 @@ export const MAPS = [
     attacker: 'ISRAEL', defender: 'LEBANON',
     sides: { LEBANON: { name: 'Lebanon (army and Hezbollah areas together)' }, ISRAEL: { name: 'Israel' } },
     colors: [['LEBANON', 'hue', 340, 40, 0.3], ['ISRAEL', 'hue', 262, 320, 0.25], [null, 'hue', 60, 262, 0.1]],
+  },
+  {
+    // Covers the Kivu provinces only, and is old. Fitted to Goma and Bukavu, because white means both Congo's side and the neighbors.
+    id: 'drc', file: 'Zone-de-controle-M23.svg', outline: 'Dem. Rep. Congo', area: ['COD'], step: 0.03, view: [26.473, 30.09, 0.744, -3.951], fits: 0, until: '2025-06-01', rest: 'GOV',
+    attacker: 'M23', defender: 'GOV', note: 'The newest open map is from May 2025. Fighting has moved since then, toward Uvira in the south, so this is older than the events beside it.',
+    sides: { GOV: { name: 'Congolese army and allies' }, M23: { name: 'M23 and allies' } },
+    colors: [['GOV', 255, 255, 255], ['M23', 249, 196, 186], [null, 156, 214, 235]],
   },
 ];
