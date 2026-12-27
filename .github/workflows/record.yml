@@ -42,6 +42,11 @@ jobs:
         id: record
         continue-on-error: true
         run: node recorder/record.mjs --data _live
+      - name: Show the new aircraft positions at once # the rest of this run takes another minute
+        if: steps.record.outcome == 'success'
+        continue-on-error: true
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: node recorder/between.mjs --out _new --from _live/live.json && mkdir -p _new && timeout 60 bash recorder/publish-live.sh _new
       - name: Collect social reports
         if: always() && hashFiles('recorder/social/collect.mjs') != ''
         continue-on-error: true

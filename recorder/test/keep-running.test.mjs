@@ -32,13 +32,13 @@ test('due jobs start, and one failing job does not stop the others', async () =>
     return o.method === 'POST' ? answer(204) : answer(200, { workflow_runs: [run(1000)] });
   };
   const r = await keepRunning({ repo: 'a/b', token: 't', now, fetcher, waits: [0] });
-  assert.deepEqual(r.started, ['record.yml', 'backfill.yml']);
+  assert.deepEqual(r.started, ['record.yml', 'between.yml', 'backfill.yml']);
   assert.equal(r.failed.length, 1);
 });
 
 test('only timer.yml has a timer, so the 60-day switch-off cannot reach a job, and it can start every job', () => {
   const dir = new URL('../../.github/workflows/', import.meta.url), text = (f) => fs.readFileSync(new URL(f, dir), 'utf8');
   assert.deepEqual(fs.readdirSync(dir).filter((f) => /^\s*schedule:/m.test(text(f))), ['timer.yml']);
-  for (const f of ['timer.yml', 'next.yml', 'satellite.yml']) assert.match(text(f), /keep-running\.mjs/);
+  for (const f of ['timer.yml', 'next.yml', 'satellite.yml', 'between.yml']) assert.match(text(f), /keep-running\.mjs/);
   for (const f of Object.keys(JOBS)) assert.match(text(f), /^\s+workflow_dispatch:/m, f);
 });
