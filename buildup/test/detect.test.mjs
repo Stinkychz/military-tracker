@@ -1,7 +1,7 @@
 // Made-up tracks only. None of this is real data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { airSurge, shipConvergence, groupDark, mergeBuildups, addClues, run } from '../detect.mjs';
+import { airSurge, shipConvergence, groupDark, mergeBuildups, addClues, loadHistory, run } from '../detect.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -88,6 +88,22 @@ test('visitors, home aircraft and aircraft passing over are told apart', () => {
   const r = E.aircraftRows(a, florida, now, opt).find((x) => x.kind === 'tanker');
   assert.deepEqual(r.aircraft, ['v']); assert.deepEqual(r.basedThere.aircraft, ['h1', 'b']); assert.deepEqual(r.unclear, ['s']);
   assert.ok(r.total.low < r.total.estimate && r.total.estimate < r.total.high);
+});
+test('one earlier visit does not make an aircraft based here', () => {
+  const field = (d) => [now - d * DAY, 47.6, -117.6, 2000], box = (d) => [now - d * DAY, 27.85, -82.5, 0, 0, 0, 'g'];
+  const got = (p) => E.aircraftRows(new Map([['x', { type: 'K35R', reg: 'x', p }]]), florida, now, opt).find((r) => r.kind === 'tanker');
+  assert.equal(got([field(40), field(35), field(30), box(25), field(20), land]).count, 1);
+  assert.equal(got([box(40), box(35), box(30), field(20), land]).basedThere.count, 1);
+});
+test('a second catch rate can only widen the range', () => {
+  const a = E.fullNumber(24, 469, 517), b = E.fullNumber(24, 469, 517, { k: 19, n: 20 });
+  assert.equal(a.estimate, b.estimate); assert.ok(b.low <= a.low && b.high > a.high);
+});
+test('an aircraft whose first record lacks its type takes it from a later one', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b-')), put = (d, a) => { fs.mkdirSync(path.join(dir, 'tracks', d), { recursive: true }); fs.writeFileSync(path.join(dir, 'tracks', d, '00.json'), JSON.stringify({ assets: { x: a } })); };
+  put(new Date((now - 3 * DAY) * 1000).toISOString().slice(0, 10), { type: '', reg: '', p: [[now - 3 * DAY, 1, 1]] }); put(new Date((now - DAY) * 1000).toISOString().slice(0, 10), { type: 'B762', reg: '23-46117', p: [[now - DAY, 1, 1]] });
+  const x = loadHistory(dir, now).assets.get('x'); fs.rmSync(dir, { recursive: true });
+  assert.equal(x.type, 'B762'); assert.equal(x.reg, '23-46117'); assert.equal(x.p.length, 2);
 });
 test('no full number for fighters, or before enough days are recorded', () => {
   const rows = E.aircraftRows(new Map(), florida, now, { ...opt, enough: false });

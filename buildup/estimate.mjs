@@ -15,10 +15,11 @@ export function rate(k, n) {
   const p = k / n, d = 1 + Z * Z / n, c = (p + Z * Z / 2 / n) / d, h = Z * Math.sqrt(p * (1 - p) / n + Z * Z / 4 / n / n) / d;
   return { p, low: c - h, high: c + h };
 }
-/** Seen divided by the catch rate. Never below what was seen. */
-export function fullNumber(seen, k, n) {
-  if (!seen) return { estimate: 0, low: 0, high: Math.max(0, Math.round(1 / rate(k, n).low - 1)) };
+/** Seen divided by the catch rate. Never below what was seen. A second measure of the rate can only widen the range. */
+export function fullNumber(seen, k, n, other) {
   const r = rate(k, n);
+  if (other) { const o = rate(other.k, other.n); r.low = Math.min(r.low, o.low); r.high = Math.max(r.high, o.high); }
+  if (!seen) return { estimate: 0, low: 0, high: Math.max(0, Math.round(1 / r.low - 1)) };
   return { estimate: seen / r.p, low: Math.max(seen, seen / r.high), high: seen / r.low };
 }
 /** Independent parts, each with its own range. */
@@ -44,6 +45,15 @@ export function landingsHeard(assets, isType) {
 
 const inBox = ([s, w, n, e], p) => p[1] >= s && p[1] <= n && p[2] >= w && p[2] <= e;
 const low = (p) => p[3] != null && p[3] < 3500;
+/** Was it seen flying low in the box on at least as many days as around any other airfield? One earlier visit does not make it based here. */
+function basedIn(p, box) {
+  const near = p.filter((q) => q[3] != null && q[3] < 10000), days = (list) => new Set(list.map((q) => Math.floor(q[0] / DAY))).size;
+  const here = days(near.filter((q) => inBox(box, q)));
+  if (!here) return false;
+  const fields = [];                                                  // one point for each airfield it used elsewhere
+  for (const q of near) if (!inBox(box, q) && !fields.some((f) => km(f[1], f[2], q[1], q[2]) < 100)) fields.push(q);
+  return fields.every((f) => days(near.filter((q) => km(f[1], f[2], q[1], q[2]) < 150)) <= here);
+}
 /** Aircraft whose last record is a landing in the box, split into those based there and those that came from elsewhere. */
 export function landedIn(assets, isType, box, homeRegs, now, days) {
   const forward = [], home = [], unclear = [];
@@ -55,10 +65,10 @@ export function landedIn(assets, isType, box, homeRegs, now, days) {
     if (!looksLanded({ alt: p[3], kt: p[4], flag: p[6] || '' }, drop)) continue;
     const name = a.reg || id;
     if (homeRegs.has(a.reg)) { home.push(name); continue; }
-    // The visit began after its last record far away. Low flight in the box on a day before that means it was here already.
+    // The visit began after its last record far away.
     const away = a.p.findLastIndex((q) => !inBox(box, q) && km(q[1], q[2], p[1], p[2]) > FORWARD_KM);
     if (away < 0) unclear.push(name);
-    else if (a.p.slice(0, away).some((q) => inBox(box, q) && low(q))) home.push(name);
+    else if (basedIn(a.p.slice(0, away + 1), box)) home.push(name);
     else forward.push(name);
   }
   return { forward, home, unclear };
@@ -79,9 +89,9 @@ export function aircraftRows(assets, situation, now, { classes, known, enough, d
     if (!enough) { row.how = 'No full number yet: too few recorded days to tell visitors from aircraft based there.'; continue; }
     const bench = known.filter((x) => x.kinds.includes(kind)).reduce((s, x) => ({ k: s.k + x.caught, n: s.n + x.known }), { k: 0, n: 0 });
     const self = landingsHeard(assets, isType);
-    const use = [bench, self].filter((x) => x.n >= 10).sort((a, b) => a.k / a.n - b.k / b.n)[0];
+    const [use, other] = [bench, self].filter((x) => x.n >= 10).sort((a, b) => a.k / a.n - b.k / b.n);
     if (!use || !use.k) { row.how = 'No full number: too few known landings to measure how many are missed.'; continue; }
-    const full = fullNumber(row.count, use.k, use.n);
+    const full = fullNumber(row.count, use.k, use.n, other);
     Object.assign(row, round(full), { catchRate: { caught: use.k, known: use.n } });
     row.how = `${row.count} seen. Our signals caught ${use.k} of ${use.n} ${use === bench ? 'landings known from other lists' : 'landings known from a later takeoff'}, so the count is corrected for that share of misses.`;
     if (base) {

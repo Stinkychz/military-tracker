@@ -15,36 +15,6 @@
   "confidenceNote": "High that tankers moved to Florida. Low on why. Medium overall.",
   "signals": [
    {
-    "label": "Tankers counted by hand until the record of 26 December loads",
-    "supports": true,
-    "asOf": "2026-12-26",
-    "hand": {
-     "kind": "tanker",
-     "place": "Florida",
-     "aircraft": [
-      "59-1471",
-      "62-3561",
-      "62-3577",
-      "63-8871",
-      "59-1521",
-      "59-1515",
-      "59-1476",
-      "58-0016",
-      "22-46100",
-      "21-46088",
-      "21-46098",
-      "19-46008",
-      "23-46117",
-      "23-46120",
-      "18-46040",
-      "19-46007",
-      "18-46042",
-      "59-1458",
-      "57-1439"
-     ]
-    }
-   },
-   {
     "label": "Tankers by AFP's count",
     "observed": "19 tankers moved to MacDill and Cecil in 24 hours.",
     "baseline": "AFP used ADS-B Exchange, which is a different receiver network.",
