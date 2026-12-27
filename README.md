@@ -65,7 +65,7 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Counts written as a range use the low end. Nigeria's air force comes from the German Wikipedia, as of the end of 2020. Yemen has no count, because the only table found describes the fleet before its war.
 - Drone counts leave out most small drones, which nobody publishes.
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
-- Which articles are read is in `recorder/roster/articles.json` and `squadron-articles.json`. Rows left out because the article is wrong are listed there with the reason.
+- Which articles are read is in `recorder/roster/articles.json` and `squadron-articles.json`. Units those lists miss are kept by hand with their sources and dates: `army-units.json` (US Army helicopters), `china-units.json` and `russia-units.json`. They don't refresh themselves. Rows left out because the article is wrong are listed there with the reason.
 
 ## Latest headlines
 

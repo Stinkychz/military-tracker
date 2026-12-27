@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "conflictId": "afghanistan-pakistan",
+ "checked": "2026-12-27",
+ "lead": "Pakistan wants the Afghan Taliban to stop militants who attack it from Afghan soil. The Taliban deny sheltering them and call Pakistan's strikes attacks on their country. Under it lies a border Afghanistan has never accepted.",
+ "sides": [
+  {
+   "who": "Pakistan",
+   "wants": "The Pakistani Taliban (TTP) shut down or handed over by Kabul.",
+   "asOf": "2026-11-02",
+   "source": "Asia News Network",
+   "url": "https://asianews.network/pakistan-warns-kabul-of-unbearable-punishment-as-clashes-persist-along-border/",
+   "more": [
+    {
+     "source": "Long War Journal",
+     "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php"
+    }
+   ]
+  },
+  {
+   "who": "Afghan Taliban",
+   "wants": "An end to Pakistani air strikes. They deny helping the TTP and largely reject the border itself.",
+   "asOf": "2026-12-24",
+   "source": "Long War Journal",
+   "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php",
+   "more": [
+    {
+     "source": "Wikipedia: Durand Line",
+     "url": "https://en.wikipedia.org/wiki/Durand_Line"
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "torkham",
+   "name": "Torkham crossing",
+   "lat": 34.12,
+   "lon": 71.09,
+   "holder": "Split at the border",
+   "asOf": "2026-11-02",
+   "line": "The main Kabul to Pakistan road, shut whenever fighting starts",
+   "why": "The main road between Kabul and Pakistan. Closing it cuts trade and strands travelers, so both sides use it as pressure.",
+   "changed": "Fighting shut it for nearly five hours at the start of November. It reopened when both agreed to stop building near the line.",
+   "source": "Asia News Network",
+   "url": "https://asianews.network/pakistan-warns-kabul-of-unbearable-punishment-as-clashes-persist-along-border/"
+  },
+  {
+   "id": "angoor-adda",
+   "name": "Angoor Adda crossing",
+   "lat": 32.51,
+   "lon": 69.29,
+   "holder": "Split at the border",
+   "asOf": "2026-11-02",
+   "line": "A border crossing in the area where militants cross",
+   "why": "One of the gaps in the hills between South Waziristan and Afghanistan's Paktika, an area Pakistan says militants cross.",
+   "changed": "Shelling killed a civilian here in early November as fighting spread south.",
+   "source": "Asia News Network",
+   "url": "https://asianews.network/pakistan-warns-kabul-of-unbearable-punishment-as-clashes-persist-along-border/"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The border itself",
+   "text": "The Durand Line was drawn by a British diplomat in 1893 and runs through Pashtun land. Pakistan treats it as settled. Most Afghan governments have not recognized it.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: Durand Line",
+   "url": "https://en.wikipedia.org/wiki/Durand_Line"
+  },
+  {
+   "name": "The Pakistani Taliban",
+   "text": "This is the immediate cause. The group kills Pakistani soldiers and civilians. Pakistan says it lives safely in Afghanistan, and UN monitors say the Afghan Taliban help it, which Kabul rejects.",
+   "asOf": "2026-12-24",
+   "source": "Long War Journal",
+   "url": "https://www.longwarjournal.org/archives/2026/12/pakistan-and-the-taliban-exchange-airstrikes-for-second-time-this-month.php"
+  }
+ ]
+}

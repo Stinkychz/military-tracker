@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "conflictId": "pakistan-insurgencies",
+ "checked": "2026-12-27",
+ "lead": "Two separate fights. In the north-west, Islamist militants want their own rule in the tribal districts. In the south-west, Baloch separatists want independence and say outsiders take their gas, gold and coast.",
+ "sides": [
+  {
+   "who": "Pakistani Taliban (TTP)",
+   "wants": "The tribal districts taken out of the province they joined in 2018, and their form of Islamic law.",
+   "asOf": "2025-10-13",
+   "source": "TNN",
+   "url": "https://tnnenglish.com/ttp-presents-two-key-demands-to-khyber-peace-jirga-during-tirah-meeting"
+  },
+  {
+   "who": "Baloch separatists",
+   "wants": "A separate homeland, and an end to what they call the taking of their resources.",
+   "asOf": "2026-12-16",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/16/separatists-attack-highway-in-pakistans-balochistan-killing-10-civilians",
+   "more": [
+    {
+     "source": "ABC News Australia",
+     "url": "https://www.abc.net.au/news/2026-12-06/why-balochistan-militants-took-australians-hostage-in-pakistan/107466186"
+    }
+   ]
+  },
+  {
+   "who": "Pakistan",
+   "wants": "To keep the country whole, and to protect the mines and the port it counts on for income.",
+   "asOf": "2026-02-17",
+   "source": "Arab News",
+   "url": "https://www.arabnews.pk/node/2633290"
+  }
+ ],
+ "places": [
+  {
+   "id": "reko-diq",
+   "name": "Reko Diq mine",
+   "lat": 29.0,
+   "lon": 62.4,
+   "holder": "Pakistan, work stopped",
+   "asOf": "2026-12-17",
+   "line": "A giant copper and gold project, evacuated after a raid",
+   "why": "A huge copper and gold project with foreign owners. Pakistan hopes it will bring in money. Separatists point to it as proof that outsiders profit from Baloch land.",
+   "changed": "Separatists attacked it on 4 and 5 December and killed eight people. The operator, Barrick, has moved everyone out.",
+   "source": "Profit, Pakistan Today",
+   "url": "https://profit.pakistantoday.com.pk/2026/12/17/barrick-evacuates-all-remaining-people-from-reko-diq-mine-after-militant-attack-memo-says",
+   "more": [
+    {
+     "source": "ABC News Australia",
+     "url": "https://www.abc.net.au/news/2026-12-06/why-balochistan-militants-took-australians-hostage-in-pakistan/107466186"
+    },
+    {
+     "source": "Arab News",
+     "url": "https://www.arabnews.pk/node/2633290"
+    }
+   ]
+  },
+  {
+   "id": "gwadar",
+   "name": "Gwadar port",
+   "lat": 25.11,
+   "lon": 62.34,
+   "holder": "Pakistan, run by a Chinese state firm",
+   "asOf": "2026-12-27",
+   "line": "China's door to the sea near the Gulf",
+   "why": "A deep port that gives China a way to the sea near the Gulf. Local fishers say it pushes them out, and separatists see it as foreign rule.",
+   "changed": "Built with Chinese money. A Chinese state company has run it since 2013.",
+   "source": "Wikipedia: Gwadar Port",
+   "url": "https://en.wikipedia.org/wiki/Gwadar_Port"
+  },
+  {
+   "id": "tirah",
+   "name": "Tirah valley",
+   "lat": 33.8,
+   "lon": 70.8,
+   "holder": "Contested",
+   "asOf": "2025-10-13",
+   "line": "A border valley long used by militants",
+   "why": "A mountain valley by the Afghan border that militants have long used. Whoever holds it can reach Peshawar's surroundings or be kept from them.",
+   "changed": "A council of local elders met the TTP here in October 2025 to hear its two demands. The latest report found is from then.",
+   "radiusKm": 15,
+   "source": "TNN",
+   "url": "https://tnnenglish.com/ttp-presents-two-key-demands-to-khyber-peace-jirga-during-tirah-meeting"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The 2018 merger",
+   "text": "Pakistan folded its self-governing tribal areas into Khyber Pakhtunkhwa province. The TTP calls undoing that its main demand. The government has ruled it out.",
+   "asOf": "2025-10-13",
+   "source": "TNN",
+   "url": "https://tnnenglish.com/ttp-presents-two-key-demands-to-khyber-peace-jirga-during-tirah-meeting"
+  }
+ ]
+}

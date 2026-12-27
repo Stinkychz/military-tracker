@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "conflictId": "nato-russia",
+ "checked": "2026-12-27",
+ "lead": "Russia wants NATO pushed back from its borders and support for Ukraine to dry up. NATO wants to show that an attack on its smallest member would be answered by all. The incidents test that promise.",
+ "sides": [
+  {
+   "who": "Russia",
+   "wants": "Less NATO near its borders, and free access to its Kaliningrad region. It warned in September against cutting it off.",
+   "asOf": "2026-11-27",
+   "source": "Time",
+   "url": "https://time.com/article/2026/11/27/russian-exclave-kaliningrad-threat-nato-tensions-ukraine-war/"
+  },
+  {
+   "who": "NATO",
+   "wants": "Every member safe, and Russia sure of it. It says its activity does not threaten Russia.",
+   "asOf": "2026-11-27",
+   "source": "Time",
+   "url": "https://time.com/article/2026/11/27/russian-exclave-kaliningrad-threat-nato-tensions-ukraine-war/"
+  }
+ ],
+ "places": [
+  {
+   "id": "suwalki",
+   "name": "Suwałki gap",
+   "lat": 54.15,
+   "lon": 23.2,
+   "holder": "Poland and Lithuania",
+   "asOf": "2026-11-27",
+   "line": "NATO's only land link to the Baltic states",
+   "why": "A strip of about 65 km between Kaliningrad and Belarus. It is NATO's only land link to the Baltic states.",
+   "changed": "Experts call a full Russian attack here an extreme case and highly unlikely for now.",
+   "radiusKm": 35,
+   "source": "Time",
+   "url": "https://time.com/article/2026/11/27/russian-exclave-kaliningrad-threat-nato-tensions-ukraine-war/",
+   "more": [
+    {
+     "source": "Belfer Center",
+     "url": "https://www.belfercenter.org/research-analysis/russia-nato-baltics-scenarios-europe-security"
+    }
+   ]
+  },
+  {
+   "id": "kaliningrad",
+   "name": "Kaliningrad",
+   "lat": 54.71,
+   "lon": 20.51,
+   "holder": "Russia",
+   "asOf": "2026-11-27",
+   "line": "A Russian region surrounded by NATO countries",
+   "why": "A piece of Russia cut off from the rest of it, with a fleet and missiles that reach far into Europe.",
+   "changed": "It was German until 1945. In September 2026 Russia warned NATO that it might answer an attempt to cut the region off with nuclear weapons.",
+   "source": "Time",
+   "url": "https://time.com/article/2026/11/27/russian-exclave-kaliningrad-threat-nato-tensions-ukraine-war/"
+  },
+  {
+   "id": "narva",
+   "name": "Narva",
+   "lat": 59.38,
+   "lon": 28.19,
+   "holder": "Estonia",
+   "asOf": "2026-12-27",
+   "line": "An Estonian border city often named as a possible test",
+   "why": "A border city where nearly everyone speaks Russian. Analysts name it as a place where Russia might test NATO with something small.",
+   "changed": "This is a scenario that analysts discuss. No attack on it has happened.",
+   "source": "Belfer Center",
+   "url": "https://www.belfercenter.org/research-analysis/russia-nato-baltics-scenarios-europe-security",
+   "more": [
+    {
+     "source": "Wikipedia: Narva",
+     "url": "https://en.wikipedia.org/wiki/Narva"
+    }
+   ]
+  },
+  {
+   "id": "gotland",
+   "name": "Gotland",
+   "lat": 57.5,
+   "lon": 18.5,
+   "holder": "Sweden",
+   "asOf": "2026-12-27",
+   "line": "The island that dominates the central Baltic Sea",
+   "why": "The island in the middle of the Baltic Sea. Whoever holds it can watch and block ships and aircraft around it.",
+   "changed": "Sweden put troops back on the island from 2015, and has since joined NATO.",
+   "radiusKm": 50,
+   "source": "Wikipedia: Gotland",
+   "url": "https://en.wikipedia.org/wiki/Gotland",
+   "more": [
+    {
+     "source": "Agora Dialogue",
+     "url": "https://forum.agora-dialogue.com/2026/05/19/kaliningrad-and-the-suwalki-gap-conflicting-threat-perceptions-in-the-baltic-sea-region/"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "NATO's promise",
+   "text": "Article 5 says an attack on one member is an attack on all. Doubt about it would be worth more to Russia than any single piece of land.",
+   "asOf": "2026-02-05",
+   "source": "Belfer Center",
+   "url": "https://www.belfercenter.org/research-analysis/russia-nato-baltics-scenarios-europe-security"
+  }
+ ]
+}
