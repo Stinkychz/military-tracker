@@ -79,6 +79,10 @@ test('newer attacks and a blockade raise a level that old death records leave to
 test('a death toll is read from one report, not from running totals', () => {
   assert.deepEqual(['At least 56 Chadian soldiers are killed and 145 others injured.', 'About 1,800 people killed since the ceasefire.', 'A senior source said at least 150 fighters were killed.', 'An airstrike killed 1,250 people.', 'No deaths were reported in 2026.'].map(gravity.toll), [56, 0, 150, 1250, 0]);
 });
+test('one side\'s unchecked death claim is not stated as a count and raises nothing', () => {
+  const r = (note, x = {}) => gravity.recent('sudan', [{ conflictId: 'sudan', type: 'strike', date: '2026-12-14', title: 'Strike', note, ...x }], now).most;
+  assert.deepEqual([r('At least 300 fighters were killed. This was not verified.'), r('At least 300 fighters were killed.', { confidence: 'low' }), r('56 soldiers were killed. It also claimed more than 300 attackers were killed.'), r('At least 300 people were killed.')], [0, 0, 56, 300]);
+});
 test('Iran no longer reads as quiet, and its old odds carry a warning', () => {
   const reports = Array.from({ length: 10 }, (_, i) => ({ conflictId: 'iran', type: 'naval', date: `2026-12-${26 - i}`, title: 'Tanker struck', note: '' })), i = outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'iran');
   assert.equal(i.gravity.level, 4); assert.match(i.how, /too calm/);
