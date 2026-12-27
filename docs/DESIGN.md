@@ -90,6 +90,8 @@ Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, fu
 
 ## The Earth
 
+- First view: 21 small pictures in `site/earth/` cover the whole world, from our own page, and only after the plain map is up. NASA's sharper ones start at zoom 2.5 on a phone. Don't let the first view need another server.
+
 It should look like the board of a strategy game: the real world, seen from above, with armies on it.
 
 - `js/basemap.js` lays NASA's satellite picture over the plain land and sea, and a sharper one from zoom 7. Both are toned down, so markers stay the brightest things. Without internet, or when a picture server is down, the plain map shows through.
