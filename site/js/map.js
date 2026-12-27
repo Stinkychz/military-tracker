@@ -168,8 +168,10 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   };
 
   // A phone gets the full outline only when it is moved closer, where the difference can be seen.
-  const full = () => { if (map.getZoom() < 2.2) return; map.off('zoom', full); outline.then(() => land('50m')).catch(() => map.on('zoom', full)); };
-  if (small) map.on('zoom', full); else outline.then(() => land('50m')).catch(() => {});
+  // Fires 'rested' once the map has been still for a moment, so a second swipe or pinch doesn't meet files being read.
+  let still = 0; map.on('movestart', () => clearTimeout(still)); map.on('moveend', () => { clearTimeout(still); still = setTimeout(() => map.fire('rested'), 400); });
+  const full = () => { if (map.getZoom() < 3) return; map.off('rested', full); outline.then(() => land('50m')).catch(() => map.on('rested', full)); };
+  if (small) map.on('rested', full); else outline.then(() => land('50m')).catch(() => {});
   fetch('geo/names.json').then(r => r.json()).then(a => map.getSource('names').setData(fc(a.filter(x => x.n !== 'Fiji').map(x => pt(...(x.n === 'Russia' ? [98, 62] : x.p), {n: x.n === 'United States of America' ? 'United States' : x.n}))))).catch(() => {});
 
   // Close in, swap to the fine coastline and add streets, runways and place names from OpenFreeMap. The map still works if that host is down.
@@ -185,7 +187,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
     v('o-place', 'symbol', 'place', {'text-color': COLOR.dim, 'text-halo-color': LAND, 'text-halo-width': 1.4}, {filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]]}, {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': FONT, 'text-size': 13});
     map.on('sourcedata', function ok(e) { if (e.sourceId === 'ofm' && e.tile) { map.off('sourcedata', ok); map.setPaintProperty('bg', 'background-color', ['step', ['zoom'], SEA, 7, LAND]); } });
   };
-  map.on('zoom', closeUp);
+  map.on(small ? 'rested' : 'zoom', closeUp); // on a phone nothing new is added in the middle of a zoom
   map.on('error', () => {}); // a failed tile or image must never stop the page
 
   const TAP = ['stake', 'aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sea', 'sea-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'natl', 'army', 'army-many', 'estair', 'estair-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops', 'radar', 'radar-name'];

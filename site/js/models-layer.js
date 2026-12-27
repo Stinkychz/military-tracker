@@ -73,7 +73,7 @@ const WAKE = (() => { const p = [], n = [], c = [], v = (x, y, a) => { p.push(x,
 
 /** Adds the models to the map. `layers` are the marker layers whose items may become models; an item needs a `shape`. Returns a function that says whether models are showing. */
 export function addModels(map, {layers, before, from = 4}) {
-  let draw, shown = [], key = '', last = 0, ok = true;
+  const small = matchMedia('(max-width:760px)').matches; let draw, shown = [], key = '', last = 0, ok = true;
   const find = () => {
     last = performance.now(); let list = [];
     let hits = []; if (map.getZoom() >= from) try { hits = map.queryRenderedFeatures({layers: layers.filter(l => map.getLayer(l))}); } catch { return; } // a tile was just emptied; the next frame asks again
@@ -91,8 +91,8 @@ export function addModels(map, {layers, before, from = 4}) {
       }
       draw(list, w, h);
     }}, before);
-  // Asked again after every drawn frame, at most 7 times a second. When nothing changed it draws nothing, so the map comes to rest.
-  let timer = 0; map.on('render', () => { timer ||= setTimeout(() => { timer = 0; find(); }, Math.max(0, 140 - (performance.now() - last))); });
+  // Asked again after every drawn frame, at most 7 times a second, and seldom while the map moves, because with mountains on MapLibre stops the graphics chip to answer. When nothing changed it draws nothing, so the map comes to rest.
+  let timer = 0; map.on('render', () => { timer ||= setTimeout(() => { timer = 0; find(); }, Math.max(0, (map.isMoving() ? small ? 600 : 300 : 140) - (performance.now() - last))); });
   return () => ok && map.getZoom() >= from;
 }
 /** Models whose heading nobody reported all stand at this same angle. */

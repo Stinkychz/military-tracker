@@ -19,6 +19,15 @@ export function tilting() {
   const t = {flat: false, camera: next => { const pitch = t.flat ? 0 : tiltFor(next.zoom); return Math.abs(pitch - next.pitch) > 0.01 ? {pitch} : {}; }}; return t;
 }
 
+/** While a phone zooms, the named sources fetch and sort nothing: what is already there stretches, over the soft world picture. They catch up once the map has come to rest. Otherwise one pinch asks for 180 pictures of zooms it only passes through. */
+function rest(map, ids) {
+  let timer = 0, at = 0; const each = what => { for (const id of ids) try { map.style.tileManagers[id]?.[what](); } catch {} }; // not a public part of MapLibre: when it is gone, zooming is only slower
+  map.on('zoomstart', () => { clearTimeout(timer); timer = 0; at = map.getZoom(); each('pause'); });
+  // A long pinch gets one round of pictures on the way for every three and a half zooms, or it would end in a blur.
+  map.on('zoom', () => { if (!map.isZooming() || Math.abs(map.getZoom() - at) < 3.5) return; at = map.getZoom(); each('resume'); each('pause'); });
+  map.on('moveend', () => { clearTimeout(timer); timer = setTimeout(() => { if (map.isZooming()) return; each('resume'); map.triggerRepaint(); }, 160); });
+}
+
 /** Puts the pictures over the plain land, below everything that carries meaning. */
 export function dressEarth(map, {over = 'border', small = false, after = Promise.resolve()} = {}) {
   const ramp = (...v) => ['interpolate', ['linear'], ['zoom'], ...v];
@@ -27,16 +36,17 @@ export function dressEarth(map, {over = 'border', small = false, after = Promise
   // The pictures wait for the plain map, or they would share a slow connection with it and hold it up. The sharp ones start where the small files get soft.
   after.then(() => {
     const add = (id, source, more) => { map.addSource(id, source); map.addLayer({id, type: 'raster', source: id, paint: look, ...more}, over); };
-    add('earth-low', SOURCES.low, {maxzoom: 4}); add('earth-far', SOURCES.far, {minzoom: small ? 2.5 : 1.8, maxzoom: NEAR + 2});
+    add('earth-low', SOURCES.low, small ? {} : {maxzoom: 4}); add('earth-far', small ? {...SOURCES.far, tileSize: 384} : SOURCES.far, {minzoom: small ? 2.5 : 1.8, maxzoom: NEAR + 2});
     add('earth-near', SOURCES.near, {minzoom: NEAR, paint: {...look, 'raster-brightness-max': 1, 'raster-contrast': 0.12, 'raster-opacity': ramp(NEAR, 0, NEAR + 1.2, 1)}}); if (map.getLayer('shade')) map.moveLayer('shade', over);
     // Once the pictures are there, the plain land under them would only be painted for nothing.
     const cover = e => { if (e.sourceId !== 'earth-low' || !e.isSourceLoaded || !e.tile || e.tile.state !== 'loaded') return; map.off('sourcedata', cover); map.setLayoutProperty('land', 'visibility', 'none'); };
     map.on('sourcedata', cover);
   });
   map.setPaintProperty('border', 'line-color', '#c9d8ea'); map.setPaintProperty('border', 'line-opacity', ramp(1, 0.3, 5, 0.5));
+  if (small) rest(map, ['earth-far', 'earth-near', 'ofm']);
   let hills = false, worn = false;
   const rise = () => {
-    const want = !worn && !lean.flat && map.getZoom() >= HILLS; if (want === hills) return; hills = want;
+    const want = !small && !worn && !lean.flat && map.getZoom() >= HILLS; if (want === hills) return; hills = want;
     if (want && !map.getSource('height')) {
       map.addSource('height', SOURCES.height); map.addSource('shade', SOURCES.height);
       map.addLayer({id: 'shade', type: 'hillshade', source: 'shade', minzoom: HILLS, paint: {'hillshade-exaggeration': ramp(HILLS, 0, NEAR, 0.35), 'hillshade-shadow-color': TONE.space, 'hillshade-highlight-color': '#dfe9f5', 'hillshade-accent-color': TONE.space, 'hillshade-illumination-direction': 315}}, over);
