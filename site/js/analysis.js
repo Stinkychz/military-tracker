@@ -30,12 +30,12 @@ export function analysisMore(a) {
   const signs = order(a.signs || []), seen = signs.filter(s => s.state === 'seen').length;
   return [
     ...part('Warning signs', `${seen} of ${signs.length} seen`, el('p', {class: 'small dim', text: 'Checked by fixed rules each time the map updates, unless marked as checked by hand.'}),
-      el('ul', {class: 'past-list watch'}, signs.map(s => el('li', {class: s.state === 'seen' ? 'on' : null}, el('div', {}, el('b', {text: s.label}), ` ${STATE[s.state]}`), el('div', {class: 'small', text: s.means}), el('div', {class: 'small dim', text: s.byHand ? `Checked by hand on ${day(s.asOf || a.written)}. ${s.text || ''}` : [s.text, s.limits].filter(Boolean).join(' ')}), src(s))))),
+      el('ul', {class: 'watch'}, signs.map(s => el('li', {class: s.state === 'seen' ? 'on' : null}, el('div', {}, el('b', {text: s.label}), ` ${STATE[s.state]}`), el('div', {class: 'small', text: s.means}), el('div', {class: 'small dim', text: s.byHand ? `Checked by hand on ${day(s.asOf || a.written)}. ${s.text || ''}` : [s.text, s.limits].filter(Boolean).join(' ')}), src(s))))),
     ...a.forces.flatMap(g => part(`Forces: ${g.side}`, null, el('ul', {class: 'past-list'}, g.items.map(i => el('li', {}, el('b', {text: i.name}), el('div', {text: i.text}), live(i.live), el('div', {class: 'small'}, el('b', {text: 'What it means: '}), i.means), src(i)))))),
     ...part('What they can and can’t do', null, sub('Within reach'), lines(a.can), sub('Out of reach'), lines(a.cannot)),
     ...part('What is missing', null, lines(a.missing)),
     ...part('How each side is reacting', null, el('ul', {class: 'past-list'}, a.reactions.map(r => el('li', {}, el('b', {text: r.who}), el('div', {text: r.text}), src(r))))),
-    ...part('Likely steps, in order', null, el('ol', {class: 'past-list steps'}, a.steps.map(s => el('li', {}, el('b', {text: s.now ? `${s.title} (now)` : s.title}), el('div', {text: s.text}))))),
+    ...part('Likely steps, in order', null, el('ol', {class: 'steps'}, a.steps.map(s => el('li', {}, el('b', {text: s.now ? `${s.title} (now)` : s.title}), el('div', {text: s.text}))))),
     ...part('Other ways to read it', null, lines(a.other), sub('What nobody outside knows'), lines(a.unknown)),
     el('p', {class: 'small dim', text: 'Facts carry a source and date. What they mean, what is within reach and the likely steps are our reasoning, not reports. No odds here are tested; tested odds are shown separately.'})];
 }
