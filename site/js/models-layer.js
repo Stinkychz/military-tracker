@@ -7,7 +7,7 @@ in vec3 p; in vec3 n; in vec4 c; uniform mat3 turn; uniform vec2 at, view; unifo
 void main() {
   vec3 q = p; dir = turn * n; col = c;
   if (pass == 0) q = vec3(p.xy - sun.xy / sun.z * (p.z + lift), 0.0); else q.z += lift;
-  vec3 v = turn * q * size; if (pass == 1) v.xy += normalize(dir.xy + vec2(1e-5)) * grow;
+  vec3 v = turn * q * size; if (pass == 1 || pass == 4) v.xy += normalize(dir.xy + vec2(1e-5)) * grow;
   gl_Position = vec4((at.x + v.x) / view.x * 2.0 - 1.0, 1.0 - (at.y - v.y) / view.y * 2.0, slice - (pass == 0 ? 0.0 : v.z / size * 0.006), 1.0);
 }`;
 const PIXEL = `#version 300 es
@@ -15,9 +15,10 @@ precision highp float; in vec3 dir; in vec4 col; uniform vec3 tone, light; unifo
 void main() {
   if (pass == 0) { paint = vec4(0.0, 0.0, 0.0, 0.36 * alpha); return; }
   if (pass == 1) { paint = vec4(0.012, 0.022, 0.036, 1.0) * alpha; return; }
+  if (pass == 4) { paint = vec4(tone, 1.0) * alpha; return; }
   if (pass == 3) { float a = col.a * alpha; paint = vec4(vec3(0.86, 0.93, 1.0) * a, a); return; }
   vec3 d = normalize(dir); if (d.z < 0.0) d = -d;
-  vec3 base = mix(col.rgb, tone * (0.35 + 0.75 * dot(col.rgb, vec3(0.3, 0.59, 0.11))), col.a * 0.78);
+  vec3 base = mix(col.rgb, tone * (0.45 + 0.65 * dot(col.rgb, vec3(0.3, 0.59, 0.11))), col.a > 0.9 ? 0.96 : col.a * 0.5);
   float key = max(dot(d, light), 0.0), sky = 0.5 + 0.5 * d.y, rim = pow(1.0 - d.z, 3.0), shine = pow(max(dot(d, normalize(light + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
   vec3 lit = base * (vec3(0.34, 0.39, 0.48) * (0.6 + 0.5 * sky) + vec3(1.02, 0.96, 0.86) * key) + tone * rim * 0.22 + shine * 0.2;
   paint = vec4(min(lit, 1.0) * alpha, alpha);
@@ -54,7 +55,7 @@ export function painter(gl) {
   return (things, width, height) => {
     if (!things.length) return;
     gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.depthRange(0, 1); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(u.view, width, height); gl.uniform3fv(u.light, light); gl.uniform1f(u.grow, 1.3);
+    gl.uniform2f(u.view, width, height); gl.uniform3fv(u.light, light); 
     const order = [...things].sort((a, b) => a.y - b.y), step = 1.8 / order.length, pass = (n, b, slice) => { gl.uniform1i(u.pass, n); gl.uniform1f(u.slice, slice); gl.bindVertexArray(b.vao); gl.drawArrays(gl.TRIANGLES, 0, b.count); };
     order.forEach((t, i) => {
       const b = buffers(t.shape), near = 0.9 - i * step, up = AIRBORNE.has(t.shape) ? 0.42 : 0, h = (t.heading || 0) * Math.PI / 180;
@@ -62,7 +63,7 @@ export function painter(gl) {
       // The sun stays where it is while the model turns, so its direction is turned the other way.
       gl.uniform3f(u.sun, light[0] * Math.cos(h) - light[1] * Math.sin(h), light[0] * Math.sin(h) + light[1] * Math.cos(h), light[2]);
       if (t.wake) { gl.depthMask(false); pass(3, buffers('wake'), near + step * 0.4); gl.depthMask(true); }
-      pass(0, b, near + step * 0.35); gl.depthMask(false); pass(1, b, near + step * 0.1); gl.depthMask(true); pass(2, b, near - step * 0.2);
+      pass(0, b, near + step * 0.35); gl.depthMask(false); gl.uniform1f(u.grow, 2.9); pass(4, b, near + step * 0.14); gl.uniform1f(u.grow, 1.2); pass(1, b, near + step * 0.1); gl.depthMask(true); pass(2, b, near - step * 0.2);
     });
     gl.bindVertexArray(null);
   };

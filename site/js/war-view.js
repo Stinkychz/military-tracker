@@ -14,6 +14,11 @@ export function oldLines(war, steps) {
   add(war.dates[0], 'At the start'); if (steps?.length) { const top = steps.reduce((a, s) => s[side] > a[side] ? s : a); add(dateAt(war.dates, top.date), 'Widest'); }
   add(dateAt(war.dates, new Date(dayMs(last) - 365 * DAY).toISOString().slice(0, 10)), 'A year ago'); return out;
 }
+/** One sentence on how much the attacker holds. */
+export function holds(war, share, day) {
+  const [a, b] = facing(war), n = pct(share[a] || 0); // group names can be plural, so there the sentence has no verb
+  return war.precision === 'approx' ? `Held by ${war.sides[a].name}: about ${n}.` : `${war.sides[a].name} ${day === war.dates.at(-1) ? 'holds' : 'held'} ${n} of ${war.sides[b].name}.`;
+}
 /** One sentence on who gained in a stretch of days. */
 export function gained(war, moves, days) {
   const list = moves.filter(m => m.days === days);
@@ -36,7 +41,7 @@ export function warPanel(war, {show, onDate = () => {}}) {
 
   function paint(file) {
     const s = file.share, held = [...order.filter(k => s[k] > 0).map(k => [war.sides[k].name, s[k], tone(k)])], rest = 100 - held.reduce((n, h) => n + h[1], 0); if (rest >= 0.5) held.splice(1, 0, ['Contested', rest, 'var(--tension)']);
-    says.textContent = `${war.sides[a].name} ${day === war.dates.at(-1) ? 'holds' : 'held'} ${soft ? 'about ' : ''}${pct(s[a])} of ${war.areaName || war.sides[b].name}.`;
+    says.textContent = holds(war, s, day);
     bar.setAttribute('aria-label', held.map(([n, v]) => `${n} ${pct(v)}`).join(', ')); bar.replaceChildren(...held.map(([, v, c]) => el('i', {style: `flex:${v};background:${c}`})));
     sides.replaceChildren(...held.map(([n, v, c]) => el('span', {}, el('i', {style: `background:${c}`}), `${n} ${pct(v)}`)));
     when.replaceChildren(full(day), ...(file.label ? [el('small', {text: file.label})] : [])); slide.value = Math.round((dayMs(day) - first) / DAY); slide.setAttribute('aria-valuetext', `${full(day)}, ${war.sides[a].name} ${pct(s[a])}`);
@@ -67,14 +72,14 @@ export function warPanel(war, {show, onDate = () => {}}) {
 
 /** Keeps every war's ground on the map: at the timeline's date as a rule, and as its page asks while that page is open. */
 export function warGround(draw) {
-  let wars = [], usual = {}, open = null, turn = 0;
+  let wars = [], usual = {}, said = {}, open = null, turn = 0;
   const put = () => draw(Object.entries({...usual, ...(open?.drawn ? {[open.id]: open.drawn} : {})}).map(([, d]) => d));
   const find = id => wars.find(w => w.id === id);
   return {
-    find, credits: () => wars.map(w => [w.url, `${w.source} (${w.license})`]), load: () => read('index.json').then(i => { wars = i.wars || []; }).catch(() => {}),
+    find, says: id => said[id] || '', credits: () => wars.map(w => [w.url, `${w.source} (${w.license})`]), load: () => read('index.json').then(i => { wars = i.wars || []; }).catch(() => {}),
     async at(day, on) {
       const mine = ++turn, next = {};
-      if (on) await Promise.all(wars.map(async w => { const d = dateAt(w.dates, day); if (d) try { next[w.id] = drawWar(w, await read(`${w.id}/${d}.json`)); } catch { if (usual[w.id]) next[w.id] = usual[w.id]; } }));
+      if (on) await Promise.all(wars.map(async w => { const d = dateAt(w.dates, day); if (d) try { const f = await read(`${w.id}/${d}.json`); next[w.id] = drawWar(w, f); said[w.id] = f.share ? holds(w, f.share, d) : ''; } catch { if (usual[w.id]) next[w.id] = usual[w.id]; } }));
       if (mine === turn) { usual = next; put(); }
     },
     /** Puts the page part where the conflict's page left room for it, and takes it away with that page. The same part is kept while the page redraws. */
