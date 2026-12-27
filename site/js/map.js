@@ -43,7 +43,7 @@ function hatch() {
 const library = id => new Promise((done, fail) => { const s = document.getElementById(id); if (globalThis[{maplibre: 'maplibregl', topojson: 'topojson'}[id]]) return done(); if (s.failed) return fail(new Error(id)); s.addEventListener('load', done); s.addEventListener('error', () => fail(new Error(id))); });
 // Lets a tap, a drag or a frame go first. Building the map in one go holds a slow phone for half a second.
 export const breathe = () => new Promise(r => setTimeout(r));
-export async function createMap(node, {onPick, onList, onZoneless, pad = () => ({})}) {
+export async function createMap(node, {onPick, onList, onArea, onZoneless, pad = () => ({})}) {
   const countries = async n => { const t = await (await fetch(`geo/countries-${n}.json`)).json(); await library('topojson'); return topojson.feature(t, t.objects.countries); };
   const light = countries('light'); light.catch(() => {});
   await Promise.all([library('maplibre'), document.fonts.load('400 16px "Archivo Map"').catch(() => {})]);
@@ -190,6 +190,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       onList(kids.map(k => k.properties.id)); map.easeTo({center: f.geometry.coordinates, zoom: z <= 11 ? Math.min(z + 0.3, 11) : Math.max(map.getZoom(), 7), padding: pad(), duration: calm ? 0 : 500}); return;
     }
     if (f) return onPick(f.properties.id);
+    if (onArea?.(e)) return;
     // Areas overlap, so a tap that lands in several offers all of them, smallest first.
     const a = [...new Set(near(e.point, AREA, 3).sort((p, q) => (p.properties.size || 0) - (q.properties.size || 0)).map(q => q.properties.id))]; if (a.length > 1) return onList(a); if (a.length) return onPick(a[0]);
     onZoneless();

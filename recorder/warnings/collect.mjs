@@ -47,7 +47,7 @@ const areas = build({ history: st.history, sirens, reports, now });
 areas.tested = JSON.parse(fs.readFileSync(new URL('./tested.json', import.meta.url), 'utf8'));
 areas.sources = [
   { name: 'Uppsala Conflict Data Program, candidate events', url: UCDP, for: 'attacks that killed civilians' },
-  { name: 'Air Raid Datasets by Vadym Klymenko, MIT', url: 'https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset', for: 'official alerts in Ukraine' },
-  { name: 'Ministry of Defence of the Russian Federation', url: 'https://t.me/mod_russia', for: 'regions over which Russia says it shot down drones' }];
+  { name: 'Air Raid Datasets by Vadym Klymenko, MIT', url: 'https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset', for: 'official alerts in Ukraine', only: 'UA' },
+  { name: 'Ministry of Defence of the Russian Federation', url: 'https://t.me/mod_russia', for: 'regions over which Russia says it shot down drones', only: 'RU' }];
 writeJson(path.join(arg('out'), 'warnings', 'areas.json'), areas);
 console.log(`warnings: ${areas.regions.length} regions, deaths to ${areas.record.UA.dataTo} in Ukraine and ${areas.record.RU.dataTo} in Russia, sirens to ${areas.sirensTo}`);

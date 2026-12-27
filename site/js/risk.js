@@ -17,7 +17,7 @@ export const stepOf = a => a.level ? a.level : a.p == null ? 0 : a.p < 0.05 ? 0 
 const GROUPS = [['CU', 'Cuba'], ['UA', 'Ukraine'], ['RU', 'Russia'], ['US', 'United States']];
 export function areaList(areas = R.areas, places = R.places) {
   const cu = (places?.cuba.areas || []).map(a => ({...a, country: 'CU'})), us = (places?.us.areas || []).map(a => ({...a, country: 'US'}));
-  return [...cu, ...(areas?.regions || []), ...us].sort((a, b) => a.country === 'US' && b.country === 'US' ? 0 : a.name.localeCompare(b.name));
+  return [...[...cu, ...(areas?.regions || [])].sort((a, b) => a.name.localeCompare(b.name)), ...us]; // the US ones stay in order of nearness to Cuba
 }
 export const kindOf = (a, kinds) => Object.entries(kinds).find(([, k]) => k.ids?.includes(a.id))?.[1].text || kinds[a.country]?.text;
 /** Data that stopped arriving must not look like calm. */
@@ -39,8 +39,8 @@ function warRegion(a) {
     ...advice(a),
     el('h3', {text: 'What changed', 'data-note': a.red ? {more: 'More alerts', fewer: 'Fewer alerts', same: 'As usual'}[a.red.change] : a.named ? `Named on ${a.named} days` : ''}), ...changed.map(c => typeof c === 'string' ? p(c) : c), R.areas.sirensTo && a.red ? p(`Alerts up to ${fmtDay(Date.parse(R.areas.sirensTo))}. This page is not live. For live alerts use the official ones above.`, 'small dim') : null,
     el('h3', {text: 'What kind of attack', 'data-note': ''}), p(kindOf(a, R.places.kinds)),
-    el('h3', {text: 'How sure is this', 'data-note': `Record to ${month(rec.dataTo)}`}), p(`In the 12 months to ${month(rec.dataTo)}, ${y.attacks ? `${y.attacks} recorded ${y.attacks === 1 ? 'attack' : 'attacks'} here killed ${y.killed} civilians, in ${y.months} of the 12 months` : 'no recorded attack here killed civilians'}. The true number is higher.`),
-    p('The chance comes from how often that happened before. It knows nothing about anyone’s plans.'), band?.n ? p(`Tested on ${t.months} past months: when it said ${Math.round(band.from * 100)} to ${Math.min(100, Math.round(band.to * 100))}%, it happened ${Math.round(band.happened * 100)}% of the time.`) : null, ...R.areas.sources.map(src)];
+    el('h3', {text: 'How sure is this', 'data-note': `Record to ${month(rec.dataTo)}`}), p(`In the 12 months to ${month(rec.dataTo)}, ${y.attacks ? `${y.attacks} recorded ${y.attacks === 1 ? 'attack' : 'attacks'} here killed ${y.killed} civilians, in ${y.months} of the 12 months. The true number is higher.` : 'no recorded attack here killed civilians. The record misses some.'}`),
+    p('The chance comes from how often that happened before. It knows nothing about anyone’s plans.'), band?.n ? p(`Tested on ${t.months} past months: when it said ${Math.round(band.from * 100)} to ${Math.min(100, Math.round(band.to * 100))}%, it happened ${Math.round(band.happened * 100)}% of the time.`) : null, ...R.areas.sources.filter(s => !s.only || (a.named ? s.only === 'RU' : s.only === a.country)).map(src)];
 }
 function cubaProvince(a) {
   const q = db.assessments.find(x => x.id === 'assess-cuba'), f = q?.outcomes.find(o => o.id === 'force'), c = R.places.cuba, by = q && fmtDay(dayMs(q.windowEnds));
@@ -62,23 +62,30 @@ function usArea(a) {
   return [big(a.say, 'No percentage, because nothing like it has happened to base one on.'), p(a.why, 'gap'), ...advice(a), ...signs(), el('h3', {text: 'What kind of attack', 'data-note': ''}), p(u.kind),
     el('h3', {text: 'What this rests on', 'data-note': `${u.facts.length} facts`}), ...u.facts.flatMap(f => [p(f.text), src(f)])];
 }
-/** The page. `pick(id)` is called when another area is chosen. */
-export function riskPage(pick, now = Date.now()) {
+/** One line for the phone's strip. */
+export function riskStrip() {
+  const a = areaList().find(x => x.id === R.id), f = db.assessments.find(x => x.id === 'assess-cuba')?.outcomes.find(o => o.id === 'force');
+  if (!a) return ['Is my area at risk?', 'Tap a shaded region to see it.'];
+  return [a.name, a.country === 'US' ? a.say : a.country === 'CU' ? `${f ? `${Math.round(f.p * 100)}% chance the US uses force at all. ` : ''}If so, ${['', 'less exposed than most provinces, but not safe', 'more exposed than most provinces', 'among the most exposed provinces'][a.level]}.` : a.p == null ? 'No estimate right now. That does not mean safe.' : `${chanceText(a.p)} chance of an attack that kills civilians in the region in 30 days`];
+}
+/** The page. `pick(id)` is called when another area is chosen, `toMap` when someone on a phone wants to see the map. */
+export function riskPage(pick, toMap, now = Date.now()) {
   const head = el('h2', {text: 'Is my area at risk?'});
   if (!R.places) return [head, p(R.tried ? 'This page could not be loaded. Follow your official alerts.' : 'Loading', 'dim')];
   const list = areaList(), a = list.find(x => x.id === R.id), old = a && ['UA', 'RU'].includes(a.country) ? staleDays(R.areas.generated, now) : 0;
   const choose = el('select', {class: 'pick', 'aria-label': 'Your area', onchange: e => pick(e.currentTarget.value)}, el('option', {value: '', text: 'Choose your area', selected: a ? null : ''}),
     GROUPS.map(([c, n]) => { const l = list.filter(x => x.country === c); return l.length ? el('optgroup', {label: n}, l.map(x => el('option', {value: x.id, text: x.name, selected: x.id === a?.id ? '' : null}))) : null; }));
-  if (!a) return [head, choose, p('Choose where you live, or tap a shaded region on the map.'), p('A quiet map does not mean safe. Follow your official alerts first.', 'warn'), key()];
+  const see = el('button', {class: 'btn only-phone', type: 'button', text: 'See the map', onclick: toMap});
+  if (!a) return [head, choose, see, p('Choose where you live, or tap a shaded region on the map.', 'gap'), p('A quiet map does not mean safe. Follow your official alerts first.', 'warn'), key()];
   const body = a.country === 'CU' ? cubaProvince(a) : a.country === 'US' ? usArea(a) : warRegion(a);
-  return [head, choose, old ? p(`This has not been updated for ${old} days. Don’t rely on it.`, 'warn') : null, body[0], p('A quiet map does not mean safe. An attack can come without any warning here. Follow your official alerts first.', 'warn small'), ...folded(body.slice(1), 'risk-' + a.id), key()];
+  return [head, choose, see, old ? p(`This has not been updated for ${old} days. Don’t rely on it.`, 'warn') : null, body[0], p('A quiet map does not mean safe. An attack can come without any warning here. Follow your official alerts first.', 'warn small'), ...folded(body.slice(1), 'risk-' + a.id), key()];
 }
 const SHADE = [0, 0.12, 0.24, 0.42, 0.62];
 const key = () => el('p', {class: 'small dim', text: 'On the map, a stronger color means more likely in Ukraine and Russia, and more exposed if the US attacks in Cuba. The two can’t be compared. No shading means under 5% or no estimate, not safe.'});
 
 /** Shades the regions while the page is open, and takes the shading away when it closes. */
 let shapes = null, shown = false;
-export async function shade(map, on, pick) {
+export async function shade(map, on) {
   shown = on; if (!map?.getSource) return;
   if (!on) { for (const l of ['risk', 'risk-line', 'risk-mine']) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', 'none'); return; }
   if (!shapes) { const r = await fetch('geo/areas.json').catch(() => null); if (!r?.ok || !globalThis.topojson) return; const t = await r.json(); shapes = topojson.feature(t, t.objects.areas); }
@@ -91,12 +98,12 @@ export async function shade(map, on, pick) {
     map.addLayer({id: 'risk', type: 'fill', source: 'risk', paint: {'fill-color': amber, 'fill-opacity': ['get', 'op']}}, under);
     map.addLayer({id: 'risk-line', type: 'line', source: 'risk', paint: {'line-color': amber, 'line-width': 0.8, 'line-opacity': 0.45}}, under);
     map.addLayer({id: 'risk-mine', type: 'line', source: 'risk', paint: {'line-color': '#f1f5fa', 'line-width': 2.4}}, under);
-    // Markers keep the first claim on a tap. Only a tap on nothing else chooses the region.
-    map.on('click', 'risk', e => { if (shown && !map.queryRenderedFeatures(e.point).some(f => f.layer.type === 'symbol' && f.properties.id && !/names$/.test(f.layer.id))) pick(e.features[0].properties.id); });
   }
   for (const l of ['risk', 'risk-line', 'risk-mine']) map.setLayoutProperty(l, 'visibility', 'visible');
   map.setFilter('risk-mine', ['==', ['get', 'id'], R.id || '']);
 }
+/** The shaded region under a tap, if there is one. */
+export const areaAt = (map, point) => shown && map.getLayer('risk') ? map.queryRenderedFeatures(point, {layers: ['risk']}).map(f => f.properties.id).find(id => areaList().some(a => a.id === id)) : null;
 export function choose(id) { R.id = id || null; try { id ? localStorage.setItem('mt-area', id) : localStorage.removeItem('mt-area'); } catch {} }
 /** Box around the chosen area, or around a country's areas, for the map to move to. */
 export function boxOf(id) {
