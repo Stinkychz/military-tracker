@@ -1,6 +1,7 @@
 // How serious a situation is now, beside the odds and never mixed into them. Fixed rules, explained in SEVERITY.md.
 const DAY = 86400e3, n0 = (x) => Math.round(x).toLocaleString('en-US');
 const BUILDUP = ['No unusual moves', 'Some moves', 'Serious', 'Very serious', 'War footing'], WAR = ['Almost quiet', 'Low-level fighting', 'Serious fighting', 'Severe fighting', 'Extreme fighting'];
+const RAISED = ['Almost quiet', 'Attacks continue', 'Serious', 'Very serious', 'Extreme'];
 const TENSION = ['No recent force', 'Force used in the past year', 'Force used in the past month'];
 const KINDS = { air: 'Aircraft', naval: 'Ships', ground: 'Ground troops' }, MARK = { air: '10 tankers, 24 fighters or any bomber', naval: '2 carriers, or 1 with a landing group', ground: '3,000 troops placed to go in' };
 const NAMES = { tanker: 'refueling tankers newly arrived', airlift: 'cargo planes newly arrived', bomber: 'bombers', fighter: 'fighters newly arrived', carrier: 'aircraft carriers', amphib: 'landing ships', warship: 'other warships' };
@@ -16,13 +17,34 @@ export function buildup(a, rows, signals, peers) {
   if (tankers >= peers.manyTankers.mark) facts.push(peers.manyTankers.text);
   return { level, of: 5, word: BUILDUP[level - 1], facts, note: 'This describes what is in place, by fixed rules. It is not a chance of attack and does not change the odds.' };
 }
-export function war(days, dataTo) {
-  const end = Date.parse(dataTo), sum = (a, b) => Object.entries(days).reduce((s, [d, v]) => { const back = (end - Date.parse(d)) / DAY; return s + (back >= a && back < b ? v : 0); }, 0);
-  const d90 = sum(0, 90), usual = (sum(90, 365) * 90) / 275, level = 1 + [25, 250, 1000, 10000].filter((x) => d90 >= x).length;
-  const turn = d90 + usual < 25 ? '' : d90 > usual * 1.5 ? ' It has become deadlier.' : d90 < usual / 1.5 ? ' It has eased.' : ' That is about its usual pace.';
-  return { gravity: { level, of: 5, asOf: dataTo, word: WAR[level - 1], facts: ['The true number is usually higher, and anything since that date is not counted yet.'], note: 'Set by recorded deaths alone: 25, 250, 1,000 and 10,000 in 90 days are the steps.' },
-    compare: `${n0(d90)} deaths in fighting were recorded in the 90 days to ${dataTo}, against ${n0(usual)} in an average 90 days over the nine months before.${turn}` };
+// What the death records can't show yet: attacks recorded in the last 30 days, from every collected list.
+const FORCE = /\b(fight|kill|attack|strik|struck|shell|bomb|missile|drone|clash|captur|raid|hit|mines?\b|intercept|fir(e|ed|ing) (at|on))/i, NOT = new Set(['diplomacy', 'declaration', 'deployment']);
+const TOLL = [/(\d[\d,]*)\s+(?:[\p{L}’'-]+\s+){0,4}?(?:(?:were|are|was|is)\s+)?killed/iu, /\bkill(?:ed|s|ing)?\s+(?:(?:at least|more than|about|over|nearly)\s+)?(\d[\d,]*)/i, /(\d[\d,]*)\s+(?:people\s+|civilians\s+|soldiers\s+)?(?:died|dead)\b/i];
+/** The most deaths any one report gives. Running totals ("since …") are skipped. */
+export const toll = (text) => Math.max(0, ...text.split(/(?<=[.!?])\s+/).filter((x) => !/\bsince\b/i.test(x)).flatMap((x) => TOLL.map((r) => +(x.match(r)?.[1] || '0').replace(/,/g, ''))));
+export function recent(id, reports, now) {
+  const from = new Date(now - 30 * DAY).toISOString().slice(0, 10), to = new Date(now + DAY).toISOString().slice(0, 10), days = new Set(); let most = 0, last = '';
+  for (const e of reports) {
+    const text = [e.title, e.note, e.text].filter(Boolean).join('. ');
+    if (e.conflictId !== id || !(e.date > from && e.date <= to) || NOT.has(e.type) || !FORCE.test(text)) continue;
+    days.add(e.date); most = Math.max(most, toll(text)); if (e.date > last) last = e.date;
+  }
+  return { days: days.size, most, last };
 }
+export function war(days, dataTo, now, seen = { days: 0, most: 0 }, blockade = null) {
+  const end = Date.parse(dataTo), sum = (a, b) => Object.entries(days).reduce((s, [d, v]) => { const back = (end - Date.parse(d)) / DAY; return s + (back >= a && back < b ? v : 0); }, 0);
+  const d90 = sum(0, 90), usual = (sum(90, 365) * 90) / 275, byDeaths = 1 + [25, 250, 1000, 10000].filter((x) => d90 >= x).length;
+  const often = seen.days >= 8, shut = blockade && now - Date.parse(blockade.checked) < 60 * DAY, byNow = Math.max(seen.days ? 2 : 1, often || shut || seen.most >= 250 ? 3 : 1, often && shut ? 4 : 1), level = Math.max(byDeaths, byNow), raised = byNow > byDeaths;
+  const turn = d90 + usual < 25 ? '' : d90 > usual * 1.5 ? ' Deaths had gone up by then.' : d90 < usual / 1.5 ? ' Deaths had fallen by then.' : ' That is about the usual pace.';
+  const facts = [seen.days ? `Attacks were reported on at least ${seen.days} of the last 30 days, most recently ${seen.last}. The lists miss many, so the real number is probably higher.` : 'No attacks were collected in the last 30 days. That does not prove there were none.'];
+  if (seen.most >= 25) facts.push(`The deadliest report in that time gives ${n0(seen.most)} killed.`);
+  if (shut) facts.push(`${blockade.what}, checked ${blockade.checked}${blockade.source ? ` (${blockade.source})` : ''}.`);
+  facts.push(raised ? `Deaths recorded up to ${dataTo} alone would give level ${byDeaths}. Newer events raise it.` : `Deaths recorded up to ${dataTo} set this level. Newer events can raise it but never lower it, so a truce since then would not show.`);
+  return { gravity: { level, of: 5, word: raised ? RAISED[level - 1] : WAR[level - 1], setBy: raised ? 'recent events' : 'deaths', deathsTo: dataTo, facts, note: 'Fixed rules: 25, 250, 1,000 and 10,000 recorded deaths in 90 days are the steps. In the last 30 days, any attack means at least level 2; attacks on 8 days, 250 deaths in one report, or a blockade at least 3; a blockade with attacks on 8 days at least 4.' },
+    compare: `${raised && seen.days ? `Attacks were reported on at least ${seen.days} of the last 30 days. ` : ''}${n0(d90)} deaths in fighting were recorded in the 90 days to ${dataTo}, against ${n0(usual)} in an average 90 days over the nine months before.${turn}${raised ? ' Nothing after that date is counted yet.' : ''}` };
+}
+/** A situation without usable death records still gets a level from what was reported. */
+export const unscored = (now, seen) => seen.days ? { level: seen.days >= 8 ? 3 : 2, of: 5, word: RAISED[seen.days >= 8 ? 2 : 1], setBy: 'recent events', facts: [`Attacks were reported on at least ${seen.days} of the last 30 days, most recently ${seen.last}.`], note: 'Set by reports of the last 30 days only: 8 days with attacks make level 3.' } : null;
 export function tension(since) {
   const level = since <= 30 ? 3 : since <= 365 ? 2 : 1;
   return { level, of: 3, word: TENSION[level - 1], facts: [], note: 'Set only by how recently force was used. Drills and patrols are not counted.' };
