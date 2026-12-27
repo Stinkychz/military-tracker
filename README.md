@@ -281,6 +281,17 @@ Also left out: the FAA's NOTAM search, US ship alerts (MARAD) and US embassy pag
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
 
+## Signs of preparation
+
+`recorder/preparation/` runs with each recording; each source has its own pace. Tests and dropped ideas: `recorder/preparation/RESULTS.md`. None of these feeds the odds.
+
+| File | What it holds | Source |
+|---|---|---|
+| `nights.json` | The next five nights at each conflict: hours without moonlight, cloud, highest waves. `null` means the forecast has no value. Places are set in `recorder/preparation/nights.json` | NOAA GFS; PacIOOS WaveWatch III |
+| `purchases.json` | US military requests of the last 45 days to hire ships, or to buy fuel, lodging, food and port services near a conflict. Contact details are never kept | SAM.gov daily public file |
+| `charters.json` | Airliners flying under US Transportation Command call signs, with weekly counts and what is usual | adsb.lol daily archive; `data/charters-history.json` is the starting record |
+| `preparation-signals.json`, `internet.json` | Sudden drops in internet use by country, about two days late | Tor Metrics |
+
 ## Asia-Pacific official reports
 
 About once an hour `recorder/asia/` reads reports on Japan, Taiwan and China and writes `data/asia/latest.json`. No one reviews it. Times are UTC unless noted.
