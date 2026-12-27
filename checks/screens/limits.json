@@ -30,8 +30,8 @@
   }
  },
  "speed": {
-  "downloaded before the first map, KB": 974,
-  "downloaded in all, KB": 1668,
+  "downloaded before the first map, KB": 686,
+  "downloaded in all, KB": 1155,
   "page frozen while loading, ms in all": 6706,
   "work per frame while moving, ms": 104,
   "map with land and reports, seconds": 8.5
