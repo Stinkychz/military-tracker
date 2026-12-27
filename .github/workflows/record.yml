@@ -58,6 +58,10 @@ jobs:
         if: always() && hashFiles('recorder/official/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/official/collect.mjs --state _live/state/official.json --out _live
+      - name: Collect signs of preparation # nights, internet use, purchase requests, hired airliners
+        if: always() && hashFiles('recorder/preparation/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 120 node recorder/preparation/collect.mjs --static data --archive _archive --state _live/state/preparation.json --out _live
       - name: Collect Asia-Pacific official reports
         if: always() && hashFiles('recorder/asia/collect.mjs') != ''
         continue-on-error: true
