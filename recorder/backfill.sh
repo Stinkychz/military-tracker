@@ -6,6 +6,7 @@ git config --global user.name 'github-actions[bot]'
 git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
 found=$(git ls-remote --heads origin refs/heads/archive)
 if [ -n "$found" ]; then git fetch --depth 1 origin archive && git worktree add --detach "$OUT" FETCH_HEAD && rm -f "$OUT/.git"; else mkdir -p "$OUT"; fi
+node --max-old-space-size=8000 recorder/lib/clean.mjs "$OUT" || echo "::warning::The archive could not be cleaned"
 RULES=$(grep -oP 'RULES_VERSION = \K\d+' recorder/backfill.mjs)
 failed=0
 for i in $(seq $((N < 3 ? N : 3)) -1 1) $(seq $((N < 7 ? N : 7)) -1 4) $(seq "$N" -1 8); do
