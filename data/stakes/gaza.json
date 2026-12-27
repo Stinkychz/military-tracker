@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "conflictId": "gaza",
+ "checked": "2026-12-27",
+ "lead": "Two questions decide this one: whether Hamas gives up its weapons and rule, and whether Israeli troops leave. Each side says the other must go first.",
+ "sides": [
+  {
+   "who": "Israel",
+   "wants": "Hamas disarmed and out of power. The new government says troops will not leave the line they hold before that.",
+   "asOf": "2026-12-22",
+   "source": "Long War Journal",
+   "url": "https://www.longwarjournal.org/archives/2026/12/new-israeli-pm-moves-to-empower-gaza-board-of-peace-idf-reports-33-ceasefire-violations-nov-25-to-dec-22.php",
+   "more": [
+    {
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/eisenkot-said-planing-to-give-hamas-4-months-to-disarm-or-risk-renewed-israeli-campaign-in-gaza/"
+    }
+   ]
+  },
+  {
+   "who": "Hamas",
+   "wants": "An Israeli withdrawal. It has refused to disarm and says Israel's demands break the ceasefire deal.",
+   "asOf": "2026-12-22",
+   "source": "Meir Amit Center, an Israeli research group",
+   "url": "https://www.terrorism-info.org.il/en/spotlight-on-terrorism-and-the-israeli-palestinian-conflict-december-15-22-2026/"
+  },
+  {
+   "who": "US-backed Board of Peace",
+   "wants": "A new Palestinian administration and police, an international force, and rebuilding once Hamas disarms.",
+   "asOf": "2026-12-22",
+   "source": "Meir Amit Center, an Israeli research group",
+   "url": "https://www.terrorism-info.org.il/en/spotlight-on-terrorism-and-the-israeli-palestinian-conflict-december-15-22-2026/"
+  }
+ ],
+ "places": [
+  {
+   "id": "gaza-city",
+   "name": "Gaza City",
+   "lat": 31.51,
+   "lon": 34.46,
+   "holder": "Hamas, in part",
+   "asOf": "2026-12-19",
+   "line": "The center of Hamas rule, which Israel wants ended",
+   "why": "The largest city and the center of Hamas rule. Governing here is what Hamas would give up and what a new administration would take over.",
+   "changed": "Israeli media report plans to retake it if Hamas keeps its weapons.",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/eisenkot-said-planing-to-give-hamas-4-months-to-disarm-or-risk-renewed-israeli-campaign-in-gaza/"
+  },
+  {
+   "id": "rafah",
+   "name": "Rafah and the Egyptian border",
+   "lat": 31.27,
+   "lon": 34.27,
+   "holder": "Israel",
+   "asOf": "2026-08-04",
+   "line": "Gaza's only border with a country other than Israel",
+   "why": "Gaza's only way out that does not lead into Israel. Israel says holding the border strip stops weapons smuggling. For Palestinians it is the door to the world.",
+   "changed": "Israel took it in May 2024, left in January 2025 and came back that March. The crossing opened again for some travelers in February 2026.",
+   "source": "Wikipedia: Rafah Border Crossing",
+   "url": "https://en.wikipedia.org/wiki/Rafah_Border_Crossing",
+   "more": [
+    {
+     "source": "Wikipedia: Philadelphi Corridor",
+     "url": "https://en.wikipedia.org/wiki/Philadelphi_Corridor"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The Yellow Line",
+   "text": "This is the line Israeli troops pulled back to in October 2025. It left Israel with 53 percent of Gaza. By June 2026 it held more than 60 percent. Whether it becomes permanent is now part of the fight.",
+   "asOf": "2026-12-19",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/eisenkot-said-planing-to-give-hamas-4-months-to-disarm-or-risk-renewed-israeli-campaign-in-gaza/",
+   "more": [
+    {
+     "source": "Long War Journal",
+     "url": "https://www.longwarjournal.org/archives/2026/12/new-israeli-pm-moves-to-empower-gaza-board-of-peace-idf-reports-33-ceasefire-violations-nov-25-to-dec-22.php"
+    }
+   ]
+  },
+  {
+   "name": "Rebuilding",
+   "text": "Israel wants Hamas disarmed before large rebuilding starts. Most people in Gaza live in the part Hamas still governs.",
+   "asOf": "2026-12-22",
+   "source": "Meir Amit Center, an Israeli research group",
+   "url": "https://www.terrorism-info.org.il/en/spotlight-on-terrorism-and-the-israeli-palestinian-conflict-december-15-22-2026/",
+   "more": [
+    {
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/eisenkot-said-planing-to-give-hamas-4-months-to-disarm-or-risk-renewed-israeli-campaign-in-gaza/"
+    }
+   ]
+  }
+ ]
+}

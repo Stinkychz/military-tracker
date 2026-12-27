@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "conflictId": "thailand-cambodia",
+ "checked": "2026-12-27",
+ "lead": "Two neighbors read different maps. Cambodia relies on one drawn in French colonial times. Thailand rejects it. In between lie ancient temples, hilltops and villages, and a disputed stretch of sea.",
+ "sides": [
+  {
+   "who": "Thailand",
+   "wants": "To keep the temples and hills it took in December 2025, and a new survey on its own terms.",
+   "asOf": "2026-12-27",
+   "source": "Orbis",
+   "url": "https://learnorbis.com/conflicts/thailand-cambodia-conflict",
+   "more": [
+    {
+     "source": "IntelliNews",
+     "url": "https://www.intellinews.com/thailand-and-cambodia-carry-their-border-feud-to-chinas-table-in-guilin/"
+    }
+   ]
+  },
+  {
+   "who": "Cambodia",
+   "wants": "Its land and villages back, the old map respected, and outside judges if talks fail.",
+   "asOf": "2026-12-27",
+   "source": "Orbis",
+   "url": "https://learnorbis.com/conflicts/thailand-cambodia-conflict",
+   "more": [
+    {
+     "source": "IntelliNews",
+     "url": "https://www.intellinews.com/thailand-and-cambodia-carry-their-border-feud-to-chinas-table-in-guilin/"
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "ta-muen-thom",
+   "name": "Ta Muen Thom temple",
+   "lat": 14.35,
+   "lon": 103.26,
+   "holder": "Thailand",
+   "asOf": "2026-12-27",
+   "line": "The temple where the fighting of July 2025 began",
+   "why": "A temple almost on the line, claimed by both and visited by both. It stands for national honor.",
+   "changed": "The fighting of July 2025 began here. Each side says the other shot first.",
+   "source": "Wikipedia: 2025 Cambodian-Thai border crisis",
+   "url": "https://en.wikipedia.org/wiki/2025_Cambodian%E2%80%93Thai_border_crisis",
+   "more": [
+    {
+     "source": "Orbis",
+     "url": "https://learnorbis.com/conflicts/thailand-cambodia-conflict"
+    }
+   ]
+  },
+  {
+   "id": "ta-krabey",
+   "name": "Ta Krabey temple",
+   "lat": 14.35,
+   "lon": 103.37,
+   "holder": "Thailand",
+   "asOf": "2026-12-27",
+   "line": "A temple Thailand took in December 2025",
+   "why": "Another temple on a ridge that both claim. Thais call it Ta Khwai.",
+   "changed": "Thai troops took it in December 2025 and still hold it.",
+   "source": "Wikipedia: 2025 Cambodian-Thai border crisis",
+   "url": "https://en.wikipedia.org/wiki/2025_Cambodian%E2%80%93Thai_border_crisis",
+   "more": [
+    {
+     "source": "Orbis",
+     "url": "https://learnorbis.com/conflicts/thailand-cambodia-conflict"
+    }
+   ]
+  },
+  {
+   "id": "preah-vihear",
+   "name": "Preah Vihear temple",
+   "lat": 14.39,
+   "lon": 104.68,
+   "holder": "Cambodia",
+   "asOf": "2026-12-27",
+   "line": "The famous temple the World Court gave to Cambodia",
+   "why": "The most famous of the temples, and a World Heritage Site. The land beside it was disputed for decades.",
+   "changed": "The World Court gave it to Cambodia in 1962 and the ground around it in 2013.",
+   "source": "Orbis",
+   "url": "https://learnorbis.com/conflicts/thailand-cambodia-conflict",
+   "more": [
+    {
+     "source": "Wikipedia: Preah Vihear Temple",
+     "url": "https://en.wikipedia.org/wiki/Preah_Vihear_Temple"
+    }
+   ]
+  },
+  {
+   "id": "gulf",
+   "name": "Overlapping sea claims",
+   "lat": 10.3,
+   "lon": 102.3,
+   "holder": "Claimed by both",
+   "asOf": "2026-12-27",
+   "line": "A stretch of the Gulf both countries claim",
+   "why": "About 26,000 square km of the Gulf of Thailand that both claim.",
+   "changed": "Thailand ended a 2001 agreement on it in May 2026. Cambodia then asked a UN commission to help.",
+   "radiusKm": 90,
+   "source": "Orbis",
+   "url": "https://learnorbis.com/conflicts/thailand-cambodia-conflict"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Trade and people",
+   "text": "The land crossings are shut and Cambodia says about 20,000 people still can't go home. Both governments are also under pressure at home not to look weak.",
+   "asOf": "2026-12-26",
+   "source": "IntelliNews",
+   "url": "https://www.intellinews.com/thailand-and-cambodia-carry-their-border-feud-to-chinas-table-in-guilin/"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "conflictId": "korea",
+ "checked": "2026-12-27",
+ "lead": "North Korea wants to be accepted as a nuclear power and as a separate state. South Korea and the US still want its nuclear weapons gone in the end. The war of 1950 to 1953 never formally ended.",
+ "sides": [
+  {
+   "who": "North Korea",
+   "wants": "To keep its nuclear weapons and be treated as an equal. It has dropped the goal of uniting with the South.",
+   "asOf": "2026-12-22",
+   "source": "South China Morning Post",
+   "url": "https://www.scmp.com/week-asia/politics/article/3379005/north-koreas-kim-dims-nuclear-freeze-hopes-after-trump-floats-2027-talks",
+   "more": [
+    {
+     "source": "Korea Times",
+     "url": "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20260506/n-koreas-revised-constitution-defines-territory-drops-reunification-references"
+    }
+   ]
+  },
+  {
+   "who": "South Korea",
+   "wants": "No war, a freeze of the nuclear program first, and its removal in the long run.",
+   "asOf": "2026-12-22",
+   "source": "South China Morning Post",
+   "url": "https://www.scmp.com/week-asia/politics/article/3379005/north-koreas-kim-dims-nuclear-freeze-hopes-after-trump-floats-2027-talks",
+   "more": [
+    {
+     "source": "CNBC",
+     "url": "https://www.cnbc.com/2026/09/23/lee-jae-myung-trump-kim-summit-north-korea.html"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "wants": "A deal on the weapons. Trump expects to meet Kim in 2027.",
+   "asOf": "2026-12-22",
+   "source": "South China Morning Post",
+   "url": "https://www.scmp.com/week-asia/politics/article/3379005/north-koreas-kim-dims-nuclear-freeze-hopes-after-trump-floats-2027-talks",
+   "more": [
+    {
+     "source": "CNBC",
+     "url": "https://www.cnbc.com/2026/09/23/lee-jae-myung-trump-kim-summit-north-korea.html"
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "nll",
+   "name": "Yellow Sea border and Yeonpyeong",
+   "lat": 37.67,
+   "lon": 125.7,
+   "holder": "South Korea",
+   "asOf": "2026-12-27",
+   "line": "A sea border the North does not accept",
+   "why": "The North does not accept this sea border. Crabs and fish, islands close to its coast and pride make it the likeliest place for a clash.",
+   "changed": "Drawn by the UN side after the war. The North shelled Yeonpyeong island in 2010. Its new constitution leaves the sea border open.",
+   "source": "Wikipedia: Northern Limit Line",
+   "url": "https://en.wikipedia.org/wiki/Northern_Limit_Line",
+   "more": [
+    {
+     "source": "Korea Times",
+     "url": "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20260506/n-koreas-revised-constitution-defines-territory-drops-reunification-references"
+    }
+   ]
+  },
+  {
+   "id": "dmz",
+   "name": "Demilitarized zone",
+   "lat": 38.3,
+   "lon": 127.3,
+   "holder": "Split between North and South",
+   "asOf": "2026-05-06",
+   "line": "The truce line of 1953 that became a border",
+   "why": "A strip across the peninsula where the war stopped in 1953. It is a truce line, not an agreed border.",
+   "changed": "The North now writes that its land ends at South Korea, and no longer speaks of one nation.",
+   "source": "Korea Times",
+   "url": "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20260506/n-koreas-revised-constitution-defines-territory-drops-reunification-references"
+  },
+  {
+   "id": "yongbyon",
+   "name": "Yongbyon nuclear center",
+   "lat": 39.8,
+   "lon": 125.75,
+   "holder": "North Korea",
+   "asOf": "2026-12-27",
+   "line": "The nuclear site at the center of every negotiation",
+   "why": "The North's best known nuclear site. It makes material for bombs, so it is part of every negotiation.",
+   "changed": "The reactor has run on and off in recent years. Kim said in December 2026 that the North will build more weapons, not fewer.",
+   "source": "Wikipedia: Yongbyon Nuclear Scientific Research Center",
+   "url": "https://en.wikipedia.org/wiki/Yongbyon_Nuclear_Scientific_Research_Center",
+   "more": [
+    {
+     "source": "South China Morning Post",
+     "url": "https://www.scmp.com/week-asia/politics/article/3379005/north-koreas-kim-dims-nuclear-freeze-hopes-after-trump-floats-2027-talks"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Recognition",
+   "text": "If the world accepts the North as a nuclear state, sanctions become harder to defend, and others in the region may want bombs too.",
+   "asOf": "2026-12-22",
+   "source": "South China Morning Post",
+   "url": "https://www.scmp.com/week-asia/politics/article/3379005/north-koreas-kim-dims-nuclear-freeze-hopes-after-trump-floats-2027-talks"
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "conflictId": "yemen-saudi",
+ "checked": "2026-12-27",
+ "lead": "The Houthis hold the capital and most of the north, and are trying to take the rest. What they still lack is Marib's oil and gas and firm control of Taiz. Saudi Arabia wants to stop them and end attacks on its own soil.",
+ "sides": [
+  {
+   "who": "Houthis",
+   "wants": "Rule over all of Yemen in practice. On 30 November they offered a ceasefire through Oman, with ports and airports reopened and public salaries paid from oil income.",
+   "asOf": "2026-11-30",
+   "source": "The Insight International",
+   "url": "https://theinsightinternational.com/houthis-mashat-oman-ceasefire-proposal-saudi-arabia-november-30/"
+  },
+  {
+   "who": "Yemeni government",
+   "wants": "To keep Taiz, Marib and Aden, its last main strongholds, and to be the country's one recognized government.",
+   "asOf": "2026-09-14",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/9/14/why-the-houthi-advance-towards-yemens-marib-taiz-matters"
+  },
+  {
+   "who": "Saudi Arabia",
+   "wants": "An end to missiles on its cities and no hostile armed power on its border. It has called Aden a red line, and had not answered the Houthi offer by the end of November.",
+   "asOf": "2026-11-30",
+   "source": "The Insight International",
+   "url": "https://theinsightinternational.com/houthis-mashat-oman-ceasefire-proposal-saudi-arabia-november-30/",
+   "more": [
+    {
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/25/air-attack-kills-two-at-yemen-fuel-port"
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "taiz",
+   "name": "Taiz",
+   "lat": 13.58,
+   "lon": 44.02,
+   "holder": "Contested",
+   "asOf": "2026-12-24",
+   "line": "The crossroads between north, south and the Red Sea",
+   "why": "It sits between the Houthi north, the government south and the Red Sea coast. Whoever holds the hills around it controls the roads to Aden and the sea.",
+   "changed": "The Houthis said on 24 December that they had taken the highest peak in the province, and called on the city to surrender.",
+   "source": "Critical Threats",
+   "url": "https://www.criticalthreats.org/analysis/iran-update-december-24-2026",
+   "more": [
+    {
+     "source": "Sana'a Center",
+     "url": "https://sanaacenter.org/publications/perspectives-and-analyses/28435"
+    }
+   ]
+  },
+  {
+   "id": "marib",
+   "name": "Marib",
+   "lat": 15.46,
+   "lon": 45.33,
+   "holder": "Yemeni government",
+   "asOf": "2026-09-14",
+   "line": "Yemen's main oil and gas area, a Houthi goal for years",
+   "why": "Yemen's largest oil and gas fields are here. Taking them has been a Houthi goal for more than ten years, because they would pay for a state.",
+   "changed": "It is the government's last stronghold in the north. The Houthis moved toward it again in September 2026.",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/9/14/why-the-houthi-advance-towards-yemens-marib-taiz-matters"
+  },
+  {
+   "id": "bab",
+   "name": "Bab al-Mandab strait",
+   "lat": 12.6,
+   "lon": 43.35,
+   "holder": "Houthis",
+   "asOf": "2026-11-15",
+   "line": "The narrow way to the Suez Canal. Houthis took the shore in November",
+   "why": "Ships between Asia and Europe pass here to reach the Suez Canal. Holding the shore gives the Houthis a say over world trade.",
+   "changed": "Government forces left the area on 15 November to defend Aden.",
+   "radiusKm": 25,
+   "source": "Cyprus Mail and Reuters",
+   "url": "https://cyprus-mail.com/2026/11/15/yemen-government-forces-withdraw-from-area-near-bab-al-mandab-strait-houthis-in-control"
+  },
+  {
+   "id": "aden",
+   "name": "Aden",
+   "lat": 12.79,
+   "lon": 45.02,
+   "holder": "Yemeni government",
+   "asOf": "2026-11-15",
+   "line": "The recognized government's main city and port",
+   "why": "The main city and port left to the recognized government. Losing it would leave that government without a seat in the country.",
+   "changed": "Troops were pulled back from the Red Sea coast in November to protect it.",
+   "source": "Cyprus Mail and Reuters",
+   "url": "https://cyprus-mail.com/2026/11/15/yemen-government-forces-withdraw-from-area-near-bab-al-mandab-strait-houthis-in-control"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Who is the government",
+   "text": "The outside world recognizes the government the Houthis drove from the capital in 2014. The Houthis want to be accepted as Yemen's rulers.",
+   "asOf": "2026-09-14",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/9/14/why-the-houthi-advance-towards-yemens-marib-taiz-matters"
+  },
+  {
+   "name": "Income and salaries",
+   "text": "Oil money, ports and airports decide who can pay people. The Houthi offer of November put all three at its center.",
+   "asOf": "2026-11-30",
+   "source": "The Insight International",
+   "url": "https://theinsightinternational.com/houthis-mashat-oman-ceasefire-proposal-saudi-arabia-november-30/"
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "conflictId": "taiwan",
+ "checked": "2026-12-27",
+ "lead": "Beijing says Taiwan is part of China and that they will be united, by force if needed. Taiwan governs itself and wants to keep it that way. The world also depends on its computer chips.",
+ "sides": [
+  {
+   "who": "China",
+   "wants": "Taiwan under its rule, and until then a habit of Chinese ships and police in Taiwan's waters.",
+   "asOf": "2026-12-24",
+   "source": "Social News XYZ",
+   "url": "https://www.socialnews.xyz/2026/12/24/chinese-coast-guard-ships-intrude-into-kinmen-waters-twice-as-beijing-launches-second-enforcement-operation-east-of-taiwan",
+   "more": [
+    {
+     "source": "South China Morning Post",
+     "url": "https://www.scmp.com/economy/global-economy/article/3263670/taiwans-prized-semiconductors-not-unbreakable-silicon-shield-they-once-were-mainland-china-west"
+    }
+   ]
+  },
+  {
+   "who": "Taiwan",
+   "wants": "To go on governing itself, and to stop China from changing the situation bit by bit.",
+   "asOf": "2026-12-16",
+   "source": "Windward",
+   "url": "https://windward.ai/blog/china-coast-guard-cutters-at-kinmen-now-operate-as-one-group/"
+  },
+  {
+   "who": "United States",
+   "wants": "No change by force. It supplies Taiwan with weapons.",
+   "asOf": "2022-08-17",
+   "source": "CNBC",
+   "url": "https://www.cnbc.com/2022/08/17/china-needs-taiwans-biggest-chipmaker-more-than-the-other-way-around.html"
+  }
+ ],
+ "places": [
+  {
+   "id": "kinmen",
+   "name": "Kinmen",
+   "lat": 24.44,
+   "lon": 118.36,
+   "holder": "Taiwan",
+   "asOf": "2026-12-24",
+   "line": "Taiwanese islands within sight of China",
+   "why": "Islands within sight of the Chinese city of Xiamen. China uses them to practice acting as if Taiwan's waters were its own.",
+   "changed": "Taiwan has held them since 1949. Chinese coast guard ships entered their waters again on 24 December.",
+   "source": "Windward",
+   "url": "https://windward.ai/blog/china-coast-guard-cutters-at-kinmen-now-operate-as-one-group/",
+   "more": [
+    {
+     "source": "Social News XYZ",
+     "url": "https://www.socialnews.xyz/2026/12/24/chinese-coast-guard-ships-intrude-into-kinmen-waters-twice-as-beijing-launches-second-enforcement-operation-east-of-taiwan"
+    },
+    {
+     "source": "Wikipedia: Kinmen",
+     "url": "https://en.wikipedia.org/wiki/Kinmen"
+    }
+   ]
+  },
+  {
+   "id": "pratas",
+   "name": "Pratas island",
+   "lat": 20.7,
+   "lon": 116.72,
+   "holder": "Taiwan",
+   "asOf": "2026-12-10",
+   "line": "A remote Taiwanese outpost that China keeps circling",
+   "why": "A remote outpost between Taiwan and Hong Kong.",
+   "changed": "One count found 37 Chinese coast guard patrols near it in 2025 and 2026.",
+   "source": "Windward",
+   "url": "https://windward.ai/blog/a-china-coast-guard-cutter-circles-pratas-island-then-heads-back-toward-it/"
+  },
+  {
+   "id": "hsinchu",
+   "name": "Hsinchu chip factories",
+   "lat": 24.78,
+   "lon": 121.0,
+   "holder": "Taiwan",
+   "asOf": "2026-12-27",
+   "line": "The heart of the world's advanced chip industry",
+   "why": "The home of TSMC, which makes over half of the world's advanced chips. They go into phones, cars and weapons.",
+   "changed": "TSMC is also building factories abroad, so Taiwan's share may shrink over time.",
+   "source": "Wikipedia: Semiconductor industry in Taiwan",
+   "url": "https://en.wikipedia.org/wiki/Semiconductor_industry_in_Taiwan",
+   "more": [
+    {
+     "source": "South China Morning Post",
+     "url": "https://www.scmp.com/economy/global-economy/article/3263670/taiwans-prized-semiconductors-not-unbreakable-silicon-shield-they-once-were-mainland-china-west"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Whose country it is",
+   "text": "For Beijing this is about history and national pride, and about a chain of islands that hems in its navy. For most people in Taiwan it is about choosing their own government.",
+   "asOf": "2022-08-17",
+   "source": "CNBC",
+   "url": "https://www.cnbc.com/2022/08/17/china-needs-taiwans-biggest-chipmaker-more-than-the-other-way-around.html"
+  }
+ ]
+}
