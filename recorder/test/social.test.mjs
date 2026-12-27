@@ -101,3 +101,27 @@ test('the panel says who, where and why to doubt it', async () => {
   assert.match(reportNotes({ ...i, authors: 1, firsthand: 0, flags: ['drill', 'widened'] }).join(' '), /1 account, passing on news.*wide area.*drill/);
   assert.equal(ago('2026-12-26T19:30:00Z', NOW), '30 min ago');
 });
+test('names that look like a place, or stand for a government, are not where it happened', () => {
+  for (const [text, place] of [
+    ['Israeli airstrike on Doha al-Hass area kills a commander, Lebanon says', 'Doha al-Hoss, Aramoun'],
+    ['В Карачеве Брянской области произошёл взрыв на заводе', 'Karachev'],
+    ['Moscow is moving more missiles. A drone strike hit Kremenchuk this morning', 'Kremenchuk'],
+    ['Explosions reported near Russia’s Khanskaya airfield in Krasnodar Krai', 'Khanskaya air base'],
+    ['Russian drone attack: the UAV hit in Hrubieszów County of Lublin Voivodeship', 'Hrubieszów'],
+    ['Israel killed a commander in an air strike near Beirut, as protests turned violent in Tel Aviv', 'Beirut'],
+    ['A drone strike hit a car in the Kyiv district of Kharkiv', 'Kharkiv'],
+    ['Росіяни завдали удару по Балаклії', 'Balakliya'], ['Влучання у Кременчуці, є поранені', 'Kremenchuk'],
+    ['Air defense activated near Moscow', 'Moscow'], ['A US warship was filmed off Cuba while tankers landed in Florida', 'Off Cuba'],
+    ['Ballistic missile attack launched from the Voronezh region hit Kyiv', 'Kyiv'],
+  ]) assert.equal(read(text).place, place, text);
+  for (const t of ['Vladimir Putin could launch new missile strikes', 'Moscow is stockpiling missiles, Ukraine says', 'Денис та Дмитро витримали 130 днів обстрілів',
+    'A sail from the submarine USS Houston arrived at a museum', 'The two clubs discuss the departure of a player in Dubai', 'A 2027 scenario: drones bomb the port of Rotterdam and soldiers are spotted near Narva',
+    "I'd expect troops to be spotted at Guantanamo Bay, it is a naval base", 'Iraq Dec 26 2023: US struck three areas after a drone attack on Irbil airport'])
+    assert.equal(typeof read(t), 'string', t);
+});
+test('news passed on for hours stays on one pin, a fresh eyewitness gets a new one', () => {
+  const inc = new Incidents(), add = (t, h) => inc.add(classify(post(t, { time: NOW + h * 3600e3 }), gaz));
+  add('Three injured in Russian drone strike on Kremenchuk, governor says', 0); add('BREAKING: drone strike on Kremenchuk apartment block', 7);
+  assert.equal(inc.open.size, 1);
+  add('I just heard two loud explosions over my house in Kremenchuk', 14); assert.equal(inc.open.size, 2);
+});
