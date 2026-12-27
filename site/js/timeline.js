@@ -6,9 +6,9 @@ export function createTimeline(root, {onTime, onEvent, events, coverage}) {
   let days = 30, t = null, w = 600, timer = null, raf = 0;
   const now = () => Date.now(), start = () => now() - days * DAY, svgNS = {svg: true};
   const plot = el('div', {class: 'plot', role: 'slider', tabindex: 0, 'aria-label': 'Time shown on the map', 'aria-valuemin': 0, 'aria-valuemax': 100});
-  const label = el('output', {class: 'when'}), face = el('path', {svg: true, d: PLAY, fill: 'currentColor'}), play = el('button', {id: 'play', type: 'button', 'aria-label': 'Play', onclick: () => timer ? stop() : run()}, el('i', {}, el('svg', {viewBox: '0 0 16 16', 'aria-hidden': 'true'}, face))), nowBtn = el('button', {class: 'btn', id: 'now', 'aria-label': 'Back to now', type: 'button', onclick: () => set(null)}, el('span', {text: 'Back to '}), 'now');
+  const label = el('output', {class: 'when'}), size = el('button', {id: 'size', type: 'button', 'aria-label': 'Show a taller timeline', 'aria-expanded': 'false', onclick: () => { const on = document.body.classList.toggle('tl-open'); size.setAttribute('aria-expanded', String(on)); }}, el('svg', {viewBox: '0 0 16 16', 'aria-hidden': 'true'}, el('path', {svg: true, d: 'M4 10 L8 6 L12 10', fill: 'none', stroke: 'currentColor', 'stroke-width': 2}))), face = el('path', {svg: true, d: PLAY, fill: 'currentColor'}), play = el('button', {id: 'play', type: 'button', 'aria-label': 'Play', onclick: () => timer ? stop() : run()}, el('i', {}, el('svg', {viewBox: '0 0 16 16', 'aria-hidden': 'true'}, face))), nowBtn = el('button', {class: 'btn', id: 'now', 'aria-label': 'Back to now', type: 'button', onclick: () => set(null)}, el('span', {text: 'Back to '}), 'now');
   const ranges = el('div', {class: 'seg', role: 'group', 'aria-label': 'Timeline length'}, [7, 30, 90].map(d => el('button', {'aria-pressed': String(d === days), text: `${d} days`, onclick: e => { days = d; for (const b of ranges.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); if (t && t < start()) set(start()); else draw(); }})));
-  root.append(el('div', {class: 'tl-head'}, play, label, nowBtn, ranges), plot);
+  root.append(el('div', {class: 'tl-head'}, play, label, nowBtn, ranges), plot, size);
   const x = ms => (ms - start()) / (now() - start()) * w, at = px => start() + Math.min(1, Math.max(0, px / w)) * (now() - start());
   function draw() {
     w = plot.clientWidth || 600; const H = plot.clientHeight || 64, base = H - 22, bins = new Map();
@@ -28,7 +28,7 @@ export function createTimeline(root, {onTime, onEvent, events, coverage}) {
     for (const [k, list] of bins) list.sort((a, b) => rank(a) - rank(b)).forEach((e, i) => add('rect', {x: Math.min(w - wide - 3, Math.max(0, x((k + 0.5) * DAY) - wide / 2)), y: base - 3 - (i + 1) * unit, width: wide, height: unit - space, rx: Math.min(1.5, unit / 4), fill: e.cls === 'fight' ? COLOR.fight : e.cls === 'signal' ? COLOR.tension : '#7f91a8', 'data-id': e.id}));
     const hx = t ? x(t) : w - 1; add('line', {x1: hx, x2: hx, y1: 0, y2: base + 3, stroke: COLOR.ink, 'stroke-width': 1.6}); add('circle', {cx: Math.min(w - 7, Math.max(7, hx)), cy: base + 1.5, r: 7, fill: COLOR.ink, stroke: TONE.panel, 'stroke-width': 3});
     plot.replaceChildren(s);
-    const local = t ? fmtLocal(t) : ''; label.replaceChildren(t ? fmtUtc(t) : 'Now', ...(local ? [el('small', {text: local})] : [])); nowBtn.hidden = !t; root.classList.toggle('past', !!t);
+    const local = t ? fmtLocal(t) : ''; label.replaceChildren(t ? fmtUtc(t) : 'Now', ...(local ? [el('small', {text: local})] : [])); nowBtn.hidden = !t; root.classList.toggle('past', !!t); document.body.classList.toggle('tl-past', !!t);
     face.setAttribute('d', timer ? PAUSE : PLAY); play.setAttribute('aria-label', timer ? 'Pause' : 'Play'); plot.setAttribute('aria-valuenow', Math.round((t ? (t - start()) / (now() - start()) : 1) * 100)); plot.setAttribute('aria-valuetext', t ? fmtBoth(t) : 'Now');
   }
   function set(v, quiet) { t = v && now() - v > 6e4 * (days > 10 ? 60 : 10) ? v : null; if (!t) stop(true); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); if (!quiet) onTime(t); }

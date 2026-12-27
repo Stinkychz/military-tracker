@@ -18,27 +18,20 @@
   },
   "1024x768": {},
   "900x700": {},
-  "844x390": {
-   "Map marks under a panel": 4
-  },
+  "844x390": {},
   "740x360": {
    "Map marks under a panel": 3
   },
   "390x844": {},
-  "360x640": {
-   "Map marks under a panel": 4
-  },
-  "320x568": {
-   "Map marks under a panel": 3
-  },
+  "360x640": {},
+  "320x568": {},
   "195x422": {
-   "Map marks under a panel": 4,
-   "Map names cut at the edge": 1
+   "Map marks under a panel": 3
   }
  },
  "speed": {
   "downloaded before the first map, KB": 625,
-  "downloaded in all, KB": 951,
+  "downloaded in all, KB": 943,
   "page frozen while loading, ms in all": 3412,
   "work per frame while moving, ms": 38
  }
