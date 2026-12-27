@@ -134,7 +134,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     // A conflict nobody has written about still gets the part that writes itself.
     const written = read(`analysis/${c.id}.json`), a = written?.written ? fill(written, { ...d, conflict: c }, now) : { v: 1, conflictId: c.id, signs: [], updated: iso(now) };
     const rows = (d.checks && !old(d.checks.generated, now, 2) ? d.checks.forces : []).filter((r) => r.situation === (c.id === 'nato-russia' ? 'baltic' : c.id)).map((r) => ({ ...r, asOf: r.asOf || d.checks.generated }));
-    try { book = remember(book, c.id, a.signs, rows, now); a.now = standing(c, { ...all, signs: a.signs, rows, book }, now); } catch (e) { console.log(`::warning::${c.id}: ${e.message}`); }
+    const findings = (d.checks && !old(d.checks.generated, now, 2) ? d.checks.findings || [] : []).filter((f) => f.state === 'alert' && f.title && f.situation === (c.id === 'nato-russia' ? 'baltic' : c.id));
+    try { book = remember(book, c.id, a.signs, rows, now); a.now = standing(c, { ...all, signs: a.signs, rows, findings, book }, now); } catch (e) { console.log(`::warning::${c.id}: ${e.message}`); }
     fs.writeFileSync(path.join(out, `${c.id}.json`), JSON.stringify(a));
     console.log(c.id.padEnd(22), a.now?.lead || '', a.stale ? '| STALE ' + a.stale : '');
   }

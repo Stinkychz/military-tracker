@@ -1,4 +1,5 @@
 // What changed: the "Last 24 hours" list on the Events tab, and the line showing how a situation's odds have moved.
+import {when} from './news.js';
 import {el, link, agoMin, fmtDay, dayMs, dayOf, DAY} from './util.js';
 import {opt} from './data.js';
 
@@ -12,7 +13,7 @@ export function lastDay(t, events, news, conflicts) {
   for (const n of news) if (known.has(n.conflictId) && n.act && n.t > from && n.t <= t) at(n.conflictId).news.push(n);
   return [...byId.values()].map(c => {
     const n = c.news.sort((a, b) => b.sites - a.sites || b.t - a.t)[0], fights = c.events.filter(e => e.cls === 'fight'), e = (fights.length ? fights : c.events).sort((a, b) => b.t - a.t)[0];
-    return {id: c.id, name: conflicts.find(x => x.id === c.id).name, title: (e || n).title, when: e && !e.hasTime ? fmtDay(dayMs(e.day)) : cap(agoMin((e || n).t, t)), sites: e ? 0 : n.sites, score: Math.log2(1 + (n?.sites || 0)) + Math.min(3, fights.length)};
+    return {id: c.id, name: conflicts.find(x => x.id === c.id).name, title: (e || n).title, when: e && !e.hasTime ? fmtDay(dayMs(e.day)) : cap(e ? agoMin(e.t, t) : when(n, t)), sites: e ? 0 : n.sites, score: Math.log2(1 + (n?.sites || 0)) + Math.min(3, fights.length)};
   }).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
 }
 export function lastDayList(rows, total, open, live = true) {
