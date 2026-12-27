@@ -12,6 +12,7 @@ import {createReports} from './social.js';
 import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {placed, ageText} from './motion.js';
+import {lastDay, lastDayList, oddsPast} from './recent.js';
 import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
 
@@ -190,9 +191,7 @@ function odds(a) {
     el('h3', {text: 'What it rests on'}), el('ul', {class: 'past-list'}, (a.because || []).map(b => el('li', {}, el('div', {text: b.text}), el('div', {class: 'small dim'}, link(b.url, b.source), b.date ? `, ${fmtDay(dayMs(b.date))}` : '')))),
     a.ifs?.length ? el('h3', {text: 'What would change it'}) : null,
     a.ifs?.length ? el('p', {class: 'small dim', text: 'None of these has been confirmed. Each shows the odds if only that changed.'}) : null,
-    a.ifs?.length ? el('div', {class: 'odds'}, a.ifs.map(i => el('div', {}, el('span', {text: i.label}), el('b', {text: `${Math.round(i.p * 100)}%`})))) : null,
-    a.history?.length ? el('h3', {text: 'How the estimate changed'}) : null,
-    a.history?.length ? el('ul', {class: 'past-list'}, [...a.history].reverse().map(h => el('li', {}, el('b', {text: `${fmtDay(Date.parse(h.at))}: ${Object.entries(h.p).map(([k, v]) => `${a.outcomes.find(o => o.id === k)?.label || k} ${Math.round(v * 100)}%`)[0]}`}), el('div', {class: 'small dim', text: h.why})))) : null];
+    a.ifs?.length ? el('div', {class: 'odds'}, a.ifs.map(i => el('div', {}, el('span', {text: i.label}), el('b', {text: `${Math.round(i.p * 100)}%`})))) : null];
 }
 const today = () => isNow() ? null : el('p', {class: 'warn small', text: 'This describes today, not the time on the timeline.'});
 function viewBuildup(b) {
@@ -200,7 +199,7 @@ function viewBuildup(b) {
   // The odds of the one thing the buildup is about come first. What they rest on follows further down.
   const own = db.assessments.filter(a => a.buildupId === b.id).map(odds);
   return [el('h2', {text: b.title}), today(), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}),
-    ...analysisLead(deep), ...own.flatMap(o => o.slice(0, 4)), ...newsList(newsAt(now(), b.id.replace('buildup-', '')), now(), {open: true}), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...own.flatMap(o => o.slice(4)), ...analysisMore(deep),
+    ...analysisLead(deep), ...own.flatMap(o => o.slice(0, 4)), ...newsList(newsAt(now(), b.id.replace('buildup-', '')), now(), {open: true}), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...own.flatMap(o => o.slice(4)), ...oddsPast(null, db.assessments.find(a => a.buildupId === b.id), Date.now()), ...analysisMore(deep),
     ...preparation(b.id.replace('buildup-', '')),
     el('h3', {text: 'What has been seen so far'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
     b.alternatives?.length ? el('h3', {text: 'Other explanations'}) : null, el('ul', {class: 'past-list'}, (b.alternatives || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text}))),
@@ -210,7 +209,7 @@ function viewConflict(c) {
   const deep = analysisOf(c.id, render);
   const ev = db.allEvents.filter(e => e.conflictId === c.id && e.t <= now() + DAY / 2);
   return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}),
-    ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...analysisMore(deep),
+    ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...oddsPast(db.past[c.id], db.assessments.find(a => a.conflictId === c.id && !a.buildupId), Date.now()), ...analysisMore(deep),
     el('h3', {text: 'About this entry', 'data-note': c.reviewed || c.asOf ? `Reviewed ${fmtDay(dayMs(c.reviewed || c.asOf))}` : null}), dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
     c.quiet ? el('p', {class: 'warn small', text: 'No recent reports collected. That does not mean it is quiet.'}) : null,
     c.latest?.text ? el('p', {class: 'small'}, `Newest collected report, not reviewed: ${c.latest.text} `, link(c.latest.url, c.latest.source || 'source')) : null,
@@ -282,7 +281,7 @@ function viewReports() {
     el('p', {class: 'small', style: 'margin-top:12px'}, link('https://github.com/Stinkychz/military-tracker/issues/new?template=report.yml', 'Send in a post from X'), ' (needs a GitHub account)')];
 }
 function viewEvents() {
-  const list = db.allEvents.filter(e => e.t <= now() + DAY / 2 && !e.quiet && (!e.signal || S.on.has('signal'))), out = [el('h2', {class: 'sr', text: 'Events'}), ...newsList(newsAt(now()), now(), {about: i => db.byId.get(i.conflictId)?.name}), ...(S.on.has('social') ? viewReports() : [])];
+  const list = db.allEvents.filter(e => e.t <= now() + DAY / 2 && !e.quiet && (!e.signal || S.on.has('signal'))), out = [el('h2', {class: 'sr', text: 'Events'}), ...lastDayList(lastDay(now(), db.allEvents, newsAt(now()), db.conflicts), db.conflicts.length, id => pick(db.byId.has(`buildup-${id}`) ? `buildup-${id}` : id, true), isNow()), ...newsList(newsAt(now()), now(), {max: 3, about: i => db.byId.get(i.conflictId)?.name}), ...(S.on.has('social') ? viewReports() : [])];
   if (!list.length) return [...out, el('p', {class: 'dim', text: 'No events recorded up to this time.'}), el('button', {class: 'btn', type: 'button', text: 'Back to now', onclick: () => T.set(null)})];
   const max = 80; let day = '';
   for (const e of list.slice(0, max)) { if (e.day !== day) { day = e.day; out.push(el('h3', {text: fmtDay(dayMs(day))})); } out.push(row(e)); }

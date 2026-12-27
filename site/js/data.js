@@ -3,7 +3,7 @@ import {dayMs, dayOf, ageDays, DAY} from './util.js';
 import {withSignal} from './live-air.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), air: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, past: {}, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), air: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
 async function get(path, fresh, save) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
@@ -45,7 +45,7 @@ export const outdated = (a, estimated) => !['maintenance', 'building'].includes(
 /** After four months a ship from the lists leaves the map. Search and the country pages still have it. */
 export const tooOld = a => !!a.roster && a.fix.age > 120;
 export async function loadStatic() {
-  const [rep, ev, conf, cev, bu, as, repMea, repEu, un, checks, attacks, usUnits, look, track, rosterSeen] = await Promise.all(['reported.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'reported-mea.json', 'reported-europe.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json', 'outlook.json', 'track-record.json', 'roster/ships-placed.json'].map(f => opt(f, true, true)));
+  const [rep, ev, conf, cev, bu, as, repMea, repEu, un, checks, attacks, usUnits, look, track, rosterSeen, past] = await Promise.all(['reported.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'reported-mea.json', 'reported-europe.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json', 'outlook.json', 'track-record.json', 'roster/ships-placed.json', 'odds-history.json'].map(f => opt(f, true, true)));
   const today = dayOf(Date.now()), list = f => good(Array.isArray(f) ? f : f?.units || f?.records || f?.deployments);
   db.assets = [...new Map([...withNewer([...good(rep), ...good(repMea), ...good(repEu)], list(rosterSeen).map(rosterShip).filter(Boolean)), ...good(un), ...list(usUnits)].map(a => [a.id, a])).values()].filter(a => a.asOf && !(a.showUntil && a.showUntil < today)).map(a => a.kind === 'ground' && Number.isFinite(a.lat) && a.group !== 'United Nations' ? {...a, lat: Math.round(a.lat * 2) / 2, lon: Math.round(a.lon * 2) / 2, radiusKm: Math.max(60, a.radiusKm || 0), precision: 'area', widened: true} : a).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
   const gone = new Set([...good(cev), ...good(attacks)].flatMap(e => e.replaces || []));
@@ -55,7 +55,7 @@ export async function loadStatic() {
   ];
   db.events.forEach(e => e.cls = eventClass(e));
   db.hold = new Set((checks?.hold || []).map(h => h?.id || h));
-  db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as); db.outlook = good(look?.items); db.record = track;
+  db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as); db.outlook = good(look?.items); db.record = track; db.past = past?.items && !past.broken && !track?.broken ? past.items : {};
   reindex();
 }
 /** Bases are off at first, so their files wait until the map is up. Nuclear sites are joined to them, so load these first. */
