@@ -1,5 +1,5 @@
 import {readdirSync, readFileSync} from 'node:fs'; import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
-import {fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
+import {heardNear, fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
   assert.equal(fixAt(ship, dayMs('2026-11-30')), null);
@@ -40,6 +40,11 @@ test('a ship from the navy lists is drawn only from a dated report, as an area w
   assert.equal(u({t: '2026-11-05', lat: 5, lon: 6, radiusKm: 700, how: 'report'}).precision, 'area'); assert.equal(u({t: '2026-11-05', lat: 5, lon: 6, how: 'report'}).precision, 'area');
   assert.equal(u({t: 1798332783, lat: 5, lon: 6, how: 'signal'}), null); assert.equal(u(null), null);
   assert.ok(tooOld({roster: true, fix: {age: 121}}) && !tooOld({roster: true, fix: {age: 120}}) && !tooOld({fix: {age: 400}}));
+});
+test('an aircraft heard without a position is shown only as near its receiver, and junk signals are left out', () => {
+  const a = {name: 'RCH8001', type: 'C17', country: 'US', kind: 'air', rough: [32, 34.2], p: null, asOf: 100};
+  const n = heardNear('ac-ae0001', a, 160e3); assert.deepEqual([n.near, n.lat, n.lon, n.kt, n.seen, n.radiusKm], [true, 32, 34.2, null, 100e3, 450]);
+  for (const bad of [{rough: null}, {country: ''}, {name: '00000000', type: '', reg: ''}]) assert.equal(heardNear('ac-ae0001', {...a, ...bad}, 160e3), null);
 });
 test('a later automatic report replaces an old hand-checked one and keeps it as a step', () => {
   const old = {id: 'r', name: 'R', asOf: '2026-12-01', lat: 1, lon: 1, place: 'A', note: 'n', regionOnly: true}, seen = {id: 'sh-r', reportId: 'r', roster: true, asOf: '2026-12-09', lat: 2, lon: 2, place: 'B', precision: 'port', radiusKm: 8};
