@@ -1,0 +1,104 @@
+{
+ "v": 1,
+ "conflictId": "lebanon",
+ "checked": "2026-12-27",
+ "lead": "Israel wants Hezbollah disarmed and kept away from its border. Hezbollah wants Israel out of Lebanon and to keep its weapons. The Lebanese state is trying to take back the power to decide on war and peace.",
+ "sides": [
+  {
+   "who": "Israel",
+   "wants": "Hezbollah without weapons, and a strip of southern Lebanon it can hold until then.",
+   "asOf": "2026-12-26",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/",
+   "more": [
+    {
+     "source": "Wikipedia: Israeli occupation of Southern Lebanon (2026)",
+     "url": "https://en.wikipedia.org/wiki/Israeli_occupation_of_Southern_Lebanon_(2026)"
+    }
+   ]
+  },
+  {
+   "who": "Hezbollah",
+   "wants": "A full Israeli withdrawal first. It refuses to give up its weapons and says any limits apply only south of the Litani river.",
+   "asOf": "2026-07-16",
+   "source": "Asharq Al-Awsat",
+   "url": "https://english.aawsat.com/arab-world/5296611-pilot-zone-tests-hezbollah%E2%80%99s-commitment-withdraw-south-litani",
+   "more": [
+    {
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+    }
+   ]
+  },
+  {
+   "who": "Lebanese government",
+   "wants": "Israel out of the south, and weapons only in the hands of the state.",
+   "asOf": "2026-12-26",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+  }
+ ],
+ "places": [
+  {
+   "id": "south",
+   "name": "Southern border strip",
+   "lat": 33.2,
+   "lon": 35.42,
+   "holder": "Israel, in part",
+   "asOf": "2026-12-26",
+   "line": "Lebanese land Israel holds and calls a security zone",
+   "why": "Israel calls it a buffer that protects its northern towns. For Lebanon it is occupied land that residents can't return to.",
+   "changed": "Israeli troops went in on 16 March 2026 and held roughly 570 to 600 square km by the ceasefire. They have left only one town since June.",
+   "radiusKm": 25,
+   "source": "Wikipedia: Israeli occupation of Southern Lebanon (2026)",
+   "url": "https://en.wikipedia.org/wiki/Israeli_occupation_of_Southern_Lebanon_(2026)",
+   "more": [
+    {
+     "source": "Times of Israel",
+     "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+    }
+   ]
+  },
+  {
+   "id": "litani",
+   "name": "Litani river",
+   "lat": 33.33,
+   "lon": 35.4,
+   "holder": "Mixed",
+   "asOf": "2026-07-16",
+   "line": "Hezbollah is supposed to stay north of this river",
+   "why": "The line in every agreement: Hezbollah's fighters are supposed to stay north of it. Israel spoke in March of holding everything up to the river.",
+   "changed": "A first handover to the Lebanese army in villages near the river was proposed in the summer.",
+   "source": "Asharq Al-Awsat",
+   "url": "https://english.aawsat.com/arab-world/5296611-pilot-zone-tests-hezbollah%E2%80%99s-commitment-withdraw-south-litani",
+   "more": [
+    {
+     "source": "Wikipedia: Israeli occupation of Southern Lebanon (2026)",
+     "url": "https://en.wikipedia.org/wiki/Israeli_occupation_of_Southern_Lebanon_(2026)"
+    }
+   ]
+  },
+  {
+   "id": "shebaa",
+   "name": "Shebaa Farms",
+   "lat": 33.28,
+   "lon": 35.69,
+   "holder": "Israel",
+   "asOf": "2026-12-27",
+   "line": "A strip Lebanon claims and Israel has held since 1967",
+   "why": "A small strip that Lebanon claims. Hezbollah names it as a reason to keep fighting.",
+   "changed": "Israel has held it since 1967 and treats it as part of the Golan Heights. Syria also says it is Lebanese.",
+   "source": "Wikipedia: Shebaa Farms",
+   "url": "https://en.wikipedia.org/wiki/Shebaa_Farms"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Hezbollah's weapons",
+   "text": "Whether one party may keep its own army is the main question inside Lebanon too, not only between it and Israel.",
+   "asOf": "2026-12-26",
+   "source": "Times of Israel",
+   "url": "https://www.timesofisrael.com/idf-strikes-hezbollahs-latest-military-chief-in-lebanon-believes-he-was-likely-killed/"
+  }
+ ]
+}

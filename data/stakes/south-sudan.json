@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "conflictId": "south-sudan",
+ "checked": "2026-12-27",
+ "lead": "A struggle for power between President Kiir and the followers of his rival Riek Machar, who is detained. Oil pays for almost all of the state, so whoever governs also holds the money.",
+ "sides": [
+  {
+   "who": "President Kiir",
+   "wants": "To stay in power through the election planned for 11 February.",
+   "asOf": "2026-12-08",
+   "source": "Centre for Information Resilience",
+   "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/",
+   "more": [
+    {
+     "source": "Crisis Group",
+     "url": "https://www.crisisgroup.org/brf/africa/south-sudan/b214-stopping-south-sudan-sliding-further-war"
+    }
+   ]
+  },
+  {
+   "who": "Opposition",
+   "wants": "Machar freed and a real share of power, as the 2018 peace deal promised.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: Riek Machar",
+   "url": "https://en.wikipedia.org/wiki/Riek_Machar",
+   "more": [
+    {
+     "source": "Centre for Information Resilience",
+     "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/"
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "juba",
+   "name": "Juba",
+   "lat": 4.85,
+   "lon": 31.58,
+   "holder": "Government",
+   "asOf": "2026-12-08",
+   "line": "The capital, where power and oil money are shared out",
+   "why": "The capital, where jobs, oil money and command of the army are handed out.",
+   "changed": "Kiir dissolved the shared government on 22 September 2026.",
+   "source": "Centre for Information Resilience",
+   "url": "https://www.info-res.org/south-sudan/reports/countdown-to-11-february-the-state-of-south-sudans-electoral-field/",
+   "more": [
+    {
+     "source": "Crisis Group",
+     "url": "https://www.crisisgroup.org/brf/africa/south-sudan/b214-stopping-south-sudan-sliding-further-war"
+    }
+   ]
+  },
+  {
+   "id": "paloch",
+   "name": "Paloch oil fields",
+   "lat": 10.46,
+   "lon": 32.53,
+   "holder": "Oil companies, partly state-owned",
+   "asOf": "2026-11-12",
+   "line": "The center of South Sudan's oil output",
+   "why": "The center of oil production in Upper Nile. The company there pumped about 100,000 barrels a day in June 2026, more than half of the country's output.",
+   "changed": "Oil from here must cross Sudan, itself at war, to reach the sea.",
+   "source": "Pan African Visions",
+   "url": "https://panafricanvisions.com/2026/11/south-sudans-joint-operating-companies-to-engage-international-partners-at-south-sudan-oil-power-ssop-2026/",
+   "more": [
+    {
+     "source": "Eye Radio",
+     "url": "https://eyeradio.org/south-sudan-sudan-discuss-oil-pipeline-challenges/"
+    }
+   ]
+  },
+  {
+   "id": "nasir",
+   "name": "Nasir",
+   "lat": 8.6,
+   "lon": 33.07,
+   "holder": "Government",
+   "asOf": "2026-03-17",
+   "line": "The town where the 2025 crisis began",
+   "why": "A river town where a local militia overran an army base in March 2025. The government blamed Riek Machar and arrested him.",
+   "changed": "The state government moved here in March 2026.",
+   "source": "Wikipedia: Nasir",
+   "url": "https://en.wikipedia.org/wiki/Nasir,_South_Sudan",
+   "more": [
+    {
+     "source": "Wikipedia: Riek Machar",
+     "url": "https://en.wikipedia.org/wiki/Riek_Machar"
+    }
+   ]
+  },
+  {
+   "id": "abyei",
+   "name": "Abyei",
+   "lat": 9.59,
+   "lon": 28.44,
+   "holder": "Shared by Sudan and South Sudan",
+   "asOf": "2026-12-27",
+   "line": "A border area both Sudans claim",
+   "why": "Grazing land and oil that both countries claim.",
+   "changed": "A vote on which country it joins was promised in 2005 and never held. UN troops have been there since 2011.",
+   "source": "Wikipedia: Abyei",
+   "url": "https://en.wikipedia.org/wiki/Abyei"
+  }
+ ],
+ "beyond": []
+}

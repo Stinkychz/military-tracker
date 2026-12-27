@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "conflictId": "sahel",
+ "checked": "2026-12-27",
+ "lead": "Al-Qaeda's branch JNIM wants the military governments of Mali, Burkina Faso and Niger gone and its own rule in their place. In northern Mali, Tuareg-led fighters want a state of their own.",
+ "sides": [
+  {
+   "who": "JNIM",
+   "wants": "The three military governments overthrown. It blocks roads and fuel to force them to deal.",
+   "asOf": "2026-09-30",
+   "source": "Crisis Group",
+   "url": "https://www.crisisgroup.org/brf/africa/burkina-faso-mali-niger/b213-handling-jnims-threat-sahels-urban-heartlands",
+   "more": [
+    {
+     "source": "Wikipedia: Mali fuel blockade",
+     "url": "https://en.wikipedia.org/wiki/Mali_fuel_blockade"
+    }
+   ]
+  },
+  {
+   "who": "Azawad Liberation Front (FLA)",
+   "wants": "Independence or wide self-rule for northern Mali, which it calls Azawad.",
+   "asOf": "2026-12-15",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/12/kidal-changes-hands-again-as-malian-forces-retake-town/"
+  },
+  {
+   "who": "Military governments and Russia",
+   "wants": "To stay in power and win back the countryside.",
+   "asOf": "2026-12-15",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/12/kidal-changes-hands-again-as-malian-forces-retake-town/"
+  }
+ ],
+ "places": [
+  {
+   "id": "bamako",
+   "name": "Bamako",
+   "lat": 12.64,
+   "lon": -8.0,
+   "holder": "Malian government",
+   "asOf": "2026-12-27",
+   "line": "The capital, squeezed by attacks on fuel trucks",
+   "why": "The capital. JNIM doesn't need to storm it if it can cut its fuel. About 95 percent of Mali's fuel comes by road from the coast.",
+   "changed": "JNIM announced a fuel blockade in September 2025 and a full blockade of the city in April 2026. Convoys get through under army escort.",
+   "source": "Wikipedia: Mali fuel blockade",
+   "url": "https://en.wikipedia.org/wiki/Mali_fuel_blockade"
+  },
+  {
+   "id": "kidal",
+   "name": "Kidal",
+   "lat": 18.44,
+   "lon": 1.41,
+   "holder": "Malian army and Russia",
+   "asOf": "2026-12-15",
+   "line": "The symbolic heart of the Tuareg fight, retaken in October",
+   "why": "The symbolic capital of the Tuareg cause. Holding it lets each side say it is winning the north.",
+   "changed": "The army took it in 2023. The FLA and JNIM took it in April 2026, and the army returned on 6 October. The FLA calls its exit temporary.",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/12/kidal-changes-hands-again-as-malian-forces-retake-town/"
+  },
+  {
+   "id": "loulo",
+   "name": "Loulo-Gounkoto gold mines",
+   "lat": 12.97,
+   "lon": -11.38,
+   "holder": "Barrick and the Malian state",
+   "asOf": "2026-09-09",
+   "line": "Mali's biggest gold mines, a key source of state income",
+   "why": "Mali's largest gold complex. Gold brings in most of the country's export income.",
+   "changed": "The government seized gold and put the mines under its own manager in a dispute over a new mining law. Barrick got control back in December 2025.",
+   "source": "IISD",
+   "url": "https://www.iisd.org/itn/2026/09/09/barrick-and-mali-implement-settlement-ending-icsid-dispute-over-loulo-gounkoto/"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Roads",
+   "text": "Towns in the Sahel live on a few long roads. Cutting them lets JNIM press cities it can't capture.",
+   "asOf": "2026-09-30",
+   "source": "Crisis Group",
+   "url": "https://www.crisisgroup.org/brf/africa/burkina-faso-mali-niger/b213-handling-jnims-threat-sahels-urban-heartlands",
+   "more": [
+    {
+     "source": "Wikipedia: Mali fuel blockade",
+     "url": "https://en.wikipedia.org/wiki/Mali_fuel_blockade"
+    }
+   ]
+  }
+ ]
+}

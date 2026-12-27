@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "conflictId": "ethiopia",
+ "checked": "2026-12-27",
+ "lead": "Three disputes overlap: who rules Tigray, who owns the farmland to its west, and whether landlocked Ethiopia gets a port on the Red Sea that belongs to Eritrea.",
+ "sides": [
+  {
+   "who": "Ethiopian government",
+   "wants": "Control over all its regions, and access to the sea. The prime minister says he won't invade Eritrea for it.",
+   "asOf": "2026-12-15",
+   "source": "Critical Threats",
+   "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf"
+  },
+  {
+   "who": "Tigrayan forces",
+   "wants": "Self-rule, and the return of land they lost in the war of 2020 to 2022. They say the peace deal of 2022 has collapsed.",
+   "asOf": "2026-10-04",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/10/4/government-forces-seize-capital-of-ethiopias-tigray-region-from-rebels",
+   "more": [
+    {
+     "source": "Wikipedia: Western Zone, Tigray",
+     "url": "https://en.wikipedia.org/wiki/Western_Zone,_Tigray"
+    }
+   ]
+  },
+  {
+   "who": "Amhara Fano militias",
+   "wants": "To keep western Tigray, which they see as Amhara land.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: Fano",
+   "url": "https://en.wikipedia.org/wiki/Fano_(militia)"
+  },
+  {
+   "who": "Eritrea",
+   "wants": "To keep its coast and border. It calls Ethiopia's talk of the sea a threat.",
+   "asOf": "2026-11-27",
+   "source": "Daily News Egypt",
+   "url": "https://africa.dailynewsegypt.com/eritrea-abiy-red-sea-access/"
+  }
+ ],
+ "places": [
+  {
+   "id": "assab",
+   "name": "Assab port",
+   "lat": 13.01,
+   "lon": 42.74,
+   "holder": "Eritrea",
+   "asOf": "2026-11-27",
+   "line": "The Red Sea port Ethiopia once used and Eritrea guards",
+   "why": "About two thirds of Ethiopia's trade went through here until 1998. Ethiopia is one of Africa's largest countries and has no coast.",
+   "changed": "Ethiopia lost its coast when Eritrea became independent in the 1990s. Eritrea dismisses its promises not to use force.",
+   "source": "Wikipedia: Assab",
+   "url": "https://en.wikipedia.org/wiki/Assab",
+   "more": [
+    {
+     "source": "Daily News Egypt",
+     "url": "https://africa.dailynewsegypt.com/eritrea-abiy-red-sea-access/"
+    }
+   ]
+  },
+  {
+   "id": "badme",
+   "name": "Badme",
+   "lat": 14.73,
+   "lon": 37.8,
+   "holder": "Contested",
+   "asOf": "2026-12-15",
+   "line": "The border town that started the war of 1998",
+   "why": "A small border town that set off a war in 1998. An international ruling gave it to Eritrea in 2002.",
+   "changed": "Ethiopia said in 2018 it would hand it over. Fighting along the border since November 2026 has been mostly around here.",
+   "source": "Critical Threats",
+   "url": "https://www.criticalthreats.org/analysis/ukraine-russia-libya-frn-drc-burundi-rwanda-ethiopia-eritrea-tplf-sudan-uae-rsf-saf",
+   "more": [
+    {
+     "source": "Wikipedia: Badme",
+     "url": "https://en.wikipedia.org/wiki/Badme"
+    }
+   ]
+  },
+  {
+   "id": "mekelle",
+   "name": "Mekelle",
+   "lat": 13.5,
+   "lon": 39.47,
+   "holder": "Ethiopian government",
+   "asOf": "2026-10-04",
+   "line": "Tigray's capital, in federal hands since October",
+   "why": "The capital of Tigray. Holding it means running the region's government.",
+   "changed": "Federal troops took it in early October after the Tigrayan leadership pulled out. It says it will go on fighting from elsewhere.",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/10/4/government-forces-seize-capital-of-ethiopias-tigray-region-from-rebels"
+  },
+  {
+   "id": "west-tigray",
+   "name": "Western Tigray",
+   "lat": 14.1,
+   "lon": 37.0,
+   "holder": "Amhara regional officials",
+   "asOf": "2026-12-27",
+   "line": "Farmland by Sudan that Tigray and Amhara both claim",
+   "why": "Rich farmland on the Sudanese border. Tigray says it is occupied. Amhara groups say it was taken from them in the 1990s.",
+   "changed": "Amhara officials and militias have run it since November 2020.",
+   "radiusKm": 60,
+   "source": "Wikipedia: Western Zone, Tigray",
+   "url": "https://en.wikipedia.org/wiki/Western_Zone,_Tigray",
+   "more": [
+    {
+     "source": "Wikipedia: Fano",
+     "url": "https://en.wikipedia.org/wiki/Fano_(militia)"
+    }
+   ]
+  }
+ ],
+ "beyond": []
+}

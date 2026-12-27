@@ -1,0 +1,142 @@
+{
+ "v": 1,
+ "conflictId": "south-china-sea",
+ "checked": "2026-12-27",
+ "lead": "China claims almost the whole sea. The Philippines, Vietnam and others claim parts of it. At stake are fishing, gas, shipping routes and whether a court ruling counts.",
+ "sides": [
+  {
+   "who": "China",
+   "wants": "Control inside the line it draws around most of the sea. It rejects the court ruling of 2016.",
+   "asOf": "2026-12-24",
+   "source": "Eurasia Review, US Congress research",
+   "url": "https://www.eurasiareview.com/24122026-south-china-sea-disputes-and-the-u-s-philippines-alliance-analysis/",
+   "more": [
+    {
+     "source": "Council on Foreign Relations",
+     "url": "https://www.cfr.org/global-conflict-tracker/conflict/territorial-disputes-south-china-sea"
+    }
+   ]
+  },
+  {
+   "who": "Philippines",
+   "wants": "The sea rights the 2016 ruling confirmed, and supplies for its outposts without being blocked.",
+   "asOf": "2026-12-24",
+   "source": "Eurasia Review, US Congress research",
+   "url": "https://www.eurasiareview.com/24122026-south-china-sea-disputes-and-the-u-s-philippines-alliance-analysis/"
+  },
+  {
+   "who": "United States",
+   "wants": "Open shipping lanes. It has a defense treaty with the Philippines.",
+   "asOf": "2026-12-24",
+   "source": "Eurasia Review, US Congress research",
+   "url": "https://www.eurasiareview.com/24122026-south-china-sea-disputes-and-the-u-s-philippines-alliance-analysis/"
+  }
+ ],
+ "places": [
+  {
+   "id": "second-thomas",
+   "name": "Second Thomas Shoal",
+   "lat": 9.73,
+   "lon": 115.86,
+   "holder": "Philippines",
+   "asOf": "2026-09-25",
+   "line": "A reef the Philippines holds with a grounded old ship",
+   "why": "A reef held by a few Philippine marines on an old ship run aground on purpose. If it goes, China gains the reef.",
+   "changed": "The ship has been there since 1999. China blocked a supply trip in September 2026.",
+   "source": "USNI News",
+   "url": "https://news.usni.org/2026/09/25/chinese-cutters-warships-block-philippine-resupply-mission-to-second-thomas-shoal",
+   "more": [
+    {
+     "source": "Eurasia Review, US Congress research",
+     "url": "https://www.eurasiareview.com/24122026-south-china-sea-disputes-and-the-u-s-philippines-alliance-analysis/"
+    }
+   ]
+  },
+  {
+   "id": "scarborough",
+   "name": "Scarborough Shoal",
+   "lat": 15.15,
+   "lon": 117.76,
+   "holder": "China",
+   "asOf": "2026-12-24",
+   "line": "Rich fishing water China has controlled since 2012",
+   "why": "Rich fishing water about 220 km off Luzon.",
+   "changed": "China has kept control since a standoff in 2012. It used water cannon on a Philippine ship in the area in early December 2026.",
+   "source": "Wikipedia: Scarborough Shoal",
+   "url": "https://en.wikipedia.org/wiki/Scarborough_Shoal",
+   "more": [
+    {
+     "source": "Council on Foreign Relations",
+     "url": "https://www.cfr.org/global-conflict-tracker/conflict/territorial-disputes-south-china-sea"
+    }
+   ]
+  },
+  {
+   "id": "mischief",
+   "name": "Mischief Reef",
+   "lat": 9.9,
+   "lon": 115.54,
+   "holder": "China",
+   "asOf": "2026-12-24",
+   "line": "A reef China turned into an air and naval base",
+   "why": "A reef in waters the court said belong to the Philippines' economic zone, turned into a Chinese military base.",
+   "changed": "China took it in 1995 and later built an island with a runway on it.",
+   "source": "Wikipedia: Mischief Reef",
+   "url": "https://en.wikipedia.org/wiki/Mischief_Reef",
+   "more": [
+    {
+     "source": "Eurasia Review, US Congress research",
+     "url": "https://www.eurasiareview.com/24122026-south-china-sea-disputes-and-the-u-s-philippines-alliance-analysis/"
+    }
+   ]
+  },
+  {
+   "id": "thitu",
+   "name": "Thitu island",
+   "lat": 11.05,
+   "lon": 114.28,
+   "holder": "Philippines",
+   "asOf": "2026-10-04",
+   "line": "The Philippines' main inhabited island in the area",
+   "why": "The only island in the Spratly group where civilians live all year, about 300 of them.",
+   "changed": "Chinese coast guard ships blocked a Philippine patrol near it in October 2026.",
+   "source": "Wikipedia: Thitu Island",
+   "url": "https://en.wikipedia.org/wiki/Thitu_Island",
+   "more": [
+    {
+     "source": "BusinessWorld",
+     "url": "https://bworldonline.com/the-nation/2026/10/04/784177/chinese-coast-guard-blocks-philippine-team-pursuing-suspected-blast-fisher/"
+    }
+   ]
+  },
+  {
+   "id": "reed",
+   "name": "Reed Bank",
+   "lat": 11.45,
+   "lon": 116.9,
+   "holder": "Philippines, by the 2016 ruling",
+   "asOf": "2026-05-07",
+   "line": "A gas field nobody can drill because of the dispute",
+   "why": "A shallow area thought to hold a lot of gas, which the Philippines needs as its main field runs low.",
+   "changed": "Drilling has been on hold for years because of China. A Chinese research ship was reported here in May 2026.",
+   "radiusKm": 50,
+   "source": "Rappler and Reuters",
+   "url": "https://www.rappler.com/philippines/china-vessel-conducting-illegal-research-reed-bank-west-sea/",
+   "more": [
+    {
+     "source": "World Oil",
+     "url": "https://worldoil.com/news/2026/2/25/reed-bank-gas-development-in-south-china-sea-hinges-on-foreign-partnership/"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The 2016 ruling",
+   "text": "A tribunal said China's claim to most of the sea has no legal basis. China refuses to accept it. If it can be ignored here, smaller countries fear it can be ignored elsewhere.",
+   "asOf": "2026-12-24",
+   "source": "Eurasia Review, US Congress research",
+   "url": "https://www.eurasiareview.com/24122026-south-china-sea-disputes-and-the-u-s-philippines-alliance-analysis/"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "conflictId": "cuba",
+ "checked": "2026-12-27",
+ "lead": "This dispute is mostly about who governs Cuba, not about land. Washington wants the leadership gone or deeply changed. Havana says that is not up for discussion.",
+ "sides": [
+  {
+   "who": "United States",
+   "wants": "The Castro family out of government, political prisoners freed, free speech and steps to elections with several parties. Reports say it pressed top leaders in December to go into exile.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: 2026 Cuban crisis",
+   "url": "https://en.wikipedia.org/wiki/2026_Cuban_crisis"
+  },
+  {
+   "who": "Cuba",
+   "wants": "An end to the fuel blockade and threats. It says it will talk about anything except its internal affairs, and that there will be no surrender.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: 2026 Cuban crisis",
+   "url": "https://en.wikipedia.org/wiki/2026_Cuban_crisis"
+  }
+ ],
+ "places": [
+  {
+   "id": "havana",
+   "name": "Havana",
+   "lat": 23.13,
+   "lon": -82.37,
+   "holder": "Cuban government",
+   "asOf": "2026-12-26",
+   "line": "The government here is what the dispute is about",
+   "why": "The seat of the government Washington wants changed. Cuba's leaders say defending it is defending the country's independence.",
+   "changed": "The Communist Party has governed from here since the revolution of 1959. Blackouts and shortages have deepened since the US cut off fuel early in 2026.",
+   "source": "Wikipedia: 2026 Cuban crisis",
+   "url": "https://en.wikipedia.org/wiki/2026_Cuban_crisis",
+   "more": [
+    {
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far"
+    }
+   ]
+  },
+  {
+   "id": "guantanamo",
+   "name": "Guantánamo Bay",
+   "lat": 19.94,
+   "lon": -75.14,
+   "holder": "United States",
+   "asOf": "2026-12-27",
+   "line": "A US base on land Cuba wants back, leased since 1903",
+   "why": "The US keeps a naval base here on Cuban soil. Cuba calls it an occupation and wants it back.",
+   "changed": "Leased in 1903. The lease ends only if both agree or the US leaves. Cuba has refused to cash the yearly rent since 1959, apart from one check.",
+   "source": "Wikipedia: Guantanamo Bay Naval Base",
+   "url": "https://en.wikipedia.org/wiki/Guantanamo_Bay_Naval_Base"
+  },
+  {
+   "id": "bejucal",
+   "name": "Bejucal listening site",
+   "lat": 22.93,
+   "lon": -82.39,
+   "holder": "Cuba",
+   "asOf": "2026-07-25",
+   "line": "A listening site that US officials link to China, which denies it",
+   "why": "Washington says Cuba lets China and Russia listen in on the US from sites on the island. This is the best known one that analysts link to China.",
+   "changed": "The research group CSIS reported a new antenna array finished in June 2026. It found no public proof that China runs the site, and China denies it.",
+   "source": "The Star",
+   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/07/25/us-claims-three-china-linked-spy-sites-in-cuba-monitoring-american-military-activity"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Fuel",
+   "text": "Since January the US has threatened penalties on anyone who sells Cuba oil, and has stopped tankers since February. Cuba's power supply, hospitals and transport depend on imported fuel, which makes this Washington's main lever.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: 2026 Cuban crisis",
+   "url": "https://en.wikipedia.org/wiki/2026_Cuban_crisis"
+  },
+  {
+   "name": "Political prisoners",
+   "text": "Their release is one of Washington's conditions. Cuba freed 51 people in March and more than 2,000 by early April, and does not accept that they are political prisoners.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: 2026 Cuban crisis",
+   "url": "https://en.wikipedia.org/wiki/2026_Cuban_crisis"
+  },
+  {
+   "name": "Weapons and foreign powers",
+   "text": "Trump says Cuba may not have weapons that can threaten the US. Cuba says reports about its drones are a pretext.",
+   "asOf": "2026-12-26",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far",
+   "more": [
+    {
+     "source": "Wikipedia: 2026 Cuban crisis",
+     "url": "https://en.wikipedia.org/wiki/2026_Cuban_crisis"
+    }
+   ]
+  }
+ ]
+}
