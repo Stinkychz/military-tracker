@@ -124,10 +124,14 @@ jobs:
         if: always() && hashFiles('recorder/estimates/estimate.mjs') != ''
         continue-on-error: true
         run: timeout 150 node recorder/estimates/estimate.mjs --static data --live _live --roster _roster --archive _archive --out _live
+      - name: Read where China's and Russia's ships were reported # looks for news every two hours
+        if: always() && hashFiles('recorder/roster/ships/reports.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/roster/ships/reports.mjs --roster _roster --state _live/state/ship-visits.json
       - name: Add each ship's last known place # reads the reports and signals collected above; assembling copies _roster
         if: always() && hashFiles('recorder/roster/ships/place.mjs') != ''
         continue-on-error: true
-        run: timeout 60 node recorder/roster/ships/place.mjs --roster _roster --live _live --static data --state _live/state/ship-places.json
+        run: timeout 60 node recorder/roster/ships/place.mjs --roster _roster --live _live --static data --state _live/state/ship-places.json --visits _live/state/ship-visits.json
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.
@@ -155,6 +159,19 @@ jobs:
         if: always() && hashFiles('analysis/build.mjs') != ''
         continue-on-error: true
         run: timeout 30 node analysis/build.mjs --data _site/data
+      - name: Save today's odds and score old ones # the branch only grows: ordinary commits, never replaced
+        if: always() && hashFiles('buildup/scorecard/scorecard.mjs') != ''
+        continue-on-error: true
+        run: |
+          # A failed look-up stops here, so a second history can't be started by mistake.
+          found=$(git ls-remote --heads origin refs/heads/forecasts)
+          if [ -n "$found" ]; then git fetch --depth 1 origin forecasts && git worktree add --detach _forecasts FETCH_HEAD; else git init -q -b forecasts _forecasts; fi
+          node buildup/scorecard/scorecard.mjs --data _site/data --book _forecasts --commit "$GITHUB_SHA"
+          cd _forecasts && git add -A
+          if ! git diff --cached --quiet; then
+            git commit -qm "Forecasts $(date -u +%F)"
+            git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/forecasts
+          fi
       - name: Work out what is accounted for and what is missing # reads the finished lists, tracks and estimates in _site
         if: always() && hashFiles('recorder/accounted/build.mjs') != ''
         continue-on-error: true

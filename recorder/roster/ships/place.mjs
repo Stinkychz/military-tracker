@@ -6,7 +6,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { km, validPos } from '../../lib/geo.mjs';
 import { listDays, readJson, writeJson } from '../../lib/store.mjs';
-import { bare, coverage, slug } from './build.mjs';
+import { bare, slug } from './names.mjs';
+import { coverage } from './build.mjs';
+import { SEAS, latOf, lonOf } from '../../estimates/sea.mjs';
+import { seaCells } from '../../estimates/sightings.mjs';
 
 const DAY = 86400e3;
 const hullKey = (h) => slug(h || '').replace(/-/g, '').replace(/^([a-z]*)0+(?=\d)/, '$1');
@@ -49,7 +52,7 @@ export function finder(units) {
 }
 
 /** Everything that places a ship: [{ id, checked, last }]. */
-export function sightings(units, { checked = [], us = [], japan = [], signals = [] }) {
+export function sightings(units, { checked = [], us = [], japan = [], signals = [], seen = [], captions = [] }) {
   const find = finder(units), out = [];
   const put = (u, last, hand = false) => { if (u && validPos(last.lat, last.lon) && Number.isFinite(ms(last.t))) out.push({ id: u.id, checked: hand, last }); };
   for (const r of checked) {
@@ -71,6 +74,15 @@ export function sightings(units, { checked = [], us = [], japan = [], signals = 
     const u = r.joint ? ['CN', 'RU'].map((c) => find.hull(c, s.hull, s.class, true)).filter(Boolean) : [find.hull(r.country, s.hull, s.class)];
     if (u.length === 1) put(u[0], { t: (p.at || r.published).slice(0, 10), lat: p.lat, lon: p.lon, radiusKm: p.radiusKm ?? null, place: p.from || '', status: 'underway', how: 'report', source: 'Japan Joint Staff', url: r.url });
   }
+  for (const u of units) for (const s of u.seen || []) put(u, s);
+  // China's numbers are given out once, and lists write the names in several ways (Taihu, Tai Lake).
+  for (const { country, hull, name, ...s } of seen) put(find.report(country, hull, name) || (country === 'CN' && hull && find.hull(country, hull, name)), { ...s, how: s.how || 'report' });
+  // US Navy photo captions: a port, or a whole sea. An area too vague to draw says nothing about where the ship was.
+  for (const c of captions) {
+    const u = c.wide ? null : find.report('US', c.id.replace(/^us-/, ''), c.name); if (!u) continue;
+    const at = c.lat != null ? { lat: c.lat, lon: c.lon, radiusKm: c.port ? 8 : 100 } : seaArea(c.seas || []); if (!at) continue;
+    put(u, { t: c.t.slice(0, 10), ...at, place: c.place || '', status: c.port ? 'port' : 'underway', how: 'report', source: `${c.source}, public domain`, url: c.url });
+  }
   for (const a of signals) {
     const u = find.signal(a.id.slice(3), a); if (!u) continue;
     if (!u.mmsi) { u.mmsi = a.id.slice(3); u.mmsiFrom = 'signal'; }
@@ -78,19 +90,47 @@ export function sightings(units, { checked = [], us = [], japan = [], signals = 
   }
   return out;
 }
+/** Middle of a named sea and the distance to its far edge. Several seas together only when they lie close. */
+const areas = new Map();
+export function seaArea(names) {
+  const key = names.join('|'); if (areas.has(key)) return areas.get(key);
+  const cells = names.every((n) => SEAS.includes(n)) ? seaCells(names) : []; let at = null;
+  if (cells.length) {
+    const pts = cells.map((c) => [latOf(c), lonOf(c)]), rad = Math.PI / 180, v = [0, 0, 0];
+    for (const [la, lo] of pts) { const w = Math.cos(la * rad); v[0] += w * w * Math.cos(lo * rad); v[1] += w * w * Math.sin(lo * rad); v[2] += w * Math.sin(la * rad); }
+    const lat = Math.atan2(v[2], Math.hypot(v[0], v[1])) / rad, lon = Math.atan2(v[1], v[0]) / rad;
+    // The middle of a bent sea can fall on land, so the nearest sea point stands for it.
+    const mid = pts.reduce((b, p) => { const d = km(lat, lon, ...p); return d < b[0] ? [d, p] : b; }, [Infinity, pts[0]])[1], r = Math.max(...pts.map((p) => km(...mid, ...p)));
+    if (r <= 2500) at = { lat: +mid[0].toFixed(2), lon: +mid[1].toFixed(2), radiusKm: Math.round(r / 10) * 10 };
+  }
+  areas.set(key, at); return at;
+}
 const FEEDS = { digitraffic: ['Fintraffic / digitraffic.fi, CC BY 4.0', 'https://www.digitraffic.fi/en/'], openwaters: ['Open Waters AIS volunteer receivers and Norwegian Coastal Administration', 'https://openwaters.io/ais/'] };
 
 /** Sets `last` on every unit from new sightings and what earlier runs kept, and returns what to keep for next time. */
+const HISTORY = 400 * DAY;
 export function place(roster, sources, kept = {}, now = Date.now()) {
   const best = new Map(), keep = {}, known = new Set(roster.units.map((u) => u.id));
   const offer = (id, last, hand) => { const t = ms(last.t); if (!known.has(id) || !(t <= now + DAY)) return; const b = best.get(id); if (!b || t > ms(b.last.t) || (t === ms(b.last.t) && hand)) best.set(id, { last, hand }); };
   for (const [id, last] of Object.entries(kept)) offer(id, last, false);
-  for (const s of sightings(roster.units, sources)) offer(s.id, s.last, s.checked);
+  const all = sightings(roster.units, sources), byId = new Map(roster.units.map((u) => [u.id, u]));
+  for (const s of all) offer(s.id, s.last, s.checked);
+  // Every dated written report, one a day for each ship, so others can see how ships move. Radio signals have their own tracks.
+  const rows = new Map(); for (const [id, last] of Object.entries(kept)) all.push({ id, last, checked: false });
+  for (const { id, last, checked } of all) {
+    const u = byId.get(id), t = ms(last.t); if (!u || last.how === 'signal' || !(t <= now + DAY) || now - t > HISTORY) continue;
+    const k = `${id}|${new Date(t).toISOString().slice(0, 10)}`, o = rows.get(k); if (o && (o.checked || !checked) && !((o.radiusKm ?? 50) > (last.radiusKm ?? 50) && o.checked === checked)) continue;
+    rows.set(k, { country: u.country, hull: u.hull, name: u.name, class: u.class, id, ...last, checked });
+  }
+  roster.sightings = [...rows.values()].map(({ checked, ...s }) => s).sort((a, b) => ms(b.t) - ms(a.t) || (a.id < b.id ? -1 : 1));
   for (const u of roster.units) { const b = best.get(u.id); u.last = b?.last || null; if (b && !b.hand) keep[u.id] = b.last; } // a checked report is reread each time, so a correction sticks
+  for (const u of roster.units) delete u.seen;
   roster.coverage = coverage(roster.units, roster.fleets, now); roster.placed = new Date(now).toISOString();
   return keep;
 }
 
+/** What the map draws: ships with a dated place that no checked report already shows. */
+export const placedOnly = (roster) => ({ v: 1, generated: roster.placed, note: 'Last publicly known place of ships. Old places are not where a ship is now.', units: roster.units.filter((u) => u.last && !u.reportId && u.status !== 'building').map(({ id, name, hull, class: c, kind, country, last }) => ({ id, name, hull, class: c, kind, country, last })) });
 /** Newest storable signal of every ship recorded in the last days, from the hour files and the live file. */
 export function newestSignals(live) {
   const seen = new Map(), take = (assets) => { for (const [id, a] of Object.entries(assets || {})) if (id.startsWith('ms-')) { const p = Array.isArray(a.p?.[0]) ? a.p.at(-1) : a.p; if (p && !(seen.get(id)?.p[0] >= p[0])) seen.set(id, { ...a, id, p }); } };
@@ -108,8 +148,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const keep = place(roster, {
       checked: ['reported.json', 'reported-europe.json', 'reported-mea.json'].flatMap(list),
       us: readJson(path.join(live, 'us/reports.json'), {}).reports, japan: readJson(path.join(live, 'asia/latest.json'), {}).japan, signals: newestSignals(live),
+      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || [])],
     }, readJson(arg('state'), {}));
-    writeJson(file, roster); if (arg('state')) writeJson(arg('state'), keep);
+    writeJson(file, roster); writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster)); if (arg('state')) writeJson(arg('state'), keep);
     console.log(`${roster.units.filter((u) => u.last).length} of ${roster.units.length} ships have a last known place`);
   }
 }
