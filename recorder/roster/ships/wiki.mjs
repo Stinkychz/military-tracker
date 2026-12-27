@@ -89,12 +89,13 @@ export function grid(block) {
 /** The page as a run of tables and bullet lists, each with the headings above it. */
 export function blocks(text) {
   text = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
-  const out = [], trail = []; let table = null, depth = 0, list = null;
+  const out = [], trail = []; let table = null, depth = 0, list = null, nation = ''; // ";{{navy|BAN}}" above a table: these are Bangladesh's
   for (const line of text.split('\n')) {
     const l = line.trim();
-    if (table) { table.push(line); if (/^[:*]*\{\|/.test(l)) depth++; if (/^\|\}(?!\})/.test(l) && --depth === 0) { out.push({ trail: trail.filter(Boolean), table: table.join('\n') }); table = null; } continue; }
+    if (table) { table.push(line); if (/^[:*]*\{\|/.test(l)) depth++; if (/^\|\}(?!\})/.test(l) && --depth === 0) { out.push({ trail: trail.filter(Boolean), table: table.join('\n'), nation }); table = null; } continue; }
     const h = l.match(/^(=+)\s*(.*?)\s*=+$/);
-    if (h) { trail.length = h[1].length; trail[h[1].length - 1] = plain(clean(h[2])); trail.fill('', 0, 0); list = null; continue; }
+    if (h) { nation = ''; trail.length = h[1].length; trail[h[1].length - 1] = plain(clean(h[2])); trail.fill('', 0, 0); list = null; continue; }
+    const flag = l.match(/^;\s*\{\{navy\|([^|}]+)/i); if (flag) { nation = flag[1].trim(); continue; }
     if (/^[:*]*\{\|/.test(l)) { table = [line]; depth = 1; list = null; continue; }
     if (/^[*#]/.test(l)) { if (!list) out.push((list = { trail: trail.filter(Boolean), items: [] })); list.items.push({ depth: l.match(/^[*#:]+/)[0].length, text: clean(l.replace(/^[*#:]+/, '')) }); }
     else if (l) list = null;
@@ -102,14 +103,14 @@ export function blocks(text) {
   return out;
 }
 
-const SKIP = /\b(future|planned|procurement|under construction|on order|ordered|former|decommission\w*|retired|histor\w*|past|preserved|heritage|aircraft(?! carrier)|aviation|helicopters?|aeronautic\w*|air (?:arm|wing|force|assets)|missiles?(?! (?:boat|corvette|craft|frigate|destroyer|ship|vessel|patrol|gunboat|cruiser|range))|weapon\w*|small arms|radars?|unmanned aerial.*|uavs?|drones?|vehicles|artillery|proposed|cancelled|projects|modernis\w*|moderniz\w*|museum|sunk|lost|losses|infantry|marines?(?! (?:unit|police|gendarmerie|corps landing))|army|special forces|gallery|see also|references|notes|external links|ranks?|bases|commanders|armou?r\w*|land(?! ?craft)|fleet totals|world war|cold war|operations|training(?! (?:ship|vessel|boat|role))|personnel|insignia|firearms?|circa|1[89]\d\ds?|incidents)\b/i;
+const SKIP = /\b(future|planned|procurement|under construction|on order|ordered|former|decommission\w*|retired|histor\w*|past|preserved|heritage|aircraft(?! carrier)|aviation|helicopters?|aeronautic\w*|air (?:arm|wing|force|assets)|missiles?(?! (?:boat|corvette|craft|frigate|destroyer|ship|vessel|patrol|gunboat|cruiser|range))|weapon\w*|small arms|radars?|unmanned aerial.*|uavs?|drones?|vehicles|artillery(?! (?:corvette|ship|boat))|proposed|cancelled|projects|modernis\w*|moderniz\w*|museum|sunk|lost|losses|infantry|marines?(?! (?:unit|police|gendarmerie|corps landing))|army|special forces|gallery|see also|references|notes|external links|ranks?|bases|commanders|armou?r\w*|land(?! ?craft)|fleet totals|world war|cold war|operations|training(?! (?:ship|vessel|boat|role))|personnel|insignia|firearms?|circa|1[89]\d\ds?|incidents)\b/i;
 const NOW = /\b(current|active|present|vessels?|ships?|boats?|craft)\b/i;
 const THEN = /\b(planned|under construction|on order|ordered|former|decommission\w*|retired|histor\w*|past|preserved|heritage|proposed|cancelled|sunk|lost|losses|museum|circa|world war|cold war|1[89]\d\ds?|procurement|operations|land|incidents|see also|unmanned aerial.*)\b/i;
 export const skipped = (x, t = x.replace(/\([^)]*\)|\+.*$|\bsince \d{4}/g, '')) => SKIP.test(t) && !(NOW.test(t) && !THEN.test(t) && !/^(?!.*\bcurrent\b).*\bfuture\b/i.test(t));
 const SUB = /submarine|\bssn\b|\bssbn\b|\bssk\b|\bu-boot|midget sub|submersible/i;
 const NOT_SUB = /anti-?submarine|submarine[ -](rescue|tender|support|chaser|hunter)|deep[- ]submergence|submarine and|and submarine/i;
 export const isSub = (s) => SUB.test(s) && !NOT_SUB.test(s);
-const GONE = /\b(decommissioned|retired|sunk|scrapped|stricken|destroyed|lost|wrecked|written off|sold|museum|broken up|foundered|laid up for disposal|under construction|on order|ordered|planned|fitting[- ]out|sea trials?|launched|building|laid down|transferred to|out of service|no longer|expended|hulk(?:ed)?|cancelled)\b/i;
+const GONE = /\b(decommissioned|retired|sunk|scrapped|stricken|destroyed|lost|wrecked|written off|sold|museum|broken up|foundered|laid up for disposal|under construction|on order|ordered|planned|fitting[- ]out|(?<!refit )sea trials?|launched|building|laid down|transferred to|out of service|no longer|expended|hulk(?:ed)?|cancelled)\b/i;
 const SOON = /\b(to be|will be|planned|expected|scheduled|due|before|until|being|replac|plans?|was to)\b|\breplac/i;
 /** True when a note says the ship is gone or not in service yet, and not that this may happen later or happened to another ship. */
 export function gone(note) { const n = plain(note); if (n.length > 160) return /^(decommissioned|retired|sunk|scrapped|destroyed)\b/i.test(n); const m = n.match(GONE); return !!m && !SOON.test(n.slice(Math.max(0, m.index - 60), m.index)) && !/\b(sister|replac\w*|ex-|formerly|from|class)\b/i.test(n.slice(0, m.index)); }
@@ -162,6 +163,7 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
     const above = b.trail.join(' > ');
     if (b.trail.some((x) => skipped(x)) || /^(?:structure|organi[sz]ation)(?!.*\bfleet)/i.test(b.trail.at(-1) || '') || (only && !only.test(above)) || (not && not.test(above)) || (naval && !only && !NAVAL.test(above))) { heads.push(['skipped', above]); continue; }
     const sect = b.trail.at(-1) || '';
+    if (b.items) for (const it of b.items) { const u = laidUp(it.text); if (u) units.push({ ...u, group: sect }); }
     if (b.items) { if (bullets && /fleet|ship|vessel|boat|craft|tender|icebreaker|barque|equipment|patrol|inventory|frigate|corvette|cutter|auxiliar|support|tug|naval|navy|landing|mine/i.test(above)) bulletShips(b, sect, units, counts); continue; }
     const g = grid(b.table);
     const score = (r) => { const t = r.map((c) => plain(c?.text || '').toLowerCase()); return Object.entries(COL).filter(([k, re]) => k !== 'origin' && t.some((x) => re.test(x) && x.length < 40)).length; };
@@ -178,6 +180,8 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
       if (!names.some((x) => COL.ship.test(x))) names.forEach((x, i) => { if (/^units?$/.test(x) && /[^\W\d]{3}/u.test(g.slice(h + 1).map((q) => plain(q[i]?.text || '')).join(' '))) names[i] = 'ship'; });
       if (names.some((x) => /planned comm|estimated comm|on order|quantity ordered|projected|decommission|date retired|expected|acquired from|under construction|caliber|^range$|cartridge|^fate$|planned units|financed/.test(x) && x.length < 40)) return null;
       const a = {}; for (const [k, re] of Object.entries(COL)) a[k] = names.findIndex((x, i) => re.test(x) && x.length < 40 && !Object.values(a).includes(i));
+      // "# | Pennant number | Name": the first column only counts the rows.
+      if (a.hull >= 0 && /^(?:#|no\.?|№)$/.test(names[a.hull])) { const real = names.findIndex((x, i) => /pennant|hull/.test(x) && x.length < 40 && i !== a.hull); if (real >= 0) a.hull = real; }
       const col = (i) => g.slice(h + 1).filter((q) => !(q[0]?.wide > 2)).map((q) => plain(q[i]?.text || '')).filter(Boolean);
       const mostly = (i, re) => { const c = col(i); return c.length > 0 && c.filter((x) => re.test(x)).length > c.length / 2; };
       if (a.n >= 0 && mostly(a.n, /^(?:c\. ?|\w+ )?(?:19|20)\d\d/)) { if (a.comm < 0) a.comm = a.n; a.n = names.findIndex((x, i) => i !== a.n && /quantity|^number|^no\.?$|^units?$/.test(x)); if (a.n === a.hull) a.hull = -1; } // "In service: 2004"
@@ -198,7 +202,7 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
       if (r.filter((c) => c?.head && !c.carried).length > 2 && score(r) >= 2) { at = readHead(r); continue; }
       if (!at || skipped(band)) continue;
       const v = (k) => (at[k] >= 0 ? txt[at[k]] ?? '' : '');
-      const cls = plain(v('cls').split('\n').find((x) => plain(x)) || '').replace(/^[-–—/\s]+/, '').replace(/\s*\((?:\d+|[^)]*\d{4})\)$/, ''), type = plain(v('type').split('\n').filter((x) => plain(x)).slice(0, 2).join(' '));
+      const cls = plain(v('cls').split('\n').find((x) => plain(x)) || '').replace(/^[-–—|/\s]+/, '').replace(/\s*\((?:\d+|[^)]*\d{4})\)$/, ''), type = plain(v('type').split('\n').filter((x) => plain(x)).slice(0, 2).join(' '));
       const what = [cls, type, sect, band].join(' ~ '), note = v('note');
       if (isSub([cls, type].join(' ')) || (isSub(sect + ' ' + band) && !NOT_SUB.test(what) && !/surface|and /i.test(sect + band))) continue;
       if (/helicopter|aircraft(?! carrier)|uav|(?<!guided[- ])missile$|torpedo$/i.test(type) && !/ship|vessel|dock|carrier|craft|boat/i.test(type)) continue;
@@ -212,10 +216,12 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
       const comms = v('comm').split('\n').map(plain).filter(Boolean);
       let n = at.n >= 0 && !r[at.n]?.carried ? num(v('n')) : null;
       if (n === null && at.n < 0 && !ships.length && /^\d{1,3}$/.test(plain(v('ship')))) n = +plain(v('ship')); // the "Vessels" column holds a number
-      const kept = ships.filter((s) => !gone(plain(s.at).replace(s.name, '')) && !(ships.length === 1 && gone(note)));
+      // One hull under an old and a new name, "Baoding, now Haijing 1108", with a status that says the navy gave it away.
+      const left = /^(?:transferred to|decommissioned|retired|sunk|scrapped)\b/i.test(plain(note)) && hulls.length <= 2;
+      const kept = left ? [] : ships.filter((s) => !gone(plain(s.at).replace(s.name, '')) && !(ships.length === 1 && gone(note)));
       kept.forEach((s) => {
         const i = ships.indexOf(s);
-        units.push({ ...base, name: s.name, hull: s.hull || (hulls.length === ships.length ? hulls[i] : ''), article: s.article, comm: comms.length === ships.length ? comms[i] : comms.length === 1 ? comms[0] : '' , note: ships.length === 1 ? plain(note).slice(0, 200) : '' });
+        units.push({ ...base, ...(b.nation ? { nation: b.nation } : {}), name: s.name, hull: s.hull || (hulls.length === ships.length ? hulls[i] : ''), article: s.article, comm: comms.length === ships.length ? comms[i] : comms.length === 1 ? comms[0] : '' , note: ships.length === 1 ? plain(note).slice(0, 200) : '' });
       });
       if (!ships.length && n && (cls || type) && !gone(note)) counts.push({ ...base, count: n, ...(goto ? { goto } : {}) });
       else if (ships.length && n && n > ships.length && !r[at.ship]?.carried && !(at.hull >= 0) && ships.length > 1) counts.push({ ...base, count: n - kept.length, unnamed: true });
@@ -225,6 +231,11 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
   // Bullets are a poorer record, so they count only where the tables say next to nothing.
   const tabled = units.filter((u) => !u.bullet).length + counts.filter((c) => !c.bullet).length;
   return tabled >= 3 ? { units: units.filter((u) => !u.bullet), counts: counts.filter((c) => !c.bullet), heads } : { units, counts, heads };
+}
+/** "The aircraft carrier Admiral Kuznetsov formally remains in commission; however, she has not sailed since 2017": a ship that no table lists. */
+export function laidUp(text) {
+  const t = plain(text), m = t.match(/^The ([a-z][a-z -]{3,30}?) (?=\p{Lu})(.{3,40}?) (?:formally|officially|nominally) remains in (?:commission|service)\b/u);
+  return m && { cls: '', type: m[1].replace(/^./, (c) => c.toUpperCase()), port: '', portLink: '', name: m[2], hull: '', article: firstLink(text)?.title || '', comm: '', note: `laid up. ${t}`.slice(0, 200) };
 }
 function bulletShips(b, sect, units, counts) {
   let cls = '', cdepth = 0;
