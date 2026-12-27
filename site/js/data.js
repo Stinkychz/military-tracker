@@ -114,13 +114,13 @@ export async function loadCoverage() {
 }
 const liveTime = () => { const g = db.live?.generated ?? db.live?.t ?? db.live?.start ?? db.index?.generated; return g ? (g > 1e12 ? g : g * 1000) : null; };
 export function liveStatus(now) {
-  const t = liveTime(), a = Object.values(db.live?.assets || {}).filter(x => x.kind !== 'ship');
+  const t = liveTime(), a = Object.values(db.live?.assets || {}).filter(x => x.kind !== 'ship' && !x.role);
   return {t, ok: !!t && now - t < 20 * 6e4, heard: a.length, placed: a.filter(x => last(x.p)).length};
 }
 // live.json holds one position; track files hold a list of them.
 const last = p => !Array.isArray(p) || !p.length ? null : Array.isArray(p[0]) ? p.at(-1) : p;
 const clean = n => /[A-Z1-9]/i.test(n || '') ? n.trim() : '';
-const toMoving = (id, a, p, now) => ({id, live: true, name: clean(a.name) || a.reg || id.replace(/^ac-/, '').toUpperCase(), type: a.type || '', reg: a.reg, op: a.op, country: a.country, layer: a.kind === 'ship' ? 'ship' : 'aircraft', kind: a.kind === 'ship' ? 'surface' : 'aircraft', lat: p[1], lon: p[2], alt: p[3], kt: p[4], hdg: p[5], seen: p[0] * 1000, path: Array.isArray(a.p?.[0]) ? a.p : [], feed: a.feed, ref: a.ref, old: now - p[0] * 1000 > 30 * 6e4});
+const toMoving = (id, a, p, now) => ({id, live: true, name: clean(a.name) || a.reg || id.replace(/^ac-/, '').toUpperCase(), type: a.type || '', model: a.model, role: a.role, maybe: a.maybe, reg: a.reg, op: a.op, country: a.country, layer: a.kind === 'ship' ? 'ship' : 'aircraft', kind: a.kind === 'ship' ? 'surface' : 'aircraft', lat: p[1], lon: p[2], alt: p[3], kt: p[4], hdg: p[5], seen: p[0] * 1000, path: Array.isArray(a.p?.[0]) ? a.p : [], feed: a.feed, ref: a.ref, old: now - p[0] * 1000 > 30 * 6e4});
 
 const hours = new Map();
 export function hourFile(ms) {
@@ -136,7 +136,7 @@ export function heardNear(id, a, now) {
   if (a.kind === 'ship' || db.hold.has(id) || !Array.isArray(a.rough) || !a.country || !(a.type || clean(a.name) || a.reg)) return null;
   return {...toMoving(id, a, [a.asOf, ...a.rough, null, null, null], now), near: true, radiusKm: NEAR_KM};
 }
-/** Everything that had a recorded signal in the 20 minutes before t. These are the signals themselves; motion.js moves the markers on from them. */
+/** Everything that had a recorded signal in the 20 minutes before t, or 30 for the feed that is read only every 15 minutes. These are the signals themselves; motion.js moves the markers on from them. */
 export async function movingAt(t, isNow) {
   if (isNow) {
     const all = new Map(db.ships);
@@ -145,7 +145,7 @@ export async function movingAt(t, isNow) {
   }
   const files = await Promise.all([hourFile(t - 36e5), hourFile(t)]), found = new Map();
   for (const f of files) for (const [id, a] of Object.entries(f?.assets || {})) {
-    const p = (a.p || []).filter(x => x[0] * 1000 <= t && t - x[0] * 1000 < 20 * 6e4).at(-1);
+    const p = (a.p || []).filter(x => x[0] * 1000 <= t && t - x[0] * 1000 < (a.feed === 'registered' ? 30 : 20) * 6e4).at(-1);
     if (p) found.set(id, toMoving(id, a, p, t));
   }
   return [...found.values()];

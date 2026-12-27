@@ -72,3 +72,11 @@ test('a newer aircraft reading replaces the published aircraft and leaves the sh
   assert.deepEqual(freshest(live, b), {...live, generated: 160, assets: {'ms-3': {name: 'ship'}, 'ac-1': {name: 'new'}}});
   assert.equal(freshest(live, {...b, generated: 90}), live); assert.equal(freshest(live, null), live); assert.equal(freshest(null, b), null);
 });
+
+test('aircraft that are not plainly military say so, and are not counted as military', async () => {
+  const p = [100, 1, 2, 3000, 200, 90];
+  db.live = {generated: 160, assets: {'ac-a': {name: 'A', type: 'B737', model: 'Boeing C-40A Clipper', country: 'US', p}, 'ac-b': {name: 'B', type: 'B350', role: 'police', country: 'US', p}, 'ac-c': {name: 'C', type: 'C130', maybe: 'Only a list says so.', country: 'US', p}}};
+  assert.deepEqual([liveStatus(160e3).heard, liveStatus(160e3).placed], [2, 2]);
+  const {airType, whose} = await import('./photo.js'), all = await movingAt(160e3, true), [a, b, c] = ['ac-a', 'ac-b', 'ac-c'].map(id => all.find(x => x.id === id));
+  assert.deepEqual([a, b, c].map(whose), ['', 'Police aircraft', 'Probably military']); assert.equal(airType(a), 'Boeing C-40A Clipper'); assert.equal(airType(c).includes('C-130'), true);
+});

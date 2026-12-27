@@ -221,6 +221,11 @@ const TYPES = new Map(KINDS.trim().split('\n').flatMap(l => { const [name, codes
 /** "K35R" in words: "Boeing KC-135 Stratotanker". The US flies its 767s as KC-46 tankers; the feeds use one code for both. */
 export const typeName = (code, nation) => TYPES.get(code === 'B762' && nation === 'US' ? 'KC46' : code) || code || '';
 
+/** An aircraft's type in words. `model` is its military type name, because a bare "Boeing 737" looks like an airliner. */
+export const airType = x => x.model || typeName(x.type, x.country);
+/** Whose aircraft it is, where that is not plainly the armed forces. */
+export const whose = x => x.role ? `${x.role[0].toUpperCase()}${x.role.slice(1)} aircraft` : x.maybe ? 'Probably military' : '';
+
 const SHIPS = new Set(['carrier', 'amphib', 'surface', 'support', 'ship', 'mine', 'patrol', 'sub']);
 const isAir = x => x.kind === 'air' || x.live && x.layer !== 'ship', isShip = x => SHIPS.has(x.kind) || x.live && x.layer === 'ship';
 /** Which article shows this item, and whether it is about this very ship or only its class or type. */

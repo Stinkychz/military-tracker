@@ -15,7 +15,7 @@ import {placed, ageText} from './motion.js';
 import {earthCredits} from './basemap.js';
 import {keepCurrent} from './update.js';
 import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
-import {photo, typeName} from './photo.js';
+import {photo, airType, whose} from './photo.js';
 import {search, matcher} from './find.js';
 import {shareButton} from './share.js';
 import {keyOf, follows, fresh, opened, followButton} from './follow.js';
@@ -142,7 +142,7 @@ function drawSelection(x) { if (x && ground.find(x.id)) return M.select(x, null,
   if (x?.x === 'est') return M.select(x, null, areaFor(x)); M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
 function close() { S.sel = null; S.path = null; S.live?.watch?.(null); M?.select(null); try { if (!phone.matches && history.state?.item) return history.back(); history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
-const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? [STATE[x.status] || x.status, ground.says(x.id)].filter(Boolean).join('. ') : x.isBuildup ? x.conflictId ? 'Found automatically, not reviewed' : 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${typeName(x.type, x.country) || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${typeName(x.type, x.country) || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
+const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? [STATE[x.status] || x.status, ground.says(x.id)].filter(Boolean).join('. ') : x.isBuildup ? x.conflictId ? 'Found automatically, not reviewed' : 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${[airType(x) || 'Aircraft', whose(x)].filter(Boolean).join(', ')}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${[airType(x) || 'Aircraft', whose(x), country(x.country)].filter(Boolean).join(', ')}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
 const row = x => el('button', {class: 'row', type: 'button', 'data-id': x.id, 'aria-current': S.sel === x.id ? 'true' : null, onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
 const many = (list, max = 60) => { const box = el('div', {class: 'many', 'data-n': list.length}); const add = n => { box.append(...list.slice(box.childElementCount, n).map(row)); if (list.length > n) { const b = el('button', {class: 'btn', type: 'button', text: `Show ${Math.min(max, list.length - n)} more`, onclick: () => { b.remove(); add(n + max); }}); box.append(b); } }; add(max); return box; };
 const dl = pairs => el('dl', {}, pairs.filter(p => p[1] != null && p[1] !== '').flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {}, v instanceof Node ? v : String(v))]));
@@ -167,7 +167,8 @@ function viewAsset(x) {
 }
 function viewLive(x) {
   const air = x.layer !== 'ship';
-  return [el('h2', {text: x.name}), el('p', {class: 'dim', text: [typeName(x.type, x.country) || (air ? 'Aircraft type not known' : ''), x.op, country(x.country)].filter(Boolean).join(', ')}),
+  return [el('h2', {text: x.name}), el('p', {class: 'dim', text: [airType(x) || (air ? 'Aircraft type not known' : ''), x.op, country(x.country)].filter(Boolean).join(', ')}),
+    whose(x) ? el('p', {}, el('b', {text: `${whose(x)}.`}), x.maybe ? ` ${x.maybe}` : ' It is not counted as military.') : null,
     photo(x),
     el('div', {class: 'fresh'}, x.lastSeen || !isNow() ? el('b', {text: `${x.lastSeen ? 'Last seen' : 'Heard'} ${agoMin(x.seen, x.lastSeen ? Date.now() : now())}`}) : el('b', {}, 'Last signal ', el('span', {'data-heard': x.seen, text: ageText(Date.now() - x.seen)}), ' ago'),
       el('span', {class: 'dim', text: x.lastSeen ? `${x.why || 'No signal since.'} It may have left without being heard.` : x.near ? 'It is heard but gives no position. The marker is the receiver that hears it, so the aircraft is somewhere in the circle.' : x.projected ? 'The marker is projected from there, straight on at the last speed and heading. The dashed line is the projected part.' : x.ended ? 'It was moving, but that signal is too old to follow. The marker shows its last real position.' : 'This is the position it broadcast.'})),
