@@ -91,7 +91,7 @@ export function dated(html, published) {
   for (const l of strip(html.replace(/<\/(?:p|div|li|h\d)>|<br[^>]*>/gi, '\u0001')).split('\u0001').map((x) => x.trim())) { if (/^[A-Z][a-z]+ \d{1,2}$/.test(l)) day = l; else if (day && l) out.push({ text: `On ${day}, ${l.replace(/\s*link\s*\.?$/, '')}`, published }); }
   return out;
 }
-const BLOGS = [['iTamilRadar', 'https://www.itamilradar.com/feed/'], ['Russian Fleet Analysis', 'https://russianfleetanalysis.blogspot.com/feeds/posts/default?alt=rss&max-results=5']];
+const BLOGS = [['Russian Fleet Analysis', 'https://russianfleetanalysis.blogspot.com/feeds/posts/default?alt=rss&max-results=5']];
 const uncode = (s) => s.replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
 export function feedItems(xml) {
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, x]) => { const tag = (t) => uncode(x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))?.[1] || ''), at = Date.parse(tag('pubDate')); return { url: tag('link').trim(), title: tag('title'), html: tag('content:encoded') || tag('description'), published: at ? new Date(at).toISOString().slice(0, 10) : '' }; });
