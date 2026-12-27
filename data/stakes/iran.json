@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "conflictId": "iran",
+ "checked": "2026-12-27",
+ "lead": "Iran's nuclear work and the Strait of Hormuz are at the center. The US wants the strait open and no path to a bomb. Iran wants the blockade and sanctions lifted and says enriching uranium is its right.",
+ "sides": [
+  {
+   "who": "United States",
+   "wants": "No nuclear weapon for Iran, sharply less uranium enrichment, and a strait open to all ships. It first demanded no enrichment at all, then in October asked for a \"meaningful\" cut.",
+   "asOf": "2026-10-07",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/10/7/us-sets-new-demands-for-iran-deal-what-are-they"
+  },
+  {
+   "who": "Iran",
+   "wants": "An end to the war on all fronts, the naval blockade and wartime sanctions lifted, and access to its frozen money. It offers to reopen the strait in return.",
+   "asOf": "2026-12-08",
+   "source": "BreakThrough News",
+   "url": "https://breakthroughnews.org/2026/12/08/the-us-must-act-to-open-strait-of-hormuz-says-iran/"
+  }
+ ],
+ "places": [
+  {
+   "id": "hormuz",
+   "name": "Strait of Hormuz",
+   "lat": 26.57,
+   "lon": 56.4,
+   "holder": "Contested",
+   "asOf": "2026-12-08",
+   "line": "A quarter of the world's seaborne oil passed here before the war",
+   "why": "About a quarter of the oil the world moves by sea passed here before the war. It is Iran's strongest pressure point, and Gulf states depend on it to sell their oil and gas.",
+   "changed": "Iran declared it closed in March and again in June. The US has blockaded Iranian ports, cleared mines and escorted ships. In October traffic was still below the level before the war.",
+   "radiusKm": 40,
+   "source": "Wikipedia: 2026 Strait of Hormuz crisis",
+   "url": "https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis",
+   "more": [
+    {
+     "source": "BreakThrough News",
+     "url": "https://breakthroughnews.org/2026/12/08/the-us-must-act-to-open-strait-of-hormuz-says-iran/"
+    }
+   ]
+  },
+  {
+   "id": "kharg",
+   "name": "Kharg Island",
+   "lat": 29.24,
+   "lon": 50.31,
+   "holder": "Iran",
+   "asOf": "2026-12-22",
+   "line": "Where most of Iran's oil is sold from, now nearly idle",
+   "why": "Up to 90 percent of Iran's oil exports normally leave from here. That income pays for the state and the war.",
+   "changed": "US strikes hit military sites on the island in March and April. No tanker had loaded Iranian crude at its berths since August, by one tracking group's count.",
+   "source": "Wikipedia: Kharg Island",
+   "url": "https://en.wikipedia.org/wiki/Kharg_Island",
+   "more": [
+    {
+     "source": "United Against Nuclear Iran, a US pressure group",
+     "url": "https://www.unitedagainstnucleariran.com/analysis/iran-shipping-update-december-22-2026"
+    }
+   ]
+  },
+  {
+   "id": "isfahan",
+   "name": "Isfahan nuclear site",
+   "lat": 32.6,
+   "lon": 51.75,
+   "holder": "Iran",
+   "asOf": "2026-10-07",
+   "line": "Much of Iran's highly enriched uranium is thought to be here",
+   "why": "UN inspectors think about 200 kg of Iran's most highly enriched uranium, close to half of the known stock, is in tunnels here. That stock is what the nuclear dispute is about.",
+   "changed": "The site was bombed. Iran has not let inspectors back, so nobody outside can confirm what is still there.",
+   "source": "Korea Times",
+   "url": "https://www.koreatimes.co.kr/world/20261008/the-status-of-irans-uranium-enrichment-programme",
+   "more": [
+    {
+     "source": "Washington Times and AP",
+     "url": "https://www.washingtontimes.com/news/2026/nov/13/un-report-iran-wont-allow-inspectors-uranium-bunker/"
+    }
+   ]
+  },
+  {
+   "id": "fordow",
+   "name": "Fordow enrichment plant",
+   "lat": 34.88,
+   "lon": 51.0,
+   "holder": "Iran",
+   "asOf": "2026-10-07",
+   "line": "An enrichment plant inside a mountain, believed out of action",
+   "why": "A plant inside a mountain, built to enrich uranium out of reach of air attack. The US wants its work ended.",
+   "changed": "It was badly damaged by bombing and is widely believed to be out of action.",
+   "source": "Korea Times",
+   "url": "https://www.koreatimes.co.kr/world/20261008/the-status-of-irans-uranium-enrichment-programme"
+  },
+  {
+   "id": "natanz",
+   "name": "Natanz enrichment plant",
+   "lat": 33.72,
+   "lon": 51.73,
+   "holder": "Iran",
+   "asOf": "2026-10-07",
+   "line": "The old center of Iran's uranium work, badly damaged",
+   "why": "For years the center of Iran's enrichment work, and so of every deal and dispute about it.",
+   "changed": "The plant above ground was destroyed, UN inspectors say. The one below ground was badly damaged.",
+   "source": "Korea Times",
+   "url": "https://www.koreatimes.co.kr/world/20261008/the-status-of-irans-uranium-enrichment-programme"
+  },
+  {
+   "id": "abu-musa",
+   "name": "Abu Musa island",
+   "lat": 25.87,
+   "lon": 55.03,
+   "holder": "Iran",
+   "asOf": "2026-12-27",
+   "line": "A small island beside the tanker route, claimed by the Emirates",
+   "why": "Large tankers must pass close to it on the way to Hormuz. The United Arab Emirates says the island is its own.",
+   "changed": "Iran administers it. The US attacked Iranian government sites there in July 2026.",
+   "source": "Wikipedia: Abu Musa",
+   "url": "https://en.wikipedia.org/wiki/Abu_Musa"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The right to enrich uranium",
+   "text": "Enriched uranium can fuel power plants or, at a much higher level, a bomb. Iran says it will not give up the right to make it. The US says 60 percent uranium has no peaceful purpose.",
+   "asOf": "2026-10-07",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/10/7/us-sets-new-demands-for-iran-deal-what-are-they"
+  },
+  {
+   "name": "Sanctions and frozen money",
+   "text": "Iran wants wartime sanctions and the blockade ended and its money abroad released. For the US these are the main tools short of bombing.",
+   "asOf": "2026-12-08",
+   "source": "BreakThrough News",
+   "url": "https://breakthroughnews.org/2026/12/08/the-us-must-act-to-open-strait-of-hormuz-says-iran/"
+  }
+ ]
+}

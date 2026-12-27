@@ -12,7 +12,7 @@ const shape = k => SHAPE[k] || k;
 // Everything afloat shares one source, so a port shows one group and not one for each layer. Carriers out at sea keep their own marker.
 const AFLOAT = ['carrier', 'ship', 'sub', 'sight'], atSea = x => x.fix?.precision !== 'port';
 // Nothing on the map may overlap: where markers or names meet, the one listed first here stays and the rest wait until there is room, closer in.
-export const PRIORITY = ['buildup-names', 'zone-names', 'carrier', 'aircraft', 'sea', 'event', 'nuke', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'army', 'parked', 'estair', 'signal', 'sat', 'site', 'home', 'natl', 'area-name', 'names', 'seas'];
+export const PRIORITY = ['stake', 'stake-name', 'buildup-names', 'zone-names', 'carrier', 'aircraft', 'sea', 'event', 'nuke', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'army', 'parked', 'estair', 'signal', 'sat', 'site', 'home', 'natl', 'area-name', 'names', 'seas'];
 // A group is drawn in a side's color only when everything in it is on that side. Any fighting makes it a fighting group.
 const TONES = ['us', 'cn', 'ru', 'other', 'fight', 'tension'], has = t => ['==', ['get', t], 1];
 const GROUP_TONE = ['case', has('fight'), 'fight', ['==', ['+', ...TONES.slice(0, 4).map(t => ['get', t])], 1], ['case', has('us'), 'us', has('cn'), 'cn', has('ru'), 'ru', 'other'], has('tension'), 'tension', 'ink'];
@@ -112,6 +112,12 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   const grow = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b];
   src('troops'); lay('troops', 'circle', 'troops', {'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'n']], 10, 5, 235, 34], 'circle-color': ['get', 'color'], 'circle-opacity': 0.28, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.4});
   lay('troops-n', 'symbol', 'troops', {'text-color': COLOR.ink, 'text-halo-color': TONE.space, 'text-halo-width': 1.6}, {'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'symbol-sort-key': ['-', 0, ['get', 'n']]});
+  // Every key place gets its square first, and then the names take what room is left. The square is cut to its edges, so that only squares that would touch give way.
+  const whole = drawIcon('base|ink|solid'), side = Math.round(whole.width * 0.5), cut = Math.round((whole.width - side) / 2), square = new ImageData(side, side);
+  for (let y = 0; y < side; y++) square.data.set(whole.data.subarray(((y + cut) * whole.width + cut) * 4, ((y + cut) * whole.width + cut + side) * 4), y * side * 4);
+  map.addImage('key-place', square, {pixelRatio: ICON_RATIO});
+  src('stake'); icon('stake-name', 'stake', 1); icon('stake', 'stake', 0.7);
+  for (const [l, k, v] of [['stake-name', 'icon-image', ''], ['stake-name', 'text-optional', false], ['stake', 'icon-image', 'key-place'], ['stake', 'text-field', '']]) map.setLayoutProperty(l, k, v);
   src('site'); icon('site', 'site', 0.42, {at: 7.5}, 0.8); map.setLayerZoomRange('site', 5, 24);
   src('base'); icon('base', 'base', grow(0.35, 0.7), {at: 5.5}, 0.95);
   src('sat'); icon('sat', 'sat', grow(0.4, 0.6), {at: 4}, 0.9);
@@ -175,7 +181,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   map.on('zoom', closeUp);
   map.on('error', () => {}); // a failed tile or image must never stop the page
 
-  const TAP = ['aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sea', 'sea-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'natl', 'army', 'army-many', 'estair', 'estair-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops', 'radar', 'radar-name'];
+  const TAP = ['stake', 'aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sea', 'sea-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'natl', 'army', 'army-many', 'estair', 'estair-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops', 'radar', 'radar-name'];
   const AREA = ['social', 'area-fill', 'area-line', 'area-dash', 'zone-fill', 'zone-names', 'buildup-names', 'buildup-fill'];
   // A group at the globe's rim can step aside into empty space, so groups too close to the rim are hidden until the globe turns.
   // Conflict names go by the same rule, and by the screen's sides, where they would be cut in half, and by the timeline, which would cover them.
@@ -240,6 +246,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     if (x.n && (x.x === 'natl' || x.x === 'home')) return houseOf(x);
     if (x.x === 'home') return {icon: `${x.army ? 'ground' : 'home'}|${nation(x.country)}|solid`, op: 1};
     if (x.x === 'est') return {icon: `${x.air ? 'aircraft' : shape(x.kind)}|${nation(x.country)}|dots`, op: 0.4 + 0.6 * x.p, name: `Estimated: ${x.name}`};
+    if (x.x === 'stake') return {icon: 'base|ink|solid', op: 1};
     if (x.x === 'missile') return {icon: `missile|${nation(x.operator)}|solid`, op: 1};
     if (x.x === 'sight') return {icon: `surface|${nation(x.country)}|open`, op: freshness(x.age ?? 0)};
     if (x.x) return {icon: 'event|ink|open', op: 1};
@@ -292,7 +299,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       const g = id => map.getSource(id), none = fc([]);
       if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }
       if (g('sel').shown !== x.id) { g('sel').shown = x.id; map.setPaintProperty('sel-ring', 'circle-radius', 44, {validate: false}); requestAnimationFrame(() => map.setPaintProperty('sel-ring', 'circle-radius', 21)); }
-      g('sel').setData(x.isConflict || x.isBuildup || x.isRadarArea || (x.x && (x.ring || x.n || !['nuke', 'sight', 'missile', 'est', 'home', 'natl'].includes(x.x))) ? none : fc([feat(x)]));
+      g('sel').setData(x.isConflict || x.isBuildup || x.isRadarArea || (x.x && (x.ring || x.n || !['nuke', 'stake', 'sight', 'missile', 'est', 'home', 'natl'].includes(x.x))) ? none : fc([feat(x)]));
       g('sel-area').setData(area || none);
       const line = (fixes || []).map(f => [f.lon, f.lat]);
       for (let i = 1; i < line.length; i++) { while (line[i][0] - line[i - 1][0] > 180) line[i][0] -= 360; while (line[i][0] - line[i - 1][0] < -180) line[i][0] += 360; }
@@ -306,9 +313,9 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       return km * 2 ** z > 78.3 * Math.cos(b.lat * Math.PI / 180) && (z < 3 || map.getBounds().contains([b.lon, b.lat]));
     },
     /** Brings a chosen item and its whole area into the part of the map the panels leave free. After a tap on the map it moves only if something would be hidden, and never zooms in. */
-    fit(x, area = areaOf(x), tapped) {
-      const p = pad(), c = map.getContainer(), box = {l: (p.left || 0) + 16, t: (p.top || 0) + 16, r: c.clientWidth - (p.right || 0) - 16, b: c.clientHeight - (p.bottom || 0) - 16}, w = Math.max(80, box.r - box.l), h = Math.max(80, box.b - box.t), now = map.getZoom();
-      const pts = around(x, area), rad = Math.PI / 180, own = !pts.length, all = own ? [[x.lon, x.lat]] : pts;
+    fit(x, area = areaOf(x), tapped, also = []) {
+      const p = pad(), c = map.getContainer(), box = {l: (p.left || 0) + 16, t: (p.top || 0) + 16, r: c.clientWidth - (p.right || 0) - 16, b: c.clientHeight - (p.bottom || 0) - 16}, w = Math.max(80, box.r - box.l - (also.length ? 96 : 0)), h = Math.max(80, box.b - box.t), now = map.getZoom(); // named places need room beside them for the name
+      const pts = [...around(x, area), ...also], rad = Math.PI / 180, own = !pts.length, all = own ? [[x.lon, x.lat]] : pts;
       const lons = all.map(q => q[0]), lats = all.map(q => q[1]), mid = [(Math.min(...lons) + Math.max(...lons)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2];
       // How far the area reaches from its middle as seen from above, in Earth radii. Then the zoom at which that fits.
       let ex = 1e-4, ey = 1e-4; for (const [o, a] of all) { const d = (o - mid[0]) * rad, f = a * rad, g = mid[1] * rad; ex = Math.max(ex, Math.abs(Math.cos(f) * Math.sin(d))); ey = Math.max(ey, Math.abs(Math.cos(g) * Math.sin(f) - Math.sin(g) * Math.cos(f) * Math.cos(d))); }

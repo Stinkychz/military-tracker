@@ -21,7 +21,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 
 A tap on the map must not hide the map. On a phone the item opens as `stripView()`: its name, `sub()`, and one line on what the outline means. Pulling it up, or a tap, opens the rest. Moving the map brings the strip back. Any new kind of item needs a `sub()` that says it all in one line.
 
-`fit()` in `map.js` brings the item's whole area into the free part of the screen. After a tap it moves the map only when something would be hidden, and never zooms in.
+`fit()` in `map.js` brings the item's whole area into the free part of the screen. After a tap it moves the map only when something would be hidden, and never zooms in. Pulling up a conflict's strip zooms to the conflict and its key places.
 
 ## Keeping the map calm
 
@@ -32,7 +32,8 @@ The map opens in the **simple view**. It answers two questions: where is the fig
 3. One place shows one group. Everything afloat shares the source `sea`. A new list of ships joins it through `AFLOAT` and doesn't get its own pills.
 4. No outlines until something is chosen. Fighting and tension are soft patches. Only the chosen item draws a line around its area.
 5. What is estimated, or is a home and not a sighting, starts at zoom 4.4 or closer (`CLOSER`), below everything that was seen.
-6. No new buttons over the map. A setting goes in Layers, and an action goes on the item's page.
+6. Key places (`stake`) are on the map only while their conflict, or one of them, is chosen. They are plain white squares with a name, and they come first in `PRIORITY` because they are the answer to the tap.
+7. No new buttons over the map. A setting goes in Layers, and an action goes on the item's page.
 
 ## Adding a lot of content without clutter
 
@@ -55,6 +56,7 @@ The map opens in the **simple view**. It answers two questions: where is the fig
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
 | `oddsPast()` | How a situation's odds moved. One stepped line, shown only once they have moved |
 | `straitFor()` | Ships through a strait on its conflict's page, against an ordinary year |
+| `stakesSection()` | What a conflict is fought over: key places, what each side wants, and what isn't a place. Text in `data/stakes/` |
 | `.fresh` | The one fact people came for, with its age |
 | `.odds` with `.bar` | Chances. A percentage is always written beside the bar. `.bar s` is the range |
 | `meter()` | A level on a fixed scale, such as seriousness. Never a chance |
