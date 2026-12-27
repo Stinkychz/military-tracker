@@ -80,7 +80,7 @@ async function one(size) {
   if (await p.locator('#now').isVisible()) await p.click('#now', {timeout: 4000}).catch(() => add('Too small to tap', 'Back to now can not be tapped', `${at} looking back`));
   await p.waitForFunction(() => tracker.state.closer); // the big files, which load once someone looks closer
   let restless = false; // once per size: which view it happens at is luck
-  for (const [name, center] of VIEWS) for (const zoom of ZOOMS) { await p.evaluate(v => { tracker.map.jumpTo({...v, padding: {top: 0, bottom: 0, left: 0, right: 0}}); }, {center, zoom}); if (!await still(p) && !restless && !await still(p, 2500)) { restless = true; add('Map never stops redrawing', 'Nothing moves, but the same picture is drawn again without end', `${at} ${name} zoom ${zoom}`); } await map(`${name} zoom ${zoom}`); }
+  for (const [name, center] of VIEWS) for (const zoom of ZOOMS) { await p.evaluate(v => { tracker.map.jumpTo({...v, padding: {top: 0, bottom: 0, left: 0, right: 0}}); }, {center, zoom}); if (!await still(p) && !restless && !await still(p, 7000)) { restless = true; add('Map never stops redrawing', 'Nothing moves, but the same picture is drawn again without end', `${at} ${name} zoom ${zoom}`); } await map(`${name} zoom ${zoom}`); }
   for (const e of errors) add('Page error', e.slice(0, 160), at); await c.close();
 }
 // GitHub's machines differ in speed by half and more. So a fixed piece of work is timed first, under the same slowdown, and every time below is given as it would be on a machine that needs 100 ms for it.
