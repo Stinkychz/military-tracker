@@ -13,6 +13,7 @@ import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {placed, ageText} from './motion.js';
 import {lastDay, lastDayList, oddsPast} from './recent.js';
+import {follows, fresh, opened, followButton} from './follow.js';
 import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
 
@@ -113,7 +114,7 @@ function find(id) {
 // A moving asset as it is drawn: carried on from its last signal while the map shows now, exactly as recorded when looking back.
 const nowPlace = x => isNow() && x.live ? placed(x.direct && db.ships.get(x.id) || x, Date.now()) : x;
 async function pick(id, fly, linked) {
-  const x = find(id); if (!x) return; S.sel = id; S.path = null; S.live?.watch?.(x.direct ? +id.slice(3) : null); openPanel(true); render(); (wide.matches ? $('detail') : panel).scrollTop = 0;
+  const x = find(id); if (!x) return; S.sel = id; S.path = null; if (x.isConflict || x.isBuildup) opened(x); S.live?.watch?.(x.direct ? +id.slice(3) : null); openPanel(true); render(); (wide.matches ? $('detail') : panel).scrollTop = 0;
   // Beside the map, an opened item is one step in the browser's history, so its Back button closes the item and not the site.
   const url = x.isSat || x.live || x.isSocial || x.isRadar ? '#' : '#' + encodeURIComponent(id), step = !phone.matches && !linked && !history.state?.item;
   try { step ? history.pushState({item: true}, '', url) : history.replaceState(history.state, '', url); } catch {}
@@ -194,11 +195,12 @@ function odds(a) {
     a.ifs?.length ? el('div', {class: 'odds'}, a.ifs.map(i => el('div', {}, el('span', {text: i.label}), el('b', {text: `${Math.round(i.p * 100)}%`})))) : null];
 }
 const today = () => isNow() ? null : el('p', {class: 'warn small', text: 'This describes today, not the time on the timeline.'});
+const following = x => followButton(x, (kept, on) => { say(!kept ? 'This browser does not let the page remember what you follow.' : on ? 'Following. It now comes first under Situations, with a count of what is new.' : 'No longer following.'); render(); (wide.matches ? $('detail') : panel).querySelector('.btn[aria-pressed]')?.focus(); });
 function viewBuildup(b) {
   const deep = analysisOf(b.id.replace('buildup-', ''), render);
   // The odds of the one thing the buildup is about come first. What they rest on follows further down.
   const own = db.assessments.filter(a => a.buildupId === b.id).map(odds);
-  return [el('h2', {text: b.title}), today(), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}),
+  return [el('h2', {text: b.title}), today(), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}), following(b),
     ...analysisLead(deep), ...own.flatMap(o => o.slice(0, 4)), ...newsList(newsAt(now(), b.id.replace('buildup-', '')), now(), {open: true}), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...own.flatMap(o => o.slice(4)), ...oddsPast(null, db.assessments.find(a => a.buildupId === b.id), Date.now()), ...analysisMore(deep),
     ...preparation(b.id.replace('buildup-', '')),
     el('h3', {text: 'What has been seen so far'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
@@ -208,7 +210,7 @@ function viewBuildup(b) {
 function viewConflict(c) {
   const deep = analysisOf(c.id, render);
   const ev = db.allEvents.filter(e => e.conflictId === c.id && e.t <= now() + DAY / 2);
-  return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}),
+  return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}), following(c),
     ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...oddsPast(db.past[c.id], db.assessments.find(a => a.conflictId === c.id && !a.buildupId), Date.now()), ...analysisMore(deep),
     el('h3', {text: 'About this entry', 'data-note': c.reviewed || c.asOf ? `Reviewed ${fmtDay(dayMs(c.reviewed || c.asOf))}` : null}), dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
     c.quiet ? el('p', {class: 'warn small', text: 'No recent reports collected. That does not mean it is quiet.'}) : null,
@@ -295,6 +297,7 @@ function situation(x) {
   const b = row(x); b.classList.add('sit');
   // The heading above already says whether it is fighting or tension, so this line carries the newest headline instead.
   const n = headlineFor(now(), x.conflictId || x.id.replace('buildup-', '')); if (n) b.lastChild.querySelector('small').textContent = `${agoMin(n.t, now()).replace(/^./, c => c.toUpperCase())}: ${n.title}`;
+  const k = fresh(x, db.allEvents, newsAt(now())); if (k) { const s = b.lastChild.querySelector('small'); s.prepend(el('strong', {class: 'new', text: `${k} new`}), ' '); }
   if (look?.gravity) b.lastChild.append(meter(look.gravity.level, look.gravity.of, look.gravity.word));
   if (p) b.lastChild.append(el('span', {class: 'next'}, el('span', {text}), el('strong', {text: chance(p.p)}), el('span', {class: 'bar'}, el('u', {style: `width:${p.p * 100}%`}), a ? el('s', {style: `left:${a.range.low * 100}%;width:${(a.range.high - a.range.low) * 100}%`}) : null)));
   return b;
@@ -303,7 +306,8 @@ function viewSituations() {
   const order = {war: 0, active: 1, tension: 2, ceasefire: 3}, c = [...db.conflicts].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9)).map(x => db.byId.get(x.id));
   const part = (t, l) => l.length ? [el('h3', {text: t}), ...l.map(situation)] : [];
   if (!c.length && !db.buildups.length) return [el('p', {class: 'dim', text: 'Conflict data is not available right now. It will appear when the file loads again.'})];
-  return [el('h2', {class: 'sr', text: 'Situations'}), !isNow() ? el('p', {class: 'warn small', text: 'These show today’s state, not the time on the timeline.'}) : null, ...part('Buildups to watch', db.buildups.map(b => db.byId.get(b.id))), ...part('Fighting now', c.filter(fighting)), ...part('Tension', c.filter(x => x.status === 'tension')), ...part('Ceasefire', c.filter(x => x.status === 'ceasefire'))];
+  const all = [...db.buildups.map(b => db.byId.get(b.id)), ...c], mine = all.filter(x => follows(x) && !(x.isConflict && db.byId.has('buildup-' + x.id))), rest = all.filter(x => !mine.includes(x)); // one card for each thing followed
+  return [el('h2', {class: 'sr', text: 'Situations'}), !isNow() ? el('p', {class: 'warn small', text: 'These show today’s state, not the time on the timeline.'}) : null, ...part('Following', mine), ...part('Buildups to watch', rest.filter(x => x.isBuildup)), ...part('Fighting now', rest.filter(x => x.isConflict && fighting(x))), ...part('Tension', rest.filter(x => x.status === 'tension')), ...part('Ceasefire', rest.filter(x => x.status === 'ceasefire'))];
 }
 function listView() {
   let out;
