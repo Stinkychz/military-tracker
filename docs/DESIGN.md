@@ -68,6 +68,7 @@ Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, fu
 - Filled: the place is known. Outline: only the region is. Dotted: estimated. Fainter: older.
 - Several of one kind close together become one pill with the shape and the number. It takes a side's colour only when all of them are on that side.
 - The live map is about now. Radar finds are off at first and older than 2 days are not drawn. A ship's report leaves the map after 30 days, or after 14 when an estimate can take its place, unless the ship is in dock. Each ship is drawn once. What leaves the map stays in the layer's list, in search and on past dates.
+- A house with a number is aircraft at the base they belong to, never where they are. Zoomed out (below `BASES_AT`) each country has one number for its whole fleet. Closer in, the bases take their share and a dotted house holds those with no known base, so the numbers always add up to the full count. Aircraft heard live are part of it and are not added.
 - Nothing overlaps. `PRIORITY` in `map.js` decides who keeps the space, and a new layer needs a place in it.
 
 ## Motion

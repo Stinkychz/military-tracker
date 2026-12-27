@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {clueId, warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome, sameUnit} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
+import {clueId, warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome, sameUnit, readBased} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
   assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
@@ -47,4 +47,8 @@ test('an estimate finds the hand-checked report of the same ship by country and 
 test('two clues about one place never share an id', () => {
   const used = new Set(), c = {kind: 'travel_advice', situation: 'cuba', place: 'Cuba'};
   assert.deepEqual([clueId(c, 0, used), clueId(c, 1, used), clueId({...c, id: 'own'}, 2, used)], ['clue-travel_advice-cuba-Cuba', 'clue-travel_advice-cuba-Cuba-2', 'clue-own']);
+});
+test('aircraft are drawn at the base they belong to, and the rest as one number per country', () => {
+  const r = readBased({bases: [{id: 'a', name: 'A', country: 'US', lat: 1, lon: 2, count: 47.6}, {id: 'b', country: 'US', lat: null, lon: null, count: 5}, {id: 'c', country: 'US', lat: 1, lon: 1, count: 0}], countries: [{country: 'US', lat: 39, lon: -98, total: 60, based: 48, noBase: 12}, {country: 'IS', lat: 65, lon: -18, total: 2, based: 2, noBase: 0}]});
+  assert.deepEqual(r.homes.map(h => [h.id, h.n]), [['home-a', 48]]); assert.deepEqual(r.natl.map(c => [c.id, c.n]), [['natl-US', 12], ['natl-IS', 0]]);
 });
