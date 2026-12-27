@@ -6,7 +6,10 @@ import path from 'node:path';
 import { countryOf } from '../lib/country.mjs';
 import { addPoints, newLastKnown } from '../lib/lastknown.mjs';
 import { looksLanded } from '../lib/signals.mjs';
+import { addRegistry, describe, loadAirframes } from '../lib/airframes.mjs';
+import { roleOf } from '../lib/role.mjs';
 import { listDays, readJson, writeJson } from '../lib/store.mjs';
+import { loadRegistry, SOURCE as REGISTRY, toAsk } from './registry.mjs';
 import { LISTS, loadLists } from './airframes.mjs';
 import { readCountry, settle, total } from './fleets.mjs';
 import { armyUnits, based } from './based.mjs';
@@ -17,6 +20,8 @@ import { fleetRows } from './wikitable.mjs';
 /** Articles that list a country's airfields with their positions. */
 const AIRFIELDS = { CN: "List of People's Liberation Army Air Force airbases" };
 
+/** Raise to read every recorded day again. */
+const HEARD_AS = 2;
 /** Folds recorded days into the newest place of each aircraft. Days already read are skipped, except the last, which may have grown. */
 export function heard(dirs, state) {
   const all = newLastKnown(), done = new Set(state.days || []), read = new Set();
@@ -37,18 +42,23 @@ export function heard(dirs, state) {
     for (const { a, pts } of parts) addPoints(one, id, a, pts);
     const { last: p, meta } = one.get(id);
     const hex = id.slice(3);
-    if (p && p[0] > (last[hex]?.p[0] || 0)) last[hex] = { p: p.slice(0, 3), landed: !!looksLanded({ alt: p[3], kt: p[4], flag: p[6] || '' }, null), reg: meta.reg || '', type: meta.type || '', op: meta.op || '' };
+    if (p && p[0] > (last[hex]?.p[0] || 0)) last[hex] = { p: p.slice(0, 3), landed: !!looksLanded({ alt: p[3], kt: p[4], flag: p[6] || '' }, null), name: meta.name || '', reg: meta.reg || '', type: meta.type || '', op: meta.op || '', src: meta.milSource || '' };
   }
   const today = [...read].map((k) => k.split('/')[1]).sort().at(-1);
   return { last, days: [...done, ...read].filter((k) => k.split('/')[1] !== today).sort() };
 }
 
 /** Every airframe on a list or heard flying, by country. */
-export function units(lists, last, now) {
+export function units(lists, last, now, known = {}) {
   const by = {};
   for (const hex of new Set([...Object.keys(lists), ...Object.keys(last)])) {
     const l = lists[hex], h = last[hex], c = countryOf(hex) || '--';
+    // One that was heard is judged like a live one. One that is only on a list stays, unless something better says it is civilian.
+    const meta = { name: h?.name || '', reg: h?.reg || l?.reg || '', type: h?.type || l?.code || '', op: h?.op || l?.op || '', country: c === '--' ? '' : c };
+    const d = h || known[hex] ? describe(meta, hex, known) : {};
+    if (!d) continue;
     (by[c] ||= []).push({
+      ...(d.role && { role: d.role }), ...(d.maybe && { maybe: d.maybe }),
       id: 'ac-' + hex, name: l?.reg || h?.reg || '', type: l?.type || '', class: l?.code || h?.type || '', operator: l?.op || h?.op || '',
       // The lists don't say which airframes have retired, so only one that was heard is called active.
       status: h ? 'active' : 'unknown', source: l ? l.from : 'heard',
@@ -61,7 +71,7 @@ export function units(lists, last, now) {
 
 export function coverage(fleets, by, others = null) {
   return [...new Set([...Object.keys(fleets), ...Object.keys(by)])].filter((c) => c !== '--').sort().map((country) => {
-    const rows = fleets[country]?.rows || [], u = by[country] || [], basis = rows.map((r) => r.basis).filter(Boolean);
+    const rows = fleets[country]?.rows || [], u = (by[country] || []).filter((x) => !x.role), basis = rows.map((r) => r.basis).filter(Boolean);
     const counted = rows.some((r) => r.count !== null);
     const o = others?.totals[country];
     // Published totals disagree, so where a second one is known both are shown.
@@ -96,9 +106,12 @@ async function main() {
   } catch (e) { failed++; console.log(`::warning::Fleet counts not updated: ${e.message}`); }
   try { st.lists = await loadLists(); st.listed = now; } catch (e) { failed++; console.log(`::warning::Aircraft lists not updated: ${e.message}`); }
   if (!st.lists || !Object.keys(st.countries).length) throw new Error('nothing to build a roster from yet');
+  if (st.heardAs !== HEARD_AS) Object.assign(st, { last: {}, days: [], heardAs: HEARD_AS });
   Object.assign(st, heard(dirs, st));
+  try { st.registry = await loadRegistry(); st.registryRead = now; } catch (e) { console.log(`::warning::Aircraft registry not updated: ${e.message}`); }
+  const known = addRegistry(await loadAirframes(path.join(process.env.RUNNER_TEMP || '/tmp', 'airframes.json')), { aircraft: st.registry || {} });
 
-  const by = units(st.lists, st.last, now), cover = coverage(st.countries, by, json('./other-totals.json'));
+  const by = units(st.lists, st.last, now, known), cover = coverage(st.countries, by, json('./other-totals.json'));
   const squadrons = homeBases({ ...st.squadrons, ...armyUnits(json('./army-units.json')) }, st.places, st.airfields);
   const sum = (k) => cover.reduce((s, c) => s + (c[k] || 0), 0);
   const totals = { published: sum('published'), drones: sum('drones'), listed: Object.values(by).flat().length, located: Object.values(by).flat().filter((u) => u.last).length, countries: cover.filter((c) => c.published !== null).length, squadrons: squadrons.units.length };
@@ -109,6 +122,12 @@ async function main() {
   fs.rmSync(path.join(out, 'aircraft'), { recursive: true, force: true });
   for (const [c, list] of Object.entries(by)) writeJson(path.join(out, 'aircraft', (c === '--' ? 'unknown' : c) + '.json'), { v: 1, generated: now, country: c === '--' ? '' : c, units: list });
   writeJson(path.join(out, 'aircraft.json'), { v: 1, generated: now, fleetsRead: st.read || null, listsRead: st.listed || null, sources, totals, coverage: cover });
+  if (st.registry) {
+    const hired = (hex) => { const m = roleOf(hex, { name: 'X', reg: known[hex][0], type: known[hex][3] }, known[hex]); return m?.role === 'military' && !!m.maybe; };
+    const ask = toAsk(st.registry, known, st.last, hired);
+    writeJson(path.join(out, 'registry.json'), { v: 1, generated: st.registryRead, source: REGISTRY, note: 'Aircraft on civil registrations that a government body of the armed forces owns: [registration, owner, type, 1 for a flying club]. ask is what the recorder asks the live feed for, because its military list leaves them out.', aircraft: st.registry, ask });
+    console.log(`${ask.length} aircraft to ask the live feed for`);
+  }
   writeJson(path.join(out, 'fleets.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', fleets });
   writeJson(path.join(out, 'squadrons.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', placement: 'home base', note: 'Where a unit belongs, not where its aircraft are now.', sources: squadrons.sources, units: squadrons.units });
   const share = based(fleets, squadrons, json('./centres.json'));

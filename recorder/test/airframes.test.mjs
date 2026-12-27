@@ -11,16 +11,16 @@ import { parseAdsb } from '../feeds/adsblol.mjs';
 const head = 'ICAO,Registration,Operator,Type,ICAO Type,#CMPG,$Tag 1,$#Tag 2,$#Tag 3,Category,$#Link\n';
 test('airframe list: quoted commas, bad rows, and the feed keeps priority', () => {
   const l = parseAirframes(head + 'AE04AA,61-0293,"Air Force, US",Boeing KC-135R,K35R,Mil,a,b,c,USAF,x\r\nnothex,1,2,3,4\n');
-  assert.deepEqual(l, { ae04aa: ['61-0293', 'Air Force, US', 'Boeing KC-135R', 'K35R', 'USAF'] });
+  assert.deepEqual(l, { ae04aa: ['61-0293', 'Air Force, US', 'Boeing KC-135R', 'K35R', 'USAF', 'Mil', 'a, b, c'] });
   assert.deepEqual(describe({ reg: '', op: '', type: 'K35E' }, 'ae04aa', l), { reg: '61-0293', op: 'Air Force, US', type: 'K35E', cat: 'USAF' });
   assert.throws(() => parseAirframes('a,b\n1,2\n'));
 });
 test('airframe list: a failed or short download keeps the saved copy', async () => {
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'af-')), 'a.json');
   assert.deepEqual(await loadAirframes(f, 1e6, async () => { throw new Error('down'); }), {});
-  const big = head + Array.from({ length: 6000 }, (_, i) => (0xae0000 + i).toString(16) + ',r,op,t,T').join('\n');
-  assert.equal(Object.keys(await loadAirframes(f, 1e6, async () => big)).length, 6000);
-  assert.equal(Object.keys(await loadAirframes(f, 1e6 + 9e4, async () => head)).length, 6000);
+  const big = head + Array.from({ length: 11000 }, (_, i) => (0xae0000 + i).toString(16) + ',r,op,t,T').join('\n');
+  assert.equal(Object.keys(await loadAirframes(f, 1e6, async (u) => (/registry/.test(u) ? '{"aircraft":{"a00001":["N1","USAF","X",0]}}' : big))).length, 11001);
+  assert.equal(Object.keys(await loadAirframes(f, 1e6 + 9e4, async () => head)).length, 11001);
 });
 test('an older fix keeps its own time, and a receiver location is never a position', () => {
   const { t, obs } = parseAdsb({ now: 1798316240, ac: [
