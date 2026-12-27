@@ -124,10 +124,6 @@ jobs:
         if: always() && hashFiles('recorder/estimates/ships.mjs') != ''
         continue-on-error: true
         run: timeout 100 node recorder/estimates/ships.mjs --state _live/state/us-ships.json --out _live
-      - name: Estimate where unseen ships, submarines and aircraft are # reads the lists and reports above, so it stays after them
-        if: always() && hashFiles('recorder/estimates/estimate.mjs') != ''
-        continue-on-error: true
-        run: timeout 150 node recorder/estimates/estimate.mjs --static data --live _live --roster _roster --archive _archive --out _live
       - name: Read where China's and Russia's ships were reported # looks for news every two hours
         if: always() && hashFiles('recorder/roster/ships/reports.mjs') != ''
         continue-on-error: true
@@ -136,6 +132,10 @@ jobs:
         if: always() && hashFiles('recorder/roster/ships/place.mjs') != ''
         continue-on-error: true
         run: timeout 60 node recorder/roster/ships/place.mjs --roster _roster --live _live --static data --state _live/state/ship-places.json --visits _live/state/ship-visits.json
+      - name: Estimate where unseen ships, submarines and aircraft are # reads the lists and reports above, so it stays after them
+        if: always() && hashFiles('recorder/estimates/estimate.mjs') != ''
+        continue-on-error: true
+        run: timeout 150 node recorder/estimates/estimate.mjs --static data --live _live --roster _roster --archive _archive --out _live
       - name: Save the recording
         run: |
           # One commit, replaced each time, so the repository doesn't grow with every reading.

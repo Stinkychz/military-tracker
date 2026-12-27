@@ -82,7 +82,7 @@ export function fromJapan(records) {
   }
   return out;
 }
-const PREFIX = /^(uss|usns|uscgc|hms|hmas|hmcs|hnlms|cns|rfs|js|roks|ins|brp|fs|fgs|tcg|hs|esps|ns|nrp|hdms|knm) /;
+const PREFIX = /^(uss|usns|uscgc|hms|hmas|hmcs|hnlms|cns|rfs|js|roks|ins|brp|fs|fgs|tcg|hs|esps|ns|nrp|hdms|knm|ans|kri|iris) /;
 /** One name for a ship across all the lists: country and hull number where hulls are reported, otherwise country and plain name. */
 export function keyOf(u) {
   const c = u.country.toLowerCase(), hull = String(u.hull || ''), sub = u.kind === 'sub' || /submarine(?! rescue)/i.test(`${u.class || ''} ${u.type || ''}`), n = /(\d+)/.exec(hull)?.[1];
