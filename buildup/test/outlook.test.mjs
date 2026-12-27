@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { outlook, round, war, tension } from '../outlook/outlook.mjs';
-import { merge, mergeOthers, parseCsv, span, update } from '../outlook/deaths.mjs';
+import { attack, outlook, round, war, tension } from '../outlook/outlook.mjs';
+import { merge, mergeOthers, parseCsv, span, summary, update } from '../outlook/deaths.mjs';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const cfg = read('../outlook/config.json'), conflicts = read('../../data/conflicts.json'), deaths = read('../outlook/deaths.json');
 const now = Date.parse('2026-12-26T22:00:00Z'), force = (p) => [{ id: 'assess-cuba', outcomes: [{ id: 'force', p }, { id: 'none', p: 1 - p }] }];
@@ -101,4 +101,31 @@ test('a calm top outcome says it comes from old records when attacks are frequen
 });
 test('one massacre on record does not make everything after it look calm', () => {
   const w = gravity.war({ '2026-11-20': 1000, '2026-03-01': 3000 }, '2026-11-30', now, undefined, null, { '2025-12-15': 32505 }); assert.match(w.compare, /against 982 in .*leaving out one day with 32,505 on record \(2025-12-15\)\. That is about the usual pace/);
+});
+
+const model = read('../outlook/model.json'), past = read('../outlook/history.json'), five = summary(deaths, past);
+test('the five-year sums join the old and new records once each', () => {
+  const st = { dataTo: '2026-11-30', days: { a: { '2026-11-30': 5, '2025-12-01': 7 } }, country: { a: { '2026-11-30': 9 } } };
+  const old = { to: '2025-11-01', first: { a: '2016-12-03' }, days: { a: { '2024-01-01': 11, '2022-06-01': 13, '2021-01-01': 99 } }, country: { a: { '2025-10-31': 3 } } };
+  const r = summary(st, old).a; assert.deepEqual(r, { d2: 12, d5: 36, peak: 13, years: r.years, near90: 9, near365: 9 + 3 * 0 }); assert.ok(Math.abs(r.years - 10) < 0.02);
+  for (const [id, s] of Object.entries(cfg.situations)) if (s.kind === 'war') assert.ok(past.first[id] && s.home && five[id].d5 >= five[id].d2, id);
+});
+test('the newer war model gives fair odds for every war, and the older one steps in without the five-year sums', () => {
+  for (const [id, s] of Object.entries(cfg.situations)) if (s.kind === 'war') {
+    const a = war(deaths.days[id], deaths.dataTo, s.states, cfg.war, five[id], model), b = war(deaths.days[id], deaths.dataTo, s.states, cfg.war);
+    assert.ok(Math.abs(a.p.reduce((x, y) => x + y) - 1) < 1e-9 && a.p.every((v) => v > 0) && a.p[3] <= 0.3 + 1e-9, id); assert.notDeepEqual(a.p, b.p, id);
+    assert.deepEqual(war(deaths.days[id], deaths.dataTo, s.states, cfg.war, null, model).p, b.p, id);
+  }
+});
+test('two outcomes with the same top chance are called too close, not decided by order', () => {
+  const o = outlook(conflicts, { ...deaths, history: five }, force(0.3), cfg, now, { model }).items.filter((i) => i.basis === 'tested' && i.base);
+  for (const i of o) assert.equal(i.headline === 'Too close to call', i.outcomes[0].p === i.outcomes[1].p, i.conflictId);
+});
+
+test('the chance of another deadly attack follows how often they happen, and leads when the bands tie', () => {
+  const p = (d) => attack(d, '2026-11-30', 0, now, cfg.attacks), daily = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [new Date(Date.parse('2026-11-30') - i * 86400e3).toISOString().slice(0, 10), 3]));
+  assert.ok(p(daily) > 0.95 && p({ '2026-02-01': 40 }) < 0.4); assert.equal(p({}), null);
+  const o = outlook(conflicts, { ...deaths, history: five }, force(0.3), cfg, now, { model }).items;
+  for (const i of o.filter((x) => x.base)) { assert.ok(i.attack.p > 0 && i.attack.p <= 0.95, i.conflictId); if (i.lead) assert.equal(i.outcomes[0].p, i.outcomes[1].p); }
+  assert.equal(o.find((x) => x.conflictId === 'iran').lead.label, 'Another deadly attack'); assert.ok(!o.find((x) => x.conflictId === 'cuba').attack);
 });
