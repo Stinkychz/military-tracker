@@ -10,13 +10,26 @@ const FAA = 'US Federal Aviation Administration';
 export const ADVISORIES = 'https://www.fly.faa.gov';
 export const dayList = (ms) => `${ADVISORIES}/adv/adv_list?whichAdvisories=ATCSCC&advisoryCategory=All&date=${iso(ms).slice(0, 10)}&airflow=true&ctop=true&gStop=true&gDelay=true&route=true&other=true`;
 
-/** One day of FAA command center advisories: [{ id, url, title, name, area, sent }], newest first. */
+/** "TO 270200" (day, hour, minute, UTC) in an advisory's validity line, as the first such moment after it was sent. */
+export function validUntil(title, sent) {
+  const m = title.match(/VALID: .*? TO (\d\d)(\d\d)(\d\d)\b/);
+  if (!m) return null;
+  for (let i = 0; i < 35; i++) {
+    const d = new Date(sent + i * DAY), t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), +m[2], +m[3]);
+    if (d.getUTCDate() === +m[1] && t > sent) return t;
+  }
+  return null;
+}
+/** Still in force: until its stated end, or for a day where none is given. Judging by age alone drops reroutes while they still run. */
+export const inForce = (r, now) => (r.until ? r.until > now : now - r.sent < DAY);
+
+/** One day of FAA command center advisories: [{ id, url, title, name, area, sent, until }], newest first. */
 export function advisoryList(html) {
   if (!/ATCSCC ADVISORIES FOR/.test(html)) throw new Error('unexpected FAA advisory list');
   return [...html.matchAll(/href="([^"]*adv_date=(\d{8})&(?:amp;)?advn=(\d+)[^"]*)">[\s\S]*?<td>[\s\S]*?<\/td>\s*<td>[\s\S]*?<\/td>\s*<td>([\s\S]*?)<\/td>\s*<td>(\d\d)\/(\d\d)\/(\d\d) (\d\d):(\d\d)<\/td>/g)].map((m) => {
-    const title = plain(m[4].replace(/<br>/gi, ' | '));
+    const title = plain(m[4].replace(/<br>/gi, ' | ')), sent = Date.UTC(2000 + +m[7], m[5] - 1, +m[6], +m[8], +m[9]);
     return { id: `${m[2]}-${+m[3]}`, url: new URL(decode(m[1]), ADVISORIES).href, title, name: title.match(/NAME: (?:FCA\w+:)?([\w-]+)/)?.[1]?.replace(/_RQD$/, '') || null, area: title.match(/CONSTRAINED AREA: ([A-Z/ ]+?) \|/)?.[1] || '',
-      sent: Date.UTC(2000 + +m[7], m[5] - 1, +m[6], +m[8], +m[9]) };
+      sent, until: validUntil(title, sent) };
   });
 }
 /** The advisory's own words, and why it was issued. Weather, crowding and launches cause most of them, and those return null. */
@@ -24,22 +37,21 @@ export function advisoryReason(html) {
   const text = plain((html.match(/<PRE>([\s\S]*?)<\/PRE>/i) || [])[1] || '');
   if (!text) throw new Error('no text in the FAA advisory');
   const remarks = text.match(/REMARKS: ([\s\S]*?)(?:ASSOCIATED RESTRICTIONS:|$)/)?.[1] || text;
-  const until = text.match(/VALID: .*? TO (\d\d)(\d\d)(\d\d)\b/);
   const reason = /\bSPECIAL OP(?:S|ERATIONS?)\b/.test(remarks) ? 'special' : /\bMILITARY\b|\bNATIONAL SECURITY\b|\bACTIVE SUA\b|\bWARNING AREA\b/.test(remarks) ? 'military' : null;
-  return { reason, remarks: remarks.trim().slice(0, 300), until: until ? until.slice(1).map(Number) : null };
+  return { reason, remarks: remarks.trim().slice(0, 300) };
 }
 
 // FAA control centers whose airspace touches a situation: Miami and San Juan for Cuba, Guam for Taiwan.
 export const CENTERS = { cuba: ['ZMA', 'ZSU'], taiwan: ['ZUA'] };
 export const situationsOf = (area) => Object.keys(CENTERS).filter((s) => CENTERS[s].some((c) => area.split(/[ /]+/).includes(c)));
 /**
- * Reroutes the FAA puts down to special or military operations. `rows` are advisories sent in the last day with their reason.
+ * Reroutes the FAA puts down to special or military operations. `rows` are advisories with their reason.
  * `vip` = a protected person's flight restriction is up in Florida. That explains the Miami reroutes: over 2025 and 2026 they ran on days the president was in South Florida.
  */
 export function fromAdvisories(rows, vip, now) {
   const out = [];
   for (const situation of Object.keys(CENTERS)) for (const reason of ['special', 'military']) {
-    const mine = rows.filter((r) => r.reason === reason && now - r.sent < DAY && situationsOf(r.area).includes(situation));
+    const mine = rows.filter((r) => r.reason === reason && inForce(r, now) && situationsOf(r.area).includes(situation));
     if (!mine.length) continue;
     const names = [...new Set(mine.map((r) => r.name || r.title))], explained = situation === 'cuba' && vip, newest = mine.reduce((a, b) => (b.sent > a.sent ? b : a));
     out.push({ kind: 'air_reroute', situation, label: reason === 'special' ? 'Flights rerouted for "special operations"' : 'Flights rerouted around military airspace', place: situation === 'cuba' ? 'South Florida and Puerto Rico' : 'Around Guam',

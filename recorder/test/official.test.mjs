@@ -91,6 +91,12 @@ test('FAA advisory list: route, area, time and link are read, and an error page 
   assert.deepEqual(N.situationsOf(a.area), ['cuba']); assert.deepEqual(N.situationsOf('ZDV'), []);
   assert.throws(() => N.advisoryList('<html>Invalid/Missing Input Data</html>'));
 });
+test('a reroute stays until its stated end, not until it is a day old', () => {
+  const sent = Date.UTC(2026, 11, 26, 0, 20), line = 'NAME: X | CONSTRAINED AREA: ZMA | VALID: FCA ENTRY TIME FROM 260200 TO 270200';
+  assert.equal(N.validUntil(line, sent), Date.UTC(2026, 11, 27, 2)); assert.equal(N.validUntil('x', sent), null);
+  assert.equal(N.validUntil('VALID: ETD 311100 TO 010200', Date.UTC(2026, 11, 31, 10)), Date.UTC(2027, 0, 1, 2));
+  assert.equal(N.inForce({ sent, until: N.validUntil(line, sent) }, sent + DAY + 3600e3), true); assert.equal(N.inForce({ sent, until: N.validUntil(line, sent) }, sent + 2 * DAY), false); assert.equal(N.inForce({ sent, until: null }, sent + DAY + 1), false);
+});
 test('only special or military operations count as a reason, not weather, crowding or launches', () => {
   const r = (x) => N.advisoryReason(`<PRE>NAME: X\nREMARKS: ${x}\nASSOCIATED RESTRICTIONS: </PRE>`).reason;
   assert.equal(r('INTERNATIONAL ARRIVALS TO MIA AREA. IMPLEMENTED DUE TO \n         SPECIAL OPERATIONS.'), 'special'); assert.equal(r('DUE TO SPECIAL OPS.'), 'special');
