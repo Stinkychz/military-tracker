@@ -5,7 +5,7 @@ Odds say how likely something is. These say how serious it is. They are shown si
 How the 36 past US buildups in ../backtest/cases went, by most kinds reached at any check, and whether force followed within 90 days of the last check: none 2 of 8, one 5 of 16, two 4 of 9, three 1 of 3 (Iraq 1990 came later). So the level alone says little about whether force comes, which is why it stays out of the odds.
 Tankers: 20 or more were reported in Iraq 1990 (32), Iraq 1998 (25), Serbia 1999 (29), Afghanistan 2001 (20) and Iran 2026 (28). Force followed all five, in Iraq 1991 after more than 90 days. All five also had carriers or bombers, and a missing number in quiet cases may only mean nobody published one.
 
-**Wars, 1 to 5.** Deaths recorded by UCDP in the last 90 known days: 25, 250, 1,000 and 10,000 are the steps. Compared with the average 90 days over the nine months before.
+**Wars, 1 to 5.** All deaths recorded by UCDP in the last 90 known days: fighting that involves a government, fights between armed groups, and attacks on civilians in the same country (`others` in config.json; near Lake Chad only the two jihadist groups, because other violence in Nigeria is separate). The odds and their scores still use only fighting that involves a government, as tested. The steps: 25, 250, 1,000 and 10,000 are the steps. Compared with the average 90 days over the nine months before.
 
 Deaths reach the records 4 to 8 weeks late, so newer events can raise the level, never lower it (added 2026-12-27, after Iran read "Almost quiet" while ships were hit almost daily). Over the last 30 days, from conflict-events.json, ship-attacks.json and conflicts/latest.json:
 - Any attack: at least 2.
