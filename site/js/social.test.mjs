@@ -9,7 +9,7 @@ test('a recorded report is not shown twice next to its live copy', () => {
   assert.equal(ids(inc('r')), 'l');
   assert.equal(ids(inc('r', {type: 'ship'})), 'l,r');
   assert.equal(ids(inc('r', {lat: 46.48, lon: 30.72})), 'l,r');
-  assert.equal(ids(inc('r', {firstSeen: iso(-9), lastSeen: iso(-8)})), 'l,r');
+  assert.equal(ids(inc('r', {firstSeen: iso(-16), lastSeen: iso(-15)})), 'l,r');
   assert.equal(ids(inc('r', {type: 'ship', posts: [{uri: 'at://l'}]})), 'l');
 });
 test('looking back shows only what had been posted by then, for one day', () => {
