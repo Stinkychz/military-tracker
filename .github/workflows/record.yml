@@ -192,6 +192,10 @@ jobs:
         if: always() && hashFiles('recorder/accounted/build.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/accounted/build.mjs --data _site/data
+      - name: Write a page for each conflict # reads the finished files, so links can be shared and searched
+        if: always() && hashFiles('recorder/pages/build.mjs') != ''
+        continue-on-error: true
+        run: timeout 30 node recorder/pages/build.mjs --site _site
       - name: Check for big changes # must stay after anything that writes buildups or assessments into _site
         id: alerts
         continue-on-error: true

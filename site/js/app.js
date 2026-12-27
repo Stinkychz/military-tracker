@@ -14,6 +14,7 @@ import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {placed, ageText} from './motion.js';
 import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
 import {photo, typeName} from './photo.js';
+import {shareButton} from './share.js';
 import {follows, fresh, opened, followButton} from './follow.js';
 import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
@@ -203,7 +204,7 @@ function viewBuildup(b) {
   const deep = analysisOf(b.id.replace('buildup-', ''), render);
   // The odds of the one thing the buildup is about come first. What they rest on follows further down.
   const own = db.assessments.filter(a => a.buildupId === b.id).map(odds);
-  return [el('h2', {text: b.title}), today(), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}), following(b),
+  return [el('h2', {text: b.title}), today(), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}), following(b), shareButton(b, say),
     ...analysisLead(deep), ...own.flatMap(o => o.slice(0, 4)), ...newsList(newsAt(now(), b.id.replace('buildup-', '')), now(), {open: true}), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...own.flatMap(o => o.slice(4)), ...oddsPast(null, db.assessments.find(a => a.buildupId === b.id), Date.now()), ...analysisMore(deep),
     ...preparation(b.id.replace('buildup-', '')),
     el('h3', {text: 'What has been seen so far'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
@@ -213,7 +214,7 @@ function viewBuildup(b) {
 function viewConflict(c) {
   const deep = analysisOf(c.id, render);
   const ev = db.allEvents.filter(e => e.conflictId === c.id && e.t <= now() + DAY / 2);
-  return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}), following(c),
+  return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}), following(c), shareButton(c, say),
     ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...oddsPast(db.past[c.id], db.assessments.find(a => a.conflictId === c.id && !a.buildupId), Date.now()), ...straitFor(c.id), ...analysisMore(deep),
     el('h3', {text: 'About this entry', 'data-note': c.reviewed || c.asOf ? `Reviewed ${fmtDay(dayMs(c.reviewed || c.asOf))}` : null}), dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
     c.quiet ? el('p', {class: 'warn small', text: 'No recent reports collected. That does not mean it is quiet.'}) : null,
