@@ -1,4 +1,6 @@
 # Do longer history and nearby fighting improve the war odds? Rules written 2026-12-27, before any fit
+**Result: passed, live since 2026-12-27. See RESULTS.md.**
+
 **Rows, outcomes, lag, error.** As in PROTOCOL-news.md. Every model is refitted each January on rows whose 90-day outcome was already known.
 
 **H0.** The live method, fitted on fresh records and used on late ones.
