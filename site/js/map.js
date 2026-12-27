@@ -278,7 +278,8 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       const lons = all.map(q => q[0]), lats = all.map(q => q[1]), mid = [(Math.min(...lons) + Math.max(...lons)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2];
       // How far the area reaches from its middle as seen from above, in Earth radii. Then the zoom at which that fits.
       let ex = 1e-4, ey = 1e-4; for (const [o, a] of all) { const d = (o - mid[0]) * rad, f = a * rad, g = mid[1] * rad; ex = Math.max(ex, Math.abs(Math.cos(f) * Math.sin(d))); ey = Math.max(ey, Math.abs(Math.cos(g) * Math.sin(f) - Math.sin(g) * Math.cos(f) * Math.cos(d))); }
-      const fits = Math.log2(Math.min(w / ex, h / ey) / 2 * 2 * Math.PI * Math.cos(mid[1] * rad) / 512), seen = ([o, a]) => { const q = map.project([o, a]); return q.x > box.l && q.x < box.r && q.y > box.t && q.y < box.b; };
+      const fits = Math.log2(Math.min(w / ex, h / ey) / 2 * 2 * Math.PI * Math.cos(mid[1] * rad) / 512), at = map.getCenter(), seen = ([o, a]) => { const q = map.project([o, a]), away = Math.sin(a * rad) * Math.sin(at.lat * rad) + Math.cos(a * rad) * Math.cos(at.lat * rad) * Math.cos((o - at.lng) * rad); return away > 0.35 && q.x > box.l && q.x < box.r && q.y > box.t && q.y < box.b; };
+      // A place behind the globe still projects to a spot on the screen, so how far it is from the middle counts too.
       if (tapped && all.every(seen) && (own || fits > now - 0.05)) return;
       const zoom = tapped ? Math.min(now, fits) : own ? Math.max(Math.min(now, 9), x.isRadar ? 8 : x.live ? 5.5 : 5.2) : Math.min(fits, x.isRadarArea ? 6.6 : 6.5);
       map.easeTo({center: mid, zoom: Math.max(1, zoom), padding: p, duration: calm ? 0 : tapped ? 450 : 900});
