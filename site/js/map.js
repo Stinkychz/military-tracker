@@ -74,7 +74,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // A light outline comes first, a quarter of the size, so there is land to look at while the rest is added.
   // Only borders between countries are drawn as lines: a drawn coast never quite fits the one in the satellite picture.
   const put2 = d => { map.getSource('land').setData(d.land); map.getSource('borders').setData(d.lines); }, land = n => countries(n).then(put2), outline = light.then(put2).catch(() => {});
-  const earth = dressEarth(map, {small, after: outline});
+  let paint; const earth = dressEarth(map, {small, after: new Promise(r => { paint = r; })});
   src('night'); lay('night', 'fill', 'night', {'fill-color': TONE.space, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.26, 7, 0.08], 'fill-antialias': false});
   await breathe();
   // Zones go under everything that can be tapped.
@@ -143,9 +143,10 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // The top layer gets its place first, so the order of the layers is the order of importance.
   for (const id of [...PRIORITY].reverse()) for (const l of [id + '-many', id]) if (map.getLayer(l)) map.moveLayer(l, 'sel-ring');
 
-  // The 3D models, the ground held in wars and the trails come after the first map, so they don't hold it up. What they are asked to draw meanwhile waits here.
+  // The Earth's pictures, the 3D models, the ground held in wars and the trails come after the first map, so they don't hold it up. What they are asked to draw meanwhile waits here.
   const late = {wars: null, trails: null}, asked = {}, ask = k => (...a) => { asked[k] = a; late[k]?.(...a); };
   let models = null; const dress = async () => {
+    paint();
     const [later, {addModels}, {addWars}, {addTrails}] = await Promise.all([import('./models.js'), import('./models-layer.js'), import('./war-layer.js'), import('./trails.js')]); await breathe();
     late.wars = addWars(map, {before: 'sel-area'}); await breathe(); late.trails = addTrails(map, {before: 'sel-area', calm}); for (const k in late) if (asked[k]) late[k](...asked[k]); await breathe();
     addModels(map, {layers: [...CLUSTERED, 'sel'], before: map.getStyle().layers.find(l => l.type === 'symbol' && CLUSTERED.some(c => l.id.startsWith(c)))?.id});

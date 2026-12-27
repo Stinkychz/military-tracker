@@ -31,7 +31,7 @@
  },
  "speed": {
   "downloaded before the first map, KB": 625,
-  "downloaded in all, KB": 943,
+  "downloaded in all, KB": 1110,
   "page frozen while loading, ms in all": 3412,
   "work per frame while moving, ms": 38
  }
