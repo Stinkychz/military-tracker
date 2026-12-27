@@ -1,0 +1,33 @@
+name: Read aircraft between recordings
+# One extra aircraft reading about halfway between two recordings, put on branch "live", where the browser finds it within a minute or so.
+# Like next.yml it waits 5 minutes on the environment recording-timer with no machine running, then starts its own next run.
+# It also starts recording again if that has stopped, and next.yml starts this one again if it has stopped.
+on:
+  workflow_dispatch:
+concurrency: { group: between, cancel-in-progress: false }
+permissions: { contents: write, actions: write }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: { name: recording-timer, deployment: false }
+    env: { GITHUB_TOKEN: '${{ github.token }}', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read aircraft
+        continue-on-error: true
+        run: node recorder/between.mjs --out _new && mkdir -p _new && bash recorder/publish-live.sh _new
+      - name: Line up the next one
+        if: always()
+        run: |
+          # Only after a real wait. If the wait timer were missing, runs would otherwise start each other without a pause.
+          age=$(( $(date +%s) - $(date -d "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)" +%s) ))
+          if [ "$age" -lt 240 ]; then echo "::warning::This run did not wait 5 minutes, so it doesn't start another."; exit 0; fi
+          for wait in 0 10 60 240; do
+            sleep $wait
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/between.yml/dispatches" -f ref=main && exit 0
+          done
+          exit 1
+      - name: Start recording again if it stopped
+        if: always()
+        run: node recorder/keep-running.mjs --repo "$GITHUB_REPOSITORY" --stopped

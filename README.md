@@ -11,7 +11,7 @@ An open source map of military ships, aircraft and submarines, built only from p
 
 `next.yml` does the lining up: it waits 5 minutes on the `recording-timer` environment's wait timer (Settings > Environments), which uses no machine, then starts the recording and any hourly or daily job that is overdue. Without that wait timer it starts nothing, and only GitHub's own timer runs, which can be late or skip. GitHub switches timers off after 60 days without changes to the code. Only `timer.yml` has one, so nothing else stops when that happens. Nothing here needs a paid service or an AI assistant to keep running.
 
-Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days), branch `live` (only the newest aircraft reading) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
 ## The map and its data are separate
 
@@ -21,7 +21,7 @@ The map in `site/` is plain files that read `data/` when opened. A recording run
 
 `site/js/motion.js` moves ships and aircraft every second between real signals, straight on at the last speed and course. The panel says so and counts the age of the last signal, and a dashed line shows the projected part. It stops after 8 minutes for aircraft and 30 for ships, and the marker goes back to the last real position. On recorded military flights, half the projected aircraft positions were within 2 km after 5 minutes and 6 km after 7 minutes; after 10 minutes they were no better than the last known place. The 30 minutes for ships is a judgement, not measured.
 
-Real aircraft positions arrive with each recording, about every 5 minutes. In between, `site/js/live-air.js` lets the viewer's browser read AvioADSB, which hears fewer aircraft: every 20 seconds at first, then every minute, within its 100 requests a day per network. Those positions are shown with credit and never saved. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window, at the place the map is showing. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
+Real aircraft positions are read with each recording, about every 5 minutes, and usually once more in between (`between.yml`). Both go straight to branch `live`, which the browser checks every 75 seconds, so they don't wait for the page's data to be published. All readings of a day together stay under adsb.lol's limit of 500, so some of the extra ones are skipped. `site/js/live-air.js` also lets the viewer's browser read AvioADSB, which hears fewer aircraft: every 11 seconds while one of them is open, every 20 while one is in view and rarely otherwise, slowing down as its 100 requests a day per network run out. Those positions are shown with credit and never saved. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window, at the place the map is showing. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
 
 ## Signal lost and returned
 
