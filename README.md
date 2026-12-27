@@ -208,19 +208,21 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 
 ## Every navy's ships
 
-`recorder/roster/ships/` lists the navies and coast guards of about 125 countries in `data/roster/ships.json`. Submarines have their own list, above. It runs on GitHub without an account and without AI:
+`recorder/roster/ships/` lists the navies and coast guards of about 140 countries in `data/roster/ships.json`. Submarines have their own list, above. It runs on GitHub without an account and without AI:
 
-- `build.mjs` runs daily with the aircraft roster. It reads the fleet articles named in `pages.txt`, and each ship's own article, from the bulk copy of Wikipedia that dumps.wikimedia.org publishes, and does nothing until a new copy is out. Radio (MMSI) numbers, IMO numbers and home port positions come from Wikidata.
-- `place.mjs` runs with every recording and fills in `last` from the checked reports in `data/`, US Navy and Japanese Joint Staff releases, and radio signals that may be stored.
+- `build.mjs` runs daily with the aircraft roster. It reads the fleet articles named in `pages.txt`, and each ship's own article, from the bulk copy of Wikipedia that dumps.wikimedia.org publishes, and does nothing until a new copy is out. Radio (MMSI) numbers, IMO numbers and home port positions come from Wikidata. Dated port visits in a ship's own article are kept too. Small navies that no article lists ship by ship are in `listed.json`, read by hand, each with its source and date.
+- `reports.mjs` looks every two hours for named ships with a day and a known place in China Military Online, TASS, iTamilRadar and Russian Fleet Analysis. Places come from `places.json`, a list of ports and seas. `seen.json` holds older reports found the same way and checked by hand.
+- `place.mjs` runs with every recording and fills in `last` from all of these, the checked reports in `data/`, US Navy releases and photo captions, Japanese Joint Staff releases, and radio signals that may be stored. It also writes `data/roster/ships-placed.json`, a small file with only the ships that have a place no checked report already shows.
 
 | Field | What it holds |
 |---|---|
 | `units` | One row per named ship: class, type, `operator`, `status`, home port, numbers, `source` (a place in `sources`) and `asOf`, the last edit of that article |
 | `last` | The newest public report or signal of where the ship was, with its own date. It is not where the ship is now. `null` means unknown |
+| `sightings` | Every dated written report of the last 400 days, newest first, one a day for each ship. `radiusKm` of 10 or less means in that port; a sea is a wide circle. "(day of the report)" in `place` means the source gives no other day |
 | `estimate` | Left empty here for a separate, labeled estimate. It is never mixed into `last` |
 | `fleets` | Ships known only as a number of a class, after taking away those named in `units` |
 | `coverage` | For each country: `listed` (named), `counted` (known only by number), `building`, `located` and `locatedWeek` |
-| `noList` | Navies for which no public list was found |
+| `noList` | Navies for which no public list was found. Empty since December 2026 |
 
 - `status: "unknown"` marks ships that only Wikidata names, where nothing says whether they still serve. That is how the coast guards of Japan and Sweden are listed.
 - Small boats are listed only where the article lists them, so totals can't be compared between countries: Italy's coast guard counts every launch and others count none.
