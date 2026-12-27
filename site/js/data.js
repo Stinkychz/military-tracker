@@ -103,11 +103,17 @@ function hourFile(ms) {
   if (hours.size > 40) hours.delete(hours.keys().next().value);
   return hours.get(k).p;
 }
-/** Everything that had a recorded signal in the 20 minutes before t. Never interpolated. */
+/** A military aircraft that is heard but gives no position. The feed says which receiver hears it, and radio from a high aircraft carries about 450 km. */
+export const NEAR_KM = 450;
+export function heardNear(id, a, now) {
+  if (a.kind === 'ship' || db.hold.has(id) || !Array.isArray(a.rough) || !a.country || !(a.type || clean(a.name) || a.reg)) return null;
+  return {...toMoving(id, a, [a.asOf, ...a.rough, null, null, null], now), near: true, radiusKm: NEAR_KM};
+}
+/** Everything that had a recorded signal in the 20 minutes before t. These are the signals themselves; motion.js moves the markers on from them. */
 export async function movingAt(t, isNow) {
   if (isNow) {
     const all = new Map(db.ships);
-    for (const [id, a] of Object.entries(db.live?.assets || {})) { const p = last(a.p); if (p && !db.hold.has(id) && !(all.get(id)?.seen > p[0] * 1000)) all.set(id, toMoving(id, a, p, t)); }
+    for (const [id, a] of Object.entries(db.live?.assets || {})) { const p = last(a.p); if (p && !db.hold.has(id) && !(all.get(id)?.seen > p[0] * 1000)) all.set(id, toMoving(id, a, p, t)); else if (!p) { const n = heardNear(id, a, t); if (n) all.set(id, n); } }
     return [...all.values()];
   }
   const files = await Promise.all([hourFile(t - 36e5), hourFile(t)]), found = new Map();
@@ -120,8 +126,11 @@ export async function movingAt(t, isNow) {
 /** Live ships shown straight from Open Waters AIS. Their terms allow showing them, not saving them, so they stay in memory. */
 export function setShips(list, now) {
   shipList = list;
-  db.ships = new Map(list.map(s => [s.id, {id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...shipNamed(s, db.shipRadio[s.mmsi])}]));
+  db.ships = new Map(list.map(s => [s.id, shipMarker(s, now)]));
 }
+/** One ship whose signal just came in over the live stream. */
+export function moveShip(s, now) { if (db.ships.has(s.id)) db.ships.set(s.id, shipMarker(s, now)); }
+const shipMarker = (s, now) => ({id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, cog: s.cog, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...shipNamed(s, db.shipRadio[s.mmsi])});
 let shipList = [];
 /** The ship list names a live ship by its radio number. When the two disagree on the country, the number can't be trusted. */
 export function shipNamed(s, r) {
