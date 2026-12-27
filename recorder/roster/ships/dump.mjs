@@ -6,7 +6,7 @@ import readline from 'node:readline';
 import { Readable } from 'node:stream';
 import { UA } from '../../lib/http.mjs';
 
-const ROOT = 'https://dumps.wikimedia.org/enwiki/';
+const ROOT = 'https://dumps.wikimedia.org/enwiki/', root = (wiki) => ROOT.replace('enwiki', wiki);
 const get = async (url, headers = {}) => {
   let err;
   for (let i = 1; i <= 4; i++) {
@@ -20,7 +20,7 @@ const get = async (url, headers = {}) => {
   }
   throw err;
 };
-const name = (d, kind) => `${ROOT}${d}/enwiki-${d}-pages-articles-multistream${kind}.bz2`;
+const name = (d, kind, wiki = 'enwiki') => `${root(wiki)}${d}/${wiki}-${d}-pages-articles-multistream${kind}.bz2`;
 
 /** Newest dump day whose article file and index are both complete. */
 export async function latestDump() {
@@ -35,9 +35,9 @@ export async function latestDump() {
 // A piece cut from a string keeps the whole string in memory. Copying what is kept brings a full run from over 4 GB down to a few hundred MB.
 const copy = (x) => JSON.parse(JSON.stringify(x));
 /** Finds the block of every wanted title. `want(title)` decides. Returns Map title -> [start, end]. */
-export async function findPages(day, want, localIndex = '') {
+export async function findPages(day, want, localIndex = '', wiki = 'enwiki') {
   const un = spawn('bzip2', ['-dc'], { stdio: ['pipe', 'pipe', 'inherit'] });
-  const src = localIndex ? fs.createReadStream(localIndex) : Readable.fromWeb((await get(name(day, '-index.txt'))).body);
+  const src = localIndex ? fs.createReadStream(localIndex) : Readable.fromWeb((await get(name(day, '-index.txt', wiki))).body);
   src.on('error', (e) => un.stdout.destroy(e));
   src.pipe(un.stdin);
   const hit = new Map(), open = []; let at = -1, n = 0;
@@ -48,7 +48,7 @@ export async function findPages(day, want, localIndex = '') {
     const title = line.slice(line.indexOf(':', i + 1) + 1).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'");
     if (want(title)) { const own = copy(title); hit.set(own, [start, 0]); open.push(own); }
   }
-  if (n < 10e6) throw new Error(`the index ended early, after ${n} lines`);
+  if (n < (wiki === 'enwiki' ? 10e6 : 3e6)) throw new Error(`the index ended early, after ${n} lines`);
   return hit;
 }
 
@@ -62,14 +62,14 @@ export function parseBlock(xml) {
   return out;
 }
 /** Text of each title that `where` knows, from its block. Four blocks at a time. */
-export async function readPages(day, titles, where) {
+export async function readPages(day, titles, where, wiki = 'enwiki') {
   const blocks = new Map(), out = {};
   for (const t of titles) if (where.has(t)) { const [a, b] = where.get(t); (blocks.get(a) || blocks.set(a, { end: b, titles: [] }).get(a)).titles.push(t); }
   const todo = [...blocks];
   await Promise.all([1, 2, 3, 4].map(async () => {
     for (let x; (x = todo.shift());) {
       const [start, { end, titles: ts }] = x;
-      const buf = Buffer.from(await (await get(name(day, '.xml'), { Range: `bytes=${start}-${end ? end - 1 : ''}` })).arrayBuffer());
+      const buf = Buffer.from(await (await get(name(day, '.xml', wiki), { Range: `bytes=${start}-${end ? end - 1 : ''}` })).arrayBuffer());
       const r = spawnSync('bzip2', ['-dc'], { input: buf, maxBuffer: 1 << 30 });
       if (r.status !== 0) throw new Error('a dump block could not be unpacked');
       const pages = parseBlock(r.stdout.toString('utf8'));

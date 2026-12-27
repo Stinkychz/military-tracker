@@ -595,7 +595,7 @@ async function main() {
   const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; }), news = loadNews().catch(() => {});
   M = NO_MAP;
   const map = createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = S.list = null; S.q = $('q').value = ''; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; S.strip = true; peek(true); openPanel(true); render(); panel.scrollTop = 0; }, onArea: e => { const id = S.warn && areaAt(M.map, e.point); if (id) pickArea(id); return !!id; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }}).then(m => {
-    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); if (M.map.getZoom() > 4 && S.on.has('home') && !X.based) loadHomes().then(refresh); }; M.map.on(phone.matches ? 'moveend' : 'zoom', near);
+    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); if (M.map.getZoom() > 4 && S.on.has('home') && !X.based) loadHomes().then(refresh); }; M.map.on(phone.matches ? 'rested' : 'zoom', near);
     // Moving the map while a chosen item or a map list is open means the map is what matters now, so the sheet steps down to its strip.
     M.map.on('dragstart', () => { if (!phone.matches || S.peek || !panel.classList.contains('open') || !(S.sel || S.list)) return; peek(true); render(); syncBack(); });
   }).catch(e => { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); clearTimeout(say.t); });

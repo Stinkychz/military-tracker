@@ -10,6 +10,7 @@ import { addListed, dropExports, finder } from '../roster/ships/build.mjs';
 import { visits } from '../roster/ships/visits.mjs';
 import { chinaShips, fromChinese, zhDay } from '../roster/ships/chinese.mjs';
 import { fromRussianPost, russianShips } from '../roster/ships/russian.mjs';
+import { chineseFlotillas, russianList } from '../roster/ships/bases.mjs';
 import { setHomes } from '../roster/ships/homes.mjs';
 import { chinaPage, collect, daysIn, feedItems, fromBlog, fromChina, fromRussia, placeIn } from '../roster/ships/reports.mjs';
 import { portArticle } from '../roster/ships/homeports.mjs';
@@ -185,6 +186,13 @@ test('home ports: a port when one is named, else only the fleet', () => {
   assert.deepEqual([u('RU', 'Northern Fleet', '').fleet, u('RU', 'Northern Fleet', '').home, u('RU', 'Northern Fleet', '').homePort], ['Northern Fleet', null, '']);
   const s = u('RU', 'Pacific Fleet', 'Vladivostok'); assert.deepEqual([s.fleet, s.homePort, s.home.lat, 'ownPort' in s], ['Pacific Fleet', 'Vladivostok', 43.11, false]);
   assert.equal(u('US', 'Norfolk', 'x').homePort, 'Norfolk');
+});
+test('bases: merged cells are filled in, and a flotilla gives its base only to its own ships', () => {
+  const ru = russianList(`\n{| class=wide style="x"\n!Класс!!Имя!!б/н!!Проект!!Год!!ВМБ (пункт базирования)!!Часть\n\n|-\n|rowspan=2|СКР\n|style=background:#E0FFFF|'''«[[Бойкий (корвет)|Бойкий]]»\n|532\n|20380\n|2013\n|rowspan=2|Балтийская ВМБ (г. Балтийск)\n|rowspan=2|128-я бригада\n\n|-\n|style=background:#D0F0C0|'''«Новый»\n|545\n|20380\n|2014\n\n|}`);
+  assert.deepEqual(ru.map((r) => [r.names, r.hull, /Балтийск/.test(r.base), r.building]), [['«Бойкий»', '532', true, false], ['«Новый»', '545', true, true]]);
+  const zh = chineseFlotillas("=== 作战序列 ===\n* '''驱逐舰第2支队''' 驻[[湛江]]麻斜\n** [[052B型驱逐舰]]2艘：169[[武汉舰|武汉]]（2004）、168广州（2004）\n* '''登陆舰第1大队'''\n** 072A型2艘：922大青山（2004）\n* '''第9支队''' 驻[[三亚]][[亚龙湾]]\n** 055型1艘：108咸阳（2023）");
+  assert.deepEqual(zh.map((s) => [s.hull, s.zh, s.town[0]]), [['169', '武汉', 'Zhanjiang'], ['168', '广州', 'Zhanjiang'], ['108', '咸阳', 'Yalong Bay, Sanya']]);
+  for (const b of here('bases.json')) assert.ok(b.port && b.url && Math.abs(b.lat) < 80 && b.lon > 15, b.name);
 });
 test('earlier sightings: well formed, and every one from a public page', () => {
   for (const x of here('earlier.json')) { assert.ok(['CN', 'RU'].includes(x.country) && /^20\d\d-\d\d-\d\d$/.test(x.t) && x.t <= '2026-12-27' && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180 && x.radiusKm > 0, x.name); assert.match(x.url, /^https?:/); }
