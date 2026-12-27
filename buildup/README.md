@@ -38,3 +38,6 @@ odds.mjs averages two methods, using method.json for every number. No person or 
 
 ## Warning signs
 `warning-signs.json` has one row per sign listed under `signs` in watch.json: `id`, `situation`, `label`, `state` (seen, not_seen, no_data), `time`, `text`, `limits`, `source`, `url`. The rules are in signs.mjs; recorder/signs/collect.mjs takes the hourly internet and air traffic readings. A sign that is seen also joins the buildup's evidence. Signs never change the odds.
+
+## Public scorecard
+`scorecard/` saves each day's published odds on the `forecasts` branch, never edits them, and scores each forecast once its 90 days are over and UCDP covers them. It writes track-record.json for the page. Rules, fixed before the first score: scorecard/RULES.md. A situation needs `dyads` in outlook/config.json to be scored.

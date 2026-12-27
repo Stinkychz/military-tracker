@@ -130,6 +130,11 @@ function viewLive(x) {
 }
 // Every possible outcome of one situation, most likely first. Worked out by buildup/outlook.
 const chance = p => p > 0 && p < 0.05 || p === 0 ? 'under 5%' : `${Math.round(p * 100)}%`;
+function trackRecord() {
+  const r = db.record; if (!r?.days) return null;
+  const a = r.all, day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+  return el('p', {class: 'small dim'}, r.broken ? 'The saved forecasts have been altered or damaged, so no track record is shown. ' : a.scored ? `Track record: the likeliest outcome came true in ${a.right} of ${a.scored} forecasts, from about ${a.periods} separate 90-day tests. Error ${a.error.toFixed(2)}, against ${a.usualError.toFixed(2)} for quoting the usual shares. ` : `These odds are saved every day and checked once their 90 days are over. The first results are due around ${day(r.firstScores)}. `, link(r.url, 'Saved forecasts'), ', ', link(r.rules, 'scoring rules'));
+}
 function likely(o) {
   if (!o) return [];
   const src = o.url ? [' ', link(o.url, o.source)] : [], g = o.gravity;
@@ -140,7 +145,7 @@ function likely(o) {
     el('h3', {text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
     o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
-    o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null];
+    o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null, o.outcomes.length ? trackRecord() : null];
 }
 function odds(a) {
   const r = a.range;
