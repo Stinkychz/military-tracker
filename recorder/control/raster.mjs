@@ -50,11 +50,11 @@ export function countryGrid(polygons, step) {
   return { lon, lat, step, w, h, land };
 }
 
-/** Whether a point has a color. A color is [side, red, green, blue], or [side, 'hue', from, to, least saturation] for maps with hills shaded in. */
+/** Whether a point has a color. A color is [side, red, green, blue], or [side, 'hue', from, to, least saturation, most] for maps with hills shaded in. */
 const near = (rgb, i, c, d = 6) => {
   if (c[1] !== 'hue') return Math.abs(rgb[i] - c[1]) <= d && Math.abs(rgb[i + 1] - c[2]) <= d && Math.abs(rgb[i + 2] - c[3]) <= d;
   const r = rgb[i], g = rgb[i + 1], b = rgb[i + 2], max = Math.max(r, g, b), s = max - Math.min(r, g, b);
-  if (max < 60 || s / max < c[4]) return false;
+  if (max < 60 || s / max < c[4] || s / max > (c[5] ?? 1)) return false;
   const h = (60 * (max === r ? (g - b) / s : max === g ? 2 + (b - r) / s : 4 + (r - g) / s) + 360) % 360;
   return c[2] <= c[3] ? h >= c[2] && h < c[3] : h >= c[2] || h < c[3];
 };
@@ -64,7 +64,7 @@ const near = (rgb, i, c, d = 6) => {
  * `rest` is the side that holds whatever lies beyond the edge of the picture, for a map of part of a country.
  * Town names, roads and rivers cover small spots. Those take the side around them.
  */
-export function readAreas(png, fit, grid, colors, rest = null) {
+export function readAreas(png, fit, grid, colors, { rest = null, speck = 8 } = {}) {
   const { w, h, step } = grid, names = [...new Set(colors.map((c) => c[0]).filter(Boolean))], out = new Int8Array(w * h).fill(-1), rx = Math.max(1, Math.abs(fit[1]) * step * png.w / 2), ry = Math.max(1, Math.abs(fit[3]) * step * png.h / 2);
   let hit = 0, all = 0;
   const vote = new Int32Array(names.length + 1);
@@ -96,7 +96,7 @@ export function readAreas(png, fit, grid, colors, rest = null) {
     }
     if (!changed) break;
   }
-  // Specks of under 8 cells are the edges of letters and dots. They take the side they touch most.
+  // Specks (under `speck` cells) are the edges of letters and dots. They take the side they touch most.
   const seen = new Uint8Array(w * h);
   for (let s = 0; s < w * h; s++) {
     if (seen[s] || out[s] < 0) continue;
@@ -107,7 +107,7 @@ export function readAreas(png, fit, grid, colors, rest = null) {
       if (out[n] !== out[s]) vote[out[n]]++; else if (!seen[n]) { seen[n] = 1; group.push(n); }
     }
     let best = -1, n = 0; for (let k = 0; k < names.length; k++) if (vote[k] > n) { n = vote[k]; best = k; }
-    if (group.length < 8 && best >= 0) for (const c of group) out[c] = best;
+    if (group.length < speck && best >= 0) for (const c of group) out[c] = best;
   }
   return { names, cells: out, filled: hit / all };
 }

@@ -55,9 +55,9 @@ const plain = (html) => String(html || '').replace(/<[^>]*>/g, '').replace(/\s+/
 /** Reads one picture, or says why it can't be used. */
 export function read(map, buf, grid, outline) {
   const [w, e, n, s] = map.view, fit = [-w / (e - w), 1 / (e - w), n / (n - s), -1 / (n - s)], png = readPng(buf);
-  const ok = overlap(png, fit, outline, map.colors, map.step * 4);
-  if (ok < map.fits) throw new Error(`the picture no longer lines up with ${map.outline} (${ok.toFixed(3)})`);
-  const r = readAreas(png, fit, grid, map.colors, map.rest);
+  const ok = overlap(png, fit, map.check ? country(map.check) : outline, map.colors, map.step * 4);
+  if (ok < map.fits) throw new Error(`the picture no longer lines up with the outline for ${map.id} (${ok.toFixed(3)})`);
+  const r = readAreas(png, fit, grid, map.colors, map);
   if (r.filled < 0.85) throw new Error(`only ${Math.round(r.filled * 100)}% of the picture has a known color`);
   return r;
 }
@@ -124,6 +124,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   let left = +arg('most') || 8;
   // Every map's newest version comes first, and the past after that.
   const fresh = MAPS.some((m) => !st.maps[m.id]?.lastTry);
+  // Commons asks for a pause when it has had enough. Then everything waits half an hour.
+  const hold = (e) => { if (/HTTP 429/.test(e.message)) { st.holdUntil = now + 1800e3; left = 0; } };
+  if (now < (st.holdUntil || 0) && !force) process.exit(0);
   for (const map of [...MAPS].sort((a, b) => (st.maps[a.id]?.lastTry || 0) - (st.maps[b.id]?.lastTry || 0))) {
     const s = (st.maps[map.id] ||= { lastTry: 0, readings: {}, bad: {}, more: true });
     if (!force && now - s.lastTry < (s.error ? 3600e3 : EVERY) - 5 * 60e3 && !s.more) continue;
@@ -141,7 +144,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         if (s.readings[day]?.sha === v.sha1 || s.bad[v.sha1]) continue;
         if ((fresh && v !== want[0]) || left-- <= 0 || Date.now() - now > (+arg('budget') || 60) * 1000) break;
         await wait(1500);
-        let buf; try { buf = await get(v.thumburl); } catch (e) { if (/HTTP (404|400)/.test(e.message)) { s.bad[v.sha1] = e.message; continue; } if (v === want[0]) throw e; console.log(`::warning::control: ${map.id} ${day} not fetched: ${e.message}`); break; }
+        let buf; try { buf = await get(v.thumburl); } catch (e) { if (/HTTP (404|400)/.test(e.message)) { s.bad[v.sha1] = e.message; continue; } if (v === want[0]) throw e; hold(e); console.log(`::warning::control: ${map.id} ${day} not fetched: ${e.message}`); break; }
         try { s.readings[day] = { sha: v.sha1, cells: pack(read(map, buf, grid, outline).cells) }; news++; console.log(`control: read ${map.id} ${day}`); }
         // An unreadable old version is skipped for good. An unreadable newest one is a problem to report.
         catch (e) { s.bad[v.sha1] = e.message; console.log(`::warning::control: ${map.id} ${day}: ${e.message}`); }
@@ -155,7 +158,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const about = { artist: plain(meta.Artist?.value), license: plain(meta.LicenseShortName?.value), licenseUrl: /^https:\/\/creativecommons\.org\//.test(meta.LicenseUrl?.value || '') ? meta.LicenseUrl.value : null, checked: new Date(now).toISOString() };
       if (Object.keys(s.readings).length) write(arg('out'), map, build(map, grid, Object.fromEntries(Object.entries(s.readings).map(([d, r]) => [d, unpack(r.cells)]))), about);
       s.lastOk = now;
-    } catch (e) { s.error = String(e.message || e).slice(0, 200); console.log(`::warning::control: ${map.id} failed: ${s.error}`); }
+    } catch (e) { hold(e); s.error = String(e.message || e).slice(0, 200); console.log(`::warning::control: ${map.id} failed: ${s.error}`); }
   }
   writeJson(path.join(arg('out'), 'status.json'), Object.fromEntries(Object.entries(st.maps).map(([id, s]) => [id, { lastOk: s.lastOk ? new Date(s.lastOk).toISOString() : null, error: s.error || null }])));
   writeJson(arg('state'), st);

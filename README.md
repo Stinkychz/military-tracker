@@ -387,6 +387,8 @@ Ukraine comes from [VIINA](https://github.com/zhukovyuri/VIINA) (ODbL), read twi
 - The source is usually a few days behind. `latest` is the day it describes.
 The other wars come from maps that volunteers keep up to date on Wikimedia Commons, read by `recorder/control/commons.mjs` every six hours. `recorder/control/maps.mjs` lists them, with the color of each side. The script reads the picture's colors, so town names and roads are filled in from what is around them. A picture that no longer lines up with the country's outline, or has colors it does not know, is refused: `control/status.json` says so, and the last good reading stays with its own date. Older versions of the same picture give the past. A patch over 2% of the country in one step carries `maybeRedrawn`, because it is more often volunteers changing how they color empty land than ground taken. These areas are marked `approx`, because a volunteer drew them by hand, and `checked` is when the script last looked for a newer version.
 
+Not covered: Haiti, Ethiopia, the Lake Chad area, Mozambique, Colombia, Iran and the fighting in and around Pakistan. No free, openly licensed map of who holds what there was found that is recent enough or can be read by a script. Eastern Congo's is from May 2025.
+
 - `node recorder/control/report.mjs <control folder>` prints all of it as numbers.
 
 ## Alerts

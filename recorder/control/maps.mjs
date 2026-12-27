@@ -1,9 +1,12 @@
 // The wars whose areas of control are read from a map picture on Wikimedia Commons that volunteers keep up to date.
 // `view` is where the picture's edges lie: [west, east, north, south]. It was fitted to the country's outline, and every reading checks it again.
+// `check` is the outline to compare with, where the picture shows more than `outline`.
 // `since` leaves out older versions that marked a side only with dots, which would read as no ground held.
 // `until` pins a map whose fit can't be checked by outline: a newer version is reported, not read, until someone fits it.
 // `colors` is [side, red, green, blue], or by hue for maps with hills shaded in (see raster.mjs). Side null is a color for everything outside the war; `true` at the end marks one the legend uses too.
 const OUTSIDE = [[null, 224, 224, 224], [null, 198, 236, 255]];
+// The country file draws the Gaza Strip too coarsely for a map of this scale, so its border is traced from the map itself.
+const GAZA = [[[[34.49, 31.595], [34.52, 31.571], [34.565, 31.541], [34.55, 31.522], [34.54, 31.515], [34.51, 31.493], [34.49, 31.476], [34.47, 31.459], [34.447, 31.439], [34.41, 31.413], [34.38, 31.387], [34.367, 31.369], [34.372, 31.338], [34.372, 31.292], [34.352, 31.264], [34.32, 31.247], [34.29, 31.238], [34.268, 31.22], [34.222, 31.324], [34.235, 31.336], [34.327, 31.421], [34.397, 31.488], [34.443, 31.542], [34.47, 31.574], [34.49, 31.595]]]];
 export const MAPS = [
   {
     id: 'sudan', file: 'War in Sudan (2023).svg', outline: 'Sudan', area: ['SDN'], step: 0.03, view: [21.453, 38.977, 23.292, 8.422], fits: 0.96, since: '2023-10-15',
@@ -54,5 +57,18 @@ export const MAPS = [
     attacker: 'M23', defender: 'GOV', note: 'The newest open map is from May 2025. Fighting has moved since then, toward Uvira in the south, so this is older than the events beside it.',
     sides: { GOV: { name: 'Congolese army and allies' }, M23: { name: 'M23 and allies' } },
     colors: [['GOV', 255, 255, 255], ['M23', 249, 196, 186], [null, 156, 214, 235]],
+  },
+  {
+    // One picture for Mali, Burkina Faso and the west of Niger. Niger is cut off at the edge, so only the first two are read.
+    id: 'sahel', file: 'MaliWar.svg', outline: ['Mali', 'Burkina Faso'], area: ['MLI', 'BFA'], step: 0.04, speck: 20, check: ['Mali', 'Burkina Faso', 'Niger'], view: [-12.585, 4.773, 25.477, 9.683], fits: 0.94,
+    attacker: 'JNIM', defender: 'GOV', note: 'Shares are of Mali and Burkina Faso together.',
+    sides: { GOV: { name: 'Armies of Mali and Burkina Faso, and allies' }, JNIM: { name: 'JNIM (al-Qaeda)' }, FLA: { name: 'Azawad Liberation Front' }, IS: { name: 'Islamic State in the Greater Sahara' }, PLATFORM: { name: 'Pro-government militias' } },
+    colors: [['GOV', 255, 170, 170], ['JNIM', 255, 255, 246], ['FLA', 170, 255, 170], ['IS', 180, 178, 174], ['PLATFORM', 255, 238, 170], [null, 225, 225, 225]],
+  },
+  {
+    id: 'gaza', file: 'October 2023 Gaza\u2212Israel conflict.svg', outline: GAZA, area: ['PSE'], step: 0.004, view: [34.1771, 34.8163, 31.6656, 31.1877], fits: 0.78, since: '2026-04-28',
+    attacker: 'ISRAEL', defender: 'PALESTINIAN', note: 'Shares are of the Gaza Strip. The line has moved further in since this map: Israel spoke of 60% in July 2026 and news reports in December of 70%.',
+    sides: { PALESTINIAN: { name: 'Palestinian side' }, ISRAEL: { name: 'Israel' } },
+    colors: [['PALESTINIAN', 'hue', 350, 15, 0.15, 0.45], ['ISRAEL', 'hue', 215, 245, 0.12, 0.45], [null, 'hue', 40, 205, 0.1]],
   },
 ];
