@@ -61,7 +61,7 @@ export function build(dir, now) {
   const iso = new Date(now).toISOString();
   return {
     accounted: { v: 1, generated: iso, freshDays: FRESH, categories, waiting },
-    anomalies: { v: 1, generated: iso, aircraft: { state: flights.state, days: flights.days, need: flights.need, through: archived.at(-1) || null }, ships: { withHistory: [...reported.values()].filter((r) => new Set(r.dates).size >= 5).length, listed: reported.size }, note: 'Something here is unusual against its own past. That does not show it was hidden or moved on purpose.', items },
+    anomalies: { v: 1, generated: iso, aircraft: { state: flights.state, days: flights.days, need: flights.need, through: archived.at(-1) || null, holiday: flights.holiday }, ships: { withHistory: [...reported.values()].filter((r) => new Set(r.dates).size >= 5).length, listed: reported.size }, note: 'Something here is unusual against its own past. That does not show it was hidden or moved on purpose.', items },
   };
 }
 

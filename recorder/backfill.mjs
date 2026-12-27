@@ -11,6 +11,7 @@ import { countryOf, realAddress } from './lib/country.mjs';
 import { dayOf, hourOf, km, validPos } from './lib/geo.mjs';
 import { looksLanded, RULES } from './lib/signals.mjs';
 import { point, readJson, writeJson } from './lib/store.mjs';
+import { flights } from './preparation/charters.mjs';
 
 const gunzip = promisify(zlib.gunzip);
 const GAP = RULES.air.minSilence, SPACING = 120, BIN = 600, CELL = 0.5;
@@ -87,7 +88,7 @@ async function main() {
   const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
   const [src, day, out] = [arg('src'), arg('day'), arg('out')];
   const start = Date.parse(day + 'T00:00:00Z') / 1000, end = start + 86400;
-  const cov = new Coverage(start), mil = [];
+  const cov = new Coverage(start), mil = [], hired = [];
   const airframes = await loadAirframes(path.join(out, 'state', 'airframes.json'));
   // A day built without the list would be stored as finished, so stop and let the next run try it again.
   if (!Object.keys(airframes).length) throw new Error('No airframe list available');
@@ -99,6 +100,7 @@ async function main() {
         const buf = await fs.promises.readFile(n.value);
         const j = JSON.parse(buf[0] === 0x1f ? await gunzip(buf) : buf);
         const r = parseTrace(j); files++;
+        hired.push(...flights(j, start, end)); // airliners hired by the military, which the military list leaves out
         const pts = r.pts.filter((p) => p.t >= start && p.t < end);
         for (const p of pts) cov.add(j.icao, p.t, p.lat, p.lon, p.alt ?? 40000);
         if ((r.mil || airframes[j.icao]) && realAddress(j.icao) && r.meta.type !== 'TWR' && pts.length) {
@@ -129,6 +131,7 @@ async function main() {
   for (const [h, j] of Object.entries(hours)) writeJson(path.join(out, 'tracks', day, h + '.json'), j);
   writeJson(path.join(out, 'events', day + '.json'), events.sort((a, b) => a.t - b.t));
   writeJson(openFile(day), open);
+  writeJson(path.join(out, 'charters', day + '.json'), hired);
   const vf = path.join(out, 'state', 'versions.json');
   writeJson(vf, { ...readJson(vf, {}), [day]: RULES_VERSION });
   const by = {}; for (const e of events) { const k = e.type + ':' + e.reading; by[k] = (by[k] || 0) + 1; }

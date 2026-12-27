@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js';
+import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
   assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
@@ -36,3 +36,7 @@ test('troops abroad leave out UN missions, the US and places nobody named', () =
   assert.deepEqual(othersAbroad({deployments: [d('IT'), d('US'), d('FR', {alsoIn: 'un-missions.json'}), d('DE', {lat: null}), d('CA', {n: 9})]}).map(q => q.operator), ['CA', 'IT']);
 });
 test('a unit known only by its region or parent formation gets no home marker', () => assert.deepEqual(['base', 'town', 'parent', 'area', 'none'].filter(precision => ownHome({precision, lat: 1})), ['base', 'town']));
+test('a paused aircraft check is said in words, and single aircraft are kept apart', () => {
+  assert.equal(pausedText([]), ''); assert.equal(pausedText(undefined), ''); assert.match(pausedText(['AE', 'US', 'FR']), /for the United States and 2 other countries,/); assert.match(pausedText(['FR', 'DE']), /for France and 1 other country,/); assert.match(pausedText(['FR']), /for France,/);
+  assert.ok(weak({x: 'anomaly', strength: 'weak', count: 1}) && !weak({x: 'anomaly', strength: 'strong', count: 4}) && !weak({strength: 'weak', count: 1}));
+});

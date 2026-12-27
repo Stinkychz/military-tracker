@@ -79,11 +79,15 @@ None of these means somebody switched a transmitter off on purpose. The data can
 
 | Kind | When |
 |---|---|
-| `group_missing`, aircraft | aircraft of one type, or of one type around one place, show at most 40% of what was expected over 3 recorded days, less than in any earlier 3 days, with a chance below 1 in 10,000. "Expected" allows for how busy other aircraft were, so a holiday doesn't count |
-| `unit_missing`, aircraft | one regular aircraft, silent at least 7 days and 1.5 times longer than ever before, with a chance below 1 in 100,000 |
+| `group_missing`, aircraft | aircraft of one type, or of one type around one place, show at most 40% of what was expected over 3 ordinary recorded days, less than in any earlier 3 days, with a chance below 1 in 10,000. "Expected" allows for days off and for how busy other aircraft were |
+| `unit_missing`, aircraft | one aircraft that flew on at least 60% of ordinary days, silent for 15 ordinary days and 3 times longer than ever before |
 | ships | at least 5 dated reports before, now silent for 30 days or more and twice the longest gap. Three or more from one place within 14 days become one `group_missing` |
 
-Submarines are never listed for silence alone. The chances assume aircraft fly independently, which they don't, so real false alarms are more common than the numbers say. An anomaly does not show that anything was hidden or moved on purpose; each lists ordinary explanations.
+Days off and holidays are learned from the counts, for each country, or from everybody where few aircraft are heard. Holidays are left out. After more than 4 in a row, that country is listed in `aircraft.holiday` and nothing about it is judged until flying is back to normal, so a disappearance during a long holiday is missed.
+
+Replayed on real flights for each day from 21 November to 25 December 2026: 42 groups were flagged, 16 of them strongly, a little over one a day. In 30 of the 42, at least half the aircraft were flying again within 10 days, so most flags are weather, leave or a receiver, not a disappearance. When a whole group of 10 or more aircraft was erased from 3 days of real recordings as a test, the check caught 23 of 54 on working days and 11 of 36 when the days included a weekend. An empty list is therefore no proof that nothing is missing.
+
+Submarines are never listed for silence alone. An anomaly does not show that anything was hidden or moved on purpose; each lists ordinary explanations.
 
 ## Sensor clues
 
@@ -280,6 +284,17 @@ About once an hour `recorder/official/` reads US and UK travel advice, US ship w
 Also left out: the FAA's NOTAM search, US ship alerts (MARAD) and US embassy pages (all refuse automated requests), Japan's sea warnings (robots.txt bars that folder) and Spain's Mediterranean warnings (reuse terms unclear, and few are military).
 
 Left out on purpose: prediction markets (Kalshi forbids public display, and Polymarket bars market data distributors), ship insurance areas (revised a few times a year, after events), oil prices (moved by too many other things to point at a place) and Pentagon contract awards (mostly routine support).
+
+## Signs of preparation
+
+`recorder/preparation/` runs with each recording; each source has its own pace. Tests and dropped ideas: `recorder/preparation/RESULTS.md`. None of these feeds the odds.
+
+| File | What it holds | Source |
+|---|---|---|
+| `nights.json` | The next five nights at each conflict: hours without moonlight, cloud, highest waves. `null` means the forecast has no value. Places are set in `recorder/preparation/nights.json` | NOAA GFS; PacIOOS WaveWatch III |
+| `purchases.json` | US military requests of the last 45 days to hire ships, or to buy fuel, lodging, food and port services near a conflict. Contact details are never kept | SAM.gov daily public file |
+| `charters.json` | Airliners flying under US Transportation Command call signs, with weekly counts and what is usual | adsb.lol daily archive; `data/charters-history.json` is the starting record |
+| `preparation-signals.json`, `internet.json` | Sudden drops in internet use by country, about two days late | Tor Metrics |
 
 ## Asia-Pacific official reports
 
