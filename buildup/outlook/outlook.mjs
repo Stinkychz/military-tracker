@@ -37,14 +37,15 @@ export function outlook(conflicts, deaths, assessments, cfg, now, { forces = [],
     const seen = gravity.recent(c.id, reports, now);
     if (s.kind === 'none') { none(s.why); const g = gravity.unscored(now, seen); if (g) items.at(-1).gravity = g; continue; }
     if (s.kind === 'war') {
-      const age = deaths && (now - Date.parse(deaths.dataTo)) / DAY, g = deaths && age < 120 ? gravity.war(deaths.days[c.id] || {}, deaths.dataTo, now, seen, s.blockade) : {}, r = deaths && age < 120 ? war(deaths.days[c.id] || {}, deaths.dataTo, s.states, cfg.war) : null;
+      const age = deaths && (now - Date.parse(deaths.dataTo)) / DAY, g = deaths && age < 120 ? gravity.war(deaths.days[c.id] || {}, deaths.dataTo, now, seen, s.blockade, deaths.others?.[c.id]) : {}, r = deaths && age < 120 ? war(deaths.days[c.id] || {}, deaths.dataTo, s.states, cfg.war) : null;
       if (!r) { none(deaths && age < 120 ? 'No odds yet. Too few deaths were recorded in the past year for the tested method.' : 'No odds now. The death records are missing or too old.'); Object.assign(items.at(-1), g); continue; }
       const b = Math.max(r.d90, cfg.war.base), quiet = r.d90 < 5;
       const outcomes = list([['stops', quiet ? `It stays quiet: under ${Math.ceil(b * 0.1)} deaths` : `Fighting nearly stops: under ${n0(Math.max(b * 0.1, 1))} deaths`], ['eases', `Fighting eases: ${n0(b * 0.1)} to ${n0(b * 0.5)} deaths`],
         ['same', `It goes on at about this level: ${n0(b * 0.5)} to ${n0(b * 2)} deaths`], ['worse', `It gets much worse: over ${n0(b * 2)} deaths`]], r.p, 0.05);
-      items.push({ ...base, ...g, base: b, outcomes, headline: outcomes[0].label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
+      const top = outcomes[0], calm = ['stops', 'eases'].includes(top.id) && (g.gravity.setBy === 'recent events' || seen.days >= 8);
+      items.push({ ...base, ...g, base: b, outcomes, headline: top.label.split(':')[0] + (calm ? `, going by records to ${gravity.day(deaths.dataTo)}` : ''), basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
         basisNote: 'Tested on 8,500 past forecasts from 2012 to 2025. Its top pick came true 52% of the time.',
-        how: `${n0(r.d90)} deaths in fighting were recorded in the 90 days to ${deaths.dataTo}. Anything after that date, including truces and new offensives, is not in the odds yet. Recorded deaths are below the true number.${g.gravity.setBy === 'recent events' ? ' Attacks reported since then suggest these odds are too calm.' : ''}` });
+        how: `The odds count only fighting that involves a government: ${n0(r.d90)} recorded deaths in the 90 days to ${deaths.dataTo}. Anything after that date, including truces and new offensives, is not in the odds yet. Recorded deaths are below the true number.${calm ? ' Attacks reported since then suggest these odds are too calm.' : ''}` });
     } else if (s.kind === 'tension') {
       // Reports collected since then can show newer force than the date entered by hand.
       const raised = c.auto?.includes?.('status') && c.asOf > (s.lastForce.date || '') ? c.asOf : null, date = raised || s.lastForce.date;

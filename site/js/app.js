@@ -168,6 +168,7 @@ function odds(a) {
   const r = a.range;
   return [el('h3', {text: a.title}), a.question ? el('p', {class: 'small dim', text: `Counts as force: ${a.question}. Within ${a.windowDays} days, by ${fmtDay(dayMs(a.windowEnds))}.`}) : null,
     el('div', {class: 'odds'}, a.outcomes.flatMap(o => { const mine = r?.outcome === o.id && r; return [el('div', {}, el('span', {text: o.label}), el('b', {text: `${Math.round(o.p * 100)}%${mine ? ` (${Math.round(r.low * 100)} to ${Math.round(r.high * 100)}%)` : ''}`})), el('span', {class: 'bar'}, el('u', {style: `width:${+o.p * 100}%`}), mine ? el('s', {style: `left:${r.low * 100}%;width:${(r.high - r.low) * 100}%`}) : null)]; })),
+    a.staleNote ? el('p', {class: 'warn small', text: a.staleNote}) : a.evidenceChecked ? el('p', {class: 'small dim', text: `Evidence last checked ${fmtDay(dayMs(a.evidenceChecked))}.`}) : null,
     el('p', {class: 'warn small', text: a.tested ? a.testedNote : 'Untested estimate. The method has not been checked against past cases.'}),
     el('h3', {text: 'What it rests on'}), el('ul', {class: 'past-list'}, (a.because || []).map(b => el('li', {}, el('div', {text: b.text}), el('div', {class: 'small dim'}, link(b.url, b.source), b.date ? `, ${fmtDay(dayMs(b.date))}` : '')))),
     a.ifs?.length ? el('h3', {text: 'What would change it'}) : null,

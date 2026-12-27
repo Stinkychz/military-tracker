@@ -23,6 +23,8 @@ odds.mjs averages two methods, using method.json for every number. No person or 
 - Statements by leaders still have to be added by hand. Machine-read news (GDELT) was tested as a replacement and made the odds worse, so it is not used. The page shows the date of each piece of evidence.
 - To change the method, read backtest/PROTOCOL-v2.md first and rerun the tests there.
 
+Evidence not checked for 21 days is marked "Not updated", and the range then keeps what the evidence gave when it was last checked, so fading evidence never makes the odds look more certain.
+
 ## Confirmed counts and full numbers
 `forces` in buildup-checks.json has one row per situation and kind (tanker, airlift, bomber, fighter, carrier, amphib, warship, sub). `count` is what was seen, `estimate` the likely full number, `low` and `high` an 80% range, `how` the working in words. A null estimate means it can't be worked out, never zero.
 - Arrivals: seen divided by the catch rate. The rate comes from known-landings.json (landings known from another list, checked against our signals) or from takeoffs whose landing was missed, whichever is lower.

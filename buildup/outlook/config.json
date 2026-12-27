@@ -182,27 +182,42 @@
   "yemen-saudi": {
    "kind": "war",
    "dyads": "Yemen \\(North Yemen\\) - Forces of the Presidential",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Yemen"
+   }
   },
   "lebanon": {
    "kind": "war",
    "dyads": "Israel.* - Hezbollah$",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Lebanon$"
+   }
   },
   "gaza": {
    "kind": "war",
    "dyads": "Israel - (Hamas|PIJ)$",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Israel$"
+   }
   },
   "sudan": {
    "kind": "war",
    "dyads": "of Sudan - (SFA|RSF)$",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Sudan$"
+   }
   },
   "drc": {
    "kind": "war",
    "dyads": "DR Congo.* - (AFC|FRN|CRP|M23)",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^DR Congo"
+   }
   },
   "afghanistan-pakistan": {
    "kind": "war",
@@ -212,57 +227,91 @@
   "pakistan-insurgencies": {
    "kind": "war",
    "dyads": "Pakistan - (TTP|BRAS|IMP|IS|BLA)$",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Pakistan$"
+   }
   },
   "ethiopia": {
    "kind": "war",
    "dyads": "^Government of Ethiopia - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Ethiopia$"
+   }
   },
   "myanmar": {
    "kind": "war",
    "dyads": "Myanmar \\(Burma\\) - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Myanmar"
+   }
   },
   "lake-chad": {
    "kind": "war",
    "dyads": "(Nigeria|Chad|Niger|Cameroon) - (IS|JAS)$",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^(Nigeria|Niger|Cameroon|Chad)$",
+    "groups": "\\b(IS|JAS)\\b"
+   }
   },
   "sahel": {
    "kind": "war",
    "dyads": "(Mali|Burkina Faso) - (JNIM|IS|FLA)$",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^(Mali|Burkina Faso)$"
+   }
   },
   "somalia": {
    "kind": "war",
    "dyads": "^Government of Somalia - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Somalia$"
+   }
   },
   "south-sudan": {
    "kind": "war",
    "dyads": "South Sudan - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^South Sudan$"
+   }
   },
   "mozambique": {
    "kind": "war",
    "dyads": "Mozambique - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Mozambique$"
+   }
   },
   "syria": {
    "kind": "war",
    "dyads": "(Government of Syria - |Government of Israel - Government of Syria)",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Syria$"
+   }
   },
   "haiti": {
    "kind": "war",
    "dyads": "Haiti - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Haiti$"
+   }
   },
   "colombia": {
    "kind": "war",
    "dyads": "Colombia - ",
-   "states": 0
+   "states": 0,
+   "others": {
+    "country": "^Colombia$"
+   }
   },
   "nato-russia": {
    "kind": "tension",
@@ -312,10 +361,10 @@
    "kind": "tension",
    "between": "Thailand and Cambodia",
    "lastForce": {
-    "date": "2026-02-24",
-    "what": "The Thai army said both sides fired in Sisaket province; Cambodia denied it",
-    "source": "The Star, citing AFP",
-    "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/02/24/thai-army-says-exchanged-fire-with-cambodia-at-border"
+    "date": "2026-05-21",
+    "what": "The Thai army said it heard five shots from the Cambodian side in Surin province. Reports of the two sides often conflict",
+    "source": "The Star",
+    "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/05/22/thai-army-says-cambodian-shots-near-surin-violated-ceasefire-understanding"
    },
    "dyads": "^(?=.*Government of Cambodia)(?=.*Government of Thailand)"
   },
