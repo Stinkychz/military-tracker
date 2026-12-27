@@ -54,7 +54,7 @@ const SOURCES = {
     const list = Object.values(reports).sort((a, b) => b.published.localeCompare(a.published)).slice(0, KEEP_REPORTS);
     if (now - Date.parse(list[0].published) > 4 * 24 * HOUR) throw new Error(`newest report is from ${list[0].published}`);
     return { claimedBy: 'Ukraine', source: "General Staff of the Armed Forces of Ukraine", covers: 'the day before publication',
-      note: 'Russian attacks counted by Ukraine, a party to the war. Circles show roughly where each named sector is. They are not a front line or troop positions. attacks: null means the report did not give a number.', reports: list };
+      note: 'Russian attacks counted by Ukraine, a party to the war. Circles show roughly where each named sector is. They are not a front line or troop positions. A sector without a number is one the report named without counting.', reports: list };
   } },
   'strikes-on-ukraine': { every: HOUR, async read(get, now, old) {
     return { claimedBy: 'Ukraine', attacker: 'RU', source: 'Air Force of the Armed Forces of Ukraine',

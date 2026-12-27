@@ -50,6 +50,10 @@ jobs:
         if: always() && hashFiles('recorder/conflicts/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/conflicts/collect.mjs --state _live/state/conflicts.json --out _live/conflicts
+      - name: Collect the newest headlines # GDELT, every 15 minutes
+        if: always() && hashFiles('recorder/news/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/news/collect.mjs --state _live/state/news.json --out _live
       - name: Collect sensor clues
         if: always() && hashFiles('recorder/sensors/collect.mjs') != ''
         continue-on-error: true

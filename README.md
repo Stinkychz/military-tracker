@@ -64,6 +64,15 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - Anyone can edit Wikipedia. If a country's total moves by more than 20%, or its table disappears, the last good figures stay (`held: true`) until the new ones have stood for 7 days.
 - Which articles are read is in `recorder/roster/articles.json` and `squadron-articles.json`. Rows left out because the article is wrong are listed there with the reason.
 
+## Latest headlines
+
+`recorder/news/` reads the files the [GDELT Project](https://www.gdeltproject.org/) publishes every 15 minutes and writes `news.json`: headline, site, link, time, and the conflict it is about (`null` for military news outside the listed conflicts). Open data, no account and no AI. The first runs also fill in the past day.
+
+- A headline counts when it names a conflict's parties or places together with a word about force. The word lists, and the sites that count as well known, are in `sort.mjs`. Sport, opinion and pages more than two days old are left out.
+- Headlines that tell the same story become one entry. It is shown when a well-known newsroom or at least three sites carry it. `sites` says how many did; they often print the same agency copy, so it is not a count of independent sources.
+- `state: true` marks an outlet run by a government. `act: true` means the headline is about something done, not said.
+- Nobody checks them. They never change a conflict's status, its events or the odds.
+
 ## What is accounted for, and what is missing
 
 `recorder/accounted/` runs with every recording. It invents no positions; it compares the lists of what exists with what has a place.

@@ -91,7 +91,7 @@ export async function loadLive(signals = false) {
 }
 /** When positions were being recorded, for the strip under the timeline. One small file per day, so it waits until the map is up. */
 export async function loadCoverage() {
-  const days = (db.index?.days || []).slice(-30);
+  const kept = db.index?.coverage, days = (db.index?.days || []).slice(-30).filter(d => !kept || kept.includes(d));
   await Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); db.coverage.set(d, c || []); db.missing.delete(`coverage/${d}.json`); } }));
 }
 const liveTime = () => { const g = db.live?.generated ?? db.live?.t ?? db.live?.start ?? db.index?.generated; return g ? (g > 1e12 ? g : g * 1000) : null; };

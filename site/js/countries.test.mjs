@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {split, count, restOf, countryList, subCountry, chinaNote, systemKind} from './countries.js'; import {X} from './extra.js';
+import {split, count, restOf, countryList, subCountry, chinaNote, systemKind, fleetMatch} from './countries.js'; import {X} from './extra.js';
 test('a count is split into states that add up, without empty ones', () => assert.equal(split({confirmed: 5, estimated: 0, stale: 24, never: 1487}), '5 placed recently, 24 placed too long ago, 1,487 never placed'));
 test('countries come from every list, warhead holders first, with a minimum worded as one', () => {
   X.forces = [{country: 'KP', total: 60}]; X.accounted = {categories: [{id: 'aircraft', countries: [{country: 'US', known: 13019, minimum: true}, {country: 'XX', known: 1}]}]};
@@ -17,4 +17,10 @@ test('kinds of missile system read as plain words', () => assert.deepEqual(['lon
 test('a total with an upper figure shows the range, and one without a split says what is missing', () => {
   assert.equal(count({known: 69492, high: 72670, minimum: true}), 'at least 69,492–72,670'); assert.equal(count({known: 516}), '516');
   assert.equal(restOf({known: 9, homeKnown: 4, withoutFigure: 65}), '4 with a known home base, no figure for 65 countries'); assert.equal(restOf({confirmed: 5, never: 2}), '5 placed recently, 2 never placed');
+});
+test('an aircraft type is found however it is written, and a number only matches whole', () => {
+  const rows = [{country: 'US', type: 'Lockheed Martin F-35 Lightning II', variant: 'F-35A', count: 400}, {country: 'US', type: 'Lockheed Martin F-35 Lightning II', variant: 'F-35B', count: null}, {country: 'US', type: 'Boeing B-52 Stratofortress', variant: 'B-52H', count: 76}, {country: 'JP', type: 'Lockheed Martin F-35 Lightning II', variant: '', count: 40}];
+  for (const q of ['f35', 'F-35', 'f 35', 'lightning']) assert.deepEqual(fleetMatch(q, rows).map(o => [o.country, o.count, o.open]), [['US', 400, true], ['JP', 40, false]], q);
+  assert.equal(fleetMatch('b-52', rows)[0].count, 76);
+  for (const q of ['f3', 'b', '(', 'zz', '']) assert.deepEqual(fleetMatch(q, rows), [], q);
 });

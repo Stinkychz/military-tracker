@@ -85,3 +85,23 @@ export function chinaNote(F) {
   return report && list && report !== list ? `The sources disagree on submarines: this US report counts ${num(report)}, and the class list from Wikipedia above counts ${num(list)}. ${kept}` : kept;
 }
 const src = (x, licence) => x?.url ? el('p', {class: 'small dim'}, 'Source: ', link(x.url, x.source || 'link'), licence ? ` (${licence})` : '', x.asOf ? `, ${fmtDay(dayMs(String(x.asOf).slice(0, 10)))} ${String(x.asOf).slice(0, 4)}` : '') : null;
+
+// Aircraft types in national fleets, for the search. The file is only fetched once somebody searches for something with a number or three letters in it.
+let fleetFile = null, fleetRows = null;
+const plain = s => s.toLowerCase().replace(/[^\p{L}\d]/gu, '');
+/** "f35", "F-35" and "f 35" all find the F-35, but "f 3" does not: a number has to match to its end. */
+export function fleetMatch(q, rows) {
+  const w = plain(q); if (w.length < (/\d/.test(w) ? 2 : 3)) return [];
+  const re = new RegExp(`(?:^|[^\\p{L}])${[...w].map(c => c.replace(/[^\p{L}\d]/gu, '')).join('[^\\p{L}\\d]*')}${/\d$/.test(w) ? '(?!\\d)' : ''}`, 'iu'), by = new Map();
+  for (const r of rows) {
+    if (!re.test(` ${r.type} ${r.variant || ''}`)) continue;
+    const k = `${r.country}|${r.type}`, o = by.get(k) || {country: r.country, type: r.type, count: 0, open: false};
+    if (r.count == null) o.open = true; else o.count += r.count; by.set(k, o);
+  }
+  return [...by.values()].sort((a, b) => b.count - a.count);
+}
+export function fleetHits(q, again) {
+  if (plain(q).length < 3 && !(/\d/.test(q) && plain(q).length > 1)) return [];
+  if (!fleetRows) { fleetFile ??= opt('roster/fleets.json', true, true).then(f => { if (!f) { fleetFile = null; db.missing.delete('roster/fleets.json'); return; } fleetRows = (f.fleets || []).flatMap(c => (c.rows || []).map(r => ({...r, country: c.country}))); again(); }); return []; }
+  return fleetMatch(q, fleetRows).slice(0, 40).map(o => ({country: o.country, title: `${country(o.country)}: ${o.type}`, note: o.count ? `${o.open ? 'At least ' : ''}${num(o.count)} in published counts` : 'No number published'}));
+}

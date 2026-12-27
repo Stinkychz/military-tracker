@@ -16,7 +16,7 @@ export function folded(nodes, id) {
   nodes = nodes.flat().filter(n => n != null && n !== false);
   const heads = nodes.filter(n => n.tagName === 'H3'); if (heads.length <= PLAIN) return nodes;
   const out = []; let kids = null, first = true;
-  const end = () => { if (!kids) return; const {head, list} = kids, key = `${id}/${head.textContent}`, open = opened.get(key) ?? first, note = head.dataset.note || (counted(list) || '');
+  const end = () => { if (!kids) return; const {head, list} = kids, key = `${id}/${head.textContent}`, open = opened.get(key) ?? (first || 'open' in head.dataset), note = head.dataset.note || (counted(list) || '');
     out.push(el('details', {class: 'sec', open, ontoggle: e => opened.set(key, e.currentTarget.open)}, el('summary', {}, el('h3', {text: head.textContent}), note !== '' ? el('span', {class: 'note', text: note}) : null), el('div', {class: 'in'}, list))); first = false; kids = null; };
   for (const n of nodes) { if (n.tagName === 'H3') { end(); kids = {head: n, list: []}; } else (kids ? kids.list : out).push(n); }
   end(); return out;

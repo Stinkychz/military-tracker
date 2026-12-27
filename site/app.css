@@ -83,6 +83,7 @@ h2+.dim{margin-top:6px}
 /* Lists */
 .row{display:flex;gap:12px;width:calc(100% + 16px);text-align:left;padding:10px 8px;margin:0 -8px;border-radius:var(--r-in);align-items:flex-start;min-height:48px}.row:hover{background:var(--up)}.row:active{background:var(--hover)}
 .row[aria-current]{background:var(--hover);box-shadow:inset 0 0 0 1px var(--edge)}.row svg{flex:none;width:24px;height:24px;margin-top:1px}.row>span{flex:1}.row b{display:block;font-weight:550;line-height:1.35;overflow-wrap:anywhere}.row small{display:block;font-size:13px;color:var(--dim);line-height:1.4}
+.news,.news:hover{text-decoration:none;color:inherit}
 .sit{padding:14px;margin:0 0 8px;width:100%;background:var(--up);border-radius:14px}.sit:hover{background:var(--hover)}.sit:active{background:var(--press)}.sit b{font-size:16px;font-weight:650;line-height:1.25}
 .sit .meter{margin:10px 0 0}.sit .meter b{font-size:14px;font-weight:550}.sit .next{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:end;margin-top:10px;font-size:14px;line-height:1.35}.sit .next strong{font-size:20px;font-weight:650;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums}
 .bar{display:block;height:6px;border-radius:3px;background:var(--space);position:relative}.sit .bar{grid-column:1/-1;margin-top:6px}
@@ -155,7 +156,7 @@ details{border-top:1px solid var(--line)}details:first-of-type{margin-top:16px}s
 /* A phone on its side: the sheet takes one side, so the map stays in view beside it */
 @media(min-width:560px) and (max-width:760px) and (max-height:440px){#panel{width:55%;border-radius:0 20px 0 0}}
 /* A phone with everything enlarged to about 200% */
-@media(max-width:300px){#live,#tabs svg{display:none}#tabs{padding-inline:4px}#timeline{padding-inline:8px;gap:8px}.when{white-space:normal;min-width:0}#now{padding:0 8px;text-transform:capitalize}#now span{display:none}}
+@media(max-width:300px){#live,#tabs svg{display:none}.odds>div{flex-wrap:wrap;gap:0 16px}#tabs{padding-inline:4px}#timeline{padding-inline:8px;gap:8px}.when{white-space:normal;min-width:0}#now{padding:0 8px;text-transform:capitalize}#now span{display:none}}
 @media(max-width:300px) and (max-height:440px){.past .plot,.past #play{display:none}#panel{height:52dvh}}
 @media(pointer:coarse){.seg{padding:0}.seg button,#now,#credit button{min-height:44px}}
 
