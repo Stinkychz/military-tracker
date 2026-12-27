@@ -30,6 +30,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 | Piece | Use it for |
 |---|---|
 | `.sit` | A situation in the list: name, state, the odds that matter most |
+| `followButton()` | Follow a conflict. Followed ones come first in the list with "3 new". Remembered in the browser only |
 | `.row` | Any item that opens something |
 | `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
