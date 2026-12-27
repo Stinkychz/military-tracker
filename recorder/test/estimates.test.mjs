@@ -3,7 +3,7 @@ import test from 'node:test';
 import { SEAS, W, around, sailing, seaAt } from '../estimates/sea.mjs';
 import { captionDay, fromCaption, fromJapan, fromRecords, keyOf } from '../estimates/sightings.mjs';
 import { basinAhead, mix, parts, smallest } from '../estimates/model.mjs';
-import { airItems, build, circle as around1, tally } from '../estimates/estimate.mjs';
+import { airItems, build, circle as around1, fromRoster, guessedAway, isAway, onlyNew, sameShip, tally, unitsByKey } from '../estimates/estimate.mjs';
 import { Fields, silences, stops } from '../estimates/air.mjs';
 import { collect } from '../estimates/ships.mjs';
 import { outline, view } from '../../site/estimates/estimates-layer.mjs';
@@ -29,6 +29,20 @@ test('one name for a ship across lists', () => {
   assert.equal(keyOf({ country: 'GB', name: 'HMS Agamemnon', id: 'a' }), keyOf({ country: 'GB', name: 'Agamemnon', id: 'b', class: 'Astute-class submarine' }));
   const jp = fromJapan([{ country: 'CN', url: 'u', sightings: [{ at: '2026-12-20T03:00Z', lat: 25.5, lon: 126.4, radiusKm: 30, heading: 'southeast', from: 'near Miyako', ships: [{ class: 'Renhai-class (Type 055) destroyer', hull: '103' }] }] }]);
   assert.equal(jp[0].id, 'cn-103'); assert.equal(basinAhead(jp[0]), 'outside'); assert.equal(basinAhead(jp[0], true), 'inside');
+});
+test('sightings from the ship list: once each, on the right ship', () => {
+  const units = [{ id: 'sh-ru-055', name: 'Marshal Ustinov', hull: '055', kind: 'surface', country: 'RU' }, { id: 'sh-ru-k', name: 'Kasimov', hull: '055', kind: 'surface', country: 'RU' }, { id: 'sh-ru-tug', name: 'Tug', hull: '055', kind: 'support', country: 'RU' }];
+  const said = [{ id: 'sh-ru-k', t: '2026-12-10', lat: 57.8, lon: 11.5, radiusKm: null, place: 'Baltic Sea', status: 'underway', source: 's', url: 'https://s' }, { id: 'sh-ru-k', t: '2026-12-01', lat: 60, lon: 29.8, radiusKm: 5, place: 'Kronstadt', status: 'port', source: 's', url: 'https://s' }];
+  const by = unitsByKey(units, said); assert.equal(by.get('ru-055').name, 'Kasimov');
+  const got = fromRoster(units, now, said); assert.equal(got.length, 2); assert.deepEqual(got[0].seas, ['Baltic Sea']); assert.equal(got[0].port, false); assert.equal(got[1].port, true);
+  assert.deepEqual(onlyNew(got, [{ id: 'ru-055', t: got[0].t }]).map((s) => s.place), ['Kronstadt']);
+  assert.equal(sameShip([{ id: 'ru:kasimov', name: 'Kasimov', navy: 'RU' }], by)[0].id, 'ru-055');
+});
+test('ships on a visit and ships at home are not treated alike', () => {
+  const s = { navy: 'GB', kind: 'surface', port: true, radiusKm: 5, bases: [[50.8, -1.1]] };
+  assert.equal(isAway({ ...s, lat: 35.29, lon: 139.66 }), true); assert.equal(isAway({ ...s, lat: 50.8, lon: -1.11 }), false);
+  assert.equal(guessedAway({ ...s, lat: 50.8, lon: -1.11 }, 20), true); assert.equal(guessedAway({ ...s, lat: 50.8, lon: -1.11, repair: true }, 20), false);
+  assert.equal(isAway({ navy: 'US', kind: 'surface', lat: 35, lon: 139, radiusKm: 5 }), false);
 });
 test('chances add up, stay on the sea and stay within reach', () => {
   const s = { id: 'x', navy: 'CN', kind: 'surface', t: now - 2 * DAY, lat: 25.5, lon: 126.4, radiusKm: 30, heading: 'southeast' }, P = parts([s], null, now);

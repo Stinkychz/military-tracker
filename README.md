@@ -247,7 +247,10 @@ After every recording `recorder/subs/patrols.mjs` goes through the recorded flig
 **Ships and submarines.** Starting from the last dated place, it works out how far the ship can have sailed by sea since, then mixes simple guesses: still there, back at a port it uses, where its navy usually sails, on the side of the strait it was heading for. How much each guess counts was learned from past sightings (`learn.mjs`): Japan's reports of Chinese and Russian ships since 2022, and a year of US Navy photo captions, which `ships.mjs` keeps reading.
 
 - `lat`, `lon`, `radiusKm`: the likeliest circle, and `p` the chance the ship is in it. `areas` holds the real shapes, `seas` the chances by sea.
-- `basis: "home port"`: a boat with no dated sighting this year. Its chance of being away is assumed or published, not measured.
+- Dated sightings also come from the ship list (`roster/ships.json`), except on days the source itself is read. Ships known by name in one place and by hull number in another are joined, so none is estimated twice.
+- Ships the learning data doesn't cover (Chinese and Russian ships far from Japan, and every navy but the US) have their own weights, learned from 70 pairs of sightings (`learn-away.mjs`).
+- Last seen in a home port, and not US, Chinese or Russian: a 30% chance of being away is assumed after five days.
+- `basis: "home port"`: a submarine or warship with no dated sighting this year. Its chance of being away is assumed or published, not measured.
 - Missile submarines keep the share at sea published by the Federation of American Scientists (`published-at-sea.json`). No estimate narrows a patrol to less than an ocean area.
 
 **Aircraft.** When a signal stops in flight, it names the airfields where the aircraft probably landed, from its heading and height, nearby airfields, and where it and aircraft like it landed before.
@@ -262,6 +265,7 @@ After every recording `recorder/subs/patrols.mjs` goes through the recorded flig
 | Where the 80% area held the ship: US, Chinese, Russian | 92%, 91%, 88% | |
 | Aircraft: the airfield named first | 62% of 109; 91% when it says 60% or more | 55%, nearest airfield |
 
+- Ships elsewhere: 70 cases of 39 ships, each checked with weights learned from the others. The sea named first was right 29% of the time, against 36% for "same sea as last time", so trust the area, not the sea. The 80% area held the ship 82% of the time; before these weights it was about a quarter for ships unseen for over five days. Ships often sail in groups, so the cases are fewer than they look.
 - For US ships the method names the sea no better than assuming the ship stayed. What it adds is how sure to be, and how far to look.
 - The areas are large, often the size of a sea. That is what the public data supports.
 - The tests use ships that were seen again. Ships that hide well are never in them, so real accuracy for those is unknown.
@@ -270,7 +274,7 @@ After every recording `recorder/subs/patrols.mjs` goes through the recorded flig
 
 **Full counts.** `counts` gives, by navy and sea, the number confirmed in the last week, the estimated number and an 80% range. `situations` does the same around each place the buildup detector watches; around Taiwan it uses the ministry's own daily count. `notWorkedOut` lists numbers left out because most of that navy has never been sighted.
 
-To learn again after changing the method: `node recorder/estimates/learn.mjs`, and `learn-air.mjs --tracks <recorded days>`.
+To learn again after changing the method: `node recorder/estimates/learn.mjs`, `learn-away.mjs --list <roster/ships.json>`, and `learn-air.mjs --tracks <recorded days>`.
 
 ## Official notices
 
