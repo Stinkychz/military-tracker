@@ -575,7 +575,7 @@ function say(text) { const f = $('fail'); f.textContent = text; f.hidden = false
 const NO_MAP = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, radar() {}, social() {}, night() {}, select() {}, fit() {}, region() {}, show() {}, flat() {}, settle() {}};
 const pause = () => new Promise(r => globalThis.requestIdleCallback ? requestIdleCallback(r, {timeout: 1200}) : setTimeout(r, 60));
 // Files arrive in a burst. Drawing everything again for each one is what froze phones, so they share one redraw.
-function soon() { soon.wait ??= setTimeout(async () => { await pause(); if (phone.matches && M?.map?.isZooming?.()) await new Promise(r => M.map.once('moveend', r)); soon.wait = null; await refresh(); T.draw(); openLink(); }, 350); }
+function soon() { soon.wait ??= setTimeout(async () => { await pause(); await M?.rest?.(); soon.wait = null; await refresh(); T.draw(); openLink(); }, 350); }
 function openLink() { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (!h || S.sel) return; const c = h.startsWith('stake-') && !find(h) && conflictOf(h, db.conflicts); if (c && !stakesOf(c, openLink)) return; if (find(h)) pick(h, true, true); else if (S.full && !S.lost) { S.lost = true; say('The item in this link is no longer on the map.'); } }
 // The big files: estimated positions, and the place names that live posts are matched to. A phone waits until someone zooms in or opens a list.
 let closer = null;
@@ -599,8 +599,7 @@ async function main() {
   await dated; S.ready = true; await draw(); T.draw(); live.then(soon); news.then(soon);
   await map; await breathe(); await draw(); const x = S.sel && find(S.sel); if (x) { drawSelection(x); fitTo(x); } openLink();
   await M.outline; S.mapped = true;
-  // The picture shown meanwhile goes once the real map has drawn its land.
-  if (M.map.isSourceLoaded) { const m = M.map, end = performance.now() + 2000, look = () => m.isSourceLoaded('land') || performance.now() > end ? (m.once('render', leave), m.triggerRepaint()) : setTimeout(look, 40); look(); } else leave();
+  if (M.map.once) { M.map.once('render', leave); M.map.triggerRepaint(); } else leave(); // the picture shown meanwhile
   // Everything below waits until the map is on screen, and gives a tap or a drag the first turn.
   await pause(); begin(); const dressed = M.dress?.();
   reports.set(true, false).then(drawReports);
@@ -609,12 +608,12 @@ async function main() {
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); if (namer) nameHiddenShips(namer).then(() => { if (isNow()) soon(); }).catch(() => {}); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
   const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadStraits(), loadGround().catch(() => {}), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('army')) await loadArmies(); };
-  await more(); await dressed; S.full = true; soon(); // one redraw for the models and the rest together, because each one holds a slow phone up
+  await more(); await dressed; S.full = true; soon(); M.settled?.(); // one redraw for the models and the rest together, because each one holds a slow phone up
   if (!phone.matches || location.hash.length > 1) lookCloser().then(soon);
   // The recording is published every few minutes at no fixed moment, so look often; an unchanged file costs almost nothing.
-  const look = async () => { if (document.hidden) return; const had = db.live?.generated; await Promise.all([loadLive(S.on.has('signal')), isNow() && loadBetween()]); if (db.live?.generated === had) return status(); await loadCoverage(); if (isNow()) refresh(); T.draw(); };
+  const look = async () => { if (document.hidden) return; const had = db.live?.generated; await Promise.all([loadLive(S.on.has('signal')), isNow() && loadBetween()]); if (db.live?.generated === had) return status(); await loadCoverage(); if (isNow()) soon(); };
   look(); setInterval(look, 2e4);
-  setInterval(async () => { if (document.hidden) return; await loadNews(); if (isNow()) refresh(); }, 6e4); setInterval(tick, 1000);
+  setInterval(async () => { if (document.hidden) return; await loadNews(); if (isNow()) soon(); }, 6e4); setInterval(tick, 1000);
   const again = async () => { if (document.hidden) return; await loadStatic(); await more(); if (closer) await loadLikely(); soon(); };
   startAir({wanted: () => !document.hidden && isNow() && S.on.has('aircraft') && navigator.onLine !== false, focus: known => { if (S.sel && known.has(S.sel)) return 2; const b = M?.map.getBounds(); return S.moving.some(x => known.has(x.id) && (!b || b.contains([x.lon, x.lat]))) ? 1 : 0; }, onAir: l => { setAir(l); if (S.path && l.some(x => x.id === S.sel)) { const s = l.find(x => x.id === S.sel); S.path = [...S.path, {t: s.seen, lat: s.lat, lon: s.lon}]; } if (isNow()) soon(); }});
   setInterval(again, 15 * 6e4); addEventListener('online', async () => { await loadLive(S.on.has('signal')); await again(); });

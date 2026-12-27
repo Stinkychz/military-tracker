@@ -128,9 +128,13 @@ It should look like the board of a strategy game: the real world, seen from abov
 - The map is drawn at no more than 2 pixels per screen pixel.
 - Data that hasn't changed is not handed to the map again, and empty layers are switched off (`put()` in `map.js`).
 - The fine coastline (3.6 MB) and the drawn atmosphere are left out on phones.
-- The map library, the page's scripts and the dated reports load side by side. The headline and lists show before the map is up.
+- `first-globe.js` draws a still globe as soon as the light outline arrives, in the map's own view, size and colors. The map library, the page's scripts and the dated reports load side by side. The headline and lists show before the map is up.
 - Before the first map, load only what it shows. Everything else goes in `more()` in `app.js`. Estimates and live posts wait for `lookCloser()`: a zoom or an open list on a phone.
-- After a file arrives, call `soon()`, not `refresh()`: files that arrive together then share one redraw.
+- After a file arrives, call `soon()`, not `refresh()`: files that arrive together then share one redraw, and it waits until the map is at rest.
+- `createMap()` writes every source and layer into a style (`plan.js`) before the library is there, and the map starts with all of them at once. Add new first-view layers above that point, and late ones in `dress()`.
+- While fingers move the map, no layer loads or sorts anything: what is on screen stretches until they stop (`steady()` in `pace.js`). Don't ask the map what it shows (`queryRenderedFeatures`) while it moves; with mountains on that stops the graphics chip.
+- `pace.js` notices a device that can't keep up and draws the map with fewer pixels, and it remembers that for two weeks. Use its `whenSlow()` to switch off anything heavy.
+- Until everything has loaded, the map draws about 8 times a second unless someone touches it (`quiet()`).
 - A light outline (`geo/countries-light.json`, simplified from the 50m file) draws first. A phone gets the 50m one past zoom 2.2.
 - No single piece of work should hold the page long. `breathe()` lets a tap go first.
 
@@ -147,7 +151,7 @@ Look at 320, 360, 412, 820, 1280, 1920 and 3440 px wide, and a phone on its side
 `node checks/screens/check.mjs` reads the page and the map themselves, without pictures, at 14 sizes from a 320 px phone to 3440 px, plus a phone with everything enlarged to 200%. It runs on GitHub for every pull request. It needs `npm install --no-save playwright-core@1.63.0` and Chrome.
 
 - It looks for: text cut off or off the screen, controls covered or under 44 px on touch, marks that overlap, sit off the globe, are too small or lie under a panel, a chosen place hidden behind its sheet, a map that never stops redrawing, and a page that won't open offline after one visit. It lists how many marks show at each zoom.
-- It also times loading and movement with a processor slowed four times and slow mobile data. Pictures from other servers count, each as one 17 KB picture. Painting is skipped, so a real phone's graphics chip adds to those numbers. Times are given as on one fixed machine, by timing a set piece of work first, and a run that is too slow gets two more tries.
+- It also times loading, movement, and a pinch from the whole world to a city and back, with a processor slowed four times and slow mobile data. Pictures from other servers count, each as one 17 KB picture. Painting is skipped, so a real phone's graphics chip adds to those numbers. Times are given as on one fixed machine, by timing a set piece of work first, and a run that is too slow gets two more tries.
 - `--size 390x844` checks one size. `--json <file>` writes every number.
 - It fails only when a size is worse than `checks/screens/limits.json`. After an improvement, run it with `--accept` to lower the limits. Raise a limit only for a reason you can write in the pull request.
 - It uses saved data, so new data never fails it. After changing the shape of a data file or adding one, run `node checks/screens/snapshot.mjs`, then `--accept`.
