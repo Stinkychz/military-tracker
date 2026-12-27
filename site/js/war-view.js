@@ -1,6 +1,6 @@
 // The part of a war's page about the ground: who holds how much, where the line moved, where it used to be, and a slider through time.
 import {el, dayMs, DAY} from './util.js';
-import {dateAt, drawWar, facing} from './war-layer.js';
+import {dateAt, drawWar, facing, tints} from './war-layer.js';
 
 const F = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}), M = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'}), full = d => F.format(dayMs(d));
 const num = n => n.toLocaleString('en', {maximumFractionDigits: n < 10 ? 1 : 0}), km = n => `${num(n)} km²`, pct = n => `${n >= 10 ? Math.round(n) : Math.round(n * 10) / 10}%`;
@@ -17,14 +17,14 @@ export function oldLines(war, steps) {
 /** One sentence on who gained in a stretch of days. */
 export function gained(war, moves, days) {
   const list = moves.filter(m => m.days === days);
-  const sum = s => list.filter(m => m.side === s).reduce((n, m) => n + m.km2, 0), [a, b] = facing(war), x = sum(a), y = sum(b), name = s => war.sides[s].name;
+  const sum = s => list.filter(m => m.side === s).reduce((n, m) => n + m.km2 - (m.patches || []).reduce((q, p) => q + (p.maybeRedrawn ? p.km2 : 0), 0), 0), [a, b] = facing(war), x = sum(a), y = sum(b), name = s => war.sides[s].name;
   if (x + y < 1) return {list, text: `The line barely moved in ${days} days.`};
   const [win, w, lose, l] = x >= y ? [a, x, b, y] : [b, y, a, x]; return {list, text: `In ${days} days ${name(win)} gained about ${km(w)}${l >= 1 ? ` and ${name(lose)} ${km(l)}` : ''}.`};
 }
 
 /** Builds the page part. `show` takes a drawWar() result to put on the map, or null for the ordinary picture. */
 export function warPanel(war, {show, onDate = () => {}}) {
-  const [a, b] = facing(war), order = [a, ...Object.keys(war.sides).filter(k => k !== a && k !== b), b], tone = s => `var(--${war.sides[s].tone})`, soft = war.precision === 'approx', first = dayMs(war.dates[0]), last = dayMs(war.dates.at(-1));
+  const [a, b] = facing(war), order = [a, ...Object.keys(war.sides).filter(k => k !== a && k !== b), b], tint = tints(war), tone = s => tint[s], soft = war.precision === 'approx', first = dayMs(war.dates[0]), last = dayMs(war.dates.at(-1));
   let day = war.dates.at(-1), span = 30, against = null, steps = [], moves = [], ask = 0, timer = 0;
   const bar = el('div', {class: 'held', role: 'img'}), says = el('p', {class: 'lead'}), sides = el('div', {class: 'sides'}), when = el('output', {class: 'when'}), moved = el('p', {class: 'gap'}), chart = el('div', {class: 'reach'}), note = el('p', {class: 'small dim'});
   const slide = el('input', {type: 'range', min: 0, max: Math.round((last - first) / DAY), step: 1, value: Math.round((last - first) / DAY), 'aria-label': 'Date shown on the map', oninput: e => { stop(); go(dateAt(war.dates, new Date(first + e.target.value * DAY).toISOString().slice(0, 10)), false); }});
@@ -57,7 +57,7 @@ export function warPanel(war, {show, onDate = () => {}}) {
     chart.replaceChildren(el('svg', {viewBox: '0 0 300 66', preserveAspectRatio: 'none', 'aria-hidden': 'true'}, el('path', {svg: true, d: `${line}V66H0Z`, style: `fill:${tone(a)};opacity:.22`}), el('path', {svg: true, d: line, 'vector-effect': 'non-scaling-stroke', style: `fill:none;stroke:${tone(a)};stroke-width:2`})), el('span', {class: 'cursor'}), el('span', {class: 'peak', style: px > 60 ? `right:${100 - px}%` : `left:${px}%`, text: `Most: ${pct(top)}, ${M.format(dayMs(peak.date))}`}));
   }
   const spans = pick('Gains in the past', [[7, '7 days'], [30, '30 days'], [90, '90 days']], span, v => { span = v; });
-  const node = el('section', {class: 'ground'}, says, bar, sides, moved, spans, war.dates.length > 1 ? [el('div', {class: 'time'}, when, play), chart, slide] : null, compare, note);
+  const node = el('section', {class: 'ground'}, says, bar, sides, moved, spans, war.dates.length > 1 ? [el('div', {class: 'time'}, when, play), chart, slide] : el('p', {class: 'small dim', text: `From a map of ${full(war.dates[0])}.`}), compare, note, soft && war.note ? el('p', {class: 'small dim', text: war.note}) : null);
   read(`${war.id}/moves.json`).then(m => {
     moves = m.moves || []; steps = (m.steps || []).map(s => ({...s, share: s.share?.[a] ?? s[a] / (s[a] + (s[b] || 0) + (s.contested || 0)) * 100})); draw();
     const olds = oldLines(war, steps); if (olds.length && !soft) compare.replaceChildren(el('span', {class: 'small dim', text: 'Compare with the line'}), ...olds.map(o => el('button', {type: 'button', 'aria-pressed': 'false', text: `${o.label}, ${M.format(dayMs(o.date))}`, onclick: e => { const on = against?.date !== o.date; against = on ? o : null; for (const q of compare.querySelectorAll('button')) q.setAttribute('aria-pressed', String(on && q === e.currentTarget)); go(day); }})));

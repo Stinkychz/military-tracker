@@ -13,3 +13,11 @@ test('the gains sentence names the side that won most first', () => {
   assert.equal(gained(war, m, 30).text, 'In 30 days Bee gained about 470 km² and Ay 117 km².'); assert.match(gained(war, m, 7).text, /barely moved/);
 });
 test('older lines are real dates with a file', () => { const l = oldLines(war, [{date: '2022-03-30', A: 9}, {date: '2026-01-01', A: 5}]); assert.deepEqual(l.map(o => o.date), ['2022-02-23', '2022-03-25', '2025-12-20']); });
+
+test('in a war of armed groups every side gets its own color, and recolored land is no gain', async () => {
+  const {tints, drawWar} = await import('./war-layer.js'), war = {id: 'w', defender: 'A', attacker: 'C', precision: 'approx', sides: {A: {tone: 'other'}, B: {tone: 'other'}, C: {tone: 'other'}, D: {tone: 'other'}, E: {tone: 'other'}}};
+  assert.equal(new Set(Object.values(tints(war))).size, 6);
+  const sq = [[[0, 0], [1, 0], [1, 1], [0, 0]]], patch = {km2: 900, toward: null, polygons: [sq]}, moves = [{side: 'C', km2: 1800, patches: [patch, {...patch, maybeRedrawn: true}]}], d = drawWar(war, {areas: {A: [sq], B: []}}, {moves});
+  assert.equal(d.gains.length, 1); assert.equal(d.arrows.length, 0);
+  assert.match(gained(war, [{...moves[0], days: 30}], 30).text, /900/);
+});
