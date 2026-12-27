@@ -31,7 +31,9 @@ export const drawn = () => {
     const b = grid.bboxes.slice(i * 4, i * 4 + 4).map(v => v - 100), q = pl.retainedQueryData[k.bucketInstanceId]; if (!q) return; // the grid starts 100 px outside the screen
     const x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; if (x < 0 || y < 0 || x > W || y > H) return;
     const layer = q.featureIndex.bucketLayerIDs[q.bucketIndex][0], source = m.getLayer(layer).source, fi = q.featureIndex, id = m.getSource(source).type === 'geojson' ? fi.loadVTLayers()[fi.sourceLayerCoder.decode(q.sourceLayerIndex)]?.feature(k.featureIndex).id : null;
-    if (id != null && m.getFeatureState({source, id}).edge) return; // the page has made this one invisible, because it is too near the globe's rim
+    const edge = id != null && m.getFeatureState({source, id}).edge;
+    if (edge) return; // the page has made this one invisible, because it is too near the globe's rim
+    if (edge === undefined && layer.endsWith('-many') && m.getZoom() < 4.5) return problems.push(['Map groups left invisible', layer]); // the page shows a group only once it has checked where it is
     items.push({layer, b, x, y, key: k.bucketInstanceId + ':' + k.featureIndex});
   });
   const QUIET = new Set(['names', 'seas', 'o-place']), marks = items.filter(i => !QUIET.has(i.layer));
