@@ -20,6 +20,12 @@ test('events show their real day, newest first, and never one from the future or
   const h = page(c, { ...d, events: [e('older', '2026-12-20', ''), e('newer', '2026-12-26', '16:34'), e('later', '2026-12-28', ''), e('undated', '', '')] }, now);
   assert.ok(h.indexOf('newer') < h.indexOf('older')); assert.match(h, /26 Dec 2026/); assert.doesNotMatch(h, /later|undated|Invalid/);
 });
+test('the part written by rules comes first, and a judgment that is out of date is left out', () => {
+  const a = (more, asOf = '2026-12-27T08:00:00Z') => page(c, { ...d, analysis: { ukraine: { written: '2026-12-26', bottomLine: 'Judged.', confidence: 'low', now: { asOf, lead: 'Attacks on <7> days.' }, ...more } } }, now);
+  const h = a({}); assert.ok(h.indexOf('Attacks on &#60;7&#62;') > 0 && h.indexOf('<p>Attacks') < h.indexOf('Judged.')); assert.ok(h.indexOf('Judged.') < h.indexOf('About this conflict'));
+  assert.doesNotMatch(a({ stale: 'Old.' }), /Judged|Our read/);
+  assert.doesNotMatch(a({}, '2026-12-24T08:00:00Z'), /Attacks on/);
+});
 test('missing odds, analysis and news leave out their parts, and a conflict that is a buildup opens the buildup', () => {
   const h = page(c, { ...d, outlook: [] }, now); assert.doesNotMatch(h, /likely next<\/h2>|undefined|NaN|Invalid/);
   assert.match(page(c, { ...d, outlook: [{ conflictId: 'ukraine', buildupId: 'buildup-x', outcomes: [] }], buildups: [{ id: 'buildup-x' }] }, now), /#buildup-x"/);

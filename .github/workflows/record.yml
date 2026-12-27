@@ -170,7 +170,18 @@ jobs:
       - name: Fill in the written analyses # reads the counts, notices and reports from the steps above
         if: always() && hashFiles('analysis/build.mjs') != ''
         continue-on-error: true
-        run: timeout 30 node analysis/build.mjs --data _site/data
+        run: |
+          # The branch holds when each warning sign changed and what was heard near each conflict per day, always as one commit.
+          # Without it the pages still get written. After a failed look-up nothing is saved, so the history can't be lost by mistake.
+          book=""
+          if found=$(git ls-remote --heads origin refs/heads/analysis) && { [ -z "$found" ] || { git fetch --depth 1 origin analysis && git worktree add --detach _analysis FETCH_HEAD; }; }; then
+            mkdir -p _analysis; book="--book _analysis/book.json"; cp _analysis/book.json _analysis.before 2>/dev/null || true
+          fi
+          timeout 90 node analysis/build.mjs --data _site/data $book
+          if [ -n "$book" ] && ! cmp -s _analysis/book.json _analysis.before; then
+            rm -f _analysis/.git && cd _analysis && git init -q -b analysis && git add -A && git commit -qm "Seen until $(date -u +%FT%TZ)"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" analysis
+          fi
       - name: Save today's odds and score old ones # the branch only grows: ordinary commits, never replaced
         if: always() && hashFiles('buildup/scorecard/scorecard.mjs') != ''
         continue-on-error: true

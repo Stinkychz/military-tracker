@@ -23,14 +23,15 @@ const FORCE = /\b(fight|kill|attack|strik|struck|shell|bomb|missile|drone|clash|
 const TOLL = [/(\d[\d,]*)\s+(?:[\p{L}’'-]+\s+){0,4}?(?:(?:were|are|was|is)\s+)?killed/iu, /\bkill(?:ed|s|ing)?\s+(?:(?:at least|more than|about|over|nearly)\s+)?(\d[\d,]*)/i, /(\d[\d,]*)\s+(?:people\s+|civilians\s+|soldiers\s+)?(?:died|dead)\b/i];
 /** The most deaths any one report gives. Running totals ("since …") are skipped. */
 export const toll = (text) => Math.max(0, ...text.split(/(?<=[.!?])\s+/).filter((x) => !/\bsince\b/i.test(x)).flatMap((x) => TOLL.map((r) => +(x.match(r)?.[1] || '0').replace(/,/g, ''))));
+const words = (e) => [e.title, e.note, e.text].filter(Boolean).join('. ');
+/** The reports of force in one conflict from the last 30 days. */
+export function attacks(id, reports, now) {
+  const from = new Date(now - 30 * DAY).toISOString().slice(0, 10), to = new Date(now + DAY).toISOString().slice(0, 10);
+  return reports.filter((e) => e.conflictId === id && e.date > from && e.date <= to && !NOT.has(e.type) && FORCE.test(words(e)));
+}
 export function recent(id, reports, now) {
-  const from = new Date(now - 30 * DAY).toISOString().slice(0, 10), to = new Date(now + DAY).toISOString().slice(0, 10), days = new Set(); let most = 0, last = '';
-  for (const e of reports) {
-    const text = [e.title, e.note, e.text].filter(Boolean).join('. ');
-    if (e.conflictId !== id || !(e.date > from && e.date <= to) || NOT.has(e.type) || !FORCE.test(text)) continue;
-    days.add(e.date); most = Math.max(most, toll(text)); if (e.date > last) last = e.date;
-  }
-  return { days: days.size, most, last };
+  const list = attacks(id, reports, now);
+  return { days: new Set(list.map((e) => e.date)).size, most: Math.max(0, ...list.map((e) => toll(words(e)))), last: list.reduce((m, e) => (e.date > m ? e.date : m), '') };
 }
 /** The deadliest single day of the comparison months. One huge record, such as a massacre dated to its last day, would swamp an average. */
 const peak = (end, ...lists) => { const d = {}; for (const l of lists) for (const [k, v] of Object.entries(l)) { const back = (end - Date.parse(k)) / DAY; if (back >= 90 && back < 365) d[k] = (d[k] || 0) + v; } return Object.entries(d).reduce((m, [k, v]) => (v > m.n ? { d: k, n: v } : m), { d: '', n: 0 }); };
