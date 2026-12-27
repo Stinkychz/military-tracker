@@ -9,6 +9,7 @@ import { looksLanded } from '../lib/signals.mjs';
 import { listDays, readJson, writeJson } from '../lib/store.mjs';
 import { LISTS, loadLists } from './airframes.mjs';
 import { readCountry, settle, total } from './fleets.mjs';
+import { armyUnits, based } from './based.mjs';
 import { baseTitles, homeBases, listedPlaces, readSquadrons } from './squadrons.mjs';
 import { articles, places } from './wiki.mjs';
 import { fleetRows } from './wikitable.mjs';
@@ -98,7 +99,7 @@ async function main() {
   Object.assign(st, heard(dirs, st));
 
   const by = units(st.lists, st.last, now), cover = coverage(st.countries, by, json('./other-totals.json'));
-  const squadrons = homeBases(st.squadrons || {}, st.places, st.airfields);
+  const squadrons = homeBases({ ...st.squadrons, ...armyUnits(json('./army-units.json')) }, st.places, st.airfields);
   const sum = (k) => cover.reduce((s, c) => s + (c[k] || 0), 0);
   const totals = { published: sum('published'), drones: sum('drones'), listed: Object.values(by).flat().length, located: Object.values(by).flat().filter((u) => u.last).length, countries: cover.filter((c) => c.published !== null).length, squadrons: squadrons.units.length };
   const sources = [...Object.entries(LISTS).map(([id, { name, url, licence }]) => ({ id, name, url, licence })),
@@ -110,6 +111,8 @@ async function main() {
   writeJson(path.join(out, 'aircraft.json'), { v: 1, generated: now, fleetsRead: st.read || null, listsRead: st.listed || null, sources, totals, coverage: cover });
   writeJson(path.join(out, 'fleets.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', fleets });
   writeJson(path.join(out, 'squadrons.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', placement: 'home base', note: 'Where a unit belongs, not where its aircraft are now.', sources: squadrons.sources, units: squadrons.units });
+  const share = based(fleets, squadrons, json('./centres.json'));
+  writeJson(path.join(out, 'based.json'), { v: 1, generated: st.read || now, licence: 'CC BY-SA 4.0', placement: 'home base', note: 'Published counts shared out over the home bases of the units that fly each type. Worked out, not published, and not where the aircraft are now. noBase is what no listed unit accounts for.', ...share });
   writeJson(stateFile, st);
   console.log(JSON.stringify(totals));
   if (failed === 2) process.exitCode = 1;
