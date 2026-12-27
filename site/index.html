@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Military Tracker</title>
 <meta name="description" content="A public map of military ships, submarines, aircraft, bases and conflicts, from open sources, with the date and source of every position.">
-<meta name="theme-color" content="#0b1a1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1a1f'/%3E%3Cpath d='M16 4C21 11 21 17 21 20L20 28H12L11 20C11 17 11 11 16 4Z' fill='%23eaf5f3'/%3E%3C/svg%3E">
-<link rel="preload" href="vendor/saira-semi-condensed-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#111924">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111924'/%3E%3Cpath d='M16 4C21 11 21 17 21 20L20 28H12L11 20C11 17 11 11 16 4Z' fill='%23f1f5fa'/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=2c9e322565">
-<script type="importmap">{"imports":{"./js/analysis.js":"./js/analysis.js?v=3b0f78d0d2","./js/app.js":"./js/app.js?v=5c947d22d1","./js/countries.js":"./js/countries.js?v=657e7a7ab9","./js/data.js":"./js/data.js?v=bd4a13157d","./js/extra-views.js":"./js/extra-views.js?v=eca0ba7d20","./js/extra.js":"./js/extra.js?v=34f3c33d74","./js/icons.js":"./js/icons.js?v=928d1cd889","./js/map.js":"./js/map.js?v=1cdb207358","./js/radar.js":"./js/radar.js?v=15762efa4b","./js/social.js":"./js/social.js?v=af6ef4061c","./js/timeline.js":"./js/timeline.js?v=a0a19e67dd","./js/util.js":"./js/util.js?v=dfe8e47696","./social/social-layer.js":"./social/social-layer.js?v=29763d7177","./social/social-panel.js":"./social/social-panel.js?v=4ad53b4696","./estimates/estimates-layer.mjs":"./estimates/estimates-layer.mjs?v=92d80a9c46"}}</script>
+<link rel="stylesheet" href="app.css?v=282c713e14">
+<script type="importmap">{"imports":{"./js/analysis.js":"./js/analysis.js?v=6464959da9","./js/app.js":"./js/app.js?v=a699816cb5","./js/countries.js":"./js/countries.js?v=657e7a7ab9","./js/data.js":"./js/data.js?v=bd4a13157d","./js/extra-views.js":"./js/extra-views.js?v=eca0ba7d20","./js/extra.js":"./js/extra.js?v=34f3c33d74","./js/icons.js":"./js/icons.js?v=8a5913f34b","./js/map.js":"./js/map.js?v=80171f121f","./js/radar.js":"./js/radar.js?v=15762efa4b","./js/social.js":"./js/social.js?v=af6ef4061c","./js/timeline.js":"./js/timeline.js?v=8789ade97e","./js/ui.js":"./js/ui.js?v=b02eaa6232","./js/util.js":"./js/util.js?v=dfe8e47696","./social/social-layer.js":"./social/social-layer.js?v=29763d7177","./social/social-panel.js":"./social/social-panel.js?v=4ad53b4696","./estimates/estimates-layer.mjs":"./estimates/estimates-layer.mjs?v=92d80a9c46"}}</script>
 </head>
 <body>
 <main id="map" aria-label="Map"></main>
 <header id="top">
-  <h1>Military Tracker</h1>
-  <div id="find"><label class="sr" for="q">Search ships, aircraft, bases and places</label><input id="q" type="search" placeholder="Search ships, bases, places" autocomplete="off" spellcheck="false"></div>
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" fill="none" stroke="#9fafc2" stroke-width="1.8" stroke-linecap="round"/><path d="M12 6.5C14.6 9.6 15 12.6 14.7 14.6L14.3 17.5H9.7L9.3 14.6C9 12.6 9.4 9.6 12 6.5Z" fill="#f1f5fa"/></svg><h1>Military Tracker</h1></div>
   <p id="live" role="status">Loading</p>
+  <div id="find"><label class="sr" for="q">Search ships, aircraft, bases and places</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search ships, bases, places" autocomplete="off" spellcheck="false"></div>
   <button id="top-story" type="button" hidden></button>
 </header>
 <section id="panel" aria-label="Details">
-  <div id="grip"><button id="shut" type="button" aria-label="Close panel">×</button></div>
+  <div id="grip"><button id="shut" type="button" aria-label="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div id="body" tabindex="-1"></div>
 </section>
+<section id="detail" aria-label="Selected item" hidden><div id="detail-body" tabindex="-1"></div></section>
 <nav id="tabs" aria-label="Panels">
-  <button data-tab="layers" type="button">Layers</button>
-  <button data-tab="events" type="button">Events</button>
-  <button data-tab="situations" type="button">Situations</button>
+  <button data-tab="situations" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg><span>Situations</span></button>
+  <button data-tab="events" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h7"/></svg><span>Events</span></button>
+  <button data-tab="layers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5ZM3.5 12.5L12 17l8.5-4.5M3.5 17L12 21.5 20.5 17"/></svg><span>Layers</span></button>
 </nav>
 <section id="timeline" aria-label="Timeline"></section>
-<div id="tools"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="flat" type="button" >Flat map</button></div>
+<div id="tools"><button id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="flat" type="button" title="Switch between the globe and a flat map">Flat</button></div>
 <p id="credit"></p>
 <div id="fail" hidden></div>
 <noscript><p class="nojs">This map needs JavaScript.</p></noscript>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script type="module" src="js/app.js?v=5c947d22d1"></script>
+<script type="module" src="js/app.js?v=a699816cb5"></script>
 </body>
 </html>
