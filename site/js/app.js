@@ -6,11 +6,12 @@ import {viewExtra, subExtra, pageExtra, conflictExtra, basePicture} from './extr
 import {viewCountries, viewCountry, countryList, subCountry} from './countries.js';
 import {loadRadar, radarAt, findRadar, subRadar, viewRadar, viewRadarArea, basePhoto} from './radar.js';
 import {createTimeline} from './timeline.js';
-import {iconPath, COLOR} from './icons.js';
+import {iconPath, iconDetail, drawIcon, COLOR, TONE, ICON_RATIO} from './icons.js';
 import {createReports} from './social.js';
+import {folded, meter} from './ui.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
 
-const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)');
+const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)'), wide = matchMedia('(min-width:1500px)');
 // id, name, icon, note, on at first visit
 const GROUPS = [
   ['forces', 'Forces', [
@@ -33,7 +34,7 @@ const LAYERS = GROUPS.flatMap(g => g[2]);
 const saved = (() => { try { return JSON.parse(localStorage.getItem('mt-view')) || {}; } catch { return {}; } })();
 // Layers a returning visitor has already had the chance to switch off. Anything newer starts in its own default state.
 const OLD = ['carrier', 'ship', 'sub', 'aircraft', 'zones', 'event', 'signal', 'unit', 'parked', 'base', 'sat'];
-const S = {social: [], on: new Set([...(saved.on || []), ...LAYERS.filter(l => l[4] && !(saved.on && (saved.known || OLD).includes(l[0]))).map(l => l[0])]), open: new Set(saved.open || ['forces', 'places']), page: null, nat: new Set(saved.nat || ['us', 'cn', 'ru', 'other']), tab: 'layers', sel: null, list: null, q: '', shown: {}, items: {}, moving: [], sats: [], ships: 'connecting', ready: false};
+const S = {social: [], on: new Set([...(saved.on || []), ...LAYERS.filter(l => l[4] && !(saved.on && (saved.known || OLD).includes(l[0]))).map(l => l[0])]), open: new Set(saved.open || ['forces']), page: null, nat: new Set(saved.nat || ['us', 'cn', 'ru', 'other']), tab: 'situations', sel: null, list: null, q: '', shown: {}, items: {}, moving: [], sats: [], ships: 'connecting', ready: false};
 const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({on: [...S.on], nat: [...S.nat], open: [...S.open], known: LAYERS.map(l => l[0])})); } catch {} };
 const NAT = {us: 'United States', cn: 'China', ru: 'Russia', other: 'Everyone else'};
 let M, T, post = null; // post: the open social report, kept so that a refresh doesn't reload its posts
@@ -42,7 +43,11 @@ const now = () => T?.time ?? Date.now(), isNow = () => !T?.time;
 
 function glyph(kind, tone, open) {
   const s = el('svg', {viewBox: '-22 -22 44 44', 'aria-hidden': 'true'});
-  s.append(el('path', {svg: true, d: iconPath(kind), fill: open ? 'none' : COLOR[tone], stroke: COLOR[tone], 'stroke-width': open ? 2.4 : 1, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': open === 'dots' ? '0.1 5' : null})); return s;
+  s.append(el('path', {svg: true, d: iconPath(kind), fill: open ? 'none' : COLOR[tone], stroke: COLOR[tone], 'stroke-width': open ? 2.4 : 1, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': open === 'dots' ? '0.1 5' : null}));
+  if (iconDetail(kind) && open !== 'dots') s.append(el('path', {svg: true, d: iconDetail(kind), fill: 'none', stroke: open ? COLOR[tone] : TONE.panel, 'stroke-width': 1.8, 'stroke-linecap': 'round'})); return s;
+}
+function groupGlyph(kind, tone, n) {
+  const d = drawIcon(`grp|${kind}|${tone}|solid|${n}`), c = el('canvas', {width: d.width, height: d.height, style: `width:${d.width / ICON_RATIO}px`, 'aria-hidden': 'true'}); c.getContext('2d').putImageData(d, 0, 0); return c;
 }
 function zoneGlyph(kind) {
   const s = el('svg', {viewBox: '-22 -22 44 44', 'aria-hidden': 'true'});
@@ -59,7 +64,7 @@ const hasList = () => !!(S.q || S.list || S.page || S.fromTab);
 const depth = () => !panel.classList.contains('open') ? 0 : 1 + !!S.page + !!(S.sel && hasList());
 function openPanel(on) {
   if (!phone.matches) return;
-  panel.classList.toggle('open', on); if (!on) panel.classList.remove('tall');
+  const was = panel.classList.contains('open'); panel.classList.toggle('open', on); if (!on) { panel.classList.remove('tall'); if (was) M?.settle(); }
   syncBack();
 }
 // Stepping back in history finishes later, so wait for it and then match the history to what is on screen by that time.
@@ -80,7 +85,12 @@ addEventListener('popstate', e => {
   if (depth() > at) S.page = null;
   render();
 });
-function pad() { return phone.matches ? {top: 60, bottom: panel.classList.contains('open') ? Math.max(0, $('timeline').getBoundingClientRect().bottom - $('timeline').offsetHeight - innerHeight + $('tabs').offsetHeight + panel.offsetHeight) : 0, left: 0, right: 0} : {top: 0, bottom: 0, left: 0, right: 0}; }
+// The map runs under the panels. This is how much of each side they cover, so that a chosen place lands in the free part.
+function pad() {
+  if (!phone.matches) return {top: 0, right: $('detail').hidden ? 0 : $('detail').offsetWidth + 12, left: panel.getBoundingClientRect().right, bottom: innerHeight - $('timeline').getBoundingClientRect().top};
+  const open = panel.classList.contains('open'), sheet = Math.min($('tabs').offsetHeight + panel.offsetHeight, innerHeight - 200);
+  return {top: open ? 60 : 130, right: 0, left: 0, bottom: open ? sheet : innerHeight - $('timeline').getBoundingClientRect().top};
+}
 function find(id) {
   const m = S.moving.find(x => x.id === id) || S.sats.find(x => x.id === id) || db.lastSeen.find(x => x.id === id) || S.social.find(x => x.id === id) || (post?.x.id === id ? post.x : null) || findRadar(id); if (m) return m;
   if (id.startsWith('est-')) return X.est.find(e => e.id === id) || null;
@@ -90,7 +100,7 @@ function find(id) {
   return x;
 }
 async function pick(id, fly) {
-  const x = find(id); if (!x) return; S.sel = id; openPanel(true); render(); panel.scrollTop = 0;
+  const x = find(id); if (!x) return; S.sel = id; openPanel(true); render(); (wide.matches ? $('detail') : panel).scrollTop = 0;
   try { history.replaceState(history.state, '', x.isSat || x.live || x.isSocial || x.isRadar ? '#' : '#' + encodeURIComponent(id)); } catch {}
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) M.select(x, p); }
@@ -99,8 +109,8 @@ function drawSelection(x) { if (x?.x === 'est') return M.select(x, null, X.estVi
 function close() { S.sel = null; M?.select(null); try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
 const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
-const row = x => el('button', {class: 'row', type: 'button', onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
-const many = (list, max = 60) => { const box = el('div', {}); const add = n => { box.append(...list.slice(box.childElementCount, n).map(row)); if (list.length > n) { const b = el('button', {class: 'btn', type: 'button', text: `Show ${Math.min(max, list.length - n)} more`, onclick: () => { b.remove(); add(n + max); }}); box.append(b); } }; add(max); return box; };
+const row = x => el('button', {class: 'row', type: 'button', 'aria-current': S.sel === x.id ? 'true' : null, onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
+const many = (list, max = 60) => { const box = el('div', {class: 'many', 'data-n': list.length}); const add = n => { box.append(...list.slice(box.childElementCount, n).map(row)); if (list.length > n) { const b = el('button', {class: 'btn', type: 'button', text: `Show ${Math.min(max, list.length - n)} more`, onclick: () => { b.remove(); add(n + max); }}); box.append(b); } }; add(max); return box; };
 const dl = pairs => el('dl', {}, pairs.filter(p => p[1] != null && p[1] !== '').flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {}, v instanceof Node ? v : String(v))]));
 const source = x => el('p', {class: 'small'}, 'Source: ', link(x.url, x.source || 'link'));
 
@@ -140,11 +150,11 @@ function trackRecord() {
 function likely(o) {
   if (!o) return [];
   const src = o.url ? [' ', link(o.url, o.source)] : [], g = o.gravity;
-  return [g ? el('h3', {text: g.asOf ? 'How serious it is' : 'How serious it is now'}) : null,
-    g ? el('div', {class: 'odds'}, el('div', {}, el('b', {text: g.word}), el('span', {style: 'flex:none', text: `level ${g.level} of ${g.of}${g.asOf ? `, to ${fmtDay(dayMs(g.asOf))}` : ''}`})), el('div', {style: 'gap:3px', role: 'img', 'aria-label': `Level ${g.level} of ${g.of}`}, Array.from({length: g.of}, (_, i) => el('span', {class: 'bar', style: 'flex:1'}, i < g.level ? el('u', {style: 'width:100%'}) : null)))) : null,
+  return [g ? el('h3', {'data-note': `${g.word}, ${g.level} of ${g.of}`, text: g.asOf ? 'How serious it is' : 'How serious it is now'}) : null,
+    g ? meter(g.level, g.of, g.word) : null, g ? el('p', {class: 'small dim', text: `Level ${g.level} of ${g.of}${g.asOf ? `, from data to ${fmtDay(dayMs(g.asOf))}` : ''}`}) : null,
     o.compare ? el('p', {class: 'small', text: o.compare}) : null,
     g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
-    el('h3', {text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
+    el('h3', {'data-note': o.outcomes[0] ? `Top outcome ${chance(o.outcomes[0].p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
     o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
     o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null, o.outcomes.length ? trackRecord() : null];
@@ -213,7 +223,7 @@ function layerNote(id) {
 }
 function layerRow(l) {
   const [id, name] = l, on = S.on.has(id), n = id === 'social' ? (on ? S.social.length : null) : id === 'aircraft' && isNow() && !liveStatus(Date.now()).t ? null : S.shown[id];
-  return el('div', {class: 'layer' + (on ? '' : ' off')}, el('button', {class: 'open', type: 'button', onclick: () => openPage(id)}, layerGlyph(l), el('span', {}, el('b', {text: n != null ? `${name}, ${n.toLocaleString('en')}` : name}), el('small', {text: layerNote(id)}))),
+  return el('div', {class: 'layer' + (on ? '' : ' off')}, el('button', {class: 'open', type: 'button', onclick: () => openPage(id)}, layerGlyph(l), el('span', {}, el('b', {text: name}), el('small', {text: layerNote(id)})), n != null ? el('span', {class: 'n', text: n.toLocaleString('en')}) : null),
     el('button', {class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': `Show ${name.toLowerCase()} on the map`, onclick: () => toggle(id)}, el('i')));
 }
 function viewPage() {
@@ -230,8 +240,8 @@ function viewLayers() {
     el('div', {class: 'layer'}, el('button', {class: 'open', type: 'button', onclick: () => openPage('countries')}, glyph('base', 'ink', true), el('span', {}, el('b', {text: 'Countries and totals'}), el('small', {text: 'Everything known to exist, placed or not'})))),
     el('h3', {text: 'Whose forces'}), el('div', {class: 'chips'}, Object.entries(NAT).map(([k, n]) => el('button', {type: 'button', 'aria-pressed': String(S.nat.has(k)), onclick: () => { S.nat.has(k) ? S.nat.delete(k) : S.nat.add(k); if (!S.nat.size) S.nat = new Set(Object.keys(NAT)); remember(); refresh(); }}, el('span', {class: 'dot', style: `background:var(--${k})`}), n))),
     el('h3', {text: 'Reading the map'}), el('div', {class: 'key'},
-      glyph('surface', 'us'), 'Filled: at a known port or position', glyph('surface', 'us', true), 'Outline: only the region is known, or several together', el('b', {text: '3'}), 'Number beside a marker: that many around here. Tap to see them', glyph('carrier', 'ink'), 'Zoomed out, only the most important markers that fit are shown. Zoom in for the rest', el('span', {style: 'opacity:.45;display:grid'}, glyph('surface', 'us')), 'Faded: an older report',
-      glyph('sub', 'us', 'dots'), 'Dotted: estimated, nobody has seen it there', glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped area', zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension or ceasefire', zoneGlyph('announced'), 'Announced, searched or approximate area', zoneGlyph('dots'), 'Assessment of a buildup', glyph('nuke', 'other'), 'Nuclear site, with estimated warheads'),
+      glyph('surface', 'us'), 'Filled: at a known port or position', glyph('surface', 'us', true), 'Outline: only the region is known', groupGlyph('surface', 'us', 3), 'Several close together. Tap to see them. Colored when all are on one side, white when mixed', glyph('carrier', 'ink'), 'Zoomed out, only the most important markers that fit are shown. Zoom in for the rest', el('span', {style: 'opacity:.45;display:grid'}, glyph('surface', 'us')), 'Faded: an older report',
+      glyph('sub', 'us', 'dots'), 'Dotted: estimated, nobody has seen it there', glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped circle', zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension or ceasefire', zoneGlyph('announced'), 'Announced, searched or approximate area', zoneGlyph('dots'), 'Assessment of a buildup', glyph('nuke', 'other'), 'Nuclear site, with estimated warheads'),
     el('h3', {text: 'About'}), el('p', {class: 'small dim', text: 'Everything here comes from public sources. Most ships are known only from dated reports, so check the age on each one. Missing from the map does not mean missing from the sea.'}),
     db.newer.size ? el('p', {class: 'warn small', text: 'Some data is in a newer format than this page. Reload to update.'}) : null,
     db.missing.size ? el('p', {class: 'small dim', text: `Not available right now: ${[...db.missing].filter(m => !/\//.test(m)).join(', ') || 'some recorded hours'}.`}) : null,
@@ -249,33 +259,58 @@ function viewEvents() {
   for (const e of list.slice(0, max)) { if (e.day !== day) { day = e.day; out.push(el('h3', {text: fmtDay(dayMs(day))})); } out.push(row(e)); }
   if (list.length > max) out.push(el('p', {class: 'small dim', text: 'Drag the timeline back for earlier events.'})); return out;
 }
+// A situation in the list: what it is, and the tested or estimated odds that matter most for it.
+function situation(x) {
+  const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = look?.outcomes?.[0];
+  const p = a ? a.outcomes.find(o => o.id === a.range.outcome) : top; if (!p) return row(x);
+  const text = a ? `${p.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}` : `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${(look.headline || p.label).replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`;
+  const b = row(x); b.classList.add('sit');
+  if (look?.gravity) b.lastChild.append(meter(look.gravity.level, look.gravity.of, look.gravity.word));
+  b.lastChild.append(el('span', {class: 'next'}, el('span', {text}), el('strong', {text: chance(p.p)}), el('span', {class: 'bar'}, el('u', {style: `width:${p.p * 100}%`}), a ? el('s', {style: `left:${a.range.low * 100}%;width:${(a.range.high - a.range.low) * 100}%`}) : null)));
+  return b;
+}
 function viewSituations() {
   const order = {war: 0, active: 1, tension: 2, ceasefire: 3}, c = [...db.conflicts].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9)).map(x => db.byId.get(x.id));
-  const part = (t, l) => l.length ? [el('h3', {text: t}), ...l.map(row)] : [];
+  const part = (t, l) => l.length ? [el('h3', {text: t}), ...l.map(situation)] : [];
   if (!c.length && !db.buildups.length) return [el('p', {class: 'dim', text: 'Conflict data is not available right now. It will appear when the file loads again.'})];
   return [el('h2', {class: 'sr', text: 'Situations'}), !isNow() ? el('p', {class: 'warn small', text: 'These show today’s state, not the time on the timeline.'}) : null, ...part('Buildups to watch', db.buildups.map(b => db.byId.get(b.id))), ...part('Fighting now', c.filter(fighting)), ...part('Tension', c.filter(x => x.status === 'tension')), ...part('Ceasefire', c.filter(x => x.status === 'ceasefire'))];
 }
-function render() {
-  if (!S.ready) return;
-  topStory();
-  const focus = document.activeElement, idx = body.contains(focus) ? [...body.querySelectorAll('button')].indexOf(focus) : -1, wasSel = !!S.sel;
+function listView() {
   let out;
-  const x = S.sel && find(S.sel);
-  if (x?.isSocial && post?.x.id === x.id && post.box.isConnected) { if (JSON.stringify(x) !== JSON.stringify(post.x)) { post.x = x; post.view.update(x); } return; }
-  post?.view.close(); post = null;
-  if (x?.isSocial) { const box = el('div'); post = {x, box, view: reports.show(box, x)}; }
-  if (x) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { close(); openPanel(hasList()); render(); }}), ...(x.isRadar ? viewRadar(x, ui) : x.isRadarArea ? viewRadarArea(x) : x.isSocial ? [post.box] : x.x === 'country' ? viewCountry(x, ui) : x.x && x.x !== 'site' ? viewExtra(x, ui) : x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
-  else if (S.q) { const w = S.q.toLowerCase(), r = [...countryList().filter(c => c.name.toLowerCase().includes(w)), ...search(S.q, [...S.moving, ...S.social, ...X.est.filter(e => !e.air && !db.byId.has(e.unit))])].map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
+  if (S.q) { const w = S.q.toLowerCase(), r = [...countryList().filter(c => c.name.toLowerCase().includes(w)), ...search(S.q, [...S.moving, ...S.social, ...X.est.filter(e => !e.air && !db.byId.has(e.unit))])].map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
   else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; openPanel(false); render(); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
   else if (S.page) out = [el('button', {class: 'back', type: 'button', text: '‹ Layers', onclick: () => { S.page = null; openPanel(true); render(); }}), ...viewPage()];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
-  // Live updates redraw this often. Leaving an unchanged panel alone keeps a tap, an opened section or a longer list from being lost.
-  out = out.flat().filter(n => n != null && n !== false);
-  const html = x?.isSocial ? null : out.map(n => n.outerHTML ?? n).join('');
-  if (!html || html !== render.last) body.replaceChildren(...out);
-  render.last = html;
+  return out;
+}
+const detailView = x => {
+  const parts = [...(x.isRadar ? viewRadar(x, ui) : x.isRadarArea ? viewRadarArea(x) : x.isSocial ? [post.box] : x.x === 'country' ? viewCountry(x, ui) : x.x && x.x !== 'site' ? viewExtra(x, ui) : x.isSat ? viewSat(x) : x.isConflict ? viewConflict(x) : x.isBuildup ? viewBuildup(x) : x.isEvent ? viewEvent(x) : x.isBase ? viewBase(x) : x.live ? viewLive(x) : viewAsset(x))];
+  return [el('button', {class: 'back', type: 'button', text: wide.matches ? 'Close' : '‹ Back', onclick: () => { close(); openPanel(hasList()); render(); }}), ...folded(parts, x.id)];
+};
+// Live updates redraw this often. Leaving an unchanged panel alone keeps a tap, an opened section or a longer list from being lost.
+function fill(host, nodes, fresh) {
+  const out = nodes.flat().filter(n => n != null && n !== false), html = fresh ? null : out.map(n => n.outerHTML ?? n).join('').replaceAll(' open=""', '');
+  if (html && html === host.last) return;
+  const at = document.activeElement, idx = host.contains(at) ? [...host.querySelectorAll('button,summary')].indexOf(at) : -1;
+  host.replaceChildren(...out); host.last = html;
+  if (idx >= 0) (host.querySelectorAll('button,summary')[host.of === S.sel ? idx : 0] || host).focus({preventScroll: true});
+  host.of = S.sel;
+}
+// One column shows either a list or the chosen item. A wide screen has room for both, so the list stays while the item opens on the right.
+function render() {
+  if (!S.ready) return;
+  topStory();
+  const x = S.sel && find(S.sel), split = wide.matches && !!x, side = $('detail'), host = split ? $('detail-body') : body, moved = side.hidden === split;
+  side.hidden = !split; document.body.classList.toggle('split', split); if (moved) M?.settle();
+  if (split || !x) fill(body, listView());
+  const same = x?.isSocial && post?.x.id === x.id && host.contains(post.box);
+  if (same) { if (JSON.stringify(x) !== JSON.stringify(post.x)) { post.x = x; post.view.update(x); } }
+  else {
+    post?.view.close(); post = null;
+    if (x?.isSocial) { const box = el('div'); post = {x, box, view: reports.show(box, x)}; }
+    if (x) fill(host, detailView(x), x.isSocial);
+  }
   for (const b of $('tabs').children) b.setAttribute('aria-current', String(b.dataset.tab === S.tab && !S.q && (!phone.matches || panel.classList.contains('open'))));
-  if (idx >= 0) (body.querySelectorAll('button')[wasSel ? 0 : idx] || body).focus({preventScroll: true});
 }
 function toggle(id) { S.on.has(id) ? S.on.delete(id) : S.on.add(id); remember(); if (id === 'social') reports.set(S.on.has(id)).then(drawReports); if (id === 'signal') (S.on.has('signal') ? loadLive(true) : Promise.resolve()).then(() => { refresh(); T.draw(); }); if (id === 'sat' && S.on.has('sat')) startSats(); if (id === 'troops' && S.on.has(id)) loadTroops().then(() => { finish(); refresh(); }); if (id === 'home' && S.on.has(id)) loadHomes().then(refresh); if (id === 'army' && S.on.has(id)) loadArmies().then(refresh); if (id === 'base' && S.on.has(id)) loadSites().then(refresh); if (id === 'parked' && S.on.has('parked') && !db.lastSeen.length) loadLastSeen().then(() => refresh()); refresh(); }
 
@@ -329,27 +364,29 @@ function drawAreas(e) {
   if (on('firing')) out.push(...e.firing.map(a => ({id: a.id, color: COLOR.ink, op: 0.05, line: 'dash', size: 200, rings: a.rings, lines: a.lines, lat: a.lat, lon: a.lon, name: ' ', long: 'Announced'})));
   if (on('patrol')) out.push(...e.patrol.map(q => ({id: q.id, color: COLOR[nation(q.country)], op: 0.06, line: 'dash', size: q.radiusKm, rings: ring(q), lat: q.lat, lon: q.lon, name: `${q.aircraft} search`})));
   if (on('exercise')) out.push(...e.exercise.map(q => ({id: q.id, color: COLOR.ink, op: 0.05, line: 'dash', size: q.radiusKm, rings: ring(q), lat: q.lat, lon: q.lon, name: q.name})));
-  if (on('clue')) out.push(...[...e.clue, ...e.anomaly].map(c => ({id: c.id, color: COLOR.tension, op: 0.1, line: 'solid', size: c.radiusKm || 25, rings: ring(c), lat: c.lat, lon: c.lon, name: c.kind === 'heat' ? 'Unusual heat' : c.kind === 'gps' ? 'GPS jamming' : c.x === 'anomaly' ? 'Unaccounted for' : 'Clue', long: c.name})));
+  if (on('clue')) out.push(...[...e.clue, ...e.anomaly].map(c => ({id: c.id, color: COLOR.tension, op: 0.1, line: 'solid', z: (c.radiusKm || 25) < 100 ? 4 : 0, size: c.radiusKm || 25, rings: ring(c), lat: c.lat, lon: c.lon, name: c.kind === 'heat' ? 'Unusual heat' : c.kind === 'gps' ? 'GPS jamming' : c.x === 'anomaly' ? 'Unaccounted for' : 'Clue', long: c.name})));
   M.areas(out);
 }
-// One line on a phone's first screen saying what matters most, chosen by rule: the newest buildup, or else the newest fighting reported in the past two days.
+// One line on a phone's first screen saying what matters most, chosen by rule: the newest buildup, one with odds first, or else the newest fighting reported in the past two days.
 function topStory() {
   const n = $('top-story'), day = x => dayMs(String(x.asOf || 0).slice(0, 10)) || 0;
-  const b = [...db.buildups].sort((a, c) => day(c) - day(a))[0], x = b && Date.now() - day(b) < 8 * DAY ? db.byId.get(b.id) : db.allEvents?.find(e => e.cls === 'fight' && !e.quiet && Date.now() - e.t < 2 * DAY);
-  n.hidden = !x || !isNow() || !!S.sel || panel.classList.contains('open'); if (n.hidden || topStory.id === x.id + x.asOf) return;
-  topStory.id = x.id + x.asOf; n.replaceChildren(mark(x), el('span', {}, el('b', {text: x.title}), el('small', {text: x.isBuildup ? `Assessment from ${agoDays(ageDays(String(x.asOf).slice(0, 10), Date.now()))}, not confirmed` : `Newest report, ${sub(x)}`})));
+  const tested = b => db.assessments.some(q => q.buildupId === b.id && q.range), b = [...db.buildups].filter(q => Date.now() - day(q) < 8 * DAY).sort((a, c) => tested(c) - tested(a) || day(c) - day(a))[0], x = b ? db.byId.get(b.id) : db.allEvents?.find(e => e.cls === 'fight' && !e.quiet && Date.now() - e.t < 2 * DAY);
+  const a = x?.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), force = a && a.outcomes.find(o => o.id === a.range.outcome), key = x && x.id + x.asOf + force?.p;
+  n.hidden = !x || !isNow() || !!S.sel || panel.classList.contains('open'); if (n.hidden || topStory.id === key) return;
+  topStory.id = key; n.replaceChildren(force ? '' : mark(x), el('span', {}, el('b', {text: x.title}), el('small', {text: force ? `Our estimate: ${force.label.replace(/ within \d+ days$/, '').toLowerCase()} by ${fmtDay(dayMs(a.windowEnds))}` : x.isBuildup ? `Assessment from ${agoDays(ageDays(String(x.asOf).slice(0, 10), Date.now()))}, not confirmed` : `Newest report, ${sub(x)}`})), force ? el('strong', {text: chance(force.p)}) : '');
   n.onclick = () => { S.fromTab = false; S.page = null; pick(x.id, true); };
 }
 function status() {
   const s = liveStatus(Date.now()), n = $('live');
-  n.textContent = !isNow() ? 'Looking back in time' : !S.tried ? 'Loading aircraft' : !s.t ? 'Live aircraft not available, reports still shown' : `Aircraft updated ${agoMin(s.t, Date.now())}${S.ships === 'live' ? ', ships live' : ''}`;
+  n.classList.toggle('on', isNow() && !!s.t && Date.now() - s.t < 15 * 6e4);
+  n.textContent = !isNow() ? 'Looking back in time' : !S.tried ? 'Loading aircraft' : !s.t ? 'Live aircraft unavailable' : `Updated ${agoMin(s.t, Date.now()).replace(/ minutes?/, ' min')}`;
 }
 function credit() {
   const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
   if (S.on.has('radar')) c.push(['https://sentinels.copernicus.eu/', `Contains modified Copernicus Sentinel data ${new Date().getUTCFullYear()}`]);
   if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); if (S.on.has('social')) c.push(['https://bsky.app/', 'Bluesky'], ['https://www.geonames.org/', 'GeoNames (CC BY)']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
   const open = $('credit').classList.contains('open');
-  $('credit').replaceChildren(el('button', {type: 'button', 'aria-expanded': String(open), text: 'Data sources', onclick: e => e.currentTarget.setAttribute('aria-expanded', String($('credit').classList.toggle('open')))}), el('span', {}, ...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t.replace(/^Data: /, ''))])));
+  $('credit').replaceChildren(el('button', {type: 'button', 'aria-expanded': String(open), text: M?.map.getZoom() >= 5 ? '© OpenStreetMap and other sources' : 'Data sources', onclick: e => e.currentTarget.setAttribute('aria-expanded', String($('credit').classList.toggle('open')))}), el('span', {}, ...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t.replace(/^Data: /, ''))])));
 }
 let satJob;
 async function startSats() {
@@ -373,7 +410,8 @@ async function main() {
   const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; });
   try {
     M = await createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = null; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }});
-  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, radar() {}, social() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}}; clearTimeout(say.t); }
+  } catch (e) { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); M = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, radar() {}, social() {}, night() {}, select() {}, fly() {}, show() {}, flat() {}, settle() {}}; clearTimeout(say.t); }
+  const near = () => document.body.classList.toggle('near', M.map.getZoom() > 3); M.map.on?.('zoom', near);
   T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => { S.fromTab = false; S.page = null; pick(id, true); }, onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
   await dated; S.ready = true;
   try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); }
@@ -382,7 +420,8 @@ async function main() {
   const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
   const open = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && !S.sel && find(h)) pick(h, true); };
   loadExtra().then(async () => { if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); await refresh(); T.draw(); open(); loadLikely().then(() => { open(); refresh(); }); });
-  if (S.on.has('social')) reports.set(true).then(drawReports);
+  // Placing the posts takes a phone about a second of work, so it waits until the map has been drawn.
+  if (S.on.has('social')) setTimeout(() => reports.set(true).then(drawReports), 2500);
   loadRadar().then(async () => { await refresh(); open(); });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(refresh);
   loadShipNames().then(refresh);
@@ -401,7 +440,8 @@ $('shut').onclick = shutSheet;
   const end = e => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; panel.style.transition = panel.style.transform = ''; if (e.type === 'pointercancel') return; if (d < -30) panel.classList.add('tall'); else if (d > 60) panel.classList.contains('tall') ? panel.classList.remove('tall') : shutSheet(); };
   grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end); }
 $('zin').onclick = () => M.map.zoomIn?.(); $('zout').onclick = () => M.map.zoomOut?.();
-$('flat').onclick = e => { const on = e.currentTarget.textContent !== 'Globe'; e.currentTarget.textContent = on ? 'Globe' : 'Flat map'; M.flat(on); };
+$('flat').onclick = e => { const on = e.currentTarget.textContent !== 'Globe'; e.currentTarget.textContent = on ? 'Globe' : 'Flat'; M.flat(on); };
+for (const q of [phone, wide]) q.addEventListener('change', () => { render(); M?.settle(); });
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); } if (e.key === 'Escape') { if (S.sel) close(); else if (S.list) S.list = null; else if (S.q) S.q = $('q').value = ''; else if (S.page) S.page = null; else openPanel(false); render(); } });
 globalThis.tracker = {db, state: S, get map() { return M?.map; }};
 main();

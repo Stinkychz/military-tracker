@@ -1,59 +1,78 @@
 import {fc, pt, poly, lineF, circle, nation, DAY} from './util.js';
-import {drawIcon, isHeli, COLOR} from './icons.js';
+import {drawIcon, isHeli, COLOR, TONE, ICON_RATIO} from './icons.js';
 import {freshness} from './data.js';
-const SEA = '#0e2831', LAND = '#28474f', FONT = ['Saira Semi Condensed'];
+const SEA = TONE.sea, LAND = TONE.land, FONT = ['Archivo Map'];
 const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15, -28, 1], ['North Pacific Ocean', -160, 32, 1], ['South Pacific Ocean', -125, -28, 1], ['Indian Ocean', 78, -22, 1], ['Arctic Ocean', 0, 84, 1], ['Mediterranean Sea', 18, 35, 3], ['Black Sea', 34.5, 43.2, 3], ['Red Sea', 38, 20, 3], ['Arabian Sea', 65, 14, 2.5], ['Persian Gulf', 51.5, 27, 4], ['Gulf of Oman', 59, 24.6, 4.5], ['Gulf of Aden', 48, 12.2, 4], ['Bay of Bengal', 88, 14, 3], ['South China Sea', 113.5, 12, 2.5], ['East China Sea', 125.5, 29, 3.5], ['Yellow Sea', 123, 35.8, 4], ['Sea of Japan', 135, 40, 3.2], ['Philippine Sea', 132, 19, 2.5], ['Sea of Okhotsk', 149, 54, 3], ['Bering Sea', -178, 58, 3], ['Baltic Sea', 19.5, 57, 4], ['North Sea', 3, 56.5, 3.5], ['Norwegian Sea', 2, 67.5, 3], ['Barents Sea', 40, 74.5, 3], ['Caribbean Sea', -75, 15, 2.8], ['Gulf of Mexico', -90, 25, 3], ['Coral Sea', 154, -17, 3]];
 // Whole-world views drop these, or they bury the ships and each other. Looking back, events are the story and always show.
 export const CLOSER = {est: 2.6, estair: 4, nuke: 2.2, missile: 3, sight: 2.2, event: 2.2, sub: 1.9, signal: 1.9, 'social-dot': 2.2, radar: 4.4};
 // Nothing on the map may overlap: where markers or names meet, the one listed first here stays and the rest wait until there is room, closer in.
 export const PRIORITY = ['buildup-names', 'carrier', 'aircraft', 'sub', 'ship', 'event', 'zone-names', 'nuke', 'sight', 'missile', 'unit', 'troops-n', 'social-dot', 'est', 'base', 'home', 'army', 'parked', 'estair', 'signal', 'sat', 'site', 'area-name', 'names', 'seas'];
+// A group is drawn in a side's color only when everything in it is on that side. Any fighting makes it a fighting group.
+const TONES = ['us', 'cn', 'ru', 'other', 'fight', 'tension'], has = t => ['==', ['get', t], 1];
+const GROUP_TONE = ['case', has('fight'), 'fight', ['==', ['+', ...TONES.slice(0, 4).map(t => ['get', t])], 1], ['case', has('us'), 'us', has('cn'), 'cn', has('ru'), 'ru', 'other'], has('tension'), 'tension', 'ink'];
 const CLUSTERED = ['aircraft', 'home', 'army', 'estair', 'est', 'missile', 'nuke', 'sight', 'parked', 'social-dot', 'signal', 'ship', 'sub', 'unit', 'event', 'carrier'];
 
-function nightRing(t) {
+// The dark side of the Earth, in three steps so that dusk fades: sunset, then the sun 6 and 12 degrees below the horizon.
+function nightShade(t) {
   // Solar position good to about half a degree, which is finer than the shading.
-  const d = t / DAY + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * Math.PI / 180;
-  const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180, e = 0.40909;
+  const rad = Math.PI / 180, d = t / DAY + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * rad;
+  const L = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = 0.40909;
   const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
-  const sun = ((ra * 180 / Math.PI - (280.46062 + 360.98564737 * d)) % 360 + 540) % 360 - 180, ring = [];
-  for (let x = -180; x <= 180; x += 3) ring.push([x, Math.atan(-Math.cos((x - sun) * Math.PI / 180) / Math.tan(dec || 1e-6)) * 180 / Math.PI]);
-  const pole = dec > 0 ? -90 : 90; return [...ring, [180, pole], [-180, pole], ring[0]];
+  const sun = ((ra / rad - (280.46062 + 360.98564737 * d)) % 360 + 540) % 360 - 180, lats = Array.from({length: 121}, (_, i) => -90 + i * 1.5);
+  return fc([0, -6, -12].map(alt => {
+    const low = Math.sin(alt * rad), cols = [];
+    for (let x = -180; x <= 180; x += 3) {
+      const h = lats.map(y => Math.sin(dec) * Math.sin(y * rad) + Math.cos(dec) * Math.cos(y * rad) * Math.cos((x - sun) * rad) - low);
+      const i = h.findIndex(v => v < 0), j = h.findLastIndex(v => v < 0), cut = (a, b) => lats[a] + (lats[b] - lats[a]) * h[a] / (h[a] - h[b]);
+      cols.push(i < 0 ? null : [x, i ? cut(i - 1, i) : -90, j < 120 ? cut(j, j + 1) : 90]);
+    }
+    const strips = []; for (let k = 1; k < cols.length; k++) { const [a, b] = [cols[k - 1], cols[k]]; if (a && b) strips.push([[[a[0], a[1]], [b[0], b[1]], [b[0], b[2]], [a[0], a[2]], [a[0], a[1]]]]); }
+    return {type: 'Feature', properties: {}, geometry: {type: 'MultiPolygon', coordinates: strips}};
+  }));
 }
 function hatch() {
-  const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.strokeStyle = COLOR.ink; g.globalAlpha = 0.75; g.lineWidth = 2;
+  const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.strokeStyle = COLOR.ink; g.globalAlpha = 0.5; g.lineWidth = 1.4;
   for (const o of [-16, 0, 16]) { g.beginPath(); g.moveTo(o, 16); g.lineTo(o + 16, 0); g.stroke(); } return g.getImageData(0, 0, 16, 16);
 }
 export async function createMap(node, {onPick, onList, onZoneless, pad = () => ({})}) {
-  await document.fonts.load('500 16px "Saira Semi Condensed"').catch(() => {});
-  const small = matchMedia('(max-width:760px)').matches;
+  await document.fonts.load('400 16px "Archivo Map"').catch(() => {});
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:760px)').matches;
   const map = new maplibregl.Map({
-    container: node, center: small ? [-72, 25] : [-55, 30], zoom: small ? 1.6 : 2.4, minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 150, maxPitch: 0,
-    style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': '#0b1a1f', 'horizon-color': '#4f8d99', 'fog-color': '#0b1a1f', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.45, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
+    container: node, pixelRatio: Math.min(devicePixelRatio || 1, 2), center: small ? [-72, 25] : [-55, 30], zoom: small ? 1.55 : Math.min(3.2, Math.max(1.6, 2.25 + Math.log2(Math.min(innerWidth - 400, innerHeight - 130) / 670))), minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 150, maxPitch: 0,
+    style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': TONE.space, 'horizon-color': '#4d8fd6', 'fog-color': TONE.space, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
   });
-  map.touchZoomRotate.disableRotation(); map.keyboard.enable();
-  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: e.id.endsWith('|group') ? 3.1 : 2}); });
+  map.setPadding(pad()); map.touchZoomRotate.disableRotation(); map.keyboard.enable();
+  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: ICON_RATIO}); });
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('load', r));
+  // Handing the map data it already has makes it sort and place everything again, so only real changes go in, and a layer with nothing to draw is switched off.
+  const have = {}, put = (id, data) => {
+    const key = JSON.stringify(data); if (have[id] === key) return; const some = data.features ? data.features.length > 0 : true, was = have[id + '?'] ?? true; have[id] = key; have[id + '?'] = some;
+    map.getSource(id)?.setData(data);
+    if (some !== was && id !== 'sat') for (const l of map.getStyle().layers) if (l.source === id) map.setLayoutProperty(l.id, 'visibility', some ? 'visible' : 'none');
+  };
   const src = (id, data = fc([]), more = {}) => map.addSource(id, {type: 'geojson', data, ...more});
   const lay = (id, type, source, paint = {}, layout = {}, more = {}) => map.addLayer({id, type, source, paint, layout, ...more});
   map.addImage('hatch', hatch(), {pixelRatio: 2});
   const countries = async n => { const t = await (await fetch(`geo/countries-${n}.json`)).json(); return topojson.feature(t, t.objects.countries); };
 
-  src('land'); lay('land', 'fill', 'land', {'fill-color': LAND, 'fill-antialias': false}); lay('border', 'line', 'land', {'line-color': '#5f8a93', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.2]});
+  src('land'); lay('land', 'fill', 'land', {'fill-color': LAND, 'fill-antialias': false}); lay('border', 'line', 'land', {'line-color': TONE.edge, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 6, 1.2]});
   const grid = []; for (let x = -180; x < 180; x += 15) grid.push(lineF(Array.from({length: 33}, (_, i) => [x, -80 + i * 5]))); for (let y = -75; y <= 75; y += 15) grid.push(lineF(Array.from({length: 73}, (_, i) => [-180 + i * 5, y])));
-  src('grid', fc(grid)); lay('grid', 'line', 'grid', {'line-color': '#7fb3bd', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.13, 6, 0.05], 'line-width': 0.6});
-  src('night'); lay('night', 'fill', 'night', {'fill-color': '#02080a', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.42, 7, 0.12], 'fill-antialias': false});
+  src('grid', fc(grid)); lay('grid', 'line', 'grid', {'line-color': '#7ea6d6', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.12, 6, 0.07], 'line-width': 0.6});
+  src('night'); lay('night', 'fill', 'night', {'fill-color': TONE.space, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.2, 7, 0.06], 'fill-antialias': false});
   // Zones go under everything that can be tapped.
-  src('zones'); lay('zone-fill', 'fill', 'zones', {'fill-color': COLOR.fight, 'fill-opacity': 0.26}, {}, {filter: ['==', ['get', 'fighting'], true]});
-  lay('zone-line', 'line', 'zones', {'line-color': COLOR.fight, 'line-width': 1.6}, {}, {filter: ['==', ['get', 'fighting'], true]});
-  lay('zone-tension', 'line', 'zones', {'line-color': COLOR.tension, 'line-width': 1.8, 'line-dasharray': [4, 3]}, {}, {filter: ['==', ['get', 'fighting'], false]});
+  src('zones'); lay('zone-fill', 'fill', 'zones', {'fill-color': COLOR.fight, 'fill-opacity': 0.15}, {}, {filter: ['==', ['get', 'fighting'], true]});
+  lay('zone-glow', 'line', 'zones', {'line-color': ['case', ['get', 'fighting'], COLOR.fight, COLOR.tension], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 6, 6, 16], 'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 6, 6, 16], 'line-opacity': 0.5});
+  lay('zone-line', 'line', 'zones', {'line-color': COLOR.fight, 'line-width': 1.3}, {}, {filter: ['==', ['get', 'fighting'], true]});
+  lay('zone-tension', 'line', 'zones', {'line-color': COLOR.tension, 'line-width': 1.5, 'line-dasharray': [4, 3]}, {}, {filter: ['==', ['get', 'fighting'], false]});
   // Announced, searched, watched and held areas share one source. Solid line = reported there, dashed = announced or approximate.
   src('area'); lay('area-fill', 'fill', 'area', {'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'op'], 'fill-antialias': false}, {}, {filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['>=', ['zoom'], ['get', 'z']]]});
-  lay('area-line', 'line', 'area', {'line-color': ['get', 'color'], 'line-width': 1.4, 'line-opacity': 0.9}, {}, {filter: ['==', ['get', 'line'], 'solid']});
+  lay('area-line', 'line', 'area', {'line-color': ['get', 'color'], 'line-width': 1.4, 'line-opacity': 0.9}, {}, {filter: ['all', ['==', ['get', 'line'], 'solid'], ['>=', ['zoom'], ['get', 'z']]]});
   lay('area-dash', 'line', 'area', {'line-color': ['get', 'color'], 'line-width': 1.6, 'line-dasharray': [4, 3]}, {}, {filter: ['all', ['==', ['get', 'line'], 'dash'], ['>=', ['zoom'], ['get', 'z']]]});
-  src('social'); lay('social', 'fill', 'social', {'fill-pattern': 'hatch', 'fill-opacity': ['case', ['>', ['get', 'r'], 100], 0.25, 0.7]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]}); lay('social-line', 'line', 'social', {'line-color': COLOR.ink, 'line-width': 1, 'line-opacity': ['case', ['>', ['get', 'r'], 100], 0.45, 0.9]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]});
-  src('buildup'); lay('buildup-fill', 'fill', 'buildup', {'fill-color': COLOR.ink, 'fill-opacity': 0.07}); lay('buildup', 'line', 'buildup', {'line-color': COLOR.ink, 'line-width': 2, 'line-dasharray': [0.4, 2.2]}, {'line-cap': 'round'});
-  src('names'); lay('names', 'symbol', 'names', {'text-color': '#b4cdd0', 'text-halo-color': LAND, 'text-halo-width': 1.2, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 1, 7, 0]}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 15], 'text-max-width': 7});
-  src('seas', fc(SEAS.map(([n, x, y, z]) => pt(x, y, {n, z})))); lay('seas', 'symbol', 'seas', {'text-color': '#7fb0ba', 'text-halo-color': SEA, 'text-halo-width': 1}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 16], 'text-letter-spacing': 0.06, 'text-max-width': 8}, {filter: ['>=', ['zoom'], ['get', 'z']]});
-  src('zone-names'); lay('zone-names', 'symbol', 'zone-names', {'text-color': ['case', ['get', 'fighting'], '#ffb3a3', '#ffdc97'], 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': 0.4});
+  src('social'); lay('social', 'fill', 'social', {'fill-pattern': 'hatch', 'fill-opacity': ['case', ['>', ['get', 'r'], 100], 0.2, 0.55]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]}); lay('social-line', 'line', 'social', {'line-color': COLOR.ink, 'line-width': 1, 'line-opacity': ['case', ['>', ['get', 'r'], 100], 0.25, 0.7]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]});
+  src('buildup'); lay('buildup-fill', 'fill', 'buildup', {'fill-color': COLOR.ink, 'fill-opacity': 0.05}); lay('buildup', 'line', 'buildup', {'line-color': COLOR.ink, 'line-width': 2, 'line-dasharray': [0.4, 2.2]}, {'line-cap': 'round'});
+  src('names'); lay('names', 'symbol', 'names', {'text-color': '#a9b8ca', 'text-halo-color': LAND, 'text-halo-width': 1.2, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 1, 7, 0]}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 15], 'text-max-width': 7});
+  src('seas', fc(SEAS.map(([n, x, y, z]) => pt(x, y, {n, z})))); lay('seas', 'symbol', 'seas', {'text-color': '#6f8db0', 'text-halo-color': SEA, 'text-halo-width': 1}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 16], 'text-letter-spacing': 0.06, 'text-max-width': 8}, {filter: ['>=', ['zoom'], ['get', 'z']]});
+  src('zone-names', fc([]), {generateId: true}); lay('zone-names', 'symbol', 'zone-names', {'text-color': ['case', ['get', 'fighting'], '#ffb0a6', '#ffd99a'], 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': 0.4});
 
   // The name stands at the circle's left edge, clear of the markers inside, and is never dropped for a lesser name.
   src('buildup-names'); lay('buildup-names', 'symbol', 'buildup-names', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-anchor': 'right', 'text-justify': 'right', 'text-offset': [-0.5, 0], 'text-allow-overlap': true});
@@ -63,33 +82,34 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // Radar finds are plain rings with no flag colour, because radar can't tell whose ship it is. The dashed box is the sea that was searched.
   src('radar-box'); lay('radar-box', 'line', 'radar-box', {'line-color': COLOR.dim, 'line-width': 1, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.35, 5, 0.8], 'line-dasharray': [3, 3]});
   src('radar-name'); lay('radar-name', 'symbol', 'radar-name', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': 13, 'text-anchor': 'bottom-left', 'text-offset': [0, -0.2], 'text-max-width': 20}, {minzoom: CLOSER.radar});
-  src('radar'); lay('radar', 'circle', 'radar', {'circle-radius': ['interpolate', ['linear'], ['zoom'], 4.4, ['case', ['get', 'big'], 1.8, 1.1], 9, ['case', ['get', 'big'], 6, 4]], 'circle-color': '#071317', 'circle-opacity': 0.7, 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4.4, 0.8, 9, 1.8], 'circle-stroke-opacity': ['get', 'op']}, {}, {minzoom: CLOSER.radar});
+  src('radar'); lay('radar', 'circle', 'radar', {'circle-radius': ['interpolate', ['linear'], ['zoom'], 4.4, ['case', ['get', 'big'], 1.8, 1.1], 9, ['case', ['get', 'big'], 6, 4]], 'circle-color': TONE.space, 'circle-opacity': 0.7, 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4.4, 0.8, 9, 1.8], 'circle-stroke-opacity': ['get', 'op']}, {}, {minzoom: CLOSER.radar});
 
   src('sel-area'); lay('sel-area', 'fill', 'sel-area', {'fill-color': COLOR.ink, 'fill-opacity': 0.08}); lay('sel-area-line', 'line', 'sel-area', {'line-color': COLOR.ink, 'line-width': 1.5, 'line-dasharray': [3, 2]});
   src('sel-line'); lay('sel-line', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [2, 2]}, {}, {filter: ['!', ['get', 'real']]}); lay('sel-line-real', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 2}, {}, {filter: ['get', 'real']});
 
   // A name that is not shown yet must be empty, not see-through, or it would still push other markers away.
-  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': '#071317', 'text-halo-width': 1.6, 'text-opacity': 1}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': id === 'sel', 'icon-ignore-placement': id === 'sel', 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'rank'], ['get', 'point_count'], 0]], 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': more.at ? ['step', ['zoom'], '', more.at, ['get', 'name']] : ['get', 'name'], 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.3, 'text-max-width': 10}, filter ? {filter} : {});
+  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': TONE.space, 'text-halo-width': 1.6, 'text-opacity': 1}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': id === 'sel', 'icon-ignore-placement': id === 'sel', 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'rank'], ['get', 'point_count'], 0]], 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': more.at ? ['step', ['zoom'], '', more.at, ['get', 'name']] : ['get', 'name'], 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.3, 'text-max-width': 10}, filter ? {filter} : {});
   const grow = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b];
   src('troops'); lay('troops', 'circle', 'troops', {'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'n']], 10, 5, 235, 34], 'circle-color': ['get', 'color'], 'circle-opacity': 0.28, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.4});
-  lay('troops-n', 'symbol', 'troops', {'text-color': COLOR.ink, 'text-halo-color': '#071317', 'text-halo-width': 1.6}, {'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'symbol-sort-key': ['-', 0, ['get', 'n']]});
+  lay('troops-n', 'symbol', 'troops', {'text-color': COLOR.ink, 'text-halo-color': TONE.space, 'text-halo-width': 1.6}, {'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'symbol-sort-key': ['-', 0, ['get', 'n']]});
   src('site'); icon('site', 'site', 0.42, {at: 7.5}, 0.8); map.setLayerZoomRange('site', 5, 24);
   src('base'); icon('base', 'base', grow(0.35, 0.7), {at: 5.5}, 0.95);
   src('sat'); icon('sat', 'sat', grow(0.4, 0.6), {at: 4}, 0.9);
   for (const s of CLUSTERED) {
-    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'aircraft' ? 70 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {f: ['max', ['case', ['==', ['get', 'cls'], 'fight'], 1, 0]]}});
+    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'aircraft' ? 70 : s === 'nuke' || s === 'ship' ? 44 : 34, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: Object.fromEntries(TONES.map(t => [t, ['max', ['case', ['==', ['get', 'tone'], t], 1, 0]]]))});
     icon(s, s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : grow(0.6, 0.85), {at: s === 'carrier' ? 3 : 4.2}, ['get', 'op'], ['!', ['has', 'point_count']]);
     icon(s + '-many', s, 1, {}, 1, ['has', 'point_count']);
     const kind = {carrier: 'carrier', ship: 'surface', sub: 'sub', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft', aircraft: 'aircraft', nuke: 'nuke', missile: 'missile', home: 'home', army: 'ground', est: 'surface', estair: 'aircraft', sight: 'surface', 'social-dot': 'report'}[s];
-    const pic = s === 'event' ? ['case', ['==', ['get', 'f'], 1], 'event|fight|open|group', 'event|ink|open|group'] : s === 'signal' ? 'event|tension|open|group' : `${kind}|ink|${s.startsWith('est') ? 'dots' : 'open'}|group`;
-    // A group's marker and number are one piece of text, because only text can step aside to a free spot beside the group's middle. Images in text ignore scaling, hence the smaller 'group' ones.
-    const many = {'icon-image': '', 'text-field': ['format', ['image', pic], {'vertical-align': 'center'}, ['to-string', ['get', 'point_count']], {'vertical-align': 'center'}], 'text-size': 14, 'text-optional': false, 'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 1};
+    // A group's marker and number are one drawn pill inside a piece of text, because only text can step aside to a free spot beside the group's middle.
+    const pic = ['concat', `grp|${kind}|`, GROUP_TONE, `|${s.startsWith('est') ? 'dots' : 'solid'}|`, ['to-string', ['get', 'point_count_abbreviated']]];
+    const many = {'icon-image': '', 'text-field': ['format', ['image', pic], {'vertical-align': 'center'}], 'text-size': 14, 'text-optional': false, 'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 1};
     for (const k in many) map.setLayoutProperty(s + '-many', k, many[k]);
+    map.setPaintProperty(s + '-many', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
   }
   // The warhead range is what people look for, so it shows before the name does.
   map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3, ['get', 'count'], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
   const from = (s, z) => { for (const l of [s, s + '-many']) map.setLayerZoomRange(l, z, 24); }; for (const s in CLOSER) if (s !== 'radar') from(s, CLOSER[s]);
-  src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 19, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 2}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
+  src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 21, 'circle-radius-transition': {duration: calm ? 0 : 260}, 'circle-color': 'rgba(241,245,250,.1)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 1.6}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
 
   // The top layer gets its place first, so the order of the layers is the order of importance.
   for (const id of [...PRIORITY].reverse()) for (const l of [id + '-many', id]) if (map.getLayer(l)) map.moveLayer(l, 'sel-ring');
@@ -101,13 +121,13 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   let fine = false;
   const closeUp = () => {
     if (fine || map.getZoom() < 5) return; fine = true;
-    countries('10m').then(d => map.getSource('land').setData(d)).catch(() => {});
+    if (!small) countries('10m').then(d => map.getSource('land').setData(d)).catch(() => {});
     map.addSource('ofm', {type: 'vector', url: 'https://tiles.openfreemap.org/planet'});
     const v = (id, type, layer, paint, more = {}, layout = {}) => map.addLayer({id, type, source: 'ofm', 'source-layer': layer, minzoom: 7, paint, layout, ...more}, 'zone-fill');
     v('o-water', 'fill', 'water', {'fill-color': SEA});
-    v('o-road', 'line', 'transportation', {'line-color': '#34515a', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 13, 2.5]}, {filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]]});
-    v('o-runway', 'line', 'aeroway', {'line-color': '#8fb0b5', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 1.2, 14, 12]}, {filter: ['==', ['get', 'class'], 'runway']});
-    v('o-place', 'symbol', 'place', {'text-color': '#a3bcbf', 'text-halo-color': LAND, 'text-halo-width': 1.4}, {filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]]}, {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': FONT, 'text-size': 13});
+    v('o-road', 'line', 'transportation', {'line-color': '#34455a', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 13, 2.5]}, {filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]]});
+    v('o-runway', 'line', 'aeroway', {'line-color': '#8fa5bf', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 10, 1.2, 14, 12]}, {filter: ['==', ['get', 'class'], 'runway']});
+    v('o-place', 'symbol', 'place', {'text-color': COLOR.dim, 'text-halo-color': LAND, 'text-halo-width': 1.4}, {filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]]}, {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': FONT, 'text-size': 13});
     map.on('sourcedata', function ok(e) { if (e.sourceId === 'ofm' && e.tile) { map.off('sourcedata', ok); map.setPaintProperty('bg', 'background-color', ['step', ['zoom'], SEA, 7, LAND]); } });
   };
   map.on('zoom', closeUp);
@@ -115,16 +135,38 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
 
   const TAP = ['aircraft', 'aircraft-many', 'carrier', 'carrier-many', 'sub', 'sub-many', 'ship', 'ship-many', 'event', 'event-many', 'signal', 'signal-many', 'nuke', 'nuke-many', 'missile', 'missile-many', 'est', 'est-many', 'home', 'home-many', 'army', 'army-many', 'estair', 'estair-many', 'sight', 'sight-many', 'unit', 'unit-many', 'parked', 'parked-many', 'social-dot', 'social-dot-many', 'sat', 'base', 'site', 'troops', 'radar', 'radar-name'];
   const AREA = ['social', 'area-fill', 'area-line', 'area-dash', 'zone-fill', 'zone-names', 'buildup-names', 'buildup-fill'];
+  // A group at the globe's rim can step aside into empty space, so groups too close to the rim are hidden until the globe turns.
+  // Conflict names go by the same rule, and by the screen's sides, where they would be cut in half.
+  map.setPaintProperty('zone-names', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
+  const MANY = [...CLUSTERED.map(s => s + '-many'), 'zone-names'], rim = () => {
+    const c = map.getCenter(), z = map.getZoom(), R = 512 * 2 ** z / (2 * Math.PI * Math.cos(c.lat * Math.PI / 180)), D = map.transform.cameraToCenterDistance;
+    return map.getProjection()?.type === 'mercator' ? Infinity : D * R / Math.sqrt((D + R) ** 2 - R ** 2);
+  };
+  // Drawing the glow of the atmosphere costs a phone about a fifth of every frame, so there a plain ring of light behind the map stands in for it.
+  if (small) {
+    map.setSky({'sky-color': TONE.space, 'atmosphere-blend': 0});
+    const halo = document.createElement('i'); halo.id = 'halo'; node.before(halo);
+    const place = () => { const r = rim(), on = r < 2000; halo.hidden = !on; if (!on) return; const o = map.project(map.getCenter()); halo.style.transform = `translate(${o.x}px,${o.y}px) scale(${r / 100})`; };
+    map.on('move', place); map.on('resize', place); map.on('projectiontransition', place); place();
+  }
+  const atRim = (f, o = map.project(map.getCenter()), r = rim()) => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - o.x, q.y - o.y) > r - 30; };
+  let trimmed = false;
+  const trim = () => {
+    const low = map.getZoom() < 4.5; if (!low && !trimmed) return; trimmed = low;
+    const o = map.project(map.getCenter()), r = rim(), w = map.getContainer().clientWidth;
+    for (const f of map.queryRenderedFeatures({layers: MANY})) { const edge = low && (atRim(f, o, r) || (f.source === 'zone-names' && Math.abs(map.project(f.geometry.coordinates).x - w / 2) > w / 2 - 45)), at = {source: f.source, id: f.id}; if (f.id != null && !!map.getFeatureState(at).edge !== edge) map.setFeatureState(at, {edge}); }
+  };
+  let last = 0; map.on('move', () => { if (performance.now() - last > (small ? 200 : 80)) { last = performance.now(); trim(); } }); map.on('idle', trim);
   const near = (p, layers, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers});
   const best = (p, r) => {
     const d = f => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); };
-    return near(p, TAP, r).sort((a, b) => d(a) - d(b) || TAP.indexOf(a.layer.id) - TAP.indexOf(b.layer.id))[0];
+    return near(p, TAP, r).filter(f => !f.properties.cluster || map.getZoom() >= 4.5 || !atRim(f)).sort((a, b) => d(a) - d(b) || TAP.indexOf(a.layer.id) - TAP.indexOf(b.layer.id))[0];
   };
   map.on('click', async e => {
     const f = best(e.point, matchMedia('(pointer:coarse)').matches ? 20 : 11);
     if (f?.properties.cluster) {
       const s = map.getSource(f.source), id = f.properties.cluster_id, [kids, z] = await Promise.all([s.getClusterLeaves(id, 300, 0), s.getClusterExpansionZoom(id)]);
-      onList(kids.map(k => k.properties.id)); if (z <= 11) map.easeTo({center: f.geometry.coordinates, zoom: Math.min(z + 0.3, 11), padding: pad(), duration: calm ? 0 : 500}); return;
+      onList(kids.map(k => k.properties.id)); map.easeTo({center: f.geometry.coordinates, zoom: z <= 11 ? Math.min(z + 0.3, 11) : Math.max(map.getZoom(), 7), padding: pad(), duration: calm ? 0 : 500}); return;
     }
     if (f) return onPick(f.properties.id);
     // Areas overlap, so a tap that lands in several offers all of them, smallest first.
@@ -132,7 +174,6 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     onZoneless();
   });
   map.on('mousemove', e => { map.getCanvas().style.cursor = best(e.point, 9) || near(e.point, AREA, 1)[0] ? 'pointer' : ''; });
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   const spread = new Map();
   const markerOf = x => {
@@ -150,35 +191,36 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     if (x.live) return {icon: `${x.layer === 'ship' ? 'surface' : isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|solid`, op: x.old ? 0.55 : 1, rot: x.hdg ?? 0};
     return {icon: `${x.kind}|${nation(x.country)}|${x.fix?.precision === 'area' ? 'open' : 'solid'}`, op: freshness(x.fix?.age ?? 0)};
   };
-  const feat = x => pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, cls: x.cls || '', ...markerOf(x)});
+  const feat = x => { const m = markerOf(x); return pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, tone: m.icon.split('|')[1], ...m}); };
   return {
     map, calm,
-    set(id, list) { map.getSource(id)?.setData(fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
-    sats(list) { map.getSource('sat').setData(fc(list.map(s => pt(s.lon, s.lat, {id: s.id, name: s.name, icon: 'sat|ink|open', op: 1})))); },
+    set(id, list) { put(id, fc(list.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(feat))); },
+    sats(list) { put('sat', fc(list.map(s => pt(s.lon, s.lat, {id: s.id, name: s.name, icon: 'sat|ink|open', op: 1})))); },
     zones(conflicts) {
       const z = conflicts.flatMap(c => (c.zones?.length ? c.zones : [{lat: c.lat, lon: c.lon, radiusKm: 150}]).map(q => ({c, q, fighting: ['war', 'active'].includes(q.status || c.status)})));
-      map.getSource('zones').setData(fc(z.map(({c, q, fighting}) => poly(circle(q.lon, q.lat, q.radiusKm || 100), {id: c.id, fighting}))));
-      map.getSource('zone-names').setData(fc(conflicts.filter(c => !c.unnamed).map(c => pt(c.lon, c.lat, {id: c.id, name: c.name, fighting: ['war', 'active'].includes(c.status)}))));
+      put('zones', fc(z.map(({c, q, fighting}) => poly(circle(q.lon, q.lat, q.radiusKm || 100), {id: c.id, fighting}))));
+      put('zone-names', fc(conflicts.filter(c => !c.unnamed).map(c => pt(c.lon, c.lat, {id: c.id, name: c.name, fighting: ['war', 'active'].includes(c.status)}))));
     },
     past(on) { from('event', on ? 0 : CLOSER.event); },
     /** Areas: {id, name, long, rings, lines, color, op, line, size}. Names sit at lat and lon. */
     areas(list) {
-      map.getSource('area').setData(fc(list.flatMap(a => { const p = {id: a.id, color: a.color, op: a.op ?? 0, line: a.line || '', size: a.size || 0, z: a.z || 0}; return [...(a.rings || []).map(r => poly(r, p)), ...(a.lines || []).map(l => lineF(l, p))]; })));
-      map.getSource('area-name').setData(fc(list.filter(a => a.name).map(a => pt(a.lon, a.lat, {id: a.id, name: a.name, long: a.long || a.name}))));
+      put('area', fc(list.flatMap(a => { const p = {id: a.id, color: a.color, op: a.op ?? 0, line: a.line || '', size: a.size || 0, z: a.z || 0}; return [...(a.rings || []).map(r => poly(r, p)), ...(a.lines || []).map(l => lineF(l, p))]; })));
+      put('area-name', fc(list.filter(a => a.name).map(a => pt(a.lon, a.lat, {id: a.id, name: a.name, long: a.long || a.name}))));
     },
-    troops(list) { map.getSource('troops').setData(fc(list.map(c => pt(c.lon, c.lat, {id: c.id, n: c.activeDuty, color: COLOR[nation(c.nat)], label: c.activeDuty.toLocaleString('en')})))); },
-    buildups(list) { map.getSource('buildup').setData(fc(list.map(b => poly(circle(b.lon, b.lat, b.radiusKm || 200), {id: b.id, size: b.radiusKm || 200})))); map.getSource('buildup-names').setData(fc(list.map(b => pt(b.lon - (b.radiusKm || 200) / 111.2 / Math.cos(b.lat * Math.PI / 180), b.lat, {id: b.id, name: b.title || b.name})))); },
-    social(list) { map.getSource('social').setData(fc(list.map(s => poly(circle(s.lon, s.lat, Math.max(15, s.radiusKm || 15), 36), {id: s.id, r: s.radiusKm || 15})))); this.set('social-dot', list); },
+    troops(list) { put('troops', fc(list.map(c => pt(c.lon, c.lat, {id: c.id, n: c.activeDuty, color: COLOR[nation(c.nat)], label: c.activeDuty.toLocaleString('en')})))); },
+    buildups(list) { put('buildup', fc(list.map(b => poly(circle(b.lon, b.lat, b.radiusKm || 200), {id: b.id, size: b.radiusKm || 200})))); put('buildup-names', fc(list.map(b => pt(b.lon - (b.radiusKm || 200) / 111.2 / Math.cos(b.lat * Math.PI / 180), b.lat, {id: b.id, name: b.title || b.name})))); },
+    social(list) { put('social', fc(list.map(s => poly(circle(s.lon, s.lat, Math.max(15, s.radiusKm || 15), 36), {id: s.id, r: s.radiusKm || 15})))); this.set('social-dot', list); },
     radar(areas) {
       const box = ([x0, y0, x1, y1]) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
-      map.getSource('radar-box').setData(fc(areas.map(a => box(a.box))));
-      map.getSource('radar-name').setData(fc(areas.map(a => pt(a.box[0], a.box[3], {id: a.id, n: `${a.found.length} ships by radar`}))));
-      map.getSource('radar').setData(fc(areas.flatMap(a => a.found.map(s => pt(s.lon, s.lat, {id: s.id, big: s.lengthM >= 150, op: s.seenBefore >= 2 ? 0.5 : 1})))));
+      put('radar-box', fc(areas.map(a => box(a.box))));
+      put('radar-name', fc(areas.map(a => pt(a.box[0], a.box[3], {id: a.id, n: `${a.found.length} ships by radar`}))));
+      put('radar', fc(areas.flatMap(a => a.found.map(s => pt(s.lon, s.lat, {id: s.id, big: s.lengthM >= 150, op: s.seenBefore >= 2 ? 0.5 : 1})))));
     },
-    night(t) { map.getSource('night').setData(poly(nightRing(t))); },
+    night(t) { if (Math.abs(t - (have.nightAt || 0)) > 3e5) { have.nightAt = t; put('night', nightShade(t)); } },
     select(x, fixes, area) {
       const g = id => map.getSource(id), none = fc([]);
       if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }
+      if (g('sel').shown !== x.id) { g('sel').shown = x.id; map.setPaintProperty('sel-ring', 'circle-radius', 44, {validate: false}); requestAnimationFrame(() => map.setPaintProperty('sel-ring', 'circle-radius', 21)); }
       g('sel').setData(x.isConflict || x.isBuildup || x.isRadarArea || (x.x && (x.ring || !['nuke', 'sight', 'missile', 'est', 'home'].includes(x.x))) ? none : fc([feat(x)]));
       const r = x.live || x.isBase ? 0 : x.isBuildup || x.isConflict ? 0 : (x.fix?.radiusKm ?? x.radiusKm ?? 0);
       g('sel-area').setData(area || r >= 8 ? area || poly(circle(x.lon, x.lat, r)) : none);
@@ -191,6 +233,8 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       map.easeTo({center: [x.lon, x.lat], zoom: Math.max(Math.min(map.getZoom(), 9), z), padding: pad, duration: calm ? 0 : 900});
     },
     region(center, zoom, pad) { map.easeTo({center, zoom, padding: pad, duration: calm ? 0 : 900}); },
+    /** Puts the middle of the view back in the middle of what the panels leave free. */
+    settle() { map.easeTo({padding: pad(), duration: calm ? 0 : 250}); },
     flat(on) { map.setProjection({type: on ? 'mercator' : 'globe'}); },
     show(id, on) { for (const l of map.getStyle().layers) if (l.source === id) map.setLayoutProperty(l.id, 'visibility', on ? 'visible' : 'none'); },
   };

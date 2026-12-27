@@ -1,0 +1,77 @@
+# Design system
+
+**What it is:** a live operations map of the world's militaries, for anyone curious, that says what is moving and what it may mean.
+**How it should feel:** calm, precise, alive.
+
+If something new doesn't fit a piece below, change the piece here first, then use it everywhere.
+
+## Layout
+
+| Screen | Where things go |
+|---|---|
+| Phone, up to 760 px | The map fills the screen. Search on top, one headline card under it, timeline and three tabs in one dock at the bottom. Lists and details open in a sheet over the map. |
+| Tablet, laptop, 761 to 1499 px | One floating panel on the left holds search, tabs, lists and details. Timeline along the bottom. |
+| Wide, from 1500 px | The list stays on the left and the chosen item opens on the right. |
+| Low windows, under 560 px high | The timeline shrinks to one line. |
+
+- The map runs under every panel. `pad()` in `app.js` says how much they cover, so a chosen place lands in the free part. Check it when a panel's size changes.
+- One main thing per screen. New content goes inside a situation, an event or a layer's page. It doesn't get its own floating box, and there is no fourth tab.
+
+## Adding a lot of content without clutter
+
+1. Open with the answer: a `p.lead` of two or three sentences.
+2. Give each topic one `h3`, followed by its content. From three topics on, `folded()` in `js/ui.js` turns them into sections that open on a tap. The first starts open.
+3. A closed section must still say something. It shows how many items it holds, or the `data-note` on its `h3`, such as "2 of 7 seen".
+4. Before adding a caption, badge or card, take one away.
+
+## Pieces
+
+| Piece | Use it for |
+|---|---|
+| `.sit` | A situation in the list: name, state, the odds that matter most |
+| `.row` | Any item that opens something |
+| `.fresh` | The one fact people came for, with its age |
+| `.odds` with `.bar` | Chances. A percentage is always written beside the bar. `.bar s` is the range |
+| `meter()` | A level on a fixed scale, such as seriousness. Never a chance |
+| `ol.steps` | Things that happen in order |
+| `ul.watch` | Warning signs. `li.on` has happened. Also say so in words |
+| `.tally`, `.cmp`, `dl` | Counts, comparisons, facts |
+| `.warn` | A limit people must know before trusting what is above it |
+| `.btn`, `.seg`, `.switch`, `.chips` | An action, one of a few choices, on or off, filters |
+
+## Colour
+
+Values are in `:root` in `app.css` and repeated for the map in `COLOR` and `TONE` in `js/icons.js`. Change both.
+
+- Surfaces are blue-black and get lighter as they come closer: space, sea, panel, up, hover.
+- Sides: United States blue, China pink, Russia violet, everyone else green. Red is fighting only. Amber is tension and warning signs only.
+- Buttons and switches are off-white, so colour always means something. Never let colour carry the meaning alone.
+
+## Type
+
+Archivo, one family. Headings and big numbers use its wider cut, map labels a narrower one. Sizes: 22 title, 19 to 20 key fact, 16 to 17 heading and lead, 15 body, 14 small, 13 the smallest anywhere. Sentence case.
+
+## Shape
+
+Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, full round for pills and switches. No card inside a card.
+
+## Markers
+
+- Filled: the place is known. Outline: only the region is. Dotted: estimated. Fainter: older.
+- Several of one kind close together become one pill with the shape and the number. It takes a side's colour only when all of them are on that side.
+- Nothing overlaps. `PRIORITY` in `map.js` decides who keeps the space, and a new layer needs a place in it.
+
+## Motion
+
+150 to 300 ms, only to show where something came from or that a tap worked. The dot beside "Updated" is the only thing that moves by itself. All of it stops when the visitor's device asks for less motion.
+
+## Speed on phones
+
+- The map is drawn at no more than 2 pixels per screen pixel.
+- Data that hasn't changed is not handed to the map again, and empty layers are switched off (`put()` in `map.js`).
+- The fine coastline (3.6 MB) and the drawn atmosphere are left out on phones.
+- Heavy work starts after the first draw.
+
+## Check before merging
+
+Look at 320, 360, 412, 820, 1280, 1920 and 3440 px wide, and a phone on its side. Tap targets are at least 44 px on touch screens. Then run `node tools/stamp.mjs` and the tests.

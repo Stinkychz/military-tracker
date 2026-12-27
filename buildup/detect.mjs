@@ -201,7 +201,7 @@ export function run({ data, out, watch, situations, curated, weights = path.join
   const assessments = read(situations, []).map(s => assess(s, m, now, forces)), buildups = addClues(mergeBuildups(withForces(ageEvidence(checked, now), forces), findings, W), ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), now);
   fs.mkdirSync(out, { recursive: true });
   const from = f => read(path.join(data, f), {});
-  const signs = warningSigns(W, { now, forces, assets, ships: [...seen.values()], clues: ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), sensors: from('sensor-status.json'), official: from('official-status.json'), readings: from('sign-readings.json') });
+  const signs = warningSigns(W, { now, forces, assets, ships: [...seen.values()], reports: (from('us/reports.json').reports || []), clues: ['sensor-signals', 'official-signals'].flatMap(f => read(path.join(data, f + '.json'), [])), sensors: from('sensor-status.json'), official: from('official-status.json'), readings: from('sign-readings.json') });
   for (const g of signs) if (g.state === 'seen') buildups.find(b => b.id === 'buildup-' + g.situation)?.signals.push({ label: g.label, observed: `${g.text} ${g.limits}`, baseline: '', supports: true, lat: null, lon: null, asOf: g.time, source: g.source, url: g.url });
   save(path.join(out, 'warning-signs.json'), { v: 1, generated: iso(now), signs });
   save(path.join(out, 'buildups.json'), buildups); save(path.join(out, 'assessments.json'), assessments);
