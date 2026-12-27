@@ -1,0 +1,13 @@
+name: Fetch pictures to fit
+on: { pull_request: { paths: ['.github/workflows/zz-pictures.yml'] } }
+permissions: { contents: read }
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: |
+          for x in gaza:October_2023_Gaza%E2%88%92Israel_conflict.svg mali:MaliWar.svg burkina:Jihadist_Insurgency_in_Burkina_Faso.svg haiti:Battle_of_Port-au-Prince.svg; do
+            n=${x%%:*}; curl -sL -m 30 --retry 2 -A "open-source-military-tracker/1.0 (automated, open source)" -G -o $n.png -w "%{http_code} $n\n" "https://commons.wikimedia.org/wiki/Special:FilePath/${x#*:}" -d width=960; sleep 3
+            base64 -w 4000 $n.png | sed "s/^/@$n@/"
+          done
