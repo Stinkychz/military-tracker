@@ -1,5 +1,5 @@
 import {readdirSync, readFileSync} from 'node:fs'; import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
-import {fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
+import {fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
   assert.equal(fixAt(ship, dayMs('2026-11-30')), null);
@@ -40,4 +40,12 @@ test('a ship from the navy lists is drawn only from a dated report, as an area w
   assert.equal(u({t: '2026-11-05', lat: 5, lon: 6, radiusKm: 700, how: 'report'}).precision, 'area'); assert.equal(u({t: '2026-11-05', lat: 5, lon: 6, how: 'report'}).precision, 'area');
   assert.equal(u({t: 1798332783, lat: 5, lon: 6, how: 'signal'}), null); assert.equal(u(null), null);
   assert.ok(tooOld({roster: true, fix: {age: 121}}) && !tooOld({roster: true, fix: {age: 120}}) && !tooOld({fix: {age: 400}}));
+});
+test('a later automatic report replaces an old hand-checked one and keeps it as a step', () => {
+  const old = {id: 'r', name: 'R', asOf: '2026-12-01', lat: 1, lon: 1, place: 'A', note: 'n', regionOnly: true}, seen = {id: 'sh-r', reportId: 'r', roster: true, asOf: '2026-12-09', lat: 2, lon: 2, place: 'B', precision: 'port', radiusKm: 8};
+  const [a, b] = withNewer([old], [seen, {id: 'sh-q'}]); assert.deepEqual([a.id, a.place, a.asOf, a.track[0].place, a.note, a.regionOnly, a.roster], ['r', 'B', '2026-12-09', 'A', null, false, undefined]); assert.equal(b.id, 'sh-q');
+  assert.equal(withNewer([old], [{...seen, asOf: '2026-11-30'}])[0], old);
+});
+test('an old report leaves the live map, sooner when an estimate can take its place, but a ship in dock stays', () => {
+  const at = (age, status) => ({status, fix: {age}}); assert.ok(outdated(at(31), false) && outdated(at(15), true)); assert.ok(!outdated(at(15), false) && !outdated(at(14), true) && !outdated(at(200, 'maintenance'), true));
 });
