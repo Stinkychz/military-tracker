@@ -30,14 +30,23 @@ function eventClass(e) {
 export function rosterShip(u) {
   const l = u.last; if (l?.how !== 'report' || !Number.isFinite(l.lat) || !Number.isFinite(l.lon) || !/^\d{4}-\d\d-\d\d/.test(l.t)) return null;
   const precision = !(l.radiusKm <= 50) ? 'area' : l.radiusKm <= 10 ? 'port' : 'reported';
-  return {id: u.id, roster: true, name: u.name, hull: u.hull, type: (u.class || '').replace(/^\|+/, ''), kind: u.kind === 'ship' ? 'surface' : u.kind, country: u.country, lat: l.lat, lon: l.lon, radiusKm: l.radiusKm || 300, precision, place: l.place || 'Place not named', status: precision === 'port' && l.status === 'underway' ? null : l.status, asOf: l.t.slice(0, 10), source: l.source, url: l.url};
+  return {id: u.id, roster: true, reportId: u.reportId, name: u.name, hull: u.hull, type: (u.class || '').replace(/^\|+/, ''), kind: u.kind === 'ship' ? 'surface' : u.kind, country: u.country, lat: l.lat, lon: l.lon, radiusKm: l.radiusKm || 300, precision, place: l.place || 'Place not named', status: precision === 'port' && l.status === 'underway' ? null : l.status, asOf: l.t.slice(0, 10), source: l.source, url: l.url};
 }
+/** A hand-checked report is written once. When the ship lists carry a later report of the same ship, that one becomes the newest and the old one a step in its track. */
+export function withNewer(reports, seen) {
+  const at = new Map(seen.filter(s => s.reportId).map(s => [s.reportId, s]));
+  return [...reports.map(a => { const s = at.get(a.id); if (!s || !(s.asOf > a.asOf)) return a;
+    return {...a, track: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}], lat: s.lat, lon: s.lon, radiusKm: s.radiusKm, precision: s.precision, place: s.place, status: s.status, asOf: s.asOf, source: s.source, url: s.url, note: null, regionOnly: false, showUntil: null}; }),
+  ...seen.filter(s => !s.reportId)];
+}
+/** Ships in dock stay put, so their old report still holds. For the rest a report ages out: after two weeks a tested estimate says more, and after a month it says nothing about now. */
+export const outdated = (a, estimated) => !['maintenance', 'building'].includes(a.status) && (a.fix.age > 30 || (a.fix.age > 14 && estimated));
 /** After four months a ship from the lists leaves the map. Search and the country pages still have it. */
 export const tooOld = a => !!a.roster && a.fix.age > 120;
 export async function loadStatic() {
   const [rep, ev, conf, cev, bu, as, repMea, repEu, un, checks, attacks, usUnits, look, track, rosterSeen] = await Promise.all(['reported.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'reported-mea.json', 'reported-europe.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json', 'outlook.json', 'track-record.json', 'roster/ships-placed.json'].map(f => opt(f, true, true)));
   const today = dayOf(Date.now()), list = f => good(Array.isArray(f) ? f : f?.units || f?.records || f?.deployments);
-  db.assets = [...new Map([...good(rep), ...good(repMea), ...good(repEu), ...good(un), ...list(usUnits), ...list(rosterSeen).map(rosterShip).filter(Boolean)].map(a => [a.id, a])).values()].filter(a => a.asOf && !(a.showUntil && a.showUntil < today)).map(a => a.kind === 'ground' && Number.isFinite(a.lat) && a.group !== 'United Nations' ? {...a, lat: Math.round(a.lat * 2) / 2, lon: Math.round(a.lon * 2) / 2, radiusKm: Math.max(60, a.radiusKm || 0), precision: 'area', widened: true} : a).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
+  db.assets = [...new Map([...withNewer([...good(rep), ...good(repMea), ...good(repEu)], list(rosterSeen).map(rosterShip).filter(Boolean)), ...good(un), ...list(usUnits)].map(a => [a.id, a])).values()].filter(a => a.asOf && !(a.showUntil && a.showUntil < today)).map(a => a.kind === 'ground' && Number.isFinite(a.lat) && a.group !== 'United Nations' ? {...a, lat: Math.round(a.lat * 2) / 2, lon: Math.round(a.lon * 2) / 2, radiusKm: Math.max(60, a.radiusKm || 0), precision: 'area', widened: true} : a).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
   const gone = new Set([...good(cev), ...good(attacks)].flatMap(e => e.replaces || []));
   db.events = [
     ...good(ev).filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, title: e.name, t: dayMs(e.asOf) + DAY / 2, day: e.asOf})),

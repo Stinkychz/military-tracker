@@ -2,9 +2,11 @@
 import {el, link, agoMin, fmtDay, fmtBoth, dayMs, DAY} from './util.js';
 import {db, opt} from './data.js';
 
+/** A satellite comes back to a sea after 1 to 12 days, and ships under way have left by then. Only passes this recent are drawn. */
+export const RADAR_DAYS = 2;
 /** Seas searched by radar satellite, with every ship found on the newest pass. Areas whose turbines, platforms and reefs are not mapped yet are left out. */
-export async function loadRadar() {
-  const [f, p] = await Promise.all([opt('satellite/latest.json', true, true), opt('satellite/photos.json', true, true)]);
+export async function loadRadar(ships = false) {
+  const [f, p] = await Promise.all([ships ? opt('satellite/latest.json', true, true) : null, opt('satellite/photos.json', true, true)]);
   if (f) db.radar = (f.areas || []).filter(a => a.shipsAt && a.fixedPasses && Array.isArray(a.box)).map(a => {
     const id = 'radar-' + a.id, seen = Date.parse(a.shipsAt), pass = (a.passes || []).find(q => q.id === a.shipsPass) || {}, [x0, y0, x1, y1] = a.box;
     return {...a, id, isRadarArea: true, seen, cover: pass.cover ?? null, lat: (y0 + y1) / 2, lon: (x0 + x1) / 2,
@@ -12,7 +14,13 @@ export async function loadRadar() {
   });
   if (p) db.photos = (p.photos || []).filter(x => x.corners?.length === 4).map(x => ({...x, lat: (x.corners[0][1] + x.corners[2][1]) / 2, lon: (x.corners[0][0] + x.corners[2][0]) / 2}));
 }
-export const radarAt = t => db.radar.filter(a => t >= a.seen && t - a.seen < 14 * DAY);
+export const radarAt = t => db.radar.filter(a => t >= a.seen && t - a.seen < RADAR_DAYS * DAY);
+/** Said on the layer's own page, with the seas whose newest pass is too old to draw. */
+export function radarPage(t, {many}) {
+  const old = db.radar.filter(a => t - a.seen >= RADAR_DAYS * DAY).sort((a, b) => b.seen - a.seen);
+  return [el('p', {text: `A radar satellite photographed these seas in the past ${RADAR_DAYS} days. Each ring is where some ship was at that moment, not where it is now, and radar can’t tell whose it is, or a warship from a cargo ship.`}),
+    old.length ? el('details', {}, el('summary', {text: `Not drawn, last pass too long ago, ${old.length}`}), many(old)) : null];
+}
 /** The newest clear satellite photo that shows this base, if there is one. */
 export const photoOf = b => db.photos.map(p => ({p, d: Math.hypot(p.lat - b.lat, (p.lon - b.lon) * Math.cos(b.lat * Math.PI / 180))})).filter(x => x.d < 0.035).sort((a, b) => a.d - b.d)[0]?.p || null;
 export const subRadar = x => x.isRadar ? `About ${x.lengthM} m long, seen ${agoMin(x.seen, Date.now())}` : `${x.found.length} ships, seen ${agoMin(x.seen, Date.now())}`;
