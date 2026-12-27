@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "conflictId": "lake-chad",
+ "checked": "2026-12-27",
+ "lead": "Two jihadist groups fight four armies, and each other, over the islands and shores of Lake Chad. Whoever holds them can tax fishing, farming, cattle and smuggling.",
+ "sides": [
+  {
+   "who": "Boko Haram",
+   "wants": "Its own strict rule, and the islands it lost to its rival.",
+   "asOf": "2026-11-17",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/11/boko-haram-iswap-target-civilians-in-lake-chad-basin/"
+  },
+  {
+   "who": "ISWAP, Islamic State's West Africa branch",
+   "wants": "A state under its rule, paid for by taxes on the people of the lake.",
+   "asOf": "2026-11-17",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/11/boko-haram-iswap-target-civilians-in-lake-chad-basin/",
+   "more": [
+    {
+     "source": "The Conversation",
+     "url": "https://theconversation.com/military-force-isnt-the-solution-for-lake-chad-basin-conflict-the-key-is-rebuilding-local-economies-262640"
+    }
+   ]
+  },
+  {
+   "who": "Nigeria, Chad, Niger and Cameroon",
+   "wants": "Their borderlands back, so that people can fish, farm and return home.",
+   "asOf": "2026-12-26",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack"
+  }
+ ],
+ "places": [
+  {
+   "id": "lake",
+   "name": "Lake Chad islands",
+   "lat": 13.1,
+   "lon": 14.4,
+   "holder": "Contested",
+   "asOf": "2026-12-26",
+   "line": "Islands two armed groups fight over to tax trade",
+   "why": "Many small islands where four countries meet and no army has full control. They give shelter and tax money.",
+   "changed": "Boko Haram and ISWAP have fought each other over them for years. Chad said on 26 December that 56 of its soldiers were killed in the lake area.",
+   "radiusKm": 60,
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/chad-says-56-soldiers-killed-in-boko-haram-attack",
+   "more": [
+    {
+     "source": "Africa Defense Forum",
+     "url": "https://adf-magazine.com/2026/11/boko-haram-iswap-target-civilians-in-lake-chad-basin/"
+    }
+   ]
+  },
+  {
+   "id": "baga",
+   "name": "Baga",
+   "lat": 13.1,
+   "lon": 13.82,
+   "holder": "Not confirmed",
+   "asOf": "2025-09-07",
+   "line": "A fishing town whose trade paid for the insurgency",
+   "why": "The best known fishing town on the Nigerian side. One group at times controlled up to half of its fish trade.",
+   "changed": "Insurgents took it in January 2015 and attacked it again in December 2018. No recent report was found on who runs it now.",
+   "source": "The Conversation",
+   "url": "https://theconversation.com/military-force-isnt-the-solution-for-lake-chad-basin-conflict-the-key-is-rebuilding-local-economies-262640",
+   "more": [
+    {
+     "source": "Wikipedia: Baga",
+     "url": "https://en.wikipedia.org/wiki/Baga,_Borno"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Taxes",
+   "text": "One estimate puts ISWAP's yearly income from fishing communities at about 41.5 million dollars. Such figures are hard to check.",
+   "asOf": "2026-11-17",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/11/boko-haram-iswap-target-civilians-in-lake-chad-basin/"
+  },
+  {
+   "name": "Livelihoods",
+   "text": "The lake has shrunk and jobs are scarce, which makes it easier for the groups to recruit.",
+   "asOf": "2025-09-07",
+   "source": "The Conversation",
+   "url": "https://theconversation.com/military-force-isnt-the-solution-for-lake-chad-basin-conflict-the-key-is-rebuilding-local-economies-262640"
+  }
+ ]
+}

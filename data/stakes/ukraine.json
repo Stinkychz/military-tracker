@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "conflictId": "ukraine",
+ "checked": "2026-12-27",
+ "lead": "Russia wants Ukrainian land and a say over which alliances Ukraine may join. Ukraine wants its land back and protection from another invasion. The hardest single question is the part of Donetsk that Russia has not been able to take.",
+ "sides": [
+  {
+   "who": "Russia",
+   "wants": "All of Donetsk, Luhansk, Zaporizhzhia and Kherson, including the parts it does not hold. Putin says the war ends only once Russia has all of Donbas, the name for Donetsk and Luhansk together.",
+   "asOf": "2026-12-10",
+   "source": "ABC News",
+   "url": "https://abcnews.com/International/putin-hold-annual-press-conference-ukraine-war-topics/story?id=138782845"
+  },
+  {
+   "who": "Ukraine",
+   "wants": "No handover of land it still holds, no recognition of Russian rule over land it lost, and firm security promises. It has long sought NATO membership for that.",
+   "asOf": "2025-11-28",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/unfinished-plan-peace-ukraine-provision-provision",
+   "more": [
+    {
+     "source": "Euronews",
+     "url": "https://www.euronews.com/2026/12/09/russia-vows-to-seize-all-of-zaporizhzhia-as-us-pushes-for-peace-talks"
+    }
+   ]
+  },
+  {
+   "who": "United States",
+   "wants": "A deal. It has floated freezing the front line in Zaporizhzhia, while control of Donetsk remains a main sticking point.",
+   "asOf": "2026-12-09",
+   "source": "Euronews",
+   "url": "https://www.euronews.com/2026/12/09/russia-vows-to-seize-all-of-zaporizhzhia-as-us-pushes-for-peace-talks"
+  }
+ ],
+ "places": [
+  {
+   "id": "donetsk-cities",
+   "name": "Sloviansk and Kramatorsk",
+   "lat": 48.79,
+   "lon": 37.59,
+   "holder": "Ukraine",
+   "asOf": "2026-12-24",
+   "line": "The last big cities Russia needs to claim all of Donbas",
+   "why": "The largest cities in the part of Donetsk that Ukraine still holds, and the core of a chain of fortified towns. Russia needs them to claim all of Donbas. For Ukraine they are the main barrier in the east.",
+   "changed": "Russia has been trying to surround this chain from several sides. Western and Ukrainian analysts put about a fifth of Donetsk under Ukrainian control on 9 December.",
+   "source": "ISW and Critical Threats",
+   "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-24-2026",
+   "more": [
+    {
+     "source": "Euronews",
+     "url": "https://www.euronews.com/2026/12/09/russia-vows-to-seize-all-of-zaporizhzhia-as-us-pushes-for-peace-talks"
+    }
+   ]
+  },
+  {
+   "id": "kostiantynivka",
+   "name": "Kostiantynivka",
+   "lat": 48.53,
+   "lon": 37.71,
+   "holder": "Contested",
+   "asOf": "2026-12-18",
+   "line": "The southern door to the fortified cities of Donetsk",
+   "why": "The southern end of the fortified chain. Losing it would open the road north to Kramatorsk.",
+   "changed": "Russia claimed half of the city on 18 December. ISW, a US research group that maps the front, put it at about 5 percent.",
+   "source": "Wikipedia: Battle of Kostiantynivka",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Kostiantynivka"
+  },
+  {
+   "id": "crimea",
+   "name": "Crimea",
+   "lat": 45.25,
+   "lon": 34.3,
+   "holder": "Russia",
+   "asOf": "2026-12-27",
+   "line": "Seized in 2014. Ukraine and most countries say it is Ukrainian",
+   "why": "Its port of Sevastopol is the historic home of Russia's Black Sea Fleet, and it reaches far into the Black Sea. For Ukraine it is occupied land, and most countries agree.",
+   "changed": "Russia seized it in 2014 and then annexed it. A US plan of November 2025 would have treated it as Russian in practice.",
+   "source": "Wikipedia: Crimea",
+   "url": "https://en.wikipedia.org/wiki/Crimea",
+   "more": [
+    {
+     "source": "CSIS",
+     "url": "https://www.csis.org/analysis/unfinished-plan-peace-ukraine-provision-provision"
+    }
+   ]
+  },
+  {
+   "id": "znpp",
+   "name": "Zaporizhzhia nuclear plant",
+   "lat": 47.51,
+   "lon": 34.59,
+   "holder": "Russia",
+   "asOf": "2026-12-18",
+   "line": "Europe's largest nuclear plant, shut down since the takeover",
+   "why": "Europe's largest nuclear plant. In 2020 it made more than a fifth of Ukraine's electricity, so whoever keeps it shapes Ukraine's recovery.",
+   "changed": "Russian troops took it on 4 March 2022. All six reactors are shut down, and Russia is licensing them under its own law.",
+   "source": "h.ua",
+   "url": "https://en.h.ua/2026/12/18/zaporizhzhia-plant-shutdown-units-safety-concerns",
+   "more": [
+    {
+     "source": "Wikipedia: Zaporizhzhia Nuclear Power Plant",
+     "url": "https://en.wikipedia.org/wiki/Zaporizhzhia_Nuclear_Power_Plant"
+    }
+   ]
+  },
+  {
+   "id": "zaporizhzhia",
+   "name": "Zaporizhzhia city",
+   "lat": 47.84,
+   "lon": 35.14,
+   "holder": "Ukraine",
+   "asOf": "2026-12-09",
+   "line": "Capital of a region Russia claims but has not taken",
+   "why": "A major industrial city, and the capital of a region Russia claims but does not fully hold.",
+   "changed": "Putin said on 9 December that Russia will take the whole region. Independent maps showed his troops still far from the city.",
+   "source": "Euronews",
+   "url": "https://www.euronews.com/2026/12/09/russia-vows-to-seize-all-of-zaporizhzhia-as-us-pushes-for-peace-talks"
+  },
+  {
+   "id": "land-bridge",
+   "name": "Mariupol and the land route to Crimea",
+   "lat": 47.1,
+   "lon": 37.55,
+   "holder": "Russia",
+   "asOf": "2026-06-06",
+   "line": "Russia's overland link to Crimea, held since 2022",
+   "why": "The road through Mariupol, Berdiansk and Melitopol joins Russia to Crimea overland. Without it, Russia depends on the Kerch bridge and ferries.",
+   "changed": "Russia took this coast in 2022. Ukraine stepped up drone attacks on traffic along it in 2026.",
+   "source": "RBC-Ukraine",
+   "url": "https://newsukraine.rbc.ua/news/ukrainian-drones-seize-air-control-over-russia-1780753916.html"
+  },
+  {
+   "id": "odesa",
+   "name": "Odesa and its ports",
+   "lat": 46.48,
+   "lon": 30.73,
+   "holder": "Ukraine",
+   "asOf": "2026-08-11",
+   "line": "Ukraine's main way to sell grain to the world",
+   "why": "Almost all of Ukraine's grain leaves through ports here. They pay for the country and feed importers in Africa and the Middle East.",
+   "changed": "Russia sharply increased attacks on the ports from July 2026. Ukraine cut its farm export forecast by more than half in August.",
+   "source": "Euromaidan Press",
+   "url": "https://euromaidanpress.com/2026/08/11/russia-port-strikes-ukraine-farm-export-forecast/"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "NATO and Ukraine's army",
+   "text": "Russia wants Ukraine kept out of NATO for good, and earlier demanded tight limits on its army. The US plan of November 2025 also ruled out membership and capped the army at 600,000. Ukraine sees such limits as an invitation to a new attack.",
+   "asOf": "2025-11-28",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/unfinished-plan-peace-ukraine-provision-provision"
+  },
+  {
+   "name": "Recognition",
+   "text": "Who holds the land and who is accepted as its owner are separate questions. Ukraine has refused to accept any occupied land as Russian, even if fighting stops along today's line.",
+   "asOf": "2025-11-28",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/unfinished-plan-peace-ukraine-provision-provision"
+  }
+ ]
+}
