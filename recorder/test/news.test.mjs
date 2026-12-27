@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import zlib from 'node:zlib';
-import { clean, conflictOf, group, headline, isNews } from '../news/sort.mjs';
+import { clean, conflictOf, group, headline, isNews, fightDays } from '../news/sort.mjs';
 import { readFile, run, timeOf, unzip } from '../news/collect.mjs';
 
 const NOW = Date.UTC(2026, 11, 27, 7, 30), H = 3600e3;
@@ -72,4 +72,10 @@ test('a militia in Iraq is not Lebanon, North Korean missiles on Kyiv are Ukrain
   assert.equal(isNews('63 years after USS Thresher disaster, a family is reunited at sea'), false);
   const h = headline({ title: 'Israeli strikes hit missile depot outside Tehran, army says', site: 'reuters.com', url: 'https://reuters.com/a', seen: 1e12, published: null });
   assert.equal(h.seen, true); assert.equal(group([h])[0].seen, true);
+});
+test('days with fighting outlast the headlines, and talk, state media or an unknown day never make one', () => {
+  const now = Date.parse('2026-12-27T12:00Z'), s = (title, o = {}) => ({ conflictId: 'gaza', act: true, t: now - 36e5, title, site: 'x', url: 'https://x', ...o });
+  const a = fightDays({}, [s('Israeli strikes in Gaza kill nine')], now); assert.deepEqual(Object.keys(a.gaza), ['2026-12-27']);
+  for (const x of [s('Israeli strikes in Gaza kill nine', { seen: true }), s('Israeli strikes in Gaza kill nine', { state: true }), s('Israel deploys troops at Gaza border'), s('Hamas condemns killing', { act: undefined })]) assert.deepEqual(fightDays({}, [x], now), {});
+  assert.equal(fightDays(a, [], now + 10 * 864e5).gaza['2026-12-27'].title, 'Israeli strikes in Gaza kill nine'); assert.deepEqual(fightDays(a, [], now + 40 * 864e5), {});
 });

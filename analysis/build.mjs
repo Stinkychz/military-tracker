@@ -121,13 +121,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   try { book = JSON.parse(kept); } catch { bookFile = null; console.log('::warning::The analysis book is damaged. It is left as it is, and this run goes on without it.'); }
   const index = read('index.json') || {}, reports = d.reports?.reports || [], events = read('conflict-events.json') || [], items = (f) => { const x = read(f); return Array.isArray(x) ? x : x?.items || []; };
   const raids = (d.air?.reports || []).filter((r) => r.published && r.drones > 0).map((r) => ({ conflictId: 'ukraine', date: r.published.slice(0, 10), text: `Attack with ${r.drones} drones` }));
+  // Headlines tell of fighting that the hand-kept lists miss. Only for listed wars: elsewhere one odd headline would look like a shot fired.
+  const news = read('news.json'), wars = new Set(conflicts.filter((c) => ['war', 'active'].includes(c.status)).map((c) => c.id));
+  const told = Object.entries(news?.days || {}).filter(([id]) => wars.has(id)).flatMap(([conflictId, l]) => Object.entries(l).map(([date, v]) => ({ conflictId, date, text: v.title })));
   const oldest = (l) => l.reduce((m, x) => (!m || x.date < m ? x.date : m), '');
   const ships = new Map();
   for (const s of [...['reported.json', 'reported-mea.json', 'reported-europe.json'].flatMap(items).map((s) => ({ ...s, t: s.asOf })), ...['roster/ships.json', 'roster/submarines.json'].flatMap((f) => read(f)?.units || []).filter((u) => u.last?.lat != null).map((u) => ({ ...u, ...u.last, kind: u.kind || 'sub', id: u.reportId || u.id, t: Number.isFinite(u.last.t) ? iso(ms(u.last.t)) : u.last.t }))])
     if (s.t && s.lat != null && !(ships.get(s.id)?.t >= s.t)) ships.set(s.id, s);
   const tracks = (day) => { const td = path.join(dir, 'tracks', day); return fs.existsSync(td) ? fs.readdirSync(td).filter((f) => f.endsWith('.json')).map((f) => read(`tracks/${day}/${f}`)?.assets || {}) : []; };
   book.heard = heard(conflicts, index.archived || [], tracks, book.heard);
-  const all = { outlook: items('outlook.json'), outlookAt: read('outlook.json')?.generated, events, reports: [...events, ...(d.attacks || []), ...reports, ...raids], since: oldest(reports), lastOk: ms(d.reports?.lastOk), ships: [...ships.values()], heard: book.heard, people: read('ground/people.json'), cover: read('ground/coverage.json'), fleets: read('roster/fleets.json') };
+  const all = { outlook: items('outlook.json'), outlookAt: read('outlook.json')?.generated, events, reports: [...events, ...(d.attacks || []), ...reports, ...raids, ...told], since: [oldest(reports), news?.daysSince || ''].sort().at(-1), lastOk: ms(d.reports?.lastOk), ships: [...ships.values()], heard: book.heard, people: read('ground/people.json'), cover: read('ground/coverage.json'), fleets: read('roster/fleets.json') };
   const out = path.join(dir, 'analysis'); fs.mkdirSync(out, { recursive: true });
   for (const c of conflicts) {
     if (!/^[a-z0-9-]+$/.test(c.id || '')) continue;
