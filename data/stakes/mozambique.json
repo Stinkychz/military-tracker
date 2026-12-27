@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "conflictId": "mozambique",
+ "checked": "2026-12-27",
+ "lead": "A group linked to Islamic State wants to drive out the state and set up its own rule in the north. The same region holds one of Africa's largest gas projects, plus rubies and gold that few locals profit from.",
+ "sides": [
+  {
+   "who": "Islamic State Mozambique",
+   "wants": "The government overthrown and foreigners driven out.",
+   "asOf": "2026-11-20",
+   "source": "DefenceWeb",
+   "url": "https://defenceweb.co.za/land/land-land/islamic-state-mozambique-expands-beyond-cabo-delgado-as-insurgency-approaches-10-years/",
+   "more": [
+    {
+     "source": "Soufan Center",
+     "url": "https://thesoufancenter.org/intelbrief-2026-may-20/"
+    }
+   ]
+  },
+  {
+   "who": "Mozambique",
+   "wants": "Control of its north, and income from the gas.",
+   "asOf": "2026-01-29",
+   "source": "The Africa Report",
+   "url": "https://www.theafricareport.com/407181/totalenergies-resumes-mozambique-gas-megaproject/"
+  },
+  {
+   "who": "Rwanda",
+   "wants": "It guards the gas coast. In March it warned it would leave unless someone keeps paying for the mission.",
+   "asOf": "2026-03-14",
+   "source": "The Star and Reuters",
+   "url": "https://www.thestar.com.my/news/world/2026/03/14/rwanda-warns-it-may-withdraw-troops-from-mozambique039s-insurgency-hit-cabo-delgado"
+  }
+ ],
+ "places": [
+  {
+   "id": "afungi",
+   "name": "Afungi gas project",
+   "lat": -10.83,
+   "lon": 40.5,
+   "holder": "Government and Rwandan troops",
+   "asOf": "2026-01-29",
+   "line": "A 20 billion dollar gas project, restarted in January 2026",
+   "why": "A project worth about 20 billion dollars, led by TotalEnergies. Mozambique counts on it to change its economy.",
+   "changed": "Work stopped in 2021 after an attack on nearby Palma. It started again in January 2026.",
+   "source": "The Africa Report",
+   "url": "https://www.theafricareport.com/407181/totalenergies-resumes-mozambique-gas-megaproject/"
+  },
+  {
+   "id": "mocimboa",
+   "name": "Mocímboa da Praia",
+   "lat": -11.35,
+   "lon": 40.35,
+   "holder": "Government",
+   "asOf": "2021-08-08",
+   "line": "The region's port, once the insurgents' base",
+   "why": "The main port near the gas project. The insurgents once used it as their base.",
+   "changed": "They took it in 2020. Rwandan and Mozambican troops won it back in August 2021. No newer change was found.",
+   "source": "Wikipedia: 2021 Cabo Delgado offensives",
+   "url": "https://en.wikipedia.org/wiki/2021_Cabo_Delgado_offensives"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Small mines",
+   "text": "Rubies and gold are dug by hand in the south of Cabo Delgado. The group raids these mines and holds miners for ransom, which may explain why attacks have moved that way.",
+   "asOf": "2026-06-18",
+   "source": "GeoBit",
+   "url": "https://geobit.ai/blog/2026-06-18-mozambique-cabo-delgado-insurgency-mining-security"
+  }
+ ]
+}

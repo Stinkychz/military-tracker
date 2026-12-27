@@ -2,6 +2,8 @@
 import {TONE} from './icons.js';
 // Free, without an account. NASA's pictures are in the public domain. EOX's 2016 mosaic is CC BY 4.0; its later years are not free for every use, so don't move to them. Mapterhorn's heights are open data.
 const SOURCES = {
+  // The whole world in 21 small files on our own page (NASA's picture, scaled down), so a first visit needs no other server and no wait.
+  low: {type: 'raster', tileSize: 512, maxzoom: 2, tiles: [new URL('../earth/', import.meta.url).href + '{z}/{x}/{y}.webp']},
   far: {type: 'raster', tileSize: 256, maxzoom: 8, tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg']},
   near: {type: 'raster', tileSize: 256, maxzoom: 13, tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg']},
   height: {type: 'raster-dem', tileSize: 512, maxzoom: 12, encoding: 'terrarium', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp']},
@@ -18,12 +20,19 @@ export function tilting() {
 }
 
 /** Puts the pictures over the plain land, below everything that carries meaning. */
-export function dressEarth(map, {over = 'border', small = false} = {}) {
+export function dressEarth(map, {over = 'border', small = false, after = Promise.resolve()} = {}) {
   const ramp = (...v) => ['interpolate', ['linear'], ['zoom'], ...v];
   // Toned down, so that the markers stay the brightest things on the map.
   const look = {'raster-saturation': -0.28, 'raster-contrast': 0.06, 'raster-brightness-min': 0.05, 'raster-brightness-max': 0.92, 'raster-fade-duration': 200};
-  map.addSource('earth-far', SOURCES.far); map.addLayer({id: 'earth-far', type: 'raster', source: 'earth-far', maxzoom: NEAR + 2, paint: look}, over);
-  map.addSource('earth-near', SOURCES.near); map.addLayer({id: 'earth-near', type: 'raster', source: 'earth-near', minzoom: NEAR, paint: {...look, 'raster-brightness-max': 1, 'raster-contrast': 0.12, 'raster-opacity': ramp(NEAR, 0, NEAR + 1.2, 1)}}, over);
+  // The pictures wait for the plain map, or they would share a slow connection with it and hold it up. The sharp ones start where the small files get soft.
+  after.then(() => {
+    const add = (id, source, more) => { map.addSource(id, source); map.addLayer({id, type: 'raster', source: id, paint: look, ...more}, over); };
+    add('earth-low', SOURCES.low, {maxzoom: 4}); add('earth-far', SOURCES.far, {minzoom: small ? 2.5 : 1.8, maxzoom: NEAR + 2});
+    add('earth-near', SOURCES.near, {minzoom: NEAR, paint: {...look, 'raster-brightness-max': 1, 'raster-contrast': 0.12, 'raster-opacity': ramp(NEAR, 0, NEAR + 1.2, 1)}}); if (map.getLayer('shade')) map.moveLayer('shade', over);
+    // Once the pictures are there, the plain land under them would only be painted for nothing.
+    const cover = e => { if (e.sourceId !== 'earth-low' || !e.isSourceLoaded || !e.tile || e.tile.state !== 'loaded') return; map.off('sourcedata', cover); map.setLayoutProperty('land', 'visibility', 'none'); };
+    map.on('sourcedata', cover);
+  });
   map.setPaintProperty('border', 'line-color', '#c9d8ea'); map.setPaintProperty('border', 'line-opacity', ramp(1, 0.3, 5, 0.5));
   let hills = false, worn = false;
   const rise = () => {

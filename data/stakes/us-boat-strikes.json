@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "conflictId": "us-boat-strikes",
+ "checked": "2026-12-27",
+ "lead": "No land is at stake. The US says it is stopping drugs before they reach it. Critics say it is killing people without trial and without permission from Congress.",
+ "sides": [
+  {
+   "who": "Trump administration",
+   "wants": "To stop drug smuggling. It says the US is in an armed conflict with cartels.",
+   "asOf": "2026-12-22",
+   "source": "Wikipedia: US strikes on alleged drug traffickers",
+   "url": "https://en.wikipedia.org/wiki/2025_United_States_military_strikes_on_alleged_drug_traffickers"
+  },
+  {
+   "who": "Critics, including rights groups and some in Congress",
+   "wants": "The strikes stopped. They say smugglers are criminals to arrest, not soldiers to kill.",
+   "asOf": "2025-12-16",
+   "source": "Human Rights Watch",
+   "url": "https://www.hrw.org/news/2025/12/16/qa-us-military-operations-in-the-caribbean-pacific"
+  }
+ ],
+ "places": [
+  {
+   "id": "caribbean",
+   "name": "Southern Caribbean",
+   "lat": 13.0,
+   "lon": -69.0,
+   "holder": "Open sea",
+   "asOf": "2026-12-22",
+   "line": "Where the strikes began in September 2025",
+   "why": "A sea route from Venezuela and Colombia toward the islands and the US.",
+   "changed": "The first strike, at the start of September 2025, was here.",
+   "radiusKm": 350,
+   "source": "Wikipedia: US strikes on alleged drug traffickers",
+   "url": "https://en.wikipedia.org/wiki/2025_United_States_military_strikes_on_alleged_drug_traffickers",
+   "more": [
+    {
+     "source": "Just Security",
+     "url": "https://www.justsecurity.org/124002/timeline-vessel-strikes-related-actions/"
+    }
+   ]
+  },
+  {
+   "id": "pacific",
+   "name": "Eastern Pacific",
+   "lat": 8.0,
+   "lon": -92.0,
+   "holder": "Open sea",
+   "asOf": "2026-12-22",
+   "line": "The sea route off South America, hit since October 2025",
+   "why": "The sea route off Colombia toward Mexico and the US.",
+   "changed": "The first strike here was on 21 October 2025.",
+   "radiusKm": 500,
+   "source": "Wikipedia: US strikes on alleged drug traffickers",
+   "url": "https://en.wikipedia.org/wiki/2025_United_States_military_strikes_on_alleged_drug_traffickers",
+   "more": [
+    {
+     "source": "Just Security",
+     "url": "https://www.justsecurity.org/124002/timeline-vessel-strikes-related-actions/"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "The power to use force",
+   "text": "The question in Washington is whether a president can order killings at sea without Congress. The legal opinion behind the strikes is still secret.",
+   "asOf": "2026-12-23",
+   "source": "Just Security",
+   "url": "https://www.justsecurity.org/124002/timeline-vessel-strikes-related-actions/",
+   "more": [
+    {
+     "source": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2025/12/19/war-on-terror-defence-of-trump-boat-strikes-doesnt-hold-water-experts"
+    }
+   ]
+  },
+  {
+   "name": "Proof",
+   "text": "The military has not shown the public evidence that the boats it hit were carrying drugs.",
+   "asOf": "2025-12-16",
+   "source": "Human Rights Watch",
+   "url": "https://www.hrw.org/news/2025/12/16/qa-us-military-operations-in-the-caribbean-pacific",
+   "more": [
+    {
+     "source": "Wikipedia: US strikes on alleged drug traffickers",
+     "url": "https://en.wikipedia.org/wiki/2025_United_States_military_strikes_on_alleged_drug_traffickers"
+    }
+   ]
+  }
+ ]
+}

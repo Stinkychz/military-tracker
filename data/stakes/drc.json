@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "conflictId": "drc",
+ "checked": "2026-12-27",
+ "lead": "Rebels backed by Rwanda hold the two largest cities of eastern Congo and some of its richest mines. They want power in the east and, since former president Kabila joined them, in the whole country. Congo wants its land back and Rwanda out.",
+ "sides": [
+  {
+   "who": "Rebels, including M23",
+   "wants": "To hold and govern the east. The coalition that Kabila formed in October also aims at the government in Kinshasa.",
+   "asOf": "2026-11-30",
+   "source": "The Firebrand Project",
+   "url": "https://thefirebrandproject.substack.com/p/the-congos-civil-war-is-getting-worse",
+   "more": [
+    {
+     "source": "AP via Arab News",
+     "url": "https://www.arabnews.com/world/rebels-advance-toward-key-city-in-eastern-congo-sending-residents-fleeing-3014677"
+    }
+   ]
+  },
+  {
+   "who": "Congo's government",
+   "wants": "Goma, Bukavu and the mines back, and Rwandan troops gone.",
+   "asOf": "2026-11-30",
+   "source": "The Firebrand Project",
+   "url": "https://thefirebrandproject.substack.com/p/the-congos-civil-war-is-getting-worse"
+  },
+  {
+   "who": "Rwanda",
+   "wants": "It denies backing M23, though UN experts say it does. It says armed Hutu groups in Congo threaten it.",
+   "asOf": "2026-04-19",
+   "source": "Georgetown Security Studies Review",
+   "url": "https://gssr.georgetown.edu/the-forum/regions/africa/rwandas-perpetual-conflict-in-the-drc/"
+  }
+ ],
+ "places": [
+  {
+   "id": "goma",
+   "name": "Goma",
+   "lat": -1.68,
+   "lon": 29.23,
+   "holder": "Rebels",
+   "asOf": "2026-11-30",
+   "line": "Eastern Congo's main hub, held by rebels since January 2025",
+   "why": "The largest city in North Kivu, on the Rwandan border, with an airport. Minerals from the hills leave through it.",
+   "changed": "M23 took it in January 2025.",
+   "source": "The Firebrand Project",
+   "url": "https://thefirebrandproject.substack.com/p/the-congos-civil-war-is-getting-worse",
+   "more": [
+    {
+     "source": "Global Witness",
+     "url": "https://globalwitness.org/en/campaigns/transition-minerals/who-buys-rwandas-smuggled-coltan-the-global-journey-of-conflict-coltan-from-drc-to-the-worlds-electronics/"
+    }
+   ]
+  },
+  {
+   "id": "bukavu",
+   "name": "Bukavu",
+   "lat": -2.51,
+   "lon": 28.86,
+   "holder": "Rebels",
+   "asOf": "2026-11-30",
+   "line": "Capital of South Kivu, held by rebels since February 2025",
+   "why": "The capital of South Kivu. Holding it with Goma gives the rebels both ends of Lake Kivu.",
+   "changed": "Taken in February 2025.",
+   "source": "The Firebrand Project",
+   "url": "https://thefirebrandproject.substack.com/p/the-congos-civil-war-is-getting-worse"
+  },
+  {
+   "id": "uvira",
+   "name": "Uvira",
+   "lat": -3.4,
+   "lon": 29.14,
+   "holder": "Congolese government",
+   "asOf": "2026-12-01",
+   "line": "The government's last main city in South Kivu, under threat",
+   "why": "The main city in South Kivu still in government hands. It sits on Lake Tanganyika across from Burundi, Congo's ally.",
+   "changed": "M23 took it in December 2025 and left in January under foreign pressure. On 30 November rebels took Luvungi, about 65 km to the north.",
+   "source": "AP via Arab News",
+   "url": "https://www.arabnews.com/world/rebels-advance-toward-key-city-in-eastern-congo-sending-residents-fleeing-3014677",
+   "more": [
+    {
+     "source": "Wikipedia: 2025 Uvira offensive",
+     "url": "https://en.wikipedia.org/wiki/2025_Uvira_offensive"
+    }
+   ]
+  },
+  {
+   "id": "rubaya",
+   "name": "Rubaya mines",
+   "lat": -1.55,
+   "lon": 28.88,
+   "holder": "Rebels",
+   "asOf": "2026-12-27",
+   "line": "A major source of the coltan in phones, taxed by M23",
+   "why": "One of the world's important sources of coltan, a mineral used in phones and other electronics.",
+   "changed": "M23 has held it since April 2024. UN experts counted about 120 tonnes a month smuggled to Rwanda, and at least 800,000 dollars a month in taxes.",
+   "source": "Global Witness",
+   "url": "https://globalwitness.org/en/campaigns/transition-minerals/who-buys-rwandas-smuggled-coltan-the-global-journey-of-conflict-coltan-from-drc-to-the-worlds-electronics/"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Minerals",
+   "text": "Coltan, tin and gold pay for armed groups and draw in neighbors. They keep the war going, though land, ethnic ties and old grievances matter as well.",
+   "asOf": "2026-12-27",
+   "source": "Global Witness",
+   "url": "https://globalwitness.org/en/campaigns/transition-minerals/who-buys-rwandas-smuggled-coltan-the-global-journey-of-conflict-coltan-from-drc-to-the-worlds-electronics/",
+   "more": [
+    {
+     "source": "Georgetown Security Studies Review",
+     "url": "https://gssr.georgetown.edu/the-forum/regions/africa/rwandas-perpetual-conflict-in-the-drc/"
+    }
+   ]
+  }
+ ]
+}
