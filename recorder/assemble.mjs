@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { writeLastKnown } from './lib/lastknown.mjs';
 import { countryOf } from './lib/country.mjs';
+import { byRadio } from './lib/ship-radio.mjs';
 import { listDays, readJson, writeJson } from './lib/store.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
@@ -18,6 +19,9 @@ if (fs.existsSync(data)) fs.cpSync(data, dst, { recursive: true, filter: (s) => 
 if (sat && fs.existsSync(sat)) fs.cpSync(sat, path.join(dst, 'satellite'), { recursive: true, filter: (s) => !['.git', 'state.json'].includes(path.basename(s)) }); // made by satellite.yml
 if (roster && fs.existsSync(roster)) fs.cpSync(roster, path.join(dst, 'roster'), { recursive: true, filter: (s) => !['.git', 'state.json'].includes(path.basename(s)) }); // made by roster.yml
 if (ground && fs.existsSync(ground)) fs.cpSync(ground, path.join(dst, 'ground'), { recursive: true, filter: (s) => path.basename(s) !== '.git' }); // made by ground.yml
+// The full ship list is large, so the map looks live ships up in this small one.
+const shipList = readJson(path.join(dst, 'roster', 'ships.json'), null);
+if (shipList?.units) writeJson(path.join(dst, 'roster', 'ship-radio.json'), { v: 1, generated: shipList.generated, ships: byRadio(shipList.units) });
 
 const isAir = (id) => id?.startsWith('ac-');
 const oldest = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);
