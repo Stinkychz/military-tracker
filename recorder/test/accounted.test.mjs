@@ -49,6 +49,14 @@ test('ordinary days and a holiday that empties the whole sky raise nothing', () 
     assert.deepEqual(findMissing(sky(40, { seed, quiet: (d) => (d >= 37 ? 0.2 : 1) })).items.filter((i) => i.kind === 'group_missing'), []);
   }
 });
+test('a long holiday stops the judging and says so, even for a group that rests more than others', () => {
+  const r = findMissing(sky(40, { quiet: (d) => (d >= 34 ? 0.2 : 1), gone: (i, d) => i % 10 === 8 && d >= 34 }));
+  assert.deepEqual([r.items, r.holiday], [[], ['US']]);
+});
+test('a group that never flies on weekends is not missing on Sunday', () => {
+  const weekend = (d) => [0, 6].includes(new Date(ago(40 - d)).getUTCDay());
+  for (let k = 0; k < 7; k++) assert.deepEqual(findMissing(sky(40, { quiet: (d) => (weekend(d) ? 0.4 : 1), gone: (i, d) => i % 10 === 8 && weekend(d) }).slice(0, 40 - k)).items, []);
+});
 test('one kind of aircraft going silent while the rest fly stands out, once', () => {
   const { items } = findMissing(sky(40, { gone: (i, d) => i % 10 === 8 && d >= 37 }));
   assert.equal(items.length, 1);
