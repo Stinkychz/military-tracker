@@ -205,7 +205,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     if (x.isBase) return {icon: `base|${nation(x.nat)}|solid`, op: 1};
     if (x.isEvent) return {icon: `event|${x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink'}|${x.precision === 'area' || x.quiet ? 'open' : 'solid'}`, op: 1};
     if (x.lastSeen) return {icon: `${isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|open`, op: 0.6};
-    if (x.live) return {icon: `${x.layer === 'ship' ? 'surface' : isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|solid`, op: x.old ? 0.55 : 1, rot: x.hdg ?? 0};
+    if (x.live) return {icon: `${x.layer === 'ship' ? 'surface' : isHeli(x.type) ? 'heli' : 'aircraft'}|${nation(x.country)}|${x.near ? 'open' : 'solid'}`, op: x.old || x.ended ? 0.55 : 1, rot: x.hdg ?? 0};
     return {icon: `${x.kind}|${nation(x.country)}|${x.fix?.precision === 'area' ? 'open' : 'solid'}`, op: freshness(x.fix?.age ?? 0)};
   };
   const feat = x => { const m = markerOf(x); return pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, tone: m.icon.split('|')[1], ...m}); };
@@ -239,11 +239,18 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       if (!x || !Number.isFinite(x.lat)) { for (const i of ['sel', 'sel-line', 'sel-area']) g(i).setData(none); return; }
       if (g('sel').shown !== x.id) { g('sel').shown = x.id; map.setPaintProperty('sel-ring', 'circle-radius', 44, {validate: false}); requestAnimationFrame(() => map.setPaintProperty('sel-ring', 'circle-radius', 21)); }
       g('sel').setData(x.isConflict || x.isBuildup || x.isRadarArea || (x.x && (x.ring || !['nuke', 'sight', 'missile', 'est', 'home'].includes(x.x))) ? none : fc([feat(x)]));
-      const r = x.live || x.isBase ? 0 : x.isBuildup || x.isConflict ? 0 : (x.fix?.radiusKm ?? x.radiusKm ?? 0);
+      const r = x.near ? x.radiusKm : x.live || x.isBase ? 0 : x.isBuildup || x.isConflict ? 0 : (x.fix?.radiusKm ?? x.radiusKm ?? 0);
       g('sel-area').setData(area || r >= 8 ? area || poly(circle(x.lon, x.lat, r)) : none);
       const line = (fixes || []).map(f => [f.lon, f.lat]);
       for (let i = 1; i < line.length; i++) { while (line[i][0] - line[i - 1][0] > 180) line[i][0] -= 360; while (line[i][0] - line[i - 1][0] < -180) line[i][0] += 360; }
-      g('sel-line').setData(line.length > 1 ? lineF(line, {real: !!x.live}) : none);
+      // Solid up to the last signal, dashed from there to where it probably is now.
+      const guess = x.signal && [[x.signal.lon, x.signal.lat], [x.lon + 360 * Math.round((x.signal.lon - x.lon) / 360), x.lat]];
+      g('sel-line').setData(fc([line.length > 1 && lineF(line, {real: !!x.live}), guess && lineF(guess, {real: false})].filter(Boolean)));
+    },
+    /** Whether a marker drawn at a would move on screen, by about a pixel, if drawn at b. Markers out of view don't count. */
+    shifts(a, b) {
+      const z = map.getZoom(), km = Math.hypot(a.lat - b.lat, ((a.lon - b.lon + 540) % 360 - 180) * Math.cos(b.lat * Math.PI / 180)) * 111.2;
+      return km * 2 ** z > 78.3 * Math.cos(b.lat * Math.PI / 180) && (z < 3 || map.getBounds().contains([b.lon, b.lat]));
     },
     fly(x, pad) {
       const r = x.fix?.radiusKm ?? x.radiusKm ?? 0, z = r > 400 ? 3.4 : r > 100 ? 4.4 : x.isRadar ? 8 : x.isRadarArea ? 6.6 : x.live ? 5.5 : 5.2;
