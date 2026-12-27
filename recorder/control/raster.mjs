@@ -50,13 +50,21 @@ export function countryGrid(polygons, step) {
   return { lon, lat, step, w, h, land };
 }
 
-const near = (rgb, i, [r, g, b], d) => Math.abs(rgb[i] - r) <= d && Math.abs(rgb[i + 1] - g) <= d && Math.abs(rgb[i + 2] - b) <= d;
+/** Whether a point has a color. A color is [side, red, green, blue], or [side, 'hue', from, to, least saturation] for maps with hills shaded in. */
+const near = (rgb, i, c, d = 6) => {
+  if (c[1] !== 'hue') return Math.abs(rgb[i] - c[1]) <= d && Math.abs(rgb[i + 1] - c[2]) <= d && Math.abs(rgb[i + 2] - c[3]) <= d;
+  const r = rgb[i], g = rgb[i + 1], b = rgb[i + 2], max = Math.max(r, g, b), s = max - Math.min(r, g, b);
+  if (max < 60 || s / max < c[4]) return false;
+  const h = (60 * (max === r ? (g - b) / s : max === g ? 2 + (b - r) / s : 4 + (r - g) / s) + 360) % 360;
+  return c[2] <= c[3] ? h >= c[2] && h < c[3] : h >= c[2] || h < c[3];
+};
 /**
  * Names every cell of the grid by the side whose color fills it. `colors` is [[side, r, g, b], ...]; side null is a color that means "not part of this", such as the sea and the neighbors.
  * A fifth value of true marks a color the picture also uses for its legend, which is no good for checking the fit.
+ * `rest` is the side that holds whatever lies beyond the edge of the picture, for a map of part of a country.
  * Town names, roads and rivers cover small spots. Those take the side around them.
  */
-export function readAreas(png, fit, grid, colors) {
+export function readAreas(png, fit, grid, colors, rest = null) {
   const { w, h, step } = grid, names = [...new Set(colors.map((c) => c[0]).filter(Boolean))], out = new Int8Array(w * h).fill(-1), rx = Math.max(1, Math.abs(fit[1]) * step * png.w / 2), ry = Math.max(1, Math.abs(fit[3]) * step * png.h / 2);
   let hit = 0, all = 0;
   const vote = new Int32Array(names.length + 1);
@@ -64,9 +72,10 @@ export function readAreas(png, fit, grid, colors) {
     const c = j * w + i;
     if (!grid.land[c]) continue;
     const [fx, fy] = onPicture(fit, grid.lon + (i + 0.5) * step, grid.lat + (j + 0.5) * step), x = fx * png.w, y = fy * png.h;
+    if (rest && (x < 0 || y < 0 || x >= png.w || y >= png.h)) { out[c] = names.indexOf(rest); continue; }
     vote.fill(0); all++;
     for (let v = Math.max(0, Math.floor(y - ry)); v <= Math.min(png.h - 1, y + ry); v++) for (let u = Math.max(0, Math.floor(x - rx)); u <= Math.min(png.w - 1, x + rx); u++) {
-      const k = colors.find((q) => near(png.rgb, (v * png.w + u) * 3, [q[1], q[2], q[3]], 6));
+      const k = colors.find((q) => near(png.rgb, (v * png.w + u) * 3, q));
       if (k) vote[k[0] === null ? names.length : names.indexOf(k[0])]++;
     }
     let best = -1, n = 0;
@@ -109,8 +118,8 @@ export function overlap(png, fit, polygons, colors, step = 0.1) {
   for (let j = -pad; j < g.h + pad; j++) for (let i = -pad; i < g.w + pad; i++) {
     const land = i >= 0 && j >= 0 && i < g.w && j < g.h && g.land[j * g.w + i] === 1;
     const [fx, fy] = onPicture(fit, g.lon + (i + 0.5) * step, g.lat + (j + 0.5) * step), u = Math.round(fx * png.w), v = Math.round(fy * png.h);
-    const on = u >= 0 && v >= 0 && u < png.w && v < png.h, k = on && colors.find((q) => near(png.rgb, (v * png.w + u) * 3, [q[1], q[2], q[3]], 6));
-    if (!k || k[4]) continue; // ink, off the picture, or a color also used for the legend
+    const on = u >= 0 && v >= 0 && u < png.w && v < png.h, k = on && colors.find((q) => near(png.rgb, (v * png.w + u) * 3, q));
+    if (!k || k[4] === true) continue; // ink, off the picture, or a color also used for the legend
     if (land && k[0]) both++;
     if (land || k[0]) either++;
   }

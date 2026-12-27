@@ -10,6 +10,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: time node recorder/control/commons.mjs --state _try/state.json --out _try/control --most 90 --budget 200 --force
+      - run: time node recorder/control/commons.mjs --state _try/state.json --out _try/control
+      - run: time node recorder/control/commons.mjs --state _try/state.json --out _try/control --most 40 --budget 150 # and some of the past
+        if: always()
       - run: cat _try/control/status.json; node recorder/control/report.mjs _try/control
         if: always()

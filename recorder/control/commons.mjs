@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Areas of control for wars that have a map on Wikimedia Commons which volunteers keep up to date.
 // Each new version of the picture is read once: its colors say who holds what. Older versions give the past, a few in each run.
-// Usage: node recorder/control/commons.mjs --state _live/state/control-commons.json --out _live/control [--force] [--most 6]
+// Usage: node recorder/control/commons.mjs --state _live/state/control-commons.json --out _live/control [--force] [--most 8] [--budget 60]
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -55,10 +55,10 @@ const plain = (html) => String(html || '').replace(/<[^>]*>/g, '').replace(/\s+/
 /** Reads one picture, or says why it can't be used. */
 export function read(map, buf, grid, outline) {
   const [w, e, n, s] = map.view, fit = [-w / (e - w), 1 / (e - w), n / (n - s), -1 / (n - s)], png = readPng(buf);
-  const ok = overlap(png, fit, outline, map.colors);
+  const ok = overlap(png, fit, outline, map.colors, map.step * 4);
   if (ok < map.fits) throw new Error(`the picture no longer lines up with ${map.outline} (${ok.toFixed(3)})`);
-  const r = readAreas(png, fit, grid, map.colors);
-  if (r.filled < 0.6) throw new Error(`only ${Math.round(r.filled * 100)}% of the picture has a known color`);
+  const r = readAreas(png, fit, grid, map.colors, map.rest);
+  if (r.filled < 0.85) throw new Error(`only ${Math.round(r.filled * 100)}% of the picture has a known color`);
   return r;
 }
 
@@ -121,22 +121,24 @@ export function write(dir, map, made, about) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
   const st = readJson(arg('state'), { v: 1, maps: {} }), now = Date.now(), force = process.argv.includes('--force');
-  let left = +arg('most') || 6;
+  let left = +arg('most') || 8;
+  // Every map's newest version comes first, and the past after that.
+  const fresh = MAPS.some((m) => !st.maps[m.id]?.lastTry);
   for (const map of [...MAPS].sort((a, b) => (st.maps[a.id]?.lastTry || 0) - (st.maps[b.id]?.lastTry || 0))) {
     const s = (st.maps[map.id] ||= { lastTry: 0, readings: {}, bad: {}, more: true });
     if (!force && now - s.lastTry < (s.error ? 3600e3 : EVERY) - 5 * 60e3 && !s.more) continue;
     if (Date.now() - now > (+arg('budget') || 60) * 1000 || left <= 0) break;
     s.lastTry = now;
     try {
-      const { list: versions, whole } = await versionsOf(map.file, !s.deep);
+      const { list: versions, whole } = await versionsOf(map.file, !s.deep && !fresh);
       if (!versions.length) throw new Error('Commons lists no versions of the map');
-      const meta = versions[0].extmetadata || {}, outline = country(map.outline), grid = countryGrid(outline, map.step), want = choose(versions, now);
+      const meta = versions[0].extmetadata || {}, outline = country(map.outline), grid = countryGrid(outline, map.step), want = choose(versions.filter((v) => v.timestamp >= (map.since || '')), now);
       if (!/^(CC0|CC BY|Public domain)/i.test(meta.LicenseShortName?.value || '')) throw new Error(`the map's licence is now "${plain(meta.LicenseShortName?.value)}"`);
       let news = 0;
       for (const v of want) {
         const day = v.timestamp.slice(0, 10);
         if (s.readings[day]?.sha === v.sha1 || s.bad[v.sha1]) continue;
-        if (left-- <= 0 || Date.now() - now > (+arg('budget') || 60) * 1000) break;
+        if ((fresh && v !== want[0]) || left-- <= 0 || Date.now() - now > (+arg('budget') || 60) * 1000) break;
         await wait(1500);
         let buf; try { buf = await get(v.thumburl); } catch (e) { if (/HTTP (404|400)/.test(e.message)) { s.bad[v.sha1] = e.message; continue; } if (v === want[0]) throw e; console.log(`::warning::control: ${map.id} ${day} not fetched: ${e.message}`); break; }
         try { s.readings[day] = { sha: v.sha1, cells: pack(read(map, buf, grid, outline).cells) }; news++; console.log(`control: read ${map.id} ${day}`); }

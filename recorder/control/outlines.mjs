@@ -1,8 +1,9 @@
 // Country outlines from the map's own file (Natural Earth, public domain).
 import fs from 'node:fs';
 let topo;
-/** One country's polygons as [lon, lat] rings, by its name there. */
+/** A country's polygons as [lon, lat] rings, by its name there. A list of names gives them together. */
 export function country(name, file = new URL('../../site/geo/countries-10m.json', import.meta.url)) {
+  if (Array.isArray(name)) return name.flatMap((n) => country(n, file));
   topo ||= JSON.parse(fs.readFileSync(file));
   const { scale: [kx, ky], translate: [tx, ty] } = topo.transform;
   const arc = (n) => { let x = 0, y = 0; const l = topo.arcs[n < 0 ? ~n : n].map(([a, b]) => [(x += a) * kx + tx, (y += b) * ky + ty]); return n < 0 ? l.reverse() : l; };
