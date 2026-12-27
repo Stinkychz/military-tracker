@@ -1,0 +1,20 @@
+{
+  "about": "Helicopter brigades of the US Army, which no list of squadrons covers. Bases, types and the holdings of a standard brigade are from the article named for each unit and from the article Combat Aviation Brigade, read 2026-12-27. Holds is the most of each type a brigade has.",
+  "country": "US", "service": "Army", "asOf": "2026-12-27",
+  "units": [
+    {"name": "Combat Aviation Brigade, 1st Infantry Division", "base": "Fort Riley", "lat": 39.055, "lon": -96.764, "aircraft": "AH-64, UH-60, CH-47", "article": "Combat Aviation Brigade, 1st Infantry Division", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "1st Air Cavalry Brigade", "base": "Fort Hood", "lat": 31.139, "lon": -97.714, "aircraft": "AH-64, UH-60, CH-47", "article": "1st Air Cavalry Brigade", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "Combat Aviation Brigade, 1st Armored Division", "base": "Fort Bliss", "lat": 31.85, "lon": -106.38, "aircraft": "AH-64, UH-60, CH-47", "article": "1st Armored Division (United States)", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "Combat Aviation Brigade, 2nd Infantry Division", "base": "Camp Humphreys", "lat": 36.967, "lon": 127.033, "aircraft": "AH-64, UH-60, CH-47", "article": "Combat Aviation Brigade, 2d Infantry Division", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "Combat Aviation Brigade, 3rd Infantry Division", "base": "Hunter Army Airfield", "lat": 32.01, "lon": -81.146, "aircraft": "AH-64, UH-60, CH-47", "article": "Combat Aviation Brigade, 3rd Infantry Division", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "4th Combat Aviation Brigade", "base": "Fort Carson", "lat": 38.678, "lon": -104.757, "aircraft": "AH-64, UH-60, CH-47", "article": "4th Combat Aviation Brigade", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "10th Combat Aviation Brigade", "base": "Fort Drum", "lat": 44.056, "lon": -75.719, "aircraft": "AH-64, UH-60, CH-47", "article": "Combat Aviation Brigade, 10th Mountain Division", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "16th Combat Aviation Brigade", "base": "Joint Base Lewis–McChord", "lat": 47.079, "lon": -122.581, "aircraft": "AH-64, UH-60, CH-47", "article": "16th Combat Aviation Brigade", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "25th Combat Aviation Brigade", "base": "Wheeler Army Airfield", "lat": 21.483, "lon": -158.037, "aircraft": "AH-64, UH-60, CH-47", "article": "25th Combat Aviation Brigade", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "82nd Combat Aviation Brigade", "base": "Fort Bragg", "lat": 35.132, "lon": -78.936, "aircraft": "AH-64, UH-60, CH-47", "article": "82nd Airborne Division", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "Combat Aviation Brigade, 101st Airborne Division", "base": "Fort Campbell", "lat": 36.669, "lon": -87.496, "aircraft": "AH-64, UH-60, CH-47", "article": "Combat Aviation Brigade, 101st Airborne Division", "holds": [["AH-64", 48], ["UH-60", 53], ["CH-47", 12]]},
+    {"name": "12th Combat Aviation Brigade", "base": "Katterbach Kaserne", "lat": 49.31, "lon": 10.638, "aircraft": "AH-64, UH-60, CH-47", "article": "12th Combat Aviation Brigade", "holds": [["AH-64", 24], ["UH-60", 23], ["CH-47", 12]]},
+    {"name": "160th Special Operations Aviation Regiment", "base": "Fort Campbell", "lat": 36.669, "lon": -87.496, "aircraft": "MH-6M, MH-60M, MH-47G", "article": "160th Special Operations Aviation Regiment (Airborne)"},
+    {"name": "110th Aviation Brigade", "base": "Fort Rucker, Alabama", "lat": 31.3375, "lon": -85.7111, "aircraft": "AH-64D/E, UH-60M, UH-72, CH-47F", "article": "110th Aviation Brigade"}
+  ]
+}

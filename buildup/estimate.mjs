@@ -3,7 +3,7 @@ import { km } from '../recorder/lib/geo.mjs';
 import { looksLanded } from '../recorder/lib/signals.mjs';
 
 const DAY = 86400, Z = 1.2816; // 80%
-const FORWARD_KM = 300;
+const FORWARD_KM = 300, FLYING_DAYS = 3;
 export const FORCE_TYPES = {
   tanker: { heard: true }, airlift: { heard: true },
   // Fighters and bombers seldom broadcast a position, so a catch rate can't be measured and no full number is given.
@@ -56,13 +56,13 @@ function basedIn(p, box) {
 }
 /** Aircraft whose last record is a landing in the box, split into those based there and those that came from elsewhere. */
 export function landedIn(assets, isType, box, homeRegs, now, days) {
-  const forward = [], home = [], unclear = [];
+  const forward = [], home = [], unclear = [], flying = [];
   for (const [id, a] of assets) {
     const p = a.p.at(-1);
     if (!isType(a) || !p || now - p[0] > days * DAY || !inBox(box, p)) continue;
     const b = a.p.at(-2), dt = b ? p[0] - b[0] : 0;
     const drop = dt > 0 && dt <= 600 && b[3] != null && p[3] != null ? (p[3] - b[3]) / (dt / 60) : null;
-    if (!looksLanded({ alt: p[3], kt: p[4], flag: p[6] || '' }, drop)) continue;
+    if (!looksLanded({ alt: p[3], kt: p[4], flag: p[6] || '' }, drop)) { if (now - p[0] <= FLYING_DAYS * DAY) flying.push(a.reg || id); continue; }
     const name = a.reg || id;
     if (homeRegs.has(a.reg)) { home.push(name); continue; }
     // The visit began after its last record far away.
@@ -71,7 +71,7 @@ export function landedIn(assets, isType, box, homeRegs, now, days) {
     else if (basedIn(a.p.slice(0, away + 1), box)) home.push(name);
     else forward.push(name);
   }
-  return { forward, home, unclear };
+  return { forward, home, unclear, flying };
 }
 
 /** One row per staging area and aircraft type. */
@@ -83,10 +83,12 @@ export function aircraftRows(assets, situation, now, { classes, known, enough, d
     // A count made by hand stands in until the full record of that day has loaded.
     const h = hand.find((x) => x.situation === situation.id && x.kind === kind && x.place === st.name);
     if (h && h.aircraft.length > got.forward.length) got.forward = h.aircraft;
-    const row = { situation: situation.id, country: situation.attackers, kind, place: st.name, count: got.forward.length, estimate: null, low: null, high: null, asOf, how: '', source: 'adsb.lol recorded tracks', url: 'https://www.adsb.lol/', aircraft: got.forward, basedThere: { count: got.home.length, aircraft: got.home }, unclear: got.unclear, total: null };
+    const row = { situation: situation.id, country: situation.attackers, kind, place: st.name, count: got.forward.length, estimate: null, low: null, high: null, asOf, how: '', source: 'adsb.lol recorded tracks', url: 'https://www.adsb.lol/', aircraft: got.forward, basedThere: { count: got.home.length, aircraft: got.home }, unclear: got.unclear, flying: got.flying, total: null };
     rows.push(row);
     if (!f.heard) { row.how = 'No full number: these aircraft seldom broadcast their position, so seeing none does not mean none are there.'; continue; }
     if (!enough) { row.how = 'No full number yet: too few recorded days to tell visitors from aircraft based there.'; continue; }
+    // Many fell silent high over the area. There the usual share of heard landings doesn't hold, and a corrected zero would be a false zero.
+    if (got.flying.length >= 3 && got.flying.length > got.forward.length + got.home.length) { row.how = `${row.count} seen landing. Another ${got.flying.length} were last heard in flight over the area in the past ${FLYING_DAYS} days. Their landings were not heard, so no full number is given.`; continue; }
     const bench = known.filter((x) => x.kinds.includes(kind)).reduce((s, x) => ({ k: s.k + x.caught, n: s.n + x.known }), { k: 0, n: 0 });
     const self = landingsHeard(assets, isType);
     const [use, other] = [bench, self].filter((x) => x.n >= 10).sort((a, b) => a.k / a.n - b.k / b.n);

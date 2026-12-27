@@ -51,6 +51,7 @@ None of these means somebody switched a transmitter off on purpose. The data can
 | `roster/aircraft/<country>.json` | Every airframe that Mictronics or plane-alert-db lists as military, plus any heard flying. `last` is where it was last heard, or `null` for unknown |
 | `roster/aircraft.json` | Totals and, for each country, `published` (crewed aircraft counted), `drones`, `listed` (airframes known one by one) and `located` (heard at least once since recording began) |
 | `roster/squadrons.json` | Squadrons and similar units in about 40 countries: what they fly, what kind of unit they are, and `homeBase`, where they belong. From unit lists in Wikipedia articles |
+| `roster/based.json` | Every counted aircraft, once: `bases` holds those shared out over the home bases of the units that fly each type, `countries` the full number and what is left with no known base (`total` = `based` + `noBase`). The shares are worked out by `recorder/roster/based.mjs`, not published, and say nothing about where an aircraft is now |
 
 - **A home base is not a sighting.** It says where a unit belongs, not where its aircraft are today, and units deploy. Draw it apart from live and last heard places. `lat` is `null` when the list names only a town or the base has no article. A source with `asOf` describes that year: Iran's list is a 2019 assessment, so it says nothing about losses since.
 - `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.

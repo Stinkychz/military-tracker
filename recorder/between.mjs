@@ -24,6 +24,8 @@ export function wait(old, t) {
   const age = t - (old?.recorded ?? 0);
   return age > 400 || (age >= 130 && age <= 200) ? 0 : age < 130 ? Math.min(45, 160 - age) : 45;
 }
+/** A reading this soon after another would use up one of the day's readings and show nothing new. */
+export const tooSoon = (old, t) => t - (old?.generated ?? 0) < 60;
 export function build({ old, t, assets, recorded }) {
   return { v: 1, generated: t, recorded: recorded ? t : old?.recorded ?? 0, reads: { day: dayOf(t), n: readsToday(old, t) + 1 }, attribution, assets };
 }
@@ -36,9 +38,12 @@ export function toAssets({ t, obs }, airframes) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : null; };
   const out = path.join(arg('out'), 'aircraft.json'), now = () => Math.floor(Date.now() / 1000);
-  const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/contents/aircraft.json?ref=live`, { headers: { accept: 'application/vnd.github.raw+json', ...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) }, signal: AbortSignal.timeout(15000) });
-  if (!r.ok && r.status !== 404) throw new Error(`GitHub answered ${r.status}`); // without the count of today's readings, reading more could pass the limit
-  const old = r.ok ? await r.json() : null, from = arg('from');
+  const newest = async () => {
+    const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/contents/aircraft.json?ref=live`, { headers: { accept: 'application/vnd.github.raw+json', ...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok && r.status !== 404) throw new Error(`GitHub answered ${r.status}`); // without the count of today's readings, reading more could pass the limit
+    return r.ok ? r.json() : null;
+  };
+  let old = await newest(); const from = arg('from');
   if (from) {
     const live = readJson(from, null), feed = live?.feeds?.adsblol;
     if (!feed?.ok) console.log('The recording has no new aircraft reading.');
@@ -46,7 +51,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   } else {
     const s = wait(old, now()); console.log(`Last recording ${now() - (old?.recorded ?? 0)} s ago, waiting ${s} s, ${readsToday(old, now())} readings today`);
     await new Promise((ok) => setTimeout(ok, s * 1000));
-    if (!allowed(old, now())) console.log('Skipped, to stay within the day\'s limit.');
+    if (s) old = await newest(); // a recording may have come in meanwhile
+    if (tooSoon(old, now())) console.log('Skipped, a reading was made moments ago.');
+    else if (!allowed(old, now())) console.log('Skipped, to stay within the day\'s limit.');
     else {
       const read = parseAdsb(await getJson('https://api.adsb.lol/v2/mil'));
       if (!read.obs.length) throw new Error('adsb.lol listed no aircraft');

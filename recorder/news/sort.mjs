@@ -6,6 +6,8 @@ const ABOUT = [
   ['us-boat-strikes', /\b(drug|narco|cartel|trafficking|smuggling)[\w -]*\b(boats?|vessels?)\b|\bboat strikes?\b/i],
   ['yemen-saudi', HOUTHI],
   ['cuba', /\bcubans?\b|\bcuba\b|\bhavana\b|\bguant[aá]namo\b/i],
+  ['iran', /\bkata['’]?ib hezbollah\b/i], // an Iraqi militia close to Iran, not the Lebanese group
+  ['ukraine', /\bnorth korea\w*\b.*\b(?:ukrain\w*|ky?iv|zelensk\w*)|\b(?:ukrain\w*|ky?iv|zelensk\w*)\b.*\bnorth korea/i],
   ['lebanon', /\bhezbollah\b|\bleban(?:on|ese)\b|\bbeirut\b/i],
   ['gaza', /\bgazan?s?\b|\bhamas\b|\brafah\b|\bkhan younis\b|\bwest bank\b/i],
   ['taiwan', /\btaiwan\w*\b|\btaipei\b/i],
@@ -36,7 +38,9 @@ const PLACE_TOWNS = /\blebanon (?:county|high|valley|police|city|school|man|woma
 const FORCES = /\b(?:warships?|aircraft carriers?|destroyers? (?:uss|hms)|submarines?|fighter jets?|navy|air force|ballistic missiles?|hypersonic|missile (?:test|launch|strike|attack)s?|nuclear (?:weapons?|warheads?|test|submarine)|troops|armed forces|USS [A-Z]\w+|HMS [A-Z]\w+)\b/i;
 // Something was done or moved, as opposed to said. A situation's card shows one of these when there is one.
 const ACT = /\b(?:strikes?|struck|hits?|shell(?:s|ed|ing)|bomb(?:s|ed|ing|ings)|killed|kills|killing|attack(?:s|ed)|raids?|ambush\w*|clash(?:es)?|intercept\w*|shot down|downs?|downed|crash(?:es|ed)|seiz\w+|captur\w+|invad\w+|launch(?:es|ed)|deploy(?:s|ed)|warships?|tankers?|troops|evacuat\w*|ceasefire|truce)\b/i;
-const NOT_NEWS = /\b(?:football|soccer|basketball|baseball|hockey|cricket|rugby|nfl|nba|ncaa|bowl|wrestling|touchdown|quarterback|coach|playoffs?|season|box office|movie|film|trailer|netflix|video ?game|gaming|recipe|horoscope|obituar\w+|obits?|crossword|lottery|stocks?|shares|earnings|etf|market size|forecast 20\d\d|cagr|wedding|santa|toys?|book review|veterans?|anniversary|museum|heart attack|floods?|flooding|earthquake|mine accidents?|championships?|here[’']s why|marathon|shark|labou?r strike|strike action|union|walkout|falcons|army black knights|navy midshipmen|salvation army|old navy|navy blue|navy federal|christmas (?:gift|dinner|tree)|on this day|throwback|photos of the|in pictures|quiz)\b/i;
+// Said, feared or foretold: such a headline stays in the list but never stands for something that happened.
+const SAID = /\b(?:predict\w*|could|may|might|would|hints?|fears?|vows?|vowed|condemns?|condemned|urges?|theory|plans?|rejects?|calls? (?:for|on|to)|accuses?|says? it will|running toward)\b/i;
+const NOT_NEWS = /\b(?:football|soccer|basketball|baseball|hockey|cricket|rugby|nfl|nba|ncaa|bowl|wrestling|touchdown|quarterback|coach|playoffs?|season|box office|movie|film|trailer|netflix|video ?game|gaming|recipe|horoscope|obituar\w+|obits?|crossword|lottery|stocks?|shares|earnings|etf|market size|forecast 20\d\d|cagr|wedding|santa|toys?|book review|veterans?|anniversary|museum|heart attack|floods?|flooding|earthquake|mine accidents?|championships?|here[’']s why|marathon|shark|labou?r strike|strike action|union|walkout|falcons|army black knights|navy midshipmen|salvation army|old navy|navy blue|navy federal|psychics?|astrolog\w*|clairvoyants?|nostradamus|prophec(?:y|ies)|theories|yoga|\d+ years (?:after|later|ago)|reunited|journalis\w+|in travel|culture|cuisine|christmas (?:gift|dinner|tree)|on this day|throwback|photos of the|in pictures|quiz)\b/i;
 const OPINION = /^(?:why|how|what|who|when|where|is|are|can|could|will|should|does|do|opinion|editorial|letters?|column|commentary|analysis|explainer|explained|podcast|watch|video|live|review|comment|op-ed|icymi|the plot|view|see)\b|\bopinion\b|\bbiggest stories\b|\byear in review\b|\beditorial\b|\?$/i;
 // Read widely and answerable for what they print. One of these is enough; anything else needs company.
 const KNOWN = /(?:^|\.)(?:reuters\.com|apnews\.com|afp\.com|bbc\.co\.uk|bbc\.com|aljazeera\.com|cnn\.com|nytimes\.com|washingtonpost\.com|wsj\.com|theguardian\.com|npr\.org|pbs\.org|abcnews\.go\.com|abcnews\.com|cbsnews\.com|nbcnews\.com|foxnews\.com|usatoday\.com|politico\.com|politico\.eu|axios\.com|bloomberg\.com|ft\.com|economist\.com|france24\.com|rfi\.fr|dw\.com|euronews\.com|sky\.com|independent\.co\.uk|telegraph\.co\.uk|cbc\.ca|abc\.net\.au|smh\.com\.au|rnz\.co\.nz|nzherald\.co\.nz|straitstimes\.com|channelnewsasia\.com|scmp\.com|japantimes\.co\.jp|nhk\.or\.jp|yna\.co\.kr|koreaherald\.com|koreatimes\.co\.kr|taipeitimes\.com|focustaiwan\.tw|thehindu\.com|hindustantimes\.com|indianexpress\.com|dawn\.com|tribune\.com\.pk|kyivindependent\.com|kyivpost\.com|ukrinform\.net|pravda\.com\.ua|themoscowtimes\.com|meduza\.io|rferl\.org|voanews\.com|timesofisrael\.com|jpost\.com|haaretz\.com|ynetnews\.com|arabnews\.com|aawsat\.com|thenationalnews\.com|gulfnews\.com|middleeasteye\.net|alarabiya\.net|rudaw\.net|iranintl\.com|sudantribune\.com|dabangasudan\.org|allafrica\.com|irrawaddy\.com|miamiherald\.com|defensenews\.com|defenseone\.com|navytimes\.com|militarytimes\.com|armytimes\.com|airforcetimes\.com|marinecorpstimes\.com|military\.com|stripes\.com|twz\.com|usni\.org|breakingdefense\.com|airandspaceforces\.com|navalnews\.com|thedefensepost\.com|gcaptain\.com|maritime-executive\.com|janes\.com|un\.org|reliefweb\.int)$/;
@@ -63,10 +67,14 @@ export function clean(title, site = '') {
   }
   return t;
 }
+/** Also asked again about headlines already kept, so a better rule clears out old ones at once. */
+export const isNews = (text) => !NOT_NEWS.test(text) && !OPINION.test(text);
 export function conflictOf(title) {
   if (PLACE_TOWNS.test(title)) return null;
   return ABOUT.find(([, re]) => re.test(title))?.[0] || null;
 }
+/** The conflict a headline belongs to, if it is about force at all. */
+export const about = (text) => (FORCE.test(text) ? conflictOf(text) : null);
 const oldLink = (url, now) => { const m = /\/(20\d\d)[/-]?(\d\d)[/-]?(\d\d)(?=[/-])/.exec(url); const t = m && Date.UTC(+m[1], +m[2] - 1, +m[3]); return !!t && now - t > 3 * 864e5; };
 
 /** One headline worth keeping, or null. The time is when the page went up, if it says so, else when GDELT read it. */
@@ -74,9 +82,9 @@ export function headline({ title, site, url, seen, published }) {
   if (!/^https?:\/\/\S+$/.test(url || '') || oldLink(url, seen) || NEVER.test(site)) return null;
   const real = published && published <= seen + 36e5 ? Math.min(published, seen) : null;
   if (real && seen - real > 2 * 864e5) return null; // an old page read again
-  const text = clean(title, site); if (text.length < 25 || text.length > 220 || NOT_NEWS.test(text) || OPINION.test(text)) return null;
-  const c = FORCE.test(text) ? conflictOf(text) : null; if (!c && !FORCES.test(text)) return null;
-  return { t: real || seen, title: text, site: site.replace(/^www\./, '').toLowerCase(), url: url.replace(/^http:/, 'https:'), c };
+  const text = clean(title, site); if (text.length < 25 || text.length > 220 || !isNews(text)) return null;
+  const c = about(text); if (!c && !FORCES.test(text)) return null;
+  return { t: real || seen, ...(real ? {} : { seen: true }), title: text, site: site.replace(/^www\./, '').toLowerCase(), url: url.replace(/^http:/, 'https:'), c };
 }
 
 const DULL = new Set('the and for with from after over into amid near says say said that this has have had its his her their are was were will would could new first more than about against during between who what when where while under not but out off all one two three some been being also just back down before since other report reports officials official'.split(' '));
@@ -97,7 +105,7 @@ export function group(items, max = 12) {
   for (const s of stories) {
     const best = s.all.reduce((a, b) => (weight(b) > weight(a) ? b : a)), sites = new Set(s.all.map((i) => i.site)).size, state = STATE.test(best.site);
     if (weight(best) < 2 && !state && sites < 3) continue;
-    out.push({ id: 'news-' + hash(best.url), t: s.first, title: best.title, site: best.site, url: best.url, conflictId: s.c, sites, ...(ACT.test(best.title) ? { act: true } : {}), ...(state ? { state: true } : {}) });
+    out.push({ id: 'news-' + hash(best.url), t: s.first, ...(s.all[0].seen ? { seen: true } : {}), title: best.title, site: best.site, url: best.url, conflictId: s.c, sites, ...(ACT.test(best.title) && !SAID.test(best.title) ? { act: true } : {}), ...(state ? { state: true } : {}) });
   }
   return out.sort((a, b) => b.t - a.t || (a.id < b.id ? -1 : 1)).filter((s) => { const n = (count.get(s.conflictId) || 0) + 1; count.set(s.conflictId, n); return n <= (s.conflictId ? max : 8); });
 }
