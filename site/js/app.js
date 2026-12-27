@@ -119,13 +119,13 @@ const fold = (title, list) => list.length ? el('details', {}, el('summary', {tex
 const ui = {row, many, fold, dl, find: id => find(id), again: () => { if (S.sel?.startsWith('country-')) render(); }};
 function viewAsset(x) {
   const f = x.fix; if (!f) return [el('h2', {text: x.name}), el('p', {class: 'dim', text: 'Nothing had been reported about this yet at the time shown. Drag the timeline forward.'})];
-  const certain = x.widened ? `Shown on purpose as a wide area, because the map doesn't pinpoint troops on the ground.` : x.group === 'United Nations' ? 'The mission works across this area. The marker is only its middle.' : x.regionOnly && f.latest ? 'Reports give only "the region". The marker is a stand-in for the whole circle, not a position.' : f.precision === 'area' ? `Only the area was reported. It could be anywhere within about ${f.radiusKm || 300} km.` : f.precision === 'reported' ? `Placed from a described position, good to about ${f.radiusKm || 50} km.` : x.kind === 'sub' ? '' : 'Reported at this port or base.';
+  const certain = x.widened ? `Shown on purpose as a wide area, because the map doesn't pinpoint troops on the ground.` : x.group === 'United Nations' ? 'The mission works across this area. The marker is only its middle.' : x.regionOnly && f.latest ? 'Reports give only "the region". The marker is a stand-in for the whole circle, not a position.' : f.precision === 'area' ? `Only the area was reported. It was somewhere within about ${f.radiusKm || 300} km.` : f.precision === 'reported' ? `Placed from a described position, good to about ${f.radiusKm || 50} km.` : x.kind === 'sub' ? '' : 'Reported at this port or base.';
   return [
     el('h2', {text: x.name}), el('p', {class: 'dim', text: [x.hull, x.type, country(x.country)].filter(Boolean).join(', ')}),
     el('div', {class: 'fresh'}, el('b', {text: f.place}), el('span', {text: `${x.kind === 'sub' ? 'Last public sighting' : 'Reported'} ${fmtDay(dayMs(f.date))}, ${agoDays(f.age)}. `}), el('span', {class: 'dim', text: certain}),
       x.kind === 'sub' ? el('p', {class: 'dim', text: 'Submarines on patrol are not public. Where it has been since is unknown.'}) : null),
     !Number.isFinite(x.lat) ? el('p', {class: 'dim', text: 'No place was given that could be put on the map.'}) : null, f.latest ? el('p', {text: x.note}) : el('p', {class: 'dim', text: 'An earlier report. Go back to now for the latest.'}),
-    dl([['Status', f.latest ? STATUS[x.status] || x.status : null], ['Group', x.group]]), source(f.latest ? x : {url: f.url, source: 'report for this position'}),
+    dl([[f.age > 14 ? 'Status then' : 'Status', f.latest ? STATUS[x.status] || x.status : null], ['Group', x.group]]), source(f.latest ? x : {url: f.url, source: 'report for this position'}),
     ...(isNow() && find('est-' + x.id) ? [el('h3', {text: 'Where it probably is now'}), row(find('est-' + x.id))] : []),
     x.fixes.length > 1 ? el('h3', {text: 'Reported movements'}) : null,
     x.fixes.length > 1 ? el('p', {class: 'small dim', text: 'The dashed line joins reports. It is not the route taken.'}) : null,
