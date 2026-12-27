@@ -115,6 +115,8 @@ const FEEDS = { digitraffic: ['Fintraffic / digitraffic.fi, CC BY 4.0', 'https:/
 
 /** "In the Atlantic" a day after "50 km off Miami" says less, not more. The exact place stays while the vague one surrounds it, for five days. A port gives way: a ship seen at sea has left it. */
 export function sharper({ last }, reports) {
+  // "Trained with the Southern fleet" says the ship is in use, not where. Any real place from the 30 days before says more.
+  if (last.vague) return reports.filter(({ last: p }) => { const gap = ms(last.t) - ms(p.t); return !p.vague && gap >= 0 && gap <= 30 * DAY; }).sort((a, b) => ms(b.last.t) - ms(a.last.t))[0] || null;
   if (!(last.radiusKm > 300) || last.how === 'signal') return null;
   return reports.filter(({ last: p }) => { const gap = ms(last.t) - ms(p.t); return gap > 0 && gap <= 5 * DAY && p.how === 'report' && p.radiusKm > 0 && p.radiusKm <= last.radiusKm * 0.8 && !['port', 'maintenance'].includes(p.status) && km(p.lat, p.lon, last.lat, last.lon) <= last.radiusKm; })
     .sort((a, b) => ms(b.last.t) - ms(a.last.t) || a.last.radiusKm - b.last.radiusKm)[0] || null;
@@ -173,7 +175,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const keep = place(roster, {
       checked,
       us: readJson(path.join(live, 'us/reports.json'), {}).reports, japan: readJson(path.join(live, 'asia/latest.json'), {}).japan, signals: newestSignals(live),
-      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || []), ...(readJson(arg('news'), {}).sightings || []), ...(readJson(path.join(live, 'port-calls.json'), {}).sightings || []).filter((s) => !/^SS/.test(s.hull))],
+      captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...readJson(new URL('./earlier.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || []), ...(readJson(arg('news'), {}).sightings || []), ...(readJson(path.join(live, 'port-calls.json'), {}).sightings || []).filter((s) => !/^SS/.test(s.hull))],
     }, readJson(arg('state'), {}));
     writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster));
     // The ship list itself keeps to what the fleet lists hold.

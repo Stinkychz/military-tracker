@@ -21,8 +21,8 @@ export function buildup(a, rows, signals, peers) {
 // What the death records can't show yet: attacks recorded in the last 30 days, from every collected list.
 const FORCE = /\b(fight|kill|attack|strik|struck|shell|bomb|missile|drone|clash|captur|raid|hit|mines?\b|intercept|fir(e|ed|ing) (at|on))/i, NOT = new Set(['diplomacy', 'declaration', 'deployment']);
 const TOLL = [/(\d[\d,]*)\s+(?:[\p{L}’'-]+\s+){0,4}?(?:(?:were|are|was|is)\s+)?killed/iu, /\bkill(?:ed|s|ing)?\s+(?:(?:at least|more than|about|over|nearly)\s+)?(\d[\d,]*)/i, /(\d[\d,]*)\s+(?:people\s+|civilians\s+|soldiers\s+)?(?:died|dead)\b/i];
-/** The most deaths any one report gives. Running totals ("since …") are skipped. */
-export const toll = (text) => Math.max(0, ...text.split(/(?<=[.!?])\s+/).filter((x) => !/\bsince\b/i.test(x)).flatMap((x) => TOLL.map((r) => +(x.match(r)?.[1] || '0').replace(/,/g, ''))));
+/** The most deaths any one report gives. Running totals ("since …") and claims are skipped. */
+export const toll = (text) => Math.max(0, ...text.split(/(?<=[.!?])\s+/).filter((x) => !/\b(since|claim(s|ed|ing)?)\b/i.test(x)).flatMap((x) => TOLL.map((r) => +(x.match(r)?.[1] || '0').replace(/,/g, ''))));
 const words = (e) => [e.title, e.note, e.text].filter(Boolean).join('. ');
 /** The reports of force in one conflict from the last 30 days. */
 export function attacks(id, reports, now) {
@@ -31,7 +31,11 @@ export function attacks(id, reports, now) {
 }
 export function recent(id, reports, now) {
   const list = attacks(id, reports, now);
-  return { days: new Set(list.map((e) => e.date)).size, most: Math.max(0, ...list.map((e) => toll(words(e)))), last: list.reduce((m, e) => (e.date > m ? e.date : m), '') };
+  // One side's unchecked count is left out: it can neither raise a level nor be stated as a count.
+  const unchecked = (e) => e.confidence === 'low' || /\b(un|not (yet )?(been )?(independently )?|n?either claim is )(verified|confirmed)\b/i.test(words(e));
+  let most = 0, title = '';
+  for (const e of list) { const n = unchecked(e) ? 0 : toll(words(e)); if (n > most) { most = n; title = (e.title || e.text || '').slice(0, 120); } }
+  return { days: new Set(list.map((e) => e.date)).size, most, title, last: list.reduce((m, e) => (e.date > m ? e.date : m), '') };
 }
 /** The deadliest single day of the comparison months. One huge record, such as a massacre dated to its last day, would swamp an average. */
 const peak = (end, ...lists) => { const d = {}; for (const l of lists) for (const [k, v] of Object.entries(l)) { const back = (end - Date.parse(k)) / DAY; if (back >= 90 && back < 365) d[k] = (d[k] || 0) + v; } return Object.entries(d).reduce((m, [k, v]) => (v > m.n ? { d: k, n: v } : m), { d: '', n: 0 }); };
@@ -41,7 +45,7 @@ export function war(days, dataTo, now, seen = { days: 0, most: 0 }, blockade = n
   const often = seen.days >= 8, shut = blockade && now - Date.parse(blockade.checked) < 60 * DAY, byNow = Math.max(seen.days ? 2 : 1, often || shut || seen.most >= 250 ? 3 : 1, often && shut ? 4 : 1), level = Math.max(byDeaths, byNow), raised = byNow > byDeaths;
   const turn = d90 + usual < 25 ? '' : d90 > usual * 1.5 ? ' Deaths had gone up by then.' : d90 < usual / 1.5 ? ' Deaths had fallen by then.' : ' That is about the usual pace.';
   const facts = [seen.days ? `Attacks were reported on at least ${seen.days} of the last 30 days, most recently ${seen.last}. The lists miss many, so the real number is probably higher.` : 'No attacks were collected in the last 30 days. That does not prove there were none.'];
-  if (seen.most >= 25) facts.push(`The deadliest report in that time gives ${n0(seen.most)} killed.`);
+  if (seen.most >= 25) facts.push(`The highest count in one report of that time, leaving out claims marked as unchecked: ${n0(seen.most)} killed ("${seen.title}").`);
   if (shut) facts.push(`${blockade.what}, checked ${blockade.checked}${blockade.source ? ` (${blockade.source})` : ''}.`);
   facts.push(raised ? `Deaths recorded up to ${dataTo} alone would give level ${byDeaths}. Newer events raise it.` : `Deaths recorded up to ${dataTo} set this level. Newer events can raise it but never lower it, so a truce since then would not show.`);
   return { gravity: { level, of: 5, word: raised ? RAISED[level - 1] : WAR[level - 1], setBy: raised ? 'recent events' : 'deaths', deathsTo: dataTo, facts, note: 'Fixed rules: 25, 250, 1,000 and 10,000 recorded deaths in 90 days are the steps. In the last 30 days, any attack means at least level 2; attacks on 8 days, 250 deaths in one report, or a blockade at least 3; a blockade with attacks on 8 days at least 4.' },

@@ -89,12 +89,13 @@ export function grid(block) {
 /** The page as a run of tables and bullet lists, each with the headings above it. */
 export function blocks(text) {
   text = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
-  const out = [], trail = []; let table = null, depth = 0, list = null;
+  const out = [], trail = []; let table = null, depth = 0, list = null, nation = ''; // ";{{navy|BAN}}" above a table: these are Bangladesh's
   for (const line of text.split('\n')) {
     const l = line.trim();
-    if (table) { table.push(line); if (/^[:*]*\{\|/.test(l)) depth++; if (/^\|\}(?!\})/.test(l) && --depth === 0) { out.push({ trail: trail.filter(Boolean), table: table.join('\n') }); table = null; } continue; }
+    if (table) { table.push(line); if (/^[:*]*\{\|/.test(l)) depth++; if (/^\|\}(?!\})/.test(l) && --depth === 0) { out.push({ trail: trail.filter(Boolean), table: table.join('\n'), nation }); table = null; } continue; }
     const h = l.match(/^(=+)\s*(.*?)\s*=+$/);
-    if (h) { trail.length = h[1].length; trail[h[1].length - 1] = plain(clean(h[2])); trail.fill('', 0, 0); list = null; continue; }
+    if (h) { nation = ''; trail.length = h[1].length; trail[h[1].length - 1] = plain(clean(h[2])); trail.fill('', 0, 0); list = null; continue; }
+    const flag = l.match(/^;\s*\{\{navy\|([^|}]+)/i); if (flag) { nation = flag[1].trim(); continue; }
     if (/^[:*]*\{\|/.test(l)) { table = [line]; depth = 1; list = null; continue; }
     if (/^[*#]/.test(l)) { if (!list) out.push((list = { trail: trail.filter(Boolean), items: [] })); list.items.push({ depth: l.match(/^[*#:]+/)[0].length, text: clean(l.replace(/^[*#:]+/, '')) }); }
     else if (l) list = null;
@@ -179,6 +180,8 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
       if (!names.some((x) => COL.ship.test(x))) names.forEach((x, i) => { if (/^units?$/.test(x) && /[^\W\d]{3}/u.test(g.slice(h + 1).map((q) => plain(q[i]?.text || '')).join(' '))) names[i] = 'ship'; });
       if (names.some((x) => /planned comm|estimated comm|on order|quantity ordered|projected|decommission|date retired|expected|acquired from|under construction|caliber|^range$|cartridge|^fate$|planned units|financed/.test(x) && x.length < 40)) return null;
       const a = {}; for (const [k, re] of Object.entries(COL)) a[k] = names.findIndex((x, i) => re.test(x) && x.length < 40 && !Object.values(a).includes(i));
+      // "# | Pennant number | Name": the first column only counts the rows.
+      if (a.hull >= 0 && /^(?:#|no\.?|№)$/.test(names[a.hull])) { const real = names.findIndex((x, i) => /pennant|hull/.test(x) && x.length < 40 && i !== a.hull); if (real >= 0) a.hull = real; }
       const col = (i) => g.slice(h + 1).filter((q) => !(q[0]?.wide > 2)).map((q) => plain(q[i]?.text || '')).filter(Boolean);
       const mostly = (i, re) => { const c = col(i); return c.length > 0 && c.filter((x) => re.test(x)).length > c.length / 2; };
       if (a.n >= 0 && mostly(a.n, /^(?:c\. ?|\w+ )?(?:19|20)\d\d/)) { if (a.comm < 0) a.comm = a.n; a.n = names.findIndex((x, i) => i !== a.n && /quantity|^number|^no\.?$|^units?$/.test(x)); if (a.n === a.hull) a.hull = -1; } // "In service: 2004"
@@ -213,10 +216,12 @@ export function readFleet(text, { bullets = false, only = null, not = null, nava
       const comms = v('comm').split('\n').map(plain).filter(Boolean);
       let n = at.n >= 0 && !r[at.n]?.carried ? num(v('n')) : null;
       if (n === null && at.n < 0 && !ships.length && /^\d{1,3}$/.test(plain(v('ship')))) n = +plain(v('ship')); // the "Vessels" column holds a number
-      const kept = ships.filter((s) => !gone(plain(s.at).replace(s.name, '')) && !(ships.length === 1 && gone(note)));
+      // One hull under an old and a new name, "Baoding, now Haijing 1108", with a status that says the navy gave it away.
+      const left = /^(?:transferred to|decommissioned|retired|sunk|scrapped)\b/i.test(plain(note)) && hulls.length <= 2;
+      const kept = left ? [] : ships.filter((s) => !gone(plain(s.at).replace(s.name, '')) && !(ships.length === 1 && gone(note)));
       kept.forEach((s) => {
         const i = ships.indexOf(s);
-        units.push({ ...base, name: s.name, hull: s.hull || (hulls.length === ships.length ? hulls[i] : ''), article: s.article, comm: comms.length === ships.length ? comms[i] : comms.length === 1 ? comms[0] : '' , note: ships.length === 1 ? plain(note).slice(0, 200) : '' });
+        units.push({ ...base, ...(b.nation ? { nation: b.nation } : {}), name: s.name, hull: s.hull || (hulls.length === ships.length ? hulls[i] : ''), article: s.article, comm: comms.length === ships.length ? comms[i] : comms.length === 1 ? comms[0] : '' , note: ships.length === 1 ? plain(note).slice(0, 200) : '' });
       });
       if (!ships.length && n && (cls || type) && !gone(note)) counts.push({ ...base, count: n, ...(goto ? { goto } : {}) });
       else if (ships.length && n && n > ships.length && !r[at.ship]?.carried && !(at.hull >= 0) && ships.length > 1) counts.push({ ...base, count: n - kept.length, unnamed: true });

@@ -12,6 +12,7 @@ import { isSub, readFleet } from './wiki.mjs';
 import { readArticle } from './article.mjs';
 import { PREFIX, bare, slug } from './names.mjs';
 import { visits } from './visits.mjs';
+import { setHomes } from './homes.mjs';
 import { portArticle } from './homeports.mjs';
 import { placeIn } from './reports.mjs';
 
@@ -53,7 +54,7 @@ export function lone(cls) {
 export function dropExports(rows) {
   const owner = new Map();
   for (const r of rows) if (!r.linked) for (const u of r.found.units) if (bare(u.name).length > 4 && /\p{L}{4}/u.test(u.name)) (owner.get(bare(u.name)) || owner.set(bare(u.name), new Set()).get(bare(u.name))).add(r.country);
-  for (const r of rows) if (r.linked) r.found.units = r.found.units.filter((u) => { const o = owner.get(bare(u.name)); return !o || o.has(r.country); });
+  for (const r of rows) if (r.linked) r.found.units = r.found.units.filter((u) => { if (r.country === 'CN' && u.nation && !/^(?:PRC|CHN|China)/i.test(u.nation)) return false; const o = owner.get(bare(u.name)); return !o || o.has(r.country); });
 }
 /** Lists that give "how many" in the column where others give the pennant number: the same single digit on many ships. */
 function countsAsHulls(units) {
@@ -82,11 +83,11 @@ export function assemble(rows, art, today) {
       const row = {
         id: '', name, hull, type: type.slice(0, 80), class: cls, kind: kindOf(type, cls, u.group, operator), operator, country,
         status: building ? 'building' : reserve ? 'reserve' : /refit|overhaul|\brcoh\b|dry dock/i.test(u.note) ? 'maintenance' : 'active',
-        mmsi: a?.mmsi || '', imo: a?.imo || '', homePort: (u.port || a?.port || '').replace(/^\W+/, '').slice(0, 70), home: null, article: a ? u.article : '', page, last: null, estimate: null, portLink: u.portLink,
+        mmsi: a?.mmsi || '', imo: a?.imo || '', homePort: (u.port || a?.port || '').replace(/^\W+/, '').slice(0, 70), home: null, article: a ? u.article : '', page, last: null, estimate: null, portLink: u.portLink, ownPort: a?.port || '',
       };
       const keys = [hull && `${country}|${operator}|${flat(hull)}|${bare(name)}`, `${country}|${operator}|${bare(name)}|${flat(hull)}`, u.article && a && `${country}|${u.article}`, !/^\d+$/.test(name) && `${country}|${operator}|${bare(name)}|*`].filter(Boolean);
       const old = keys.map((k) => seen.get(k)).find((o) => o && (!o.hull || !hull || flat(o.hull) === flat(hull) || (row.article && o.article === row.article)));
-      if (old) { for (const k of ['hull', 'type', 'class', 'mmsi', 'imo', 'homePort', 'article', 'portLink']) old[k] ||= row[k]; dropped.twice++; for (const k of keys) seen.set(k, old); continue; }
+      if (old) { for (const k of ['hull', 'type', 'class', 'mmsi', 'imo', 'homePort', 'article', 'portLink', 'ownPort']) old[k] ||= row[k]; dropped.twice++; for (const k of keys) seen.set(k, old); continue; }
       for (const k of keys) seen.set(k, row);
       units.push(row);
     }
@@ -192,7 +193,7 @@ async function main() {
   const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
   const out = arg('out'), stateFile = path.join(out, 'ships', 'state.json'), file = path.join(out, 'ships.json');
   const old = readJson(file, null), st = readJson(stateFile, {});
-  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'homeports.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
+  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'homeports.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'added.json', 'homes.mjs', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
   const day = await latestDump();
   if (old && st.day === day && st.code === code && !process.argv.includes('--force')) { console.log(`Nothing new since the copy of ${day}`); return; }
   const today = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`, conf = parsePages(here('./pages.txt'));
@@ -230,6 +231,9 @@ async function main() {
     used.set(w.title, w); rows.push({ country: r.country, operator: r.operator, page: w.title, checked: false, linked: true, found: { units: mine, counts: [] } });
   }
   dropExports(rows);
+  // Ships in service that no article lists yet, read by hand from the navy's own news.
+  const added = JSON.parse(here('./added.json'));
+  for (const l of added) rows.push({ country: l.country, operator: l.operator, page: l.source, checked: false, found: { units: l.ships.map(([name, hull, cls, type]) => ({ name, hull, cls, type, group: '', port: '', portLink: '', article: '', comm: '', note: '' })), counts: [] } });
   await read(rows.flatMap((r) => r.found.units.map((u) => u.article)));
   const cache = new Map(), art = (t) => { if (!cache.has(t)) { const p = page(t); cache.set(t, p && /\{\{\s*Infobox[ _]ship/i.test(p.text) && !/^List of|-class |^Type \d/.test(p.title) ? readArticle(p.text, today) : null); } return cache.get(t); };
   if (kept) writeJson(kept, text);
@@ -256,7 +260,7 @@ async function main() {
   const times = {}; for (const u of units) if (u.mmsi) times[u.mmsi] = (times[u.mmsi] || 0) + 1;
   for (const u of units) if (times[u.mmsi] > 1 || !/^[2-7]\d{8}$/.test(u.mmsi)) u.mmsi = '';
   // What a ship's own article says about where it was on a day. A port the tracker knows is used first, then the place's own article.
-  const told = units.filter((u) => u.article && page(u.article)).flatMap((u) => visits(page(u.article).text, u.name, today).map((v) => ({ u, v, known: placeIn(v.place) || (v.title && placeIn(v.title)) })));
+  const told = units.filter((u) => u.article && page(u.article)).flatMap((u) => visits(page(u.article).text, u.name, today, ['CN', 'RU'].includes(u.country) ? 3650 : 400).map((v) => ({ u, v, known: placeIn(v.place) || (v.title && placeIn(v.title)) })));
   const wantSpots = [...new Set(told.filter((x) => !x.known && x.v.title && !COUNTRIES.has(slug(x.v.title)) && PORTLIKE.test(`${x.v.title} ${x.v.how}`)).map((x) => x.v.title).filter((t) => !(t in ports)))];
   try { Object.assign(ports, await places(wantSpots)); } catch (e) { console.log(`::warning::Positions of visited places not updated: ${e.message}`); }
   for (const { u, v, known } of told) {
@@ -267,9 +271,10 @@ async function main() {
   const wantPorts = [...new Set(units.map((u) => u.portLink).filter((t) => t && !(t in ports)))];
   try { Object.assign(ports, await places(wantPorts)); } catch (e) { console.log(`::warning::Home port positions not updated: ${e.message}`); }
   for (const u of units) { const p = ports[u.portLink]; if (p) u.home = { lat: p[0], lon: p[1] }; delete u.portLink; if (u.article) u.article = final(u.article); }
+  setHomes(units);
 
   const gen = Math.floor(Date.now() / 1000), pages = [...used.values()].map((p) => ({ name: p.title, url: `https://en.wikipedia.org/w/index.php?oldid=${p.revid}`, edited: p.edited.slice(0, 10), licence: 'CC BY-SA 4.0' }));
-  pages.push(...hand.map((h) => ({ name: h.source, url: h.url, edited: h.asOf, licence: 'facts only' })));
+  pages.push(...[...hand, ...added].map((h) => ({ name: h.source, url: h.url, edited: h.asOf, licence: 'facts only' })));
   if (units.some((u) => u.page === WD)) pages.push({ name: WD, url: 'https://www.wikidata.org/', edited: new Date().toISOString().slice(0, 10), licence: 'CC0' });
   const at = new Map(pages.map((p, i) => [p.name, i]));
   for (const x of [...units, ...fleets]) { x.source = at.get(x.page); x.asOf = pages[x.source].edited; delete x.page; }
