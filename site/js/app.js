@@ -161,8 +161,8 @@ function trackRecord() {
 function likely(o) {
   if (!o) return [];
   const src = o.url ? [' ', link(o.url, o.source)] : [], g = o.gravity;
-  return [g ? el('h3', {'data-note': `${g.word}, ${g.level} of ${g.of}`, text: g.asOf ? 'How serious it is' : 'How serious it is now'}) : null,
-    g ? meter(g.level, g.of, g.word) : null, g ? el('p', {class: 'small dim', text: `Level ${g.level} of ${g.of}${g.asOf ? `, from data to ${fmtDay(dayMs(g.asOf))}` : ''}`}) : null,
+  return [g ? el('h3', {'data-note': `${g.word}, ${g.level} of ${g.of}`, text: 'How serious it is now'}) : null,
+    g ? meter(g.level, g.of, g.word) : null, g ? el('p', {class: 'small dim', text: `Level ${g.level} of ${g.of}${g.setBy === 'deaths' ? `, from deaths recorded up to ${fmtDay(dayMs(g.deathsTo))}` : g.setBy ? ', from attacks and blockades in the last 30 days' : ''}`}) : null,
     o.compare ? el('p', {class: 'small', text: o.compare}) : null,
     g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
     el('h3', {'data-note': o.outcomes[0] ? `Top outcome ${chance(o.outcomes[0].p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
@@ -274,9 +274,9 @@ function viewEvents() {
 }
 // A situation in the list: what it is, and the tested or estimated odds that matter most for it.
 function situation(x) {
-  const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = look?.outcomes?.[0];
-  const p = a ? a.outcomes.find(o => o.id === a.range.outcome) : top; if (!p) return row(x);
-  const text = a ? `${p.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}` : `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${(look.headline || p.label).replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`;
+  const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = look?.lead || look?.outcomes?.[0];
+  const p = a ? a.outcomes.find(o => o.id === a.range.outcome) : top; if (!p) { const r = row(x); if (look?.gravity) { r.classList.add('sit'); r.lastChild.append(meter(look.gravity.level, look.gravity.of, look.gravity.word)); } return r; }
+  const text = a ? `${p.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}` : `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${(look.lead?.label || look.headline || p.label).replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`;
   const b = row(x); b.classList.add('sit');
   if (look?.gravity) b.lastChild.append(meter(look.gravity.level, look.gravity.of, look.gravity.word));
   b.lastChild.append(el('span', {class: 'next'}, el('span', {text}), el('strong', {text: chance(p.p)}), el('span', {class: 'bar'}, el('u', {style: `width:${p.p * 100}%`}), a ? el('s', {style: `left:${a.range.low * 100}%;width:${(a.range.high - a.range.low) * 100}%`}) : null)));
