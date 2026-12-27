@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { writeLastKnown } from './lib/lastknown.mjs';
 import { countryOf } from './lib/country.mjs';
+import { ported } from './roster/ships/ported.mjs';
 import { byRadio, nameRows } from './lib/ship-radio.mjs';
 import { listDays, readJson, writeJson } from './lib/store.mjs';
 
@@ -23,6 +24,9 @@ if (ground && fs.existsSync(ground)) fs.cpSync(ground, path.join(dst, 'ground'),
 const shipList = readJson(path.join(dst, 'roster', 'ships.json'), null);
 if (shipList?.units) writeJson(path.join(dst, 'roster', 'ship-radio.json'), { v: 1, generated: shipList.generated, ships: byRadio(shipList.units) });
 if (shipList?.units) writeJson(path.join(dst, 'roster', 'ship-names.json'), { v: 1, generated: shipList.generated, fields: ['country', 'name', 'hull', 'type', 'id', 'article', 'call', 'homePort', 'operator'], ships: nameRows(shipList.units) });
+// Every counted ship and submarine at its home port, or in its country's number.
+if (shipList?.units) try { writeJson(path.join(dst, 'roster', 'ported.json'), ported(shipList, readJson(path.join(dst, 'roster', 'submarines.json'), null), readJson(new URL('./roster/centres.json', import.meta.url), {}))); }
+catch (e) { console.log(`::warning::Ships by home port not updated: ${e.message}`); }
 
 const isAir = (id) => id?.startsWith('ac-');
 const oldest = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10);

@@ -1,6 +1,6 @@
 name: Try the Russia and Ukraine sources
 on:
-  pull_request: { paths: ['recorder/europe/**', '.github/workflows/europe-sources.yml'] }
+  pull_request: { paths: ['recorder/europe/**', 'recorder/control/**', '.github/workflows/europe-sources.yml'] }
 permissions: { contents: read }
 jobs:
   live:
@@ -11,7 +11,9 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: node recorder/europe/collect.mjs --state _try/state.json --out _try/europe --force
-      - run: time node recorder/europe/control.mjs --state _try/control.json --out _try/europe --force
+      - run: time node recorder/europe/control.mjs --state _try/control.json --out _try/europe --history _try/state/control-ukraine.json --areas _try/control --budget 200 --force
+        if: always()
+      - run: ls -la _try/state _try/control/ukraine; node recorder/control/report.mjs _try/control
         if: always()
       - run: node recorder/europe/units.mjs --state _try/units.json --out _try/europe --force
         if: always()
