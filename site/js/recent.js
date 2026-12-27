@@ -1,5 +1,6 @@
 // What changed: the "Last 24 hours" list on the Events tab, and the line showing how a situation's odds have moved.
-import {el, agoMin, fmtDay, dayMs, dayOf, DAY} from './util.js';
+import {el, link, agoMin, fmtDay, dayMs, dayOf, DAY} from './util.js';
+import {opt} from './data.js';
 
 const cap = s => s.replace(/^./, c => c.toUpperCase()), pc = p => p > 0 && p < 0.05 || p === 0 ? 'under 5%' : `${Math.round(p * 100)}%`;
 /** One line per conflict with something new, the biggest first: a recorded attack or move, or else the headline about force that most sites carried.
@@ -31,21 +32,36 @@ export function steps(points, end, gaps) {
   });
   return runs;
 }
-function chart(points, end, gaps, says) {
-  const max = Math.max(...points.map(p => p[1])) <= 0.5 ? 0.5 : 1, y = p => 100 - p / max * 100, last = points.at(-1)[1];
-  const path = steps(points, end, gaps).map(r => r.map(([x, p], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y(p).toFixed(2)}`).join('')).join('');
-  return el('figure', {class: 'past', role: 'img', 'aria-label': says}, el('div', {class: 'y'}, el('span', {text: `${max * 100}%`}), el('span', {text: '0%'})),
-    el('div', {class: 'in'}, el('svg', {viewBox: '0 0 100 100', preserveAspectRatio: 'none'}, el('path', {svg: true, class: 'grid', d: 'M0 0H100M0 50H100M0 100H100'}), el('path', {svg: true, class: 'line', d: path})), el('i', {style: `top:${y(last)}%`})),
-    el('div', {class: 'x'}, el('span', {text: fmtDay(dayMs(points[0][0]))}), el('span', {text: 'Now'})));
+/** runs: lines of [x, value], x from 0 to 100. usual: a level to compare with, drawn dashed. */
+function chart(runs, {max, top, from, to, says, usual}) {
+  const y = p => 100 - p / max * 100, last = runs.at(-1).at(-1)[1];
+  const path = runs.map(r => r.map(([x, p], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y(p).toFixed(2)}`).join('')).join('');
+  return el('figure', {class: 'past', role: 'img', 'aria-label': says}, el('div', {class: 'y'}, el('span', {text: top}), el('span', {text: top.replace(/^[\d,]+/, '0')})),
+    el('div', {class: 'in'}, el('svg', {viewBox: '0 0 100 100', preserveAspectRatio: 'none'}, el('path', {svg: true, class: 'grid', d: 'M0 0H100M0 50H100M0 100H100'}), usual ? el('path', {svg: true, class: 'usual', d: `M0 ${y(usual)}H100`}) : null, el('path', {svg: true, class: 'line', d: path})), el('i', {style: `top:${y(last)}%`})),
+    el('div', {class: 'x'}, el('span', {text: from}), el('span', {text: to})));
 }
 /** How the odds have moved, or nothing when they never did. A buildup's own dated evidence is worked out again with today's method, so it
     is never joined to the odds that were saved on the day. */
 export function oddsPast(saved, a, today) {
   const again = a?.history?.length > 1, points = again ? a.history.map(h => [h.at, h.p.force]) : saved?.days || [], kind = again ? 'buildup' : saved?.kind;
   if (new Set(points.map(p => p[1])).size < 2 || !points.every(p => Number.isFinite(p[1]))) return [];
-  const changes = points.filter((p, i) => !i || p[1] !== points[i - 1][1]), first = points[0], last = points.at(-1), now = Math.max(today, dayMs(last[0]) + DAY);
+  const changes = points.filter((p, i) => !i || p[1] !== points[i - 1][1]), first = points[0], last = points.at(-1), now = Math.max(today, dayMs(last[0]) + DAY), max = Math.max(...points.map(p => p[1])) <= 0.5 ? 0.5 : 1;
   const why = d => again && a.history.find(h => h.at === d)?.why, say = `${ASKS[kind]}: ${pc(first[1])} on ${fmtDay(dayMs(first[0]))}, ${pc(last[1])} now.`;
-  return [el('h3', {'data-note': `${pc(changes.at(-2)[1])} to ${pc(last[1])}`, text: 'How the odds have changed'}), el('p', {class: 'small', text: say}), chart(points, now, !again, say),
+  return [el('h3', {'data-note': `${pc(changes.at(-2)[1])} to ${pc(last[1])}`, text: 'How the odds have changed'}), el('p', {class: 'small', text: say}), chart(steps(points, now, !again), {max, top: `${max * 100}%`, from: fmtDay(dayMs(first[0])), to: 'Now', says: say}),
     el('ul', {class: 'past-list'}, [...changes].reverse().slice(0, 6).map(([d, p]) => el('li', {}, el('b', {text: `${fmtDay(dayMs(d))}: ${pc(p)}`}), why(d) ? el('div', {class: 'small dim', text: why(d)}) : null))),
     el('p', {class: 'small dim', text: again ? 'Worked out afterwards from dated evidence with today’s method. It can differ from what this page said on the day.' : 'The odds as published each day. A step can come from new figures or a correction, so it does not mean something happened that day.'})];
+}
+
+let straits = null;
+export async function loadStraits() { const f = await opt('straits.json', true, true); if (f?.straits) straits = f; }
+/** Ships through the strait a conflict sits on: the newest week beside an ordinary year. */
+export function straitFor(id, f = straits) {
+  return (f?.straits || []).filter(s => s.conflicts.includes(id) && s.weeks?.length > 3).flatMap(s => {
+    const last = s.weeks.at(-1)[1], n = x => x < 10 ? String(+x.toFixed(1)) : Math.round(x).toLocaleString('en'), high = Math.max(s.usual, ...s.weeks.map(w => w[1])), step = 10 ** Math.floor(Math.log10(high)), max = Math.ceil(high / step) * step;
+    const x0 = dayMs(s.weeks[0][0]), span = dayMs(s.weeks.at(-1)[0]) - x0, month = d => `${fmtDay(dayMs(d))} ${d.slice(0, 4)}`;
+    const says = `About ${n(last)} ship${n(last) === '1' ? '' : 's'} a day passed ${s.name} in the week to ${fmtDay(dayMs(s.weeks.at(-1)[0]))}. In ${s.usualYear} it was about ${n(s.usual)} a day.`;
+    return [el('h3', {'data-note': `${n(last)} a day, ${n(s.usual)} in ${s.usualYear}`, text: `Ships through ${s.name}`}), el('p', {text: says}),
+      chart([s.weeks.map(([d, v]) => [(dayMs(d) - x0) / span * 100, v])], {max, top: max.toLocaleString('en'), from: month(s.weeks[0][0]), to: month(s.weeks.at(-1)[0]), says, usual: s.usual}),
+      el('p', {class: 'small dim'}, `Average for each week. The dashed line is ${s.usualYear}. Ships that switch their signal off are missed, so the real number can be higher. Source: `, link(f.url, f.source), '.')];
+  });
 }
