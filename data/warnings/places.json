@@ -1,0 +1,73 @@
+{
+  "v": 1,
+  "asOf": "2026-12-27",
+  "about": "Cuba and the United States by area, and safety advice for all four countries. Compiled by Claude, an AI, from the sources linked here. Areas are provinces, regions or counties, never single targets.",
+  "cuba": {
+    "why": "In the four US attacks on a government compared here (Panama 1989, Iraq 2003, Venezuela and Iran 2026), deaths were recorded in or right beside the capital's region from the first days. Air bases come next. Four cases are too few to test, so provinces get a level and not a percentage.",
+    "source": "Uppsala Conflict Data Program",
+    "url": "https://ucdp.uu.se/downloads/",
+    "kind": "Air or missile strikes, or a raid by helicopter. After strikes, power, phones and internet often fail for longer than the attack lasts.",
+    "bases": { "source": "Wikipedia, Cuban air force", "url": "https://en.wikipedia.org/wiki/Cuban_Revolutionary_Air_and_Air_Defense_Force" },
+    "areas": [
+      { "id": "CU-03", "name": "Havana", "level": 3, "why": "The capital. Past US attacks on a government reached the capital's region in the first days." },
+      { "id": "CU-15", "name": "Artemisa", "level": 2, "why": "Next to Havana, and has air bases on the public list." },
+      { "id": "CU-01", "name": "Pinar del Río", "level": 2, "why": "Has air bases on the public list." },
+      { "id": "CU-05", "name": "Villa Clara", "level": 2, "why": "Has an air base on the public list." },
+      { "id": "CU-06", "name": "Cienfuegos", "level": 2, "why": "Has an air base on the public list." },
+      { "id": "CU-11", "name": "Holguín", "level": 2, "why": "Has an air base on the public list." },
+      { "id": "CU-13", "name": "Santiago de Cuba", "level": 2, "why": "Has an air base on the public list." },
+      { "id": "CU-14", "name": "Guantánamo", "level": 2, "why": "The US naval base is here, so fighting around it is possible in either direction." },
+      { "id": "CU-16", "name": "Mayabeque", "level": 2, "why": "Next to Havana." },
+      { "id": "CU-04", "name": "Matanzas", "level": 1 },
+      { "id": "CU-07", "name": "Sancti Spíritus", "level": 1 },
+      { "id": "CU-08", "name": "Ciego de Ávila", "level": 1 },
+      { "id": "CU-09", "name": "Camagüey", "level": 1 },
+      { "id": "CU-10", "name": "Las Tunas", "level": 1 },
+      { "id": "CU-12", "name": "Granma", "level": 1 },
+      { "id": "CU-99", "name": "Isla de la Juventud", "level": 1 }
+    ],
+    "lowWhy": "No large base here is on the public list used. That list is not complete, and a lower level does not mean safe."
+  },
+  "us": {
+    "facts": [
+      { "text": "No attack by Cuba's government on US soil is in the academic record, which starts in 1989.", "source": "Uppsala Conflict Data Program", "url": "https://ucdp.uu.se/downloads/" },
+      { "text": "In 1996 Cuban jets shot down two small US civilian planes near Cuba, killing four people.", "source": "Wikipedia", "url": "https://en.wikipedia.org/wiki/1996_shootdown_of_Brothers_to_the_Rescue_aircraft" },
+      { "text": "Cuba is reported to have military drones that could reach Guantánamo Bay and Key West. US officials said Cuba was not preparing an imminent attack, and Cuba denies any such plan.", "source": "WSVN, on a report by Axios", "url": "https://wsvn.com/news/us-world/axios-cuba-discussed-plans-to-attack-guantanamo-bay-key-west-with-drones-diaz-canel-says-theres-no-threat/" }
+    ],
+    "kind": "If it came to that, most likely drones.",
+    "areas": [
+      { "id": "US-GTMO", "name": "Guantánamo Bay naval base", "say": "Possible if the US strikes Cuba first", "why": "The base is on Cuban soil. After US strikes in 2026, Iran hit bases that US forces use, so an answer here can't be called unlikely. There is no past case with Cuba to put a number on.", "lat": 19.9, "lon": -75.15 },
+      { "id": "US-KEYS", "name": "Florida Keys and Key West", "say": "Very unlikely unless the US strikes Cuba first", "why": "The closest US towns to Cuba, about 150 km away. No past case exists, so there is no honest percentage." },
+      { "id": "US-FL", "name": "Rest of Florida", "say": "Very unlikely", "why": "Farther from Cuba, with no past case and no reported plan." },
+      { "id": "US-REST", "name": "Anywhere else in the US", "say": "Very unlikely", "why": "Nothing found suggests Cuba could or would attack here.", "lat": 39, "lon": -98 }
+    ]
+  },
+  "kinds": {
+    "UA-front": { "ids": ["UA-14", "UA-23", "UA-65", "UA-63", "UA-59", "UA-12", "UA-74", "UA-48", "UA-09"], "text": "Near the front line or the border: shelling, glide bombs and short-range drones, often with no siren first. Everywhere in the region: long-range drones and missiles." },
+    "UA": { "text": "Long-range drones and missiles, mostly at night and often in waves." },
+    "UA-held": { "ids": ["UA-43", "UA-40"], "text": "Held by Russia. Ukrainian drones and missiles, and debris from ones shot down." },
+    "RU-front": { "ids": ["RU-BEL", "RU-KRS", "RU-BRY"], "text": "Near the border: shelling and short-range drones, often with no siren first. Everywhere in the region: long-range drones." },
+    "RU": { "text": "Long-range drones, and debris from ones shot down. Mostly at night." }
+  },
+  "advice": {
+    "UA": {
+      "steps": ["When the siren sounds, go to the nearest shelter and stay until the all-clear.", "No time? Go to a room without windows, with two walls between you and the street.", "Fire or damage: call 101."],
+      "local": { "lang": "uk", "text": "Після звукових сигналів негайно прямуйте до укриття та чекайте на відбій.", "source": "Міністерство охорони здоров’я України", "url": "https://moz.gov.ua/uk/scho-robiti-jakscho-vi-pochuli-signal-povitrjanoi-trivogi" },
+      "links": [{ "text": "Live alerts, official map", "url": "https://map.ukrainealarm.com/" }, { "text": "Live alerts in English, alerts.in.ua", "url": "https://alerts.in.ua/en" }, { "text": "State Emergency Service", "url": "https://dsns.gov.ua/" }]
+    },
+    "RU": {
+      "steps": ["The siren means “Attention everyone”: turn on the TV or radio and follow the instructions.", "Stay away from windows. Go to a shelter, a basement or an inner room without windows.", "Don’t touch or go near a fallen drone. Call 112."],
+      "local": { "lang": "ru", "text": "Сирена означает «Внимание всем!»: включите телевизор или радио и следуйте указаниям. Не подходите к упавшему беспилотнику, звоните 112.", "source": "АиФ, о сигнале «Внимание всем!»", "url": "https://aif.ru/society/safety/chto_nado_delat_pri_signale_vnimanie_vsem" },
+      "links": [{ "text": "Emergency ministry (МЧС)", "url": "https://mchs.gov.ru/" }, { "text": "МЧС России alert app", "url": "https://apps.apple.com/us/app/id1530044766" }]
+    },
+    "CU": {
+      "steps": ["At an air alarm, go to a basement, tunnel or trench and stay until the all-clear.", "No time? Get off open streets. Lie face down, cover your head and open your mouth.", "Don’t shelter under bridges, in road tunnels or at gas stations, and don’t use elevators."],
+      "local": { "lang": "es", "text": "Ante el aviso de alarma aérea, dirigirse hacia los lugares de protección y no salir hasta que se reciba el aviso de cese de la alarma.", "source": "Guía Familiar, Defensa Civil de Cuba (copia en CiberCuba)", "url": "https://www.cibercuba.com/sites/default/files/pdf/guia_.pdf" },
+      "links": [{ "text": "US citizens: embassy alerts, Havana", "url": "https://cu.usembassy.gov/news/" }]
+    },
+    "US": {
+      "steps": ["Keep emergency alerts switched on in your phone’s settings.", "In an attack, get inside, away from windows, and follow local officials.", "Stay away from debris and call 911."],
+      "links": [{ "text": "How US emergency alerts work, Ready.gov", "url": "https://www.ready.gov/alerts" }, { "text": "Explosions, Ready.gov", "url": "https://www.ready.gov/explosions" }, { "text": "Florida Keys alerts, Alert!Monroe", "url": "https://www.monroecounty-fl.gov/1006", "only": ["US-KEYS"] }, { "text": "Your Florida county’s alerts, AlertFlorida", "url": "https://apps.floridadisaster.org/alertflorida", "only": ["US-FL", "US-KEYS"] }]
+    }
+  }
+}

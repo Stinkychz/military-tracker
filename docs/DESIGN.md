@@ -55,6 +55,7 @@ The map opens in the **simple view**. It answers two questions: where is the fig
 | `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
 | `oddsPast()` | How a situation's odds moved. One stepped line, shown only once they have moved |
+| `riskPage()` | "Is my area at risk?", for people who live there. Regions only, never single sites. The amber shading is on the map only while the page is open, and the level is always in words too |
 | `straitFor()` | Ships through a strait on its conflict's page, against an ordinary year |
 | `stakesSection()` | What a conflict is fought over: key places, what each side wants, and what isn't a place. Text in `data/stakes/` |
 | `.fresh` | The one fact people came for, with its age |
@@ -92,6 +93,8 @@ Spacing in steps of 4 px. Corners: 16 floating panels, 14 cards, 10 controls, fu
 
 ## The Earth
 
+- First view: 21 small pictures in `site/earth/` cover the whole world, from our own page, and only after the plain map is up. NASA's sharper ones start at zoom 2.5 on a phone. Don't let the first view need another server. The screen check counts them in "downloaded in all", which it could not do while they came from NASA.
+
 It should look like the board of a strategy game: the real world, seen from above, with armies on it.
 
 - `js/basemap.js` lays NASA's satellite picture over the plain land and sea, and a sharper one from zoom 7. Both are toned down, so markers stay the brightest things. Without internet, or when a picture server is down, the plain map shows through.
@@ -112,12 +115,13 @@ It should look like the board of a strategy game: the real world, seen from abov
 
 - `js/war-layer.js` shades each side's ground in its own colour, with the front as one dark line that carries both colours. Bright patches are ground won, arrows show which way the line moved, dashed lines are older fronts.
 - An approximate map (`precision: "approx"`) is paler and never gets a front line.
+- A map more than 30 days old is fainter still, and the strip and page give its month.
 - A war with mapped ground has no patch or circle for the same fighting.
 - The slider, the gains and the comparison are on the war's own page (`js/war-view.js`), not on the map.
 
 ## Motion
 
-150 to 300 ms, only to show where something came from or that a tap worked. The dot beside "Updated" is the only thing that moves by itself. All of it stops when the visitor's device asks for less motion.
+150 to 300 ms, only to show where something came from or that a tap worked. Only the dot beside "Updated" and the lights on trails move by themselves. All of it stops when the visitor's device asks for less motion.
 
 ## Speed on phones
 

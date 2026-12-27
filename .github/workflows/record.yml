@@ -120,6 +120,10 @@ jobs:
         if: always() && hashFiles('buildup/outlook/deaths.mjs') != ''
         continue-on-error: true
         run: timeout 100 node buildup/outlook/deaths.mjs --state _live/state/ucdp.json --out _live
+      - name: Work out which regions of Ukraine and Russia are most at risk # reads the strike reports collected above; new data once a day
+        if: always() && hashFiles('recorder/warnings/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 100 node recorder/warnings/collect.mjs --state _live/state/warnings.json --out _live
       - name: Collect US military reports
         if: always() && hashFiles('recorder/us/collect.mjs') != ''
         continue-on-error: true

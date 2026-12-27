@@ -7,7 +7,7 @@ import zlib from 'node:zlib';
 import { fromMictronics, merge, unzip } from '../roster/airframes.mjs';
 import { coverage, heard, units } from '../roster/build.mjs';
 import { HOLD_DAYS, kindOf, readCountry, settle, total } from '../roster/fleets.mjs';
-import { armyUnits, based, sameType, typesIn } from '../roster/based.mjs';
+import { armyUnits, based, keptUnits, sameType, typesIn } from '../roster/based.mjs';
 import { fromBrackets, fromLists, fromTables, homeBases, readSquadrons } from '../roster/squadrons.mjs';
 import { count, fleetRows } from '../roster/wikitable.mjs';
 
@@ -148,4 +148,18 @@ test('the kept lists are complete: every country has a middle point, every army 
   const { units: army, sources } = homeBases(armyUnits(json('army-units.json')));
   assert.equal(army.length, sources.length);
   for (const u of army) assert.ok(u.homeBase.lat !== null && u.operator === 'Army' && sources[u.source].url, u.name);
+});
+test('Chinese and Russian units kept by hand: sources, services, places, and a unit in both lists counts once', () => {
+  const json = (f) => JSON.parse(fs.readFileSync(new URL('../roster/' + f, import.meta.url), 'utf8'));
+  for (const f of ['china-units.json', 'russia-units.json']) {
+    const file = json(f), { units: kept, sources } = homeBases(keptUnits(file));
+    assert.equal(kept.length, file.units.length, 'no two units share a name');
+    for (const u of kept) assert.ok(/^https:/.test(sources[u.source].url) && sources[u.source].asOf && u.homeBase.name && u.kind !== 'other', u.name);
+    for (const u of kept) assert.equal(u.homeBase.lat === null, /not published/.test(u.homeBase.name), u.name);
+  }
+  const ru = keptUnits(json('russia-units.json')), again = { country: 'RU', service: 'Air Force', link: {}, units: [{ name: '16th Guards Army Aviation Brigade', kind: 'helicopter', base: 'Elsewhere', aircraft: '' }] };
+  const same = homeBases({ ...ru, again }).units.filter((u) => u.name.startsWith('16th Guards'));
+  assert.deepEqual(same.map((u) => [u.homeBase.name, u.operator]), [['Zernograd Air Base', 'Air Force']], 'Russian army aviation belongs to the air force');
+  const { bases } = based([{ country: 'RU', rows: [{ operator: 'Air Force', type: 'Mil Mi-26', variant: '', kind: 'helicopter', count: 999 }] }], homeBases(ru));
+  assert.equal(Math.max(...bases.map((b) => b.count)), 100, 'never more than the published size of a unit');
 });
