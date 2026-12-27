@@ -130,6 +130,6 @@ export function standing(c, d, now, R = RULES) {
   // Steady fighting is the news by itself. Otherwise the newest event says more than a count of days.
   const lead = [...(stopped || p.week >= 4 ? [p.text, newest, odd, nearby] : [newest, odd, nearby, p.text]),
     signs.length && blind === signs.length ? 'No warning sign can be read right now.' : signs.length ? `${on.length ? `${on.length} of` : 'None of the'} ${signs.length} warning signs ${on.length > 1 ? 'are' : 'is'} seen${fresh ? `, ${fresh} of them new in the last two weeks` : ''}${blind ? `, but ${blind} can't be read right now` : ''}.` : '',
-    top ? `Most likely by ${day(o.windowEnds)}: ${low(top.label.replace(/: [\d,]+ to .*|: (under|over) .*/, ''))}, ${top.p < 0.05 ? 'under 5%' : `${Math.round(top.p * 100)}%`}.` : ''].filter(Boolean);
+    top ? `Most likely by ${day(o.lead?.ends || o.windowEnds)}: ${low(top.label.replace(/: [\d,]+ to .*|: (under|over) .*/, ''))}, ${top.p < 0.05 ? 'under 5%' : `${Math.round(top.p * 100)}%`}.` : ''].filter(Boolean);
   return { asOf: iso(now), lead: lead.join(' '), changes, near: [...rows.map(({ brief: _, ...r }) => r), air, sea].filter(Boolean), strength: strength(c, d) };
 }
