@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe } from './airframes.mjs';
 import { listDays, readJson, writeJson } from './store.mjs';
 
-export const RULES = 1; // raise when role.mjs changes what is kept, and everything recorded is cleaned once more
+export const RULES = 2; // raise when role.mjs changes what is kept, and everything recorded is cleaned once more
 
 /** Splits { id: asset } into what stays, described again, and the ids that go. Ships pass through. */
 export function sift(assets, list) {
