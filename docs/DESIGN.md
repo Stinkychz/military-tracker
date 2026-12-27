@@ -9,13 +9,30 @@ If something new doesn't fit a piece below, change the piece here first, then us
 
 | Screen | Where things go |
 |---|---|
-| Phone, up to 760 px | The map fills the screen. Search on top, one headline card under it, timeline and three tabs in one dock at the bottom. Lists and details open in a sheet over the map. |
+| Phone, up to 760 px | The map fills the screen. Search on top, one headline card under it, a one-line timeline and three tabs in one dock at the bottom. Something tapped on the map opens as a strip (below). Lists open in a sheet over the map. |
 | Tablet, laptop, 761 to 1499 px | One floating panel on the left holds search, tabs, lists and details. Timeline along the bottom. |
 | Wide, from 1500 px | The list stays on the left and the chosen item opens on the right. |
 | Low windows, under 560 px high | The timeline shrinks to one line. |
 
 - The map runs under every panel. `pad()` in `app.js` says how much they cover, so a chosen place lands in the free part. Check it when a panel's size changes.
 - One main thing per screen. New content goes inside a situation, an event or a layer's page. It doesn't get its own floating box, and there is no fourth tab.
+
+### The strip
+
+A tap on the map must not hide the map. On a phone the item opens as `stripView()`: its name, `sub()`, and one line on what the outline means. Pulling it up, or a tap, opens the rest. Moving the map brings the strip back. Any new kind of item needs a `sub()` that says it all in one line.
+
+`fit()` in `map.js` brings the item's whole area into the free part of the screen. After a tap it moves the map only when something would be hidden, and never zooms in.
+
+## Keeping the map calm
+
+The map opens in the **simple view**. It answers two questions: where is the fighting, and what is moving.
+
+1. A new layer starts off. It goes in `DETAILED` in `app.js` if it belongs with nuclear sites, posts and warning signs, and otherwise only in Layers. To start on, it has to replace something.
+2. There are five shapes to learn: ship, carrier at sea, submarine, aircraft, event. `SHAPE` in `map.js` folds other kinds into these. The exact type is in the item's page.
+3. One place shows one group. Everything afloat shares the source `sea`. A new list of ships joins it through `AFLOAT` and doesn't get its own pills.
+4. No outlines until something is chosen. Fighting and tension are soft patches. Only the chosen item draws a line around its area.
+5. What is estimated, or is a home and not a sighting, starts at zoom 4.4 or closer (`CLOSER`), below everything that was seen.
+6. No new buttons over the map. A setting goes in Layers, and an action goes on the item's page.
 
 ## Adding a lot of content without clutter
 

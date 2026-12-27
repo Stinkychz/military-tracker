@@ -64,6 +64,13 @@ async function one(size) {
   await p.evaluate(() => { const b = tracker.db.buildups[0]; document.querySelectorAll('#body .row').forEach(r => { if (b && r.textContent.includes(b.title)) r.click(); }); }); await p.waitForTimeout(500); await still(p); await look('details');
   if (touch) { const r = await p.evaluate(() => { const x = tracker.state.sel && tracker.db.byId.get(tracker.state.sel), q = x && tracker.map.project([x.lon, x.lat]), o = tracker.map.getCanvas().getBoundingClientRect(), e = q && document.elementFromPoint(q.x + o.x, q.y + o.y); return !q || e?.tagName === 'CANVAS'; }); if (!r) add('Hidden selection', 'The place just opened is behind the panel', `${at} details`); }
   await p.evaluate(() => (document.querySelector('#shut')?.offsetParent ? document.querySelector('#shut') : document.querySelector('.back'))?.click()); await p.waitForTimeout(400);
+  // Tapping something on the map must leave the map in view: on a phone it opens as a strip, and its area shows above it.
+  if (touch && size[0] <= 760 && size[0] > 300) {
+    await p.evaluate(() => { const b = tracker.db.buildups[0]; if (b) tracker.tap(b.id); }); await p.waitForTimeout(700); await still(p); await look('strip');
+    const r = await p.evaluate(() => { const b = tracker.db.buildups[0], e = document.querySelector('#panel'), top = e.getBoundingClientRect().top; if (!b) return null; const k = b.radiusKm / 111.2, low = tracker.map.project([b.lon, b.lat - k]).y, high = tracker.map.project([b.lon, b.lat + k]).y; return {covers: Math.round(100 * (innerHeight - top) / innerHeight), seen: low < top && high > 0, strip: e.classList.contains('peek')}; });
+    if (r && (!r.strip || !r.seen || (size[1] > 440 && r.covers > 40))) add('Tapped item hides the map', JSON.stringify(r), `${at} strip`);
+    await p.click('#shut'); await p.waitForTimeout(400);
+  }
   const plot = await p.locator('.plot').boundingBox(); await p.mouse.click(plot.x + plot.width / 2, plot.y + plot.height - 5); await p.waitForTimeout(400); await look('looking back');
   if (await p.locator('#now').isVisible()) await p.click('#now', {timeout: 4000}).catch(() => add('Too small to tap', 'Back to now can not be tapped', `${at} looking back`));
   await p.waitForFunction(() => tracker.state.closer); // the big files, which load once someone looks closer
