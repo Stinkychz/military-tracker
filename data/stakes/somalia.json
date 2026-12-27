@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "conflictId": "somalia",
+ "checked": "2026-12-27",
+ "lead": "Al-Shabaab wants to replace the government with its own strict Islamic state. At the same time, Mogadishu and several regions are fighting over how much power each has and how the next president is chosen.",
+ "sides": [
+  {
+   "who": "Al-Shabaab",
+   "wants": "The government overthrown, foreign troops gone, and an Islamic state.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: al-Shabaab",
+   "url": "https://en.wikipedia.org/wiki/Al-Shabaab_(militant_group)"
+  },
+  {
+   "who": "Federal government",
+   "wants": "Direct elections under a new constitution, and authority over the regions.",
+   "asOf": "2026-12-10",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/somalias-elections-are-set-2027-will-they-happen"
+  },
+  {
+   "who": "Jubaland, Puntland and Laftagareen's side in South West",
+   "wants": "Their own elections and more power for the regions. They reject the new constitution.",
+   "asOf": "2026-12-10",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/somalias-elections-are-set-2027-will-they-happen"
+  }
+ ],
+ "places": [
+  {
+   "id": "mogadishu",
+   "name": "Mogadishu",
+   "lat": 2.05,
+   "lon": 45.32,
+   "holder": "Federal government",
+   "asOf": "2026-12-10",
+   "line": "The capital, and al-Shabaab's final goal",
+   "why": "The capital, and the seat of the government al-Shabaab wants to replace.",
+   "changed": "Al-Shabaab pulled out in August 2011 but still has influence from the outskirts.",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/somalias-elections-are-set-2027-will-they-happen",
+   "more": [
+    {
+     "source": "Wikipedia: al-Shabaab",
+     "url": "https://en.wikipedia.org/wiki/Al-Shabaab_(militant_group)"
+    }
+   ]
+  },
+  {
+   "id": "baidoa",
+   "name": "Baidoa",
+   "lat": 3.11,
+   "lon": 43.65,
+   "holder": "Laftagareen's forces",
+   "asOf": "2026-12-13",
+   "line": "The city at the center of the fight over regional power",
+   "why": "The seat of South West state. Who holds it shows whether Mogadishu can remove a regional leader.",
+   "changed": "Federal troops took it over in the spring. Fighters loyal to the ousted president took most of it back in December.",
+   "source": "ABC News and AP",
+   "url": "https://abcnews.com/International/wireStory/fighters-loyal-former-state-president-control-somali-city-138886133",
+   "more": [
+    {
+     "source": "CSIS",
+     "url": "https://www.csis.org/analysis/somalias-elections-are-set-2027-will-they-happen"
+    }
+   ]
+  },
+  {
+   "id": "kismayo",
+   "name": "Kismayo",
+   "lat": -0.36,
+   "lon": 42.55,
+   "holder": "Jubaland",
+   "asOf": "2026-12-27",
+   "line": "A southern port run by a region at odds with Mogadishu",
+   "why": "A major port in the south and the base of Jubaland, which broke with Mogadishu.",
+   "changed": "Al-Shabaab lost it in 2012 to Somali and Kenyan forces.",
+   "source": "Wikipedia: Kismayo",
+   "url": "https://en.wikipedia.org/wiki/Kismayo"
+  },
+  {
+   "id": "jilib",
+   "name": "Jilib",
+   "lat": 0.49,
+   "lon": 42.78,
+   "holder": "Al-Shabaab",
+   "asOf": "2026-12-27",
+   "line": "Al-Shabaab's main seat since 2014",
+   "why": "Al-Shabaab's main seat, in the fertile Juba valley. Its taxes and courts are run from this area.",
+   "changed": "It has been the group's base since 2014.",
+   "source": "Wikipedia: al-Shabaab",
+   "url": "https://en.wikipedia.org/wiki/Al-Shabaab_(militant_group)"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Taxes and courts",
+   "text": "Al-Shabaab controls about 30 percent of the country by outside estimates, collects taxes there and runs courts. That is why driving it out takes more than winning battles.",
+   "asOf": "2026-12-10",
+   "source": "CSIS",
+   "url": "https://www.csis.org/analysis/somalias-elections-are-set-2027-will-they-happen",
+   "more": [
+    {
+     "source": "ICT, an Israeli research institute",
+     "url": "https://ict.org.il/al-shabaab-in-somalia-a-situational-overview/"
+    }
+   ]
+  }
+ ]
+}

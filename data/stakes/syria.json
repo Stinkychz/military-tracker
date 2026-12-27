@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "conflictId": "syria",
+ "checked": "2026-12-27",
+ "lead": "The new government in Damascus wants one country under one army. Israel holds land in the south as a buffer. The Druze of Suwayda don't trust Damascus to protect them.",
+ "sides": [
+  {
+   "who": "Syrian government",
+   "wants": "Israeli troops out, a return to the 1974 agreement, and all armed groups under the state.",
+   "asOf": "2026-12-08",
+   "source": "Jerusalem Post",
+   "url": "https://www.jpost.com/middle-east/article-917544"
+  },
+  {
+   "who": "Israel",
+   "wants": "A south without heavy weapons, guarantees for the Druze, and security zones it can keep.",
+   "asOf": "2026-12-08",
+   "source": "Jerusalem Post",
+   "url": "https://www.jpost.com/middle-east/article-917544"
+  },
+  {
+   "who": "Druze leaders in Suwayda",
+   "wants": "Protection, and no government troops in the city. Some want self-rule.",
+   "asOf": "2025-08-09",
+   "source": "Wikipedia: Southern Syria clashes",
+   "url": "https://en.wikipedia.org/wiki/Southern_Syria_clashes_(July_2025%E2%80%93present)"
+  }
+ ],
+ "places": [
+  {
+   "id": "hermon",
+   "name": "Mount Hermon and the buffer zone",
+   "lat": 33.41,
+   "lon": 35.86,
+   "holder": "Israel",
+   "asOf": "2026-12-08",
+   "line": "A summit over Damascus, held by Israel since 2024",
+   "why": "The summit overlooks Damascus and southern Lebanon.",
+   "changed": "Israel took the Syrian side on 8 December 2024, the day Assad fell. Damascus wants at least a partial withdrawal before talks.",
+   "source": "Wikipedia: Mount Hermon",
+   "url": "https://en.wikipedia.org/wiki/Mount_Hermon",
+   "more": [
+    {
+     "source": "Jerusalem Post",
+     "url": "https://www.jpost.com/middle-east/article-917544"
+    }
+   ]
+  },
+  {
+   "id": "suwayda",
+   "name": "Suwayda",
+   "lat": 32.71,
+   "lon": 36.57,
+   "holder": "Druze National Guard",
+   "asOf": "2026-12-15",
+   "line": "The Druze city that runs its own affairs",
+   "why": "The center of Syria's Druze minority. Its status shows whether minorities can live safely under the new government.",
+   "changed": "More than a thousand people died in and around the province in July 2025. The Guard, loyal to a Druze religious leader, has held the city since. The government cut trade with its areas in December 2026.",
+   "source": "Enab Baladi",
+   "url": "https://english.enabbaladi.net/archives/2026/12/suwayda-government-suspends-trade-with-areas-controlled-by-the-national-guard/",
+   "more": [
+    {
+     "source": "Wikipedia: Southern Syria clashes",
+     "url": "https://en.wikipedia.org/wiki/Southern_Syria_clashes_(July_2025%E2%80%93present)"
+    }
+   ]
+  },
+  {
+   "id": "omar",
+   "name": "Al-Omar oil field",
+   "lat": 35.1,
+   "lon": 40.54,
+   "holder": "Syrian government",
+   "asOf": "2026-01-18",
+   "line": "A large oil field Damascus regained in January",
+   "why": "One of the country's largest oil fields. Damascus needs the income to rebuild.",
+   "changed": "Kurdish-led forces held it from 2017 until the army took it on 18 January 2026.",
+   "source": "Wikipedia: Al-Omar field",
+   "url": "https://en.wikipedia.org/wiki/Al-Omar_field"
+  }
+ ],
+ "beyond": []
+}

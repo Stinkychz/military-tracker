@@ -86,8 +86,14 @@ const key = () => el('p', {class: 'small dim', text: 'On the map, a stronger col
 
 /** Shades the regions while the page is open, and takes the shading away when it closes. */
 let shapes = null, shown = false;
-/** Other colored areas mix with the amber: the green of land Ukraine holds would read as safe. They step aside while the page is open; the front line stays. */
-export function aside(map, on) { for (const l of OTHERS) if (map?.getLayer?.(l)) map.setLayoutProperty(l, 'visibility', on ? 'none' : 'visible'); }
+/** Other colored areas mix with the amber: the green of land Ukraine holds would read as safe. They step aside while the page is open; the front line stays.
+    Only what was hidden here comes back, because the map keeps empty layers off to stay fast. */
+const put = new Set();
+export function aside(map, on) {
+  if (!map?.getLayer) return;
+  if (on) { for (const l of OTHERS) if (map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none') { put.add(l); map.setLayoutProperty(l, 'visibility', 'none'); } }
+  else { for (const l of put) map.setLayoutProperty(l, 'visibility', 'visible'); put.clear(); }
+}
 export async function shade(map, on) {
   shown = on; if (!map?.getSource) return;
   aside(map, on);

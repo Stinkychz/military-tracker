@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "conflictId": "colombia",
+ "checked": "2026-12-27",
+ "lead": "This is a fight over cocaine, borders and local rule more than over who governs Colombia. When the FARC guerrillas gave up their arms in 2016, other groups moved into the areas they left.",
+ "sides": [
+  {
+   "who": "ELN guerrillas",
+   "wants": "Control of the Venezuelan border areas and their income.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: 2025 Catatumbo clashes",
+   "url": "https://en.wikipedia.org/wiki/2025_Catatumbo_clashes"
+  },
+  {
+   "who": "FARC dissidents",
+   "wants": "The coca regions and smuggling routes, against both the state and the ELN.",
+   "asOf": "2026-07-24",
+   "source": "El Tiempo",
+   "url": "https://www.eltiempo.com/justicia/conflicto-y-narcotrafico/disidencias-de-mordisco-intentaron-instalar-un-reten-en-huisito-cauca-y-desataron-combates-con-el-ejercito-en-el-canon-del-micay-3573517"
+  },
+  {
+   "who": "Government",
+   "wants": "The state back in charge. President De la Espriella ended the peace talks soon after taking office in August 2026 and ordered offensives.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: 2026 in Colombia",
+   "url": "https://en.wikipedia.org/wiki/2026_in_Colombia"
+  }
+ ],
+ "places": [
+  {
+   "id": "catatumbo",
+   "name": "Catatumbo",
+   "lat": 8.65,
+   "lon": -72.75,
+   "holder": "Contested",
+   "asOf": "2026-12-27",
+   "line": "Coca land on the Venezuelan border",
+   "why": "One of the main areas for growing coca, right beside Venezuela, which makes it easy to smuggle from and to hide in.",
+   "changed": "The ELN attacked a FARC dissident group here in January 2025 to take it all. About 53,000 people fled.",
+   "radiusKm": 50,
+   "source": "Wikipedia: 2025 Catatumbo clashes",
+   "url": "https://en.wikipedia.org/wiki/2025_Catatumbo_clashes"
+  },
+  {
+   "id": "micay",
+   "name": "Micay canyon",
+   "lat": 2.4,
+   "lon": -77.2,
+   "holder": "Contested",
+   "asOf": "2026-07-24",
+   "line": "A coca valley that opens toward the Pacific",
+   "why": "A valley full of coca that opens toward the Pacific. Dissidents earn from it and try to control everyone who enters.",
+   "changed": "The army keeps troops here. In July it fought dissidents who tried to set up a roadblock at Huisitó.",
+   "radiusKm": 30,
+   "source": "El Tiempo",
+   "url": "https://www.eltiempo.com/justicia/conflicto-y-narcotrafico/disidencias-de-mordisco-intentaron-instalar-un-reten-en-huisito-cauca-y-desataron-combates-con-el-ejercito-en-el-canon-del-micay-3573517"
+  },
+  {
+   "id": "arauca",
+   "name": "Arauca and its oil pipeline",
+   "lat": 7.03,
+   "lon": -71.43,
+   "holder": "Contested",
+   "asOf": "2026-12-15",
+   "line": "An oil region where armed groups attack the pipeline",
+   "why": "An oil region on the Venezuelan border. Armed groups extort the industry and blow up the pipeline to press the state.",
+   "changed": "Two more pipeline attacks were reported in mid December.",
+   "radiusKm": 40,
+   "source": "Energy News",
+   "url": "https://energynews.pro/en/cenit-reports-two-attacks-on-the-bicentenario-and-cano-limon-covenas-pipelines-in-arauca"
+  }
+ ],
+ "beyond": []
+}
