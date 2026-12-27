@@ -5,7 +5,7 @@ on: # also started by keep-running.mjs when due; see timer.yml
     branches: [main, claude/project-thread-ifbgyg]
     paths: ['recorder/satellite/**', '.github/workflows/satellite.yml']
 concurrency: { group: satellite, cancel-in-progress: false }
-permissions: { contents: write }
+permissions: { contents: write, actions: write }
 jobs:
   look:
     runs-on: ubuntu-latest
@@ -35,3 +35,7 @@ jobs:
           # One commit, replaced each time, so the repository doesn't grow with every picture.
           rm -f _satellite/accuracy.json && cd _satellite && git init -q -b satellite && git add -A && git commit -qm "Satellite finds $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" satellite
+      - name: Restart recording if it stopped # a second way back, because GitHub's own timer rarely starts anything here
+        if: always() && github.ref == 'refs/heads/main'
+        run: node recorder/keep-running.mjs --repo "$GITHUB_REPOSITORY"
+        env: { GITHUB_TOKEN: '${{ github.token }}' }

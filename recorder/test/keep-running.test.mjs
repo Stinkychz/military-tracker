@@ -39,6 +39,6 @@ test('due jobs start, and one failing job does not stop the others', async () =>
 test('only timer.yml has a timer, so the 60-day switch-off cannot reach a job, and it can start every job', () => {
   const dir = new URL('../../.github/workflows/', import.meta.url), text = (f) => fs.readFileSync(new URL(f, dir), 'utf8');
   assert.deepEqual(fs.readdirSync(dir).filter((f) => /^\s*schedule:/m.test(text(f))), ['timer.yml']);
-  for (const f of ['timer.yml', 'next.yml']) assert.match(text(f), /keep-running\.mjs/);
+  for (const f of ['timer.yml', 'next.yml', 'satellite.yml']) assert.match(text(f), /keep-running\.mjs/);
   for (const f of Object.keys(JOBS)) assert.match(text(f), /^\s+workflow_dispatch:/m, f);
 });

@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Line up the next recording # first, so a run that fails later can't break the chain; see next.yml
+        id: next
         continue-on-error: true
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -237,6 +238,15 @@ jobs:
         id: deploy
         continue-on-error: true
         uses: actions/deploy-pages@v5
+      - name: Line up the next recording again, if that failed at the start
+        if: always() && steps.next.outcome == 'failure'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for wait in 0 30 60 90; do
+            sleep $wait
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/next.yml/dispatches" -f ref=main && exit 0
+          done
+          exit 1
       - name: Report what failed
         if: always()
         run: |
