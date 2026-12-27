@@ -12,7 +12,10 @@ test('a newer signal moves a known aircraft and keeps what is known about it', (
   const n = withSignal({...known, lon: 22, near: true, radiusKm: 450}, s); assert.equal(n.near, undefined); assert.equal(n.lon, 20);
 });
 test('the pace follows the limits the service gives', () => {
-  assert.equal(pause(200, 90, 100), 20e3); assert.equal(pause(200, 40, 100), 60e3); assert.equal(pause(200, 0, 7200), 7200e3); assert.equal(pause(429, 40, 7200, 9), 60e3); assert.equal(pause(429, 0, 7200, 9), 7200e3); assert.equal(pause(500), 300e3);
+  const p = (focus, status, left, reset, retry) => pause(focus, {status, left, reset, retry});
+  assert.equal(p(1, 200, 0, 7200), 7200e3); assert.equal(p(2, 429, 40, 7200, 9), 60e3); assert.equal(p(2, 429, 0, 7200, 9), 7200e3); assert.equal(p(2, 500), 300e3);
+  for (const left of [90, 40, 9]) assert.ok(p(2, 200, left) >= 10e3 && p(2, 200, left) < p(1, 200, left) && p(1, 200, left) < p(0, 200, left)); // fastest for the one being watched
+  assert.ok(p(1, 200, 90) < p(1, 200, 40) && p(1, 200, 40) < p(1, 200, 9));
 });
 test('asks only while wanted, and not again before the wait is over', async () => {
   let n = 0, on = false, got = 0; const a = startAir({wanted: () => on, onAir: l => { got += l.length; }, fetch: async () => { n++; return {ok: true, status: 200, headers: new Map([['x-ratelimit-remaining', '3']]), json: async () => ({now: 1e12, ac: [ac]})}; }});

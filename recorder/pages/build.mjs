@@ -55,15 +55,17 @@ export function page(c, d, now) {
   const top = o?.outcomes?.length ? [...o.outcomes].sort((x, y) => y.p - x.p) : [];
   const auto = a?.now?.lead && now - Date.parse(a.now.asOf) < 2 * DAY ? a.now : null, written = c.reviewed || c.asOf;
   const about = short([g ? `${g.word}, level ${g.level} of ${g.of}.` : '', auto?.lead || c.summary].filter(Boolean).join(' '), 200);
+  const seen = d.buildups.filter((x) => x.conflictId === c.id);
   const reviewed = `<p>${esc(c.summary)}</p><p class="dim">Reviewed ${written ? day(Date.parse(written)) : 'date not known'}. Source: ${link(c.url, c.source || 'not given')}</p>`;
   const body = [`<a class="home" href="../">Military Tracker</a>`, `<h1>${esc(c.name)}</h1>`, `<p class="dim">${esc([STATE[c.status] || c.status, `page written ${clock(now)}`].join(', '))}</p>`,
     auto ? `<p>${esc(auto.lead)}</p><p class="dim">Written by fixed rules from recorded data, ${clock(Date.parse(auto.asOf))}. Nobody has checked it.</p>` : reviewed,
     `<a class="open" href="../#${encodeURIComponent(b ? b.id : c.id)}">Open it on the live map</a>`,
+    seen.length ? `<h2>Unusual movements</h2><ul>${seen.map((x) => `<li>${esc(x.title)}<div class="dim">${esc(x.signals?.[0]?.observed || '')} Found automatically, not reviewed.</div></li>`).join('')}</ul>` : '',
     a?.bottomLine && !a.stale ? `<h2>Our read</h2><p>${esc(a.bottomLine)}</p><p class="dim">Written ${day(Date.parse(a.written))} by Claude, an AI. Confidence: ${esc(a.confidence)}.</p>` : '',
     g ? `<h2>How serious it is now</h2><p><b>${esc(g.word)}</b>, level ${g.level} of ${g.of}</p>${o.compare ? `<p class="dim">${esc(o.compare)}</p>` : ''}` : '',
     top.length ? `<h2>What is likely next</h2><p class="dim">All outcomes by ${day(Date.parse(o.windowEnds))}. They add up to about 100%.</p><ul class="odds">${top.map((x) => `<li><span>${esc(x.label)}</span><b>${esc(chance(x.p))}</b></li>`).join('')}</ul><p class="dim">${esc(o.basisNote)} ${o.url ? link(o.url, o.source) : ''}</p>` : '',
     events.length ? `<h2>Events in the past two weeks</h2><ul>${events.map((e) => `<li>${esc(e.title)}<div class="dim">${day(when(e))}, ${link(e.url, e.source || 'source')}${e.claimedBy ? `. Claimed by ${esc(e.claimedBy)}, not confirmed` : ''}${e.reviewed === false ? '. Added automatically, not reviewed' : ''}</div></li>`).join('')}</ul>` : '',
-    news.length ? `<h2>Latest news</h2><ul>${news.map((n) => `<li>${link(n.url, n.title)}<div class="dim">${esc(n.site)}${n.state ? ', state media' : ''}, ${clock(n.t)}</div></li>`).join('')}</ul><p class="dim">Headlines as published, not checked by us. Collected by ${link('https://www.gdeltproject.org/', 'The GDELT Project')}.</p>` : '',
+    news.length ? `<h2>Latest news</h2><ul>${news.map((n) => `<li>${link(n.url, n.title)}<div class="dim">${esc(n.site)}${n.state ? ', state media' : ''}, ${n.seen ? 'found ' : ''}${clock(n.t)}</div></li>`).join('')}</ul><p class="dim">Headlines as published, not checked by us. Collected by ${link('https://www.gdeltproject.org/', 'The GDELT Project')}.</p>` : '',
     auto ? `<h2>About this conflict</h2>${reviewed}` : '',
     `<p style="margin-top:40px"><a class="home" href="./">All conflicts</a></p>`].filter(Boolean).join('\n');
   return shell({ title: `${c.name}: ${g ? 'how serious it is and what is likely next' : 'the latest'}`, about, file: `${c.id}.html`, body });

@@ -36,7 +36,7 @@ export function parseShips(features, now) {
     if (obs.get(id)?.heardT >= t) continue;
     const hdg = p.heading ?? p.cog;
     obs.set(id, { id, heardT: t, rate: null,
-      meta: { name: (p.name || '').trim(), type: c.basis, reg: p.callsign || '', op: '', country: p.flag || '', kind: 'ship' },
+      meta: { name: (p.name || '').trim(), type: c.basis, reg: p.callsign || '', op: '', country: c.category === 'doubtful' ? '' : p.flag || '', kind: 'ship' },
       pos: { t, lat: +lat.toFixed(4), lon: +lon.toFixed(4), alt: null, kt: p.sog < 102 ? Math.round(p.sog * 10) / 10 : null, hdg: hdg < 360 ? Math.round(hdg) : null, flag: '' } });
   }
   return [...obs.values()];

@@ -56,11 +56,11 @@ export function remember(book, id, signs, rows, now, R = RULES) {
 
 /** The recorded counts of forces for a watched situation, each with its count of a week ago once there is one. */
 export function counted(rows, past = {}, now, R = RULES) {
-  return rows.filter((r) => FORCES[r.kind] && (r.count > 0 || r.estimate > 0)).map((r) => {
+  return rows.filter((r) => FORCES[r.kind] && (r.count > 0 || r.estimate > 0 || r.flying?.length >= 3)).map((r) => {
     const old = (past[`${r.kind}, ${r.place}`] || []).filter((p) => at(p[0]) <= at(key(now)) - R.weekDays * DAY).at(-1), full = Number.isFinite(r.estimate);
     const moved = old && full && Math.abs(old[1] - r.estimate) >= Math.max(2, 0.25 * Math.max(old[1], r.estimate));
-    return { kind: r.kind, label: `${cap(FORCES[r.kind])}, ${r.place}`, text: `${full ? `About ${n(r.estimate)}${r.low !== r.high ? ` (${n(r.low)} to ${n(r.high)})` : ''}, ${n(r.count)} confirmed.` : `${n(r.count)} confirmed. The full number can't be worked out.`}${moved ? ` It was about ${n(old[1])} on ${day(old[0])}.` : ''}`,
-      brief: full && r.estimate >= 3 ? `about ${n(r.estimate)} ${FORCES[r.kind]} ${/^within/.test(r.place) ? r.place : `in ${r.place}`}` : null, at: r.asOf, source: r.source, url: r.url };
+    return { kind: r.kind, label: `${cap(FORCES[r.kind])}, ${r.place}`, text: `${full ? `About ${n(r.estimate)}${r.low !== r.high ? ` (${n(r.low)} to ${n(r.high)})` : ''}, ${n(r.count)} confirmed.` : `${n(r.count)} confirmed. The full number can't be worked out.`}${!full && r.flying?.length >= 3 ? ` Another ${n(r.flying.length)} were last heard flying over the area in the past 3 days, and where they landed was not heard.` : ''}${moved ? ` It was about ${n(old[1])} on ${day(old[0])}.` : ''}`,
+      brief: full && r.estimate >= 3 ? `about ${n(r.estimate)} ${FORCES[r.kind]} ${/^within/.test(r.place) ? r.place : `in ${r.place}`}` : !full && r.flying?.length >= 3 ? `${n(r.flying.length)} ${FORCES[r.kind]} last heard flying over ${r.place}` : null, at: r.asOf, source: r.source, url: r.url };
   });
 }
 
@@ -126,8 +126,9 @@ export function standing(c, d, now, R = RULES) {
   const changes = [...status, ...flips, ...events.slice(0, 8)].sort((a, b) => b.date.localeCompare(a.date)), fresh = flips.filter((f) => f.text.startsWith('Warning sign seen')).length;
   const brief = rows.map((r) => r.brief).filter(Boolean).slice(0, 2), air = aircraft(d.heard?.[c.id]?.days, now, R), sea = rows.some((r) => ['carrier', 'amphib', 'warship', 'sub'].includes(r.kind)) ? null : warships(c, d.ships || [], now, R);
   const newest = events[0] ? `Newest event, ${day(events[0].date)}: ${events[0].text}.`.replace(/([.!?…])\.$/, '$1') : '', nearby = brief.length ? `Counted nearby: ${list(brief)}.` : '';
+  const odd = (d.findings || []).map((f) => `Unusual: ${low(f.title)}${Number.isFinite(f.normal) ? `, against a normal ${n(f.normal)}` : ''}.`).join(' ');
   // Steady fighting is the news by itself. Otherwise the newest event says more than a count of days.
-  const lead = [...(stopped || p.week >= 4 ? [p.text, newest, nearby] : [newest, nearby, p.text]),
+  const lead = [...(stopped || p.week >= 4 ? [p.text, newest, odd, nearby] : [newest, odd, nearby, p.text]),
     signs.length && blind === signs.length ? 'No warning sign can be read right now.' : signs.length ? `${on.length ? `${on.length} of` : 'None of the'} ${signs.length} warning signs ${on.length > 1 ? 'are' : 'is'} seen${fresh ? `, ${fresh} of them new in the last two weeks` : ''}${blind ? `, but ${blind} can't be read right now` : ''}.` : '',
     top ? `Most likely by ${day(o.windowEnds)}: ${low(top.label.replace(/: [\d,]+ to .*|: (under|over) .*/, ''))}, ${top.p < 0.05 ? 'under 5%' : `${Math.round(top.p * 100)}%`}.` : ''].filter(Boolean);
   return { asOf: iso(now), lead: lead.join(' '), changes, near: [...rows.map(({ brief: _, ...r }) => r), air, sea].filter(Boolean), strength: strength(c, d) };

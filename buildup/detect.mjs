@@ -84,7 +84,7 @@ export function airSurge(assets, cov, situation, now, cls, R = RULES) {
     res.push({ ...r, state: hit ? 'alert' : 'normal', normal: med, z: +z.toFixed(1),
       strength: hit ? (z >= 6 ? 'strong' : 'moderate') : null,
       title: hit ? `${count} ${cls === 'tanker' ? 'refueling tankers' : 'cargo aircraft'} arrived in ${st.name} in ${R.windowH} hours` : null,
-      evidence: hit ? [`${count} different aircraft crossed in, against a normal ${med} for the same length of time.`, `${present} are now last seen there.`] : [],
+      evidence: hit ? [`${count} different aircraft flew in, against a normal ${med} for the same length of time.`, `${present} were last heard there at some point in the past ${R.presentDays} days.`] : [],
       ordinary: hit ? ORDINARY[cls] : [], aircraft: hit ? [...new Set(arr.filter(x => x.t > now - W).map(x => x.reg || x.id))] : [] });
   }
   return res;
@@ -144,11 +144,11 @@ export function mergeBuildups(curated, findings, watch) {
   for (const f of findings) {
     if (f.state !== 'alert' || (f.kind === 'group_dark' && f.strength !== 'strong')) continue; // lesser groups came on 7 of 43 days tried, so they stay in buildup-checks.json only
     const w = watch.find(s => s.id === f.situation);
-    const sig = { label: f.title, observed: f.evidence.join(' '), baseline: f.normal == null ? '' : `Normally ${f.normal}`, supports: true, lat: f.lat ?? null, lon: f.lon ?? null, asOf: f.asOf, ...(f.kind === 'ship_convergence' ? { source: 'Dated ship reports', url: 'https://news.usni.org/category/fleet-tracker' } : src) };
+    const sig = { label: f.title, observed: f.evidence.join(' '), baseline: f.normal == null ? '' : String(f.normal), supports: true, lat: f.lat ?? null, lon: f.lon ?? null, asOf: f.asOf, ...(f.kind === 'ship_convergence' ? { source: 'Dated ship reports', url: 'https://news.usni.org/category/fleet-tracker' } : src) };
     const home = w && out.find(b => b.id === 'buildup-' + w.id);
     if (home) { home.signals.push(sig); continue; }
     const [lat, lon] = w ? w.target : [f.lat, f.lon];
-    out.push({ id: `auto-${f.kind}-${f.situation || Math.round(lat) + '_' + Math.round(lon)}-${f.asOf.slice(0, 10)}`, title: f.title, lat, lon, radiusKm: w ? w.nearKm : 400, place: w ? w.name : 'See map', countries: w ? w.attackers : [], asOf: f.asOf, confidence: 'low', signals: [sig],
+    out.push({ id: `auto-${f.kind}-${f.situation || Math.round(lat) + '_' + Math.round(lon)}-${f.asOf.slice(0, 10)}`, title: f.title, lat, lon, radiusKm: w ? w.nearKm : 400, place: w ? w.name : 'See map', conflictId: w ? w.conflictId || w.id : null, countries: w ? w.attackers : [], asOf: f.asOf, confidence: 'low', signals: [sig],
       reading: 'Found automatically and not reviewed. The pattern is unusual for this area; the cause is not known.', alternatives: f.ordinary, notFound: [], assets: f.ships || f.assets || f.aircraft || [] });
   }
   return out;
