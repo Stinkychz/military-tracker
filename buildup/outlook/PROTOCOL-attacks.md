@@ -1,4 +1,6 @@
 # Can the chance that attacks continue be forecast? Rules written 2026-12-27, before any fit
+**Result: 30 days passed with method A and is live. 90 days and "8 or more days" failed. See RESULTS.md.**
+
 **What history allows.** The only long, dated, worldwide list of attacks we may use is UCDP's, and it lists attacks that killed someone. Our own list of attacks, deadly or not, starts in November 2026. So the question that can be tested is "a deadly attack is recorded", not "any attack". The page must say so.
 
 **Rows.** As in PROTOCOL-news.md: 1st of each month, wars with 25 or more deaths in the last known year, records 1 to 2 months old.

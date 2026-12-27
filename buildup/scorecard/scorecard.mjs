@@ -17,7 +17,7 @@ export function entry(i, cfg) {
   if (!OPTIONS[kind] || !i.outcomes?.length || !s.dyads) return null;
   const p = (id) => i.outcomes.find((o) => o.id === id)?.p ?? 0, two = (x) => [r3(1 - x), r3(x)];
   const ps = kind === 'war' ? OPTIONS.war.map(p) : two(kind === 'tension' ? p('deadly') : cfg.buildups[i.conflictId].force.reduce((t, [id]) => t + p(id), 0));
-  return { id: i.conflictId, kind, p: ps, usual: cfg.usual[kind], dyads: s.dyads, ...(kind === 'war' ? { base: i.base } : {}) };
+  return { id: i.conflictId, kind, p: ps, usual: cfg.usual[kind], dyads: s.dyads, ...(kind === 'war' ? { base: i.base, ...(i.attack ? { attack: { p: i.attack.p, days: i.attack.days, usual: cfg.attacks.usual } } : {}) } : {}) };
 }
 export function makeDay(o, cfg, day, prev, extra = {}) {
   const items = [], none = [];
@@ -37,7 +37,8 @@ export function score(d, e, deaths, cfg, seen, today) {
   const hand = e.kind !== 'war' && seen.find((x) => x.situation === e.id && x.url && x.date >= d.from && x.date <= d.to);
   const k = e.kind === 'war' ? (n < e.base * 0.1 ? 0 : n < e.base * 0.5 ? 1 : n <= e.base * 2 ? 2 : 3) : n > 0 || hand ? 1 : 0;
   const err = (p) => r3(p.reduce((s, x, i) => s + (x - (i === k ? 1 : 0)) ** 2, 0));
-  return { ...base, happened: OPTIONS[e.kind][k], deaths: n, ...(hand && !n ? { url: hand.url } : {}), said: Math.max(...e.p), right: e.p[k] === Math.max(...e.p), error: err(e.p), usual: err(e.usual) };
+  const a = e.attack, hit = a && Object.entries(deaths.days[e.id] || {}).some(([k, v]) => v > 0 && k >= d.from && k <= plus(d.day, a.days)), miss = (p) => r3(2 * (p - (hit ? 1 : 0)) ** 2);
+  return { ...base, ...(a ? { attack: { said: a.p, happened: hit, error: miss(a.p), usual: miss(a.usual) } } : {}), happened: OPTIONS[e.kind][k], deaths: n, ...(hand && !n ? { url: hand.url } : {}), said: Math.max(...e.p), right: e.p[k] === Math.max(...e.p), error: err(e.p), usual: err(e.usual) };
 }
 export function summary(days, scores, cfg, now) {
   const mean = (l, f) => r3(l.reduce((s, x) => s + f(x), 0) / l.length);
@@ -47,9 +48,10 @@ export function summary(days, scores, cfg, now) {
     return { scored: ok.length, void: l.length - ok.length, periods, right: ok.filter((x) => x.right).length, error: mean(ok, (x) => x.error), usualError: mean(ok, (x) => x.usual) };
   };
   const by = (key) => Object.fromEntries([...new Set(scores.map((x) => x[key]))].map((k) => [k, sum(scores.filter((x) => x[key] === k))]));
+  const near = scores.filter((x) => !x.void && x.attack), attacks = near.length ? { scored: near.length, said: mean(near, (x) => x.attack.said), came: mean(near, (x) => +x.attack.happened), error: mean(near, (x) => x.attack.error), usualError: mean(near, (x) => x.attack.usual) } : { scored: 0 };
   const bands = [0, 0.4, 0.5, 0.6, 0.75, 0.9].map((lo, i, a) => { const l = scores.filter((x) => !x.void && x.said >= lo && x.said < (a[i + 1] ?? 1.01)); return l.length ? { from: lo, to: a[i + 1] ?? 1, said: mean(l, (x) => x.said), came: mean(l, (x) => +x.right), n: l.length } : null; }).filter(Boolean);
   const saved = days.reduce((s, d) => s + d.items.length, 0), end = days[0] && new Date(days[0].to), first = days[0] && iso(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 21));
-  return { v: 1, generated: new Date(now).toISOString(), started: days[0]?.day ?? null, days: days.length, saved, firstScores: first ?? null, all: sum(scores), byKind: by('kind'), bySituation: by('id'), bands,
+  return { v: 1, generated: new Date(now).toISOString(), started: days[0]?.day ?? null, days: days.length, saved, firstScores: first ?? null, all: sum(scores), byKind: by('kind'), bySituation: by('id'), attacks, bands,
     url: 'https://github.com/Stinkychz/military-tracker/tree/forecasts', rules: 'https://github.com/Stinkychz/military-tracker/blob/main/buildup/scorecard/RULES.md' };
 }
 export function run({ data, book, now, cfg, seen = [], commit }) {

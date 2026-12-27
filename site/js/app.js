@@ -182,7 +182,7 @@ function trackRecord() {
 }
 /** The likeliest result in a few words, with its own chance. A headline like "No attack: 70% in all" adds several outcomes up, so its number is used, not that of the first one. */
 function topOf(o) {
-  if (o?.lead) return {text: o.lead.label, p: o.lead.p};
+  if (o?.lead) return {text: o.lead.label, p: o.lead.p, ends: o.lead.ends};
   const t = o?.outcomes?.[0]; if (!t) return null;
   const text = o.headline || t.label, m = /^(.*?):? (\d+)% in all$/.exec(text); return m ? {text: m[1], p: m[2] / 100} : {text, p: t.p};
 }
@@ -194,6 +194,8 @@ function likely(o) {
     o.compare ? el('p', {class: 'small', text: o.compare}) : null,
     g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
     el('h3', {'data-note': topOf(o) ? `${topOf(o).text.length < 34 ? topOf(o).text.replace(/^./, c => c.toUpperCase()) : 'Likeliest'}, ${chance(topOf(o).p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
+    o.attack ? el('div', {class: 'odds'}, el('div', {}, el('span', {text: `${o.attack.label}, by ${fmtDay(dayMs(o.attack.ends))}`}), el('b', {style: 'flex:none', text: o.attack.p >= 0.95 ? '95% or more' : chance(o.attack.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${o.attack.p * 100}%`}))) : null,
+    o.attack ? el('p', {class: 'small dim', text: o.attack.note}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
     o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
     o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null, o.outcomes.length ? trackRecord() : null];
@@ -316,7 +318,7 @@ function viewEvents() {
 // A situation in the list: what it is, and the tested or estimated odds that matter most for it.
 function situationOdds(x) {
   const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), o = a?.outcomes.find(o => o.id === a.range.outcome); if (o) return {text: `${o.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}`, p: o.p};
-  const look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look); return top && {text: `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${top.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`, p: top.p};
+  const look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look); return top && {text: `Most likely by ${fmtDay(dayMs(top.ends || look.windowEnds))}: ${top.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`, p: top.p};
 }
 function situation(x) {
   const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id);

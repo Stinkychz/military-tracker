@@ -162,6 +162,40 @@
    }
   }
  },
+ "usual": {
+  "about": "Usual shares, saved with each forecast so its score can be compared. See ../scorecard/RULES.md.",
+  "war": [
+   0.292,
+   0.213,
+   0.372,
+   0.123
+  ],
+  "tension": [
+   0.922,
+   0.078
+  ],
+  "buildup": [
+   0.667,
+   0.333
+  ]
+ },
+ "attacks": {
+  "days": 30,
+  "coef": [
+   -0.388,
+   -0.1554,
+   0.3349,
+   0.709,
+   0.7254,
+   -0.0572,
+   -0.1801,
+   -0.0474
+  ],
+  "intercept": -1.4202,
+  "n": 19031,
+  "usual": 0.65,
+  "note": "Terms: state against state, days since the last deadly day, deadly days in 30, 90 and 365, deaths in 90 and 365, age of the records in months. All but the first and last are ln(1+x)."
+ },
  "situations": {
   "ukraine": {
    "kind": "war",
@@ -395,22 +429,5 @@
    "kind": "none",
    "why": "No odds yet. The death records behind this method don't follow these strikes month by month."
   }
- },
- "usual": {
-  "about": "Usual shares, saved with each forecast so its score can be compared. See ../scorecard/RULES.md.",
-  "war": [
-   0.292,
-   0.213,
-   0.372,
-   0.123
-  ],
-  "tension": [
-   0.922,
-   0.078
-  ],
-  "buildup": [
-   0.667,
-   0.333
-  ]
  }
 }
