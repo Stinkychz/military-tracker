@@ -109,8 +109,12 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   const grow = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b];
   src('troops'); lay('troops', 'circle', 'troops', {'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'n']], 10, 5, 235, 34], 'circle-color': ['get', 'color'], 'circle-opacity': 0.28, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.4});
   lay('troops-n', 'symbol', 'troops', {'text-color': COLOR.ink, 'text-halo-color': TONE.space, 'text-halo-width': 1.6}, {'text-field': ['get', 'label'], 'text-font': FONT, 'text-size': 13, 'symbol-sort-key': ['-', 0, ['get', 'n']]});
-  // Every key place gets its square first, and then the names take what room is left.
-  src('stake'); icon('stake-name', 'stake', 1); map.setLayoutProperty('stake-name', 'icon-image', ''); map.setLayoutProperty('stake-name', 'text-optional', false); map.setLayoutProperty('stake-name', 'text-radial-offset', 1.55); icon('stake', 'stake', 0.7); map.setLayoutProperty('stake', 'text-field', '');
+  // Every key place gets its square first, and then the names take what room is left. The square is cut to its edges, so that only squares that would touch give way.
+  const whole = drawIcon('base|ink|solid'), side = Math.round(whole.width * 0.5), cut = Math.round((whole.width - side) / 2), square = new ImageData(side, side);
+  for (let y = 0; y < side; y++) square.data.set(whole.data.subarray(((y + cut) * whole.width + cut) * 4, ((y + cut) * whole.width + cut + side) * 4), y * side * 4);
+  map.addImage('key-place', square, {pixelRatio: ICON_RATIO});
+  src('stake'); icon('stake-name', 'stake', 1); icon('stake', 'stake', 0.7);
+  for (const [l, k, v] of [['stake-name', 'icon-image', ''], ['stake-name', 'text-optional', false], ['stake', 'icon-image', 'key-place'], ['stake', 'text-field', '']]) map.setLayoutProperty(l, k, v);
   src('site'); icon('site', 'site', 0.42, {at: 7.5}, 0.8); map.setLayerZoomRange('site', 5, 24);
   src('base'); icon('base', 'base', grow(0.35, 0.7), {at: 5.5}, 0.95);
   src('sat'); icon('sat', 'sat', grow(0.4, 0.6), {at: 4}, 0.9);
