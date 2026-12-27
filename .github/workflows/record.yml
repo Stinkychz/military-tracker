@@ -88,6 +88,10 @@ jobs:
         if: always() && hashFiles('recorder/europe/control.mjs') != ''
         continue-on-error: true
         run: timeout 150 node recorder/europe/control.mjs --state _live/state/europe-control.json --out _live/europe --history _live/state/control-ukraine.json --areas _live/control
+      - name: Read who controls what in the other wars # every six hours; volunteers' maps on Wikimedia Commons
+        if: always() && hashFiles('recorder/control/commons.mjs') != ''
+        continue-on-error: true
+        run: timeout 120 node recorder/control/commons.mjs --state _live/state/control-commons.json --out _live/control
       - name: Read which Russian units are reported where
         if: always() && hashFiles('recorder/europe/units.mjs') != ''
         continue-on-error: true

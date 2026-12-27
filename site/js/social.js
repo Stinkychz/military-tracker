@@ -7,7 +7,7 @@ const usable = i => i?.id && Number.isFinite(i.lat) && Number.isFinite(i.lon) &&
 /** Live incidents win. A recorded one is dropped when it is the same incident seen again. */
 export function merge(live, recorded, {km, FAMILY}) {
   const uris = new Set(live.flatMap(i => i.posts.map(p => p.uri)));
-  const same = (a, b) => FAMILY[a.type] === FAMILY[b.type] && km(a, b) < Math.max(40, Math.min(150, Math.max(a.radiusKm, b.radiusKm))) && Date.parse(a.firstSeen) - Date.parse(b.lastSeen) < 3 * HOUR && Date.parse(b.firstSeen) - Date.parse(a.lastSeen) < 3 * HOUR;
+  const same = (a, b) => FAMILY[a.type] === FAMILY[b.type] && km(a, b) < Math.max(40, Math.min(150, Math.max(a.radiusKm, b.radiusKm))) && Date.parse(a.firstSeen) - Date.parse(b.lastSeen) < 10 * HOUR && Date.parse(b.firstSeen) - Date.parse(a.lastSeen) < 10 * HOUR;
   return [...live, ...recorded.filter(r => !r.posts.some(p => uris.has(p.uri)) && !live.some(l => same(l, r)))];
 }
 /** What had been posted in the day before t. */

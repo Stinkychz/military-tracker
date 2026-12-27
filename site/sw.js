@@ -20,7 +20,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Pro
 
 const page = async e => {
   try {
-    const r = await fetch(e.request, {signal: AbortSignal.timeout(6000)});
+    const r = await fetch(e.request.url, {cache: 'no-cache', signal: AbortSignal.timeout(6000)}); // ask for the newest page, not a copy the browser kept
     if (r.ok) { const copy = r.clone(); e.waitUntil(keepPage(copy).catch(() => {})); return r; }
     if (r.status < 500) return r;
   } catch {}

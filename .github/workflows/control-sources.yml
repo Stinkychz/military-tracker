@@ -1,0 +1,17 @@
+name: Try the control maps
+on:
+  pull_request: { paths: ['recorder/control/**', '.github/workflows/control-sources.yml'] }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: time node recorder/control/commons.mjs --state _try/state.json --out _try/control
+      - run: time node recorder/control/commons.mjs --state _try/state.json --out _try/control --most 8 # and some of the past
+        if: always()
+      - run: cat _try/control/status.json; node recorder/control/report.mjs _try/control
+        if: always()
