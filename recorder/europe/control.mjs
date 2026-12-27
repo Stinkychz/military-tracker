@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Who holds each populated place in Ukraine, from VIINA (Georgetown University, ODbL), a daily majority vote of five control maps.
 // The source file has a row per place per day (over a gigabyte), so it is read as a stream and only changes are kept.
-// Usage: node recorder/europe/control.mjs --state _live/state/europe-control.json --out _live/europe [--force]
+// With --history and --areas it also keeps the whole war's history and writes the areas each side held at past dates (recorder/control/ukraine.mjs).
+// Usage: node recorder/europe/control.mjs --state _live/state/europe-control.json --out _live/europe [--history _live/state/control-ukraine.json --areas _live/control] [--force]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,6 +10,8 @@ import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { steadyFetch } from '../lib/http.mjs';
 import { readJson, writeJson } from '../lib/store.mjs';
+import { outline } from '../control/shapes.mjs';
+import { build, FIRST_YEAR, pack, timeline, write } from '../control/ukraine.mjs';
 
 const BASE = 'https://raw.githubusercontent.com/zhukovyuri/VIINA/master/Data/';
 const STORE = 'https://github.com/zhukovyuri/VIINA.git/info/lfs/objects/batch';
@@ -58,34 +61,6 @@ export function reader() {
 function compact(days) {
   days.sort();
   return days.filter((d, i) => i === 0 || d[8] !== days[i - 1][8]);
-}
-
-/** Outline of a group of cells: an edge shared by two cells of the group is inside it, and all others are its border. */
-export function outline(polygons) {
-  const edges = new Map();
-  for (const rings of polygons) for (const ring of rings) {
-    const r = ring.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).filter((p, i, a) => i === 0 || p !== a[i - 1]);
-    for (let i = 1; i < r.length; i++) {
-      const k = r[i - 1] < r[i] ? `${r[i - 1]} ${r[i]}` : `${r[i]} ${r[i - 1]}`;
-      if (!edges.delete(k)) edges.set(k, 1);
-    }
-  }
-  const next = new Map();
-  const link = (a, b) => (next.get(a) || next.set(a, []).get(a)).push(b);
-  for (const k of edges.keys()) { const [a, b] = k.split(' '); link(a, b); link(b, a); }
-  const out = [];
-  for (const start of next.keys()) while (next.get(start).length) {
-    const ring = [start];
-    for (let at = start; ;) {
-      const to = next.get(at).pop();
-      if (!to) break;
-      const back = next.get(to); back.splice(back.indexOf(at), 1);
-      ring.push(to); at = to;
-      if (at === start) break;
-    }
-    if (ring.length > 3) out.push(ring.map((p) => p.split(',').map(Number)));
-  }
-  return out;
 }
 
 const NAME = { U: 'UA', R: 'RU', C: 'contested' };
@@ -147,26 +122,63 @@ async function readZip(file, onLine) {
   if (await code) throw new Error('the archive could not be opened');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const arg = (n) => process.argv[process.argv.indexOf('--' + n) + 1];
-  const st = readJson(arg('state'), { lastTry: 0, lastOk: null, error: null }), now = Date.now(), dir = arg('out');
-  if (now - st.lastTry < (st.error ? 0.5 : 12) * 3600e3 - 5 * 60e3 && !process.argv.includes('--force')) process.exit(0);
-  st.lastTry = now;
-  const tmp = path.join(os.tmpdir(), `control-${process.pid}.zip`);
+async function readYear(year) {
+  const tmp = path.join(os.tmpdir(), `control-${process.pid}-${year}.zip`), r = reader();
   try {
-    const year = new Date(now).getUTCFullYear(), r = reader();
-    const [zip, geo] = await Promise.all([getLarge(`${BASE}control_latest_${year}.zip`), get(`${BASE}gn_UA_tess.geojson`)]);
-    fs.writeFileSync(tmp, zip);
+    fs.writeFileSync(tmp, await getLarge(`${BASE}control_latest_${year}.zip`));
     await readZip(tmp, (l) => r.line(l));
+  } finally { fs.rmSync(tmp, { force: true }); }
+  return r.done();
+}
+/** Puts the changes of finished years in front of this year's, so that nothing is forgotten on 1 January. */
+export function withEarlier(places, years) {
+  const line = timeline(years, null);
+  if (!line) return places;
+  const days = new Map();
+  for (const [day, id, s] of line.log) (days.get(String(id)) || days.set(String(id), [`${line.from.replaceAll('-', '')}U`]).get(String(id))).push(day + s);
+  for (const [id, p] of places) {
+    const d = days.get(id);
+    if (!d) continue;
+    // A place already held on the first day has that as its start, not as a change.
+    if (d[1]?.slice(0, 8) === d[0].slice(0, 8)) d.shift();
+    p.days = compact([...d, ...p.days]);
+  }
+  return places;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
+  const st = readJson(arg('state'), { lastTry: 0, lastOk: null, error: null }), now = Date.now(), dir = arg('out');
+  const history = arg('history'), past = history ? readJson(history, { v: 1, years: {} }) : null, thisYear = new Date(now).getUTCFullYear();
+  const missing = () => (past ? Array.from({ length: thisYear - FIRST_YEAR }, (_, i) => FIRST_YEAR + i).filter((y) => !past.years[y]) : []);
+  if (!missing().length && now - st.lastTry < (st.error ? 0.5 : 12) * 3600e3 - 5 * 60e3 && !process.argv.includes('--force')) process.exit(0);
+  st.lastTry = now;
+  try {
+    // A finished year is read once. A year takes about 25 seconds, so a run that has used its time leaves the rest to the next one.
+    for (const y of missing()) {
+      if (Date.now() - now > (+arg('budget') || 45) * 1000) break;
+      try { past.years[y] = pack(await readYear(y)); writeJson(history, past); console.log(`control: read ${y}`); } catch (e) { console.log(`::warning::control: ${y} could not be read: ${e.message}`); if (y !== thisYear - 1) break; }
+    }
+    const [current, geo] = await Promise.all([
+      // The new year's file appears a few days into January. Until then the last year's is the newest there is.
+      readYear(thisYear).catch((e) => { if (/HTTP 404/.test(e.message) && new Date(now).getUTCMonth() === 0) return readYear(thisYear - 1); throw e; }),
+      get(`${BASE}gn_UA_tess.geojson`).then((b) => JSON.parse(b))]);
+    const now1 = pack(current), year = now1.last.slice(0, 4), earlier = Object.fromEntries(Object.entries(past?.years || {}).filter(([y]) => y < year));
     writeJson(path.join(dir, 'control.json'), { v: 1, generated: new Date(now).toISOString(), source: 'VIINA 2.0, Zhukov and Ayers, Georgetown University', url: 'https://github.com/zhukovyuri/VIINA',
       license: 'ODbL 1.0', licenseUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
       note: 'Majority vote of up to five control maps (DeepStateMap, the Institute for the Study of War, UAControlMap, Wikipedia, news reports). Areas are drawn from whole settlements, so edges are only as fine as the distance between villages. It shows who holds places, not where troops are.',
-      ...summarise(r.done(), JSON.parse(geo), now) });
+      ...summarise(withEarlier(current, earlier), geo, now) });
+    if (past && arg('areas') && Object.keys(earlier).length === +year - FIRST_YEAR) {
+      const before = readJson(new URL('../control/ukraine-before.json', import.meta.url), null);
+      const made = build(timeline({ ...earlier, [year]: now1 }, before.places), geo);
+      write(arg('areas'), made);
+      console.log(`control: ${made.dates.length} dates, ${made.dates[0]} to ${made.dates.at(-1)}`);
+    }
     Object.assign(st, { lastOk: now, error: null });
   } catch (e) {
     st.error = String(e.message || e).slice(0, 200);
     console.log(`::warning::europe source "control" failed: ${st.error}`);
-  } finally { fs.rmSync(tmp, { force: true }); }
+  }
   writeJson(path.join(dir, 'control-status.json'), { lastOk: st.lastOk && new Date(st.lastOk).toISOString(), error: st.error });
   writeJson(arg('state'), st);
 }

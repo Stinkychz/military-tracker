@@ -6,7 +6,8 @@ import path from 'node:path';
 import * as P from '../europe/parse.mjs';
 import { run } from '../europe/collect.mjs';
 import { steadyFetch } from '../lib/http.mjs';
-import { outline, pointer, reader, summarise } from '../europe/control.mjs';
+import { pointer, reader, summarise } from '../europe/control.mjs';
+import { outline } from '../control/shapes.mjs';
 import { pageUrl, run as runUnits, unitReports } from '../europe/units.mjs';
 import { airForceReport, interceptReport } from '../europe/strikes.mjs';
 
