@@ -2,7 +2,7 @@
 import {dayMs, dayOf, ageDays, DAY} from './util.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
 async function get(path, fresh) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
@@ -102,8 +102,16 @@ export async function movingAt(t, isNow) {
 }
 /** Live ships shown straight from Open Waters AIS. Their terms allow showing them, not saving them, so they stay in memory. */
 export function setShips(list, now) {
-  db.ships = new Map(list.map(s => [s.id, {id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5}]));
+  shipList = list;
+  db.ships = new Map(list.map(s => [s.id, {id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...shipNamed(s, db.shipRadio[s.mmsi])}]));
 }
+let shipList = [];
+/** The ship list names a live ship by its radio number. When the two disagree on the country, the number can't be trusted. */
+export function shipNamed(s, r) {
+  if (!r || (s.country && r.country && s.country !== r.country)) return null;
+  return {name: r.name, broadcast: s.name, hull: r.hull, type: r.type || 'Ship', op: r.op, country: r.country || s.country, homePort: r.homePort, article: r.article, ref: r.report, unit: r.id};
+}
+export async function loadShipNames() { const f = await opt('roster/ship-radio.json', true, true); if (f?.ships) { db.shipRadio = f.ships; if (shipList.length) setShips(shipList, Date.now()); } }
 export async function loadLastSeen() {
   const f = await opt('last-known.json', true); if (!f) return;
   db.lastSeen = Object.entries(f.assets || {}).flatMap(([id, a]) => { const p = last(a.p); return p ? [{...toMoving(id, a, p, Date.now()), lastSeen: true, landed: a.landed, why: a.why, layer: 'parked'}] : []; });
@@ -123,7 +131,7 @@ export function assetsAt(t) { return db.assets.flatMap(a => { const fix = fixAt(
 export const freshness = age => age <= 3 ? 1 : age <= 14 ? 0.85 : age <= 45 ? 0.62 : 0.42;
 export function search(q, moving) {
   const w = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = x => { const s = `${x.name} ${x.title || ''} ${x.hull || ''} ${x.type || ''} ${x.place || ''} ${x.group || ''} ${x.reg || ''}`.toLowerCase(); return w.every(y => s.includes(y)); };
+  const hit = x => { const s = `${x.name} ${x.title || ''} ${x.hull || ''} ${x.type || ''} ${x.place || ''} ${x.group || ''} ${x.reg || ''} ${x.broadcast || ''}`.toLowerCase(); return w.every(y => s.includes(y)); };
   // Situations named by the search come first, then anything with the words in its own name, then the rest.
   const rank = x => { const n = `${x.title || x.name} ${x.name || ''}`.toLowerCase(); return w.every(y => n.includes(y)) ? (x.isBuildup || x.isConflict ? 0 : 1) : 2; };
   return [...db.assets, ...moving, ...db.lastSeen, ...[...db.buildups, ...db.conflicts].map(c => db.byId.get(c.id)), ...db.bases, ...db.extra, ...db.sites, ...db.allEvents].filter(hit).map((x, i) => ({x, i, r: rank(x)})).sort((a, b) => a.r - b.r || a.i - b.i).map(o => o.x);

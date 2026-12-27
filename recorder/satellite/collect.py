@@ -23,6 +23,7 @@ from radar import find_ships
 
 HERE = pathlib.Path(__file__).parent
 LOOKBACK_DAYS = 3
+FIRST_DAYS = 12    # a sea with no pass yet is looked for this far back, so a newly added one doesn't wait days for its first picture
 KEEP_PASSES = 60
 METHOD = 2         # raise when finds are made differently: older counts can't be compared, so they are dropped and recent passes read again
 LONG_M = 100       # rocks and buoys show up on some passes only, so a shorter find is dropped if anything was ever seen there; a longer one, which could be a ship back at its anchorage, only if it was seen repeatedly
@@ -34,9 +35,9 @@ def iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def new_scenes(state, now):
+def new_scenes(state, now, days):
     names = []
-    for d in range(LOOKBACK_DAYS):
+    for d in range(days):
         day = now - timedelta(days=d)
         prefix = f"GRD/{day.year}/{day.month}/{day.day}/IW/DV/"
         names += [prefix + n for n in folders(S1, prefix)]
@@ -75,7 +76,6 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
         state.clear()
         state["method"] = METHOD
         (out / "latest.json").unlink(missing_ok=True)
-    listed, infos = new_scenes(state, now)
     old = read_json(out / "latest.json", {})
     areas = {a["id"]: a for a in old.get("areas", [])}
     for a in cfg["seas"]:
@@ -83,17 +83,20 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
         if areas[a["id"]]["ships"]:
             areas[a["id"]]["ships"] = split_fixed(areas[a["id"]]["ships"], spots[a["id"]][evening(areas[a["id"]]["shipsAt"], a["box"][0])])[0]  # the list of fixed things may be newer than the pass
     areas = {a["id"]: areas[a["id"]] for a in cfg["seas"]}
+    empty = {k for k, a in areas.items() if not a["passes"] and k not in state.get("searched", [])}
+    listed, infos = new_scenes(state, now, FIRST_DAYS if empty else LOOKBACK_DAYS)
+    recent = iso(now - timedelta(days=LOOKBACK_DAYS))
     todo = {}
     for name, i in infos:
         foot = shape(i["footprint"]).buffer(0)
         for a in cfg["seas"]:
             b = rect(*a["box"])
             cover = foot.intersection(b).area / b.area
-            if cover >= 0.1 and (not only or a["id"] in only):
+            if cover >= 0.1 and (not only or a["id"] in only) and (i["startTime"] >= recent or a["id"] in empty):
                 todo.setdefault(name, (i, []))[1].append((a["id"], cover))
     done = {n for n, _ in infos if n not in todo}
     failed = 0
-    # oldest first, so "seen before" and the counts build up in order
+    # oldest first, so "seen before" and the counts build up in order; then the search further back, newest first in case the time runs out
     def look(item):
         name, (_, hits) = item
         if time.time() > deadline:
@@ -104,6 +107,7 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
         except Exception as e:
             return item, None, e
     queue = sorted(todo.items(), key=lambda kv: kv[1][0]["startTime"])
+    queue = [q for q in queue if q[1][0]["startTime"] >= recent] + [q for q in queue if q[1][0]["startTime"] < recent][::-1]
     with ThreadPoolExecutor(2) as pool:  # each scene needs up to about 4 GB
         results = list(pool.map(look, queue))
     for (name, (i, _)), got, err in results:
@@ -124,6 +128,8 @@ def radar(cfg, out, state, deadline, only, fixed_dir=None):
             if tries[name] >= 4:
                 done.add(name)
     state["checked"] = sorted((set(state.get("checked", [])) | done) & listed)
+    if not any(n not in done for n in todo):
+        state["searched"] = [a["id"] for a in cfg["seas"]]
     state["tries"] = {k: v for k, v in state.get("tries", {}).items() if k in listed}
     for k, a in areas.items():
         a["fixedPasses"] = usable(fixed[k], a)

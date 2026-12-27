@@ -142,7 +142,7 @@ export function groupDark(events, cov, now, R = RULES) {
 export function mergeBuildups(curated, findings, watch) {
   const out = structuredClone(curated), src = { source: 'adsb.lol recorded tracks', url: 'https://www.adsb.lol/' };
   for (const f of findings) {
-    if (f.state !== 'alert') continue;
+    if (f.state !== 'alert' || (f.kind === 'group_dark' && f.strength !== 'strong')) continue; // lesser groups came on 7 of 43 days tried, so they stay in buildup-checks.json only
     const w = watch.find(s => s.id === f.situation);
     const sig = { label: f.title, observed: f.evidence.join(' '), baseline: f.normal == null ? '' : `Normally ${f.normal}`, supports: true, lat: f.lat ?? null, lon: f.lon ?? null, asOf: f.asOf, ...(f.kind === 'ship_convergence' ? { source: 'Dated ship reports', url: 'https://news.usni.org/category/fleet-tracker' } : src) };
     const home = w && out.find(b => b.id === 'buildup-' + w.id);

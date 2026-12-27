@@ -57,10 +57,10 @@ const SOURCES = {
     const lists = [];
     for (const day of [now - 86400e3, now]) lists.push(...N.advisoryList(await get(N.dayList(day))));
     // Each advisory is opened once. Only those over a watched area, at most 25 a run, one at a time.
-    const near = lists.filter((r) => now - r.sent < 86400e3 && N.situationsOf(r.area).length).sort((a, b) => b.sent - a.sent), next = {}, known = prev?.seen || {};
+    const near = lists.filter((r) => N.inForce(r, now) && N.situationsOf(r.area).length).sort((a, b) => b.sent - a.sent), next = {}, known = prev?.seen || {};
     let opened = 0;
     for (const r of near) {
-      if (known[r.id]) { next[r.id] = known[r.id]; continue; }
+      if (known[r.id]) { next[r.id] = { ...known[r.id], ...r }; continue; }
       if (opened++ >= 25) break;
       next[r.id] = { ...r, reason: N.advisoryReason(await get(r.url)).reason };
       await pause(300);

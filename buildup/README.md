@@ -10,7 +10,7 @@ Writes buildups.json and assessments.json (FORMATS.md), and buildup-checks.json,
 | Ships converging | 3 or more warships came at least 300 km closer to the target within 14 days. |
 | Signals dark together | 4 or more losses the recorder calls "unexplained" within 2 h and 400 km while the feed was healthy, and more than on any earlier day in that area. Needs 10 recorded days first. |
 
-The thresholds are starting choices, not tuned. The first run on three real days (19 to 21 December 2026) showed that signals dark together happens dozens of times a day in training areas, so it now compares each area with its own past.
+The thresholds are starting choices. Tried on every day from 15 November to 26 December 2026: the tanker check fired on two days for Florida (Thanksgiving week, 9 and 11 arrivals against a normal 2) and on three for the Gulf states; the cargo check never fired; groups of lost signals fired on 7 days, two of them (29 and 39 at once) looking like feed faults, so only strong groups reach the map. The first run on three real days (19 to 21 December 2026) showed that signals dark together happens dozens of times a day in training areas, so it now compares each area with its own past.
 Parked aircraft send nothing, so a snapshot undercounts them: `present` uses each aircraft's last recorded place for 14 days.
 
 ## How the odds are worked out
