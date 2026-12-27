@@ -17,6 +17,12 @@ Recorded data is kept off `main`: branch `data` (live recording), branch `archiv
 
 The map in `site/` is plain files that read `data/` when opened. A recording run copies `site/` unchanged and only replaces data. Before saving, `recorder/guard.mjs` compares every data file with the last saved one and puts the old copy back if the new one is missing, unreadable, emptied or in another shape. If a whole run fails, the previous site stays up.
 
+## How markers move
+
+`site/js/motion.js` moves ships and aircraft every second between real signals, straight on at the last speed and course. The panel says so and counts the age of the last signal, and a dashed line shows the projected part. It stops after 8 minutes for aircraft and 30 for ships, and the marker goes back to the last real position. On recorded military flights, half the projected aircraft positions were within 2 km after 5 minutes and 6 km after 7 minutes; after 10 minutes they were no better than the last known place. The 30 minutes for ships is a judgement, not measured.
+
+Real aircraft positions arrive with each recording. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
+
 ## Signal lost and returned
 
 An asset counts as lost only after three readings in a row without it, over at least 15 minutes for aircraft or 60 for ships, while the feed itself was working. A failed or half-empty reading counts against nobody. Each event has a `reading`:
@@ -195,7 +201,7 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 
 | Layer | Where it comes from | Saved? |
 |---|---|---|
-| Live ships | `site/ships/live-ships.mjs` reads Open Waters AIS worldwide in the viewer's browser | No. Most of it is AISHub data, which may be shown but not passed on |
+| Live ships | `site/ships/live-ships.mjs` reads Open Waters AIS worldwide in the viewer's browser: searches find the ships every 2 minutes, and a stream then brings signals of up to 10 moving ones as they are heard | No. Most of it is AISHub data, which may be shown but not passed on |
 | Recorded ships | `recorder/feeds/openwaters.mjs` and `digitraffic.mjs`, openly licensed positions only | Yes |
 | Satellite finds | `recorder/satellite/`, hourly | Yes |
 

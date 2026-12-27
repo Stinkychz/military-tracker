@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classify, mayStore } from '../../site/ships/classify.mjs';
-import { start } from '../../site/ships/live-ships.mjs';
+import { moved, start, toFollow } from '../../site/ships/live-ships.mjs';
 import { parseShips } from '../feeds/openwaters.mjs';
 
 const cat = (name, type, mmsi = 366000001, length = 100) => classify({ mmsi, name, type, length })?.category ?? null;
@@ -39,4 +39,21 @@ test('live layer: splits full answers, keeps the newest position, drops old ship
   assert.deepEqual(status, ['connecting', 'live']);
   await run(async () => ({ ok: false, status: 503 }));
   assert.deepEqual(status, ['connecting', 'off']);
+});
+test('the stream follows the watched ship first, then moving ships heard last', () => {
+  const s = (mmsi, kt, t) => ({ mmsi, kt, t });
+  assert.deepEqual(toFollow([s(1, 0, 90), s(2, 9, 10), s(3, 5, 50), s(4, null, 99)], 1, 2), [1, 3]);
+});
+test('a stream signal moves a ship only when it is newer and possible', () => {
+  const ship = { mmsi: 1, lat: 10, lon: 20, t: 1.79e9, kt: 5 }, e = (more, ago = -60) => ({ type: 'event', msg_type: 'PositionReport', time: new Date(1.79e12 - ago * 1000).toISOString(), lat: 10.01, lon: 20, source: 'udp:x', message: { Sog: 12, Cog: 90, TrueHeading: 511 }, ...more });
+  const m = moved(ship, e()); assert.deepEqual([m.lat, m.kt, m.cog, m.hdg, m.source, m.t], [10.01, 12, 90, 90, 'udp', 1.79e9 + 60]);
+  for (const bad of [e({}, 60), e({ lat: 12 }), e({ msg_type: 'ShipStaticData' }), e({ lat: undefined })]) assert.equal(moved(ship, bad), null);
+  assert.equal(moved(undefined, e()), null);
+});
+test('the stream subscribes to moving ships, passes signals on, and closes on stop', async () => {
+  let sock; class Fake { constructor() { sock = this; this.readyState = 1; this.sent = []; setTimeout(() => this.onopen()); } send(x) { this.sent.push(JSON.parse(x)); } close() { this.closed = true; this.onclose?.(); } }
+  const reply = async (u) => ({ ok: true, json: async () => ({ features: new URL(u).searchParams.get('q') === '36' ? [f(366000001, 'udp:1', 60, { sog: 8 }), f(366000002, 'udp:1', 60)] : [] }) });
+  const got = await new Promise((done) => { const h = start({ fetch: reply, WebSocket: Fake, now: () => 1.79e12, onShips: () => setTimeout(() => sock.onmessage({ data: JSON.stringify({ type: 'event', msg_type: 'PositionReport', mmsi: 366000001, time: new Date(1.79e12).toISOString(), lat: 36.901, lon: -76.3, message: { Sog: 9, Cog: 1 } }) }), 20), onMove: (s) => { h.stop(); done(s); } }); });
+  assert.deepEqual(sock.sent, [{ type: 'subscribe', mmsi: [366000001], snapshot: true }]);
+  assert.deepEqual([got.id, got.kt, got.lat], ['ms-366000001', 9, 36.901]); assert.equal(sock.closed, true);
 });
