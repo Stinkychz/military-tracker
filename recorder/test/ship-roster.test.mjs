@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { gone, readFleet, shipsIn, clean, skipped } from '../roster/ships/wiki.mjs';
 import { readArticle } from '../roster/ships/article.mjs';
 import { parseBlock } from '../roster/ships/dump.mjs';
-import { byRadio } from '../lib/ship-radio.mjs';
+import { byRadio, nameRows } from '../lib/ship-radio.mjs';
 import { assemble, classKey, coverage, filled, kindOf, lone, parsePages } from '../roster/ships/build.mjs';
 import { place, placedOnly, seaArea } from '../roster/ships/place.mjs';
-import { addListed, dropExports } from '../roster/ships/build.mjs';
+import { addListed, dropExports, finder } from '../roster/ships/build.mjs';
 import { visits } from '../roster/ships/visits.mjs';
 import { chinaPage, collect, daysIn, feedItems, fromBlog, fromChina, fromRussia, placeIn } from '../roster/ships/reports.mjs';
 import fs from 'node:fs';
@@ -176,4 +176,14 @@ test('places: a caption naming the city confirms a ship in the yard there, and m
   assert.deepEqual([run('maintenance').place, run('maintenance').t, run('maintenance').status], ['The yard', '2026-12-15', 'maintenance']);
   assert.equal(run('port').place, 'Norfolk');
   assert.equal(run('maintenance', { a: { t: '2026-12-15', lat: 36.95, lon: -76.33, place: 'Norfolk', how: 'report' } }).place, 'The yard', 'a kept wrong place is corrected');
+});
+test('a Wikidata number goes to the right ship, and a name two ships share settles nothing', () => {
+  const find = finder([{ c: 'US', n: 'USS Example', h: 'DDG-1', m: 'NAAB', a: 'USS Example (DDG-1)' }, { c: 'US', n: 'USS Twin', h: '', m: 'NAAC', a: '' }, { c: 'US', n: 'USS Twin', h: '', m: 'NAAD', a: '' }]);
+  assert.equal(find({ country: 'US', name: 'USS Example', hull: 'DDG-1', article: '' }).m, 'NAAB');
+  assert.equal(find({ country: 'US', name: 'Other', hull: '', article: 'USS Example (DDG-1)' }).m, 'NAAB');
+  assert.equal(find({ country: 'US', name: 'USS Twin', hull: '', article: '' }), null);
+});
+test('the name list for hidden ships leaves out ships being built and holds no positions', () => {
+  const u = { id: 'a', name: 'USS Example', hull: 'DDG-1', class: 'C', country: 'US', status: 'active', call: 'NAAB', last: { lat: 1, lon: 2 } };
+  assert.deepEqual(nameRows([u, { ...u, status: 'building' }, { ...u, name: '12' }]), [['US', 'USS Example', 'DDG-1', 'C', 'a', '', 'NAAB', '', '']]);
 });

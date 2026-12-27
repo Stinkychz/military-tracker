@@ -196,6 +196,7 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Many warships don't broadcast while at sea, and Russian and Chinese warships almost never do. Their positions come from dated reports.
 - Live ship signals are heard by receivers on shore, so the open ocean is mostly empty.
 - A live ship whose radio number is in the ship list is shown under its real name, with the name it broadcasts beside it. The browser does the matching with `data/roster/ship-radio.json`, which holds no positions.
+- A live ship that broadcasts only something like "US GOV VESSEL" or "NATO WARSHIP" is named right away, everywhere, by `site/ships/names.mjs`. It reads the names each radio number carried since 2016 from the [Norwegian Coastal Administration's register](https://kystdatahuset.kystverket.no/) ([NLOD 1.0](https://data.norge.no/nlod/en/1.0)), and compares them with the ship lists (`data/roster/ship-names.json`) and Wikidata call signs. A name is shown as certain only when two facts agree: radio number, call sign, IMO number, hull number, or the same name in several years. With one fact it reads "Probably". Numbers many ships share, such as 227000000, are never used. All of this happens in the viewer's browser and is not saved to our files.
 - Submarine positions are only what was publicly reported.
 
 ## Ships
