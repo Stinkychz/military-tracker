@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Fills the live parts of every written analysis: counts, warning signs, and whether the text has gone stale.
 // The judgment is written by hand and dated; this only adds what fixed rules can read. No person or AI is needed to keep it running.
-// Runs last, on the published folder: node analysis/build.mjs --data _site/data
+// Runs last, on the published folder: node analysis/build.mjs --data _site/data [--book FILE]
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { heard, remember, standing } from './now.mjs';
 
 const DAY = 864e5, ms = (t) => (typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(t)), iso = (t) => new Date(t).toISOString(), day = (t) => iso(t).slice(0, 10);
 const old = (t, now, days) => !Number.isFinite(ms(t)) || now - ms(t) > days * DAY;
@@ -95,7 +96,7 @@ const run = (rule, d, now, id) => { try { return RULES[rule.kind](rule.of && ['f
 
 /** The written analysis with its live parts filled in. `d` holds the collected files. */
 export function fill(a, d, now) {
-  const forces = (a.forces || []).map((s) => ({ ...s, items: s.items.map(({ count, ...i }) => (count ? { ...i, live: run(count, d, now, a.conflictId) } : i)) }));
+  const forces = (a.forces || []).map((s) => ({ ...s, items: s.items.map(({ count, ...i }) => (count ? { ...i, live: { ...run(count, d, now, a.conflictId), rule: count.kind } } : i)) }));
   const signs = (a.signs || []).map(({ rule, ...s }) => {
     if (!rule) return { ...s, state: s.seen ? 'seen' : 'not seen', byHand: true };
     const r = run(rule, d, now, a.conflictId);
@@ -114,11 +115,28 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } };
   const conflicts = read('conflicts.json') || [];
   const d = { checks: read('buildup-checks.json'), reports: read('conflicts/latest.json'), notices: read('official-signals.json'), sensors: read('sensor-signals.json'), asia: read('asia/latest.json'), front: read('europe/front.json'), air: read('europe/strikes-on-ukraine.json'), attacks: read('ship-attacks.json'), shipStatus: read('ship-reports.json'), signs: read('warning-signs.json')?.signs };
-  const from = path.join(dir, 'analysis');
-  for (const f of fs.existsSync(from) ? fs.readdirSync(from).filter((n) => n.endsWith('.json')) : []) {
-    const a = read('analysis/' + f); if (!a?.conflictId) { console.log(`::warning::analysis/${f} could not be read`); continue; }
-    const out = fill(a, { ...d, conflict: conflicts.find((c) => c.id === a.conflictId) }, now);
-    fs.writeFileSync(path.join(from, f), JSON.stringify(out));
-    console.log(a.conflictId.padEnd(22), out.signs.map((x) => `${x.id}:${x.state}${x.byHand ? '*' : ''}`).join(' '), out.stale ? '| STALE ' + out.stale : '');
+  // What earlier runs saw, so a page can say when a sign changed. Without it everything else still works.
+  const at = process.argv.indexOf('--book'); let bookFile = at > 0 ? process.argv[at + 1] : null, book = {};
+  const kept = bookFile && fs.existsSync(bookFile) ? fs.readFileSync(bookFile, 'utf8') : '{}';
+  try { book = JSON.parse(kept); } catch { bookFile = null; console.log('::warning::The analysis book is damaged. It is left as it is, and this run goes on without it.'); }
+  const index = read('index.json') || {}, reports = d.reports?.reports || [], events = read('conflict-events.json') || [], items = (f) => { const x = read(f); return Array.isArray(x) ? x : x?.items || []; };
+  const raids = (d.air?.reports || []).filter((r) => r.published && r.drones > 0).map((r) => ({ conflictId: 'ukraine', date: r.published.slice(0, 10), text: `Attack with ${r.drones} drones` }));
+  const oldest = (l) => l.reduce((m, x) => (!m || x.date < m ? x.date : m), '');
+  const ships = new Map();
+  for (const s of [...['reported.json', 'reported-mea.json', 'reported-europe.json'].flatMap(items).map((s) => ({ ...s, t: s.asOf })), ...['roster/ships.json', 'roster/submarines.json'].flatMap((f) => read(f)?.units || []).filter((u) => u.last?.lat != null).map((u) => ({ ...u, ...u.last, kind: u.kind || 'sub', id: u.reportId || u.id, t: Number.isFinite(u.last.t) ? iso(ms(u.last.t)) : u.last.t }))])
+    if (s.t && s.lat != null && !(ships.get(s.id)?.t >= s.t)) ships.set(s.id, s);
+  const tracks = (day) => { const td = path.join(dir, 'tracks', day); return fs.existsSync(td) ? fs.readdirSync(td).filter((f) => f.endsWith('.json')).map((f) => read(`tracks/${day}/${f}`)?.assets || {}) : []; };
+  book.heard = heard(conflicts, index.archived || [], tracks, book.heard);
+  const all = { outlook: items('outlook.json'), outlookAt: read('outlook.json')?.generated, events, reports: [...events, ...(d.attacks || []), ...reports, ...raids], since: oldest(reports), lastOk: ms(d.reports?.lastOk), ships: [...ships.values()], heard: book.heard, people: read('ground/people.json'), cover: read('ground/coverage.json'), fleets: read('roster/fleets.json') };
+  const out = path.join(dir, 'analysis'); fs.mkdirSync(out, { recursive: true });
+  for (const c of conflicts) {
+    if (!/^[a-z0-9-]+$/.test(c.id || '')) continue;
+    // A conflict nobody has written about still gets the part that writes itself.
+    const written = read(`analysis/${c.id}.json`), a = written?.written ? fill(written, { ...d, conflict: c }, now) : { v: 1, conflictId: c.id, signs: [], updated: iso(now) };
+    const rows = (d.checks && !old(d.checks.generated, now, 2) ? d.checks.forces : []).filter((r) => r.situation === (c.id === 'nato-russia' ? 'baltic' : c.id)).map((r) => ({ ...r, asOf: r.asOf || d.checks.generated }));
+    try { book = remember(book, c.id, a.signs, rows, now); a.now = standing(c, { ...all, signs: a.signs, rows, book }, now); } catch (e) { console.log(`::warning::${c.id}: ${e.message}`); }
+    fs.writeFileSync(path.join(out, `${c.id}.json`), JSON.stringify(a));
+    console.log(c.id.padEnd(22), a.now?.lead || '', a.stale ? '| STALE ' + a.stale : '');
   }
+  if (bookFile && JSON.stringify(book) !== kept) fs.writeFileSync(bookFile, JSON.stringify(book));
 }

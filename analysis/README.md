@@ -1,6 +1,23 @@
 # Full analysis of each conflict
 
-`data/analysis/<conflict id>.json` holds one written analysis per entry in `data/conflicts.json`. The judgment is written by Claude, an AI, and dated. Everything that changes by itself (counts, warning signs, whether the text is stale) is filled in by `build.mjs` with fixed rules, after each recording. Nothing here needs a person or an AI to keep running. A new conflict simply shows no analysis until someone writes one.
+`data/analysis/<conflict id>.json` holds one written analysis per entry in `data/conflicts.json`. The judgment is written by Claude, an AI, and dated. Everything that changes by itself (counts, warning signs, whether the text is stale) is filled in by `build.mjs` with fixed rules, after each recording. Nothing here needs a person or an AI to keep running. A new conflict shows only the part that writes itself until someone writes a judgment.
+
+## The part that writes itself
+
+`now.mjs` adds `now` to every published file, from recorded data only. Its limits are in `RULES` at the top.
+
+| Field | What it says |
+|---|---|
+| `lead` | The first thing on the page: newest event, forces counted nearby, days with reported force in the last 7 (beside the 7 before, once both were collected), warning signs seen or unreadable, likeliest outcome |
+| `changes` | Events, warning signs that switched and status changes of the last 14 days, each with its date |
+| `near` | Counts for watched situations (with last week's figure if it moved by a quarter or more), military aircraft heard within 300 km compared with the last 28 days, warships placed within 500 km in 14 days |
+| `strength` | Published totals of the countries involved, for scale only |
+
+It repeats what was recorded and never says what a side intends. No reports is never called calm, and a source that stopped is named as stopped.
+
+`--book FILE` remembers when each sign switched, daily force counts and daily aircraft counts. The recording job keeps it on the branch `analysis`, always one commit. Without the book the pages still work, but show no switched signs.
+
+Once a judgment is stale (too old, status changed, or a `major` sign seen) the page shows it only inside its own closed, dated section, and the share page leaves it out.
 
 `node analysis/build.mjs --data _site/data` fills the published copies. Tests: `node --test analysis/test/*.mjs`.
 

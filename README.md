@@ -153,7 +153,7 @@ A rule never declares a ceasefire or an end to a war, because missing reports do
 
 ## Written analyses
 
-Every conflict has a written analysis in `data/analysis/`: the bottom line, forces in place, what they can and can't do, what is missing, how each side reacts, likely steps and warning signs. The judgment is written by Claude, an AI, and dated. Counts, warning signs and whether the text has gone stale are filled in after each recording by fixed rules in `analysis/build.mjs`. The format and rules are in [analysis/README.md](analysis/README.md).
+Every conflict has a written analysis in `data/analysis/`: the bottom line, forces in place, what they can and can't do, what is missing, how each side reacts, likely steps and warning signs. Each page has two parts that never mix. Where things stand now, what changed, warning signs and forces counted are rewritten after every recording by fixed rules (`analysis/now.mjs`), with no AI running. The judgment is written by Claude, an AI, and dated; once it is out of date it folds away under a heading that says so. When each sign changed is kept on the branch `analysis`. The format and rules are in [analysis/README.md](analysis/README.md).
 
 ## Nuclear sites and warheads
 
