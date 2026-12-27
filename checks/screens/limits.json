@@ -26,7 +26,8 @@
   "360x640": {},
   "320x568": {},
   "195x422": {
-   "Map marks under a panel": 3
+   "Map marks under a panel": 3,
+   "Map names cut at the edge": 2
   }
  },
  "speed": {

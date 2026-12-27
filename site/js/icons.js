@@ -1,7 +1,8 @@
+import {drawFlag, hasFlag} from './flags.js';
 // The 3D models arrive after the first map. Until then ships and aircraft are plain shapes.
 let above = null; export const showAbove = f => { above = f; };
 // Top-down silhouettes, drawn once per kind and nation. Filled = the place is known. Outline = only a region is known. Dots = estimated.
-export const COLOR = {us: '#5aa9ff', cn: '#ff74a8', ru: '#b690ff', other: '#46d6ae', fight: '#ff5547', tension: '#ffb83d', ink: '#f1f5fa', dim: '#9fafc2'};
+export const COLOR = {us: '#2f7cff', cn: '#ffe81f', ru: '#ff96f8', other: '#00c68a', fight: '#ff4133', tension: '#ff9a2b', ink: '#f1f5fa', dim: '#9fafc2'};
 /** Surfaces shared by the map, its markers and the timeline. The same values are in app.css. */
 export const TONE = {space: '#05080d', sea: '#0a121c', land: '#1f2a37', edge: '#4a5d73', panel: '#111924', line: '#334255'};
 const P = {
@@ -31,7 +32,7 @@ export const iconDetail = kind => DETAIL[kind] || null;
 const R = 3; // pixels drawn per screen pixel, enough for the sharpest phones
 export const ICON_RATIO = R;
 export function drawIcon(id) {
-  if (id.startsWith('grp|')) return drawGroup(id);
+  if (id.startsWith('grp|')) return drawGroup(id); if (id.startsWith('flag|')) return drawBadge(id);
   const [kind, tone, fill] = id.split('|'), s = 48 * R, c = document.createElement('canvas'); c.width = c.height = s;
   const g = c.getContext('2d', {willReadFrequently: true}); g.translate(s / 2, s / 2); g.scale(R, R); g.lineJoin = g.lineCap = 'round';
   const p = new Path2D(iconPath(kind)), col = COLOR[tone] || COLOR.other, more = DETAIL[kind] && new Path2D(DETAIL[kind]), done = () => g.getImageData(0, 0, s, s);
@@ -57,15 +58,22 @@ function fromTop(g, shape, col) {
   g.strokeStyle = TONE.space; g.lineWidth = 3.6; each(() => g.stroke());
   each(t => { const grey = (t.c[0] * 0.3 + t.c[1] * 0.59 + t.c[2] * 0.11) / 255, s = Math.min(1, t.c[3] * 1.25), c = t.c.slice(0, 3).map((v, i) => Math.min(255, Math.round((v * (1 - s) + tone[i] * (0.4 + 0.8 * grey) * s) * t.light))); g.fillStyle = g.strokeStyle = `rgb(${c})`; g.lineWidth = 0.25; g.fill(); g.stroke(); });
 }
-// Several of one kind close together: one pill with the shape and how many. It takes a side's color only when all of them are on that side.
+// Several of one kind close together: one pill with the shape and how many. It takes a side's color only when all of them are on that side, and shows the flags of up to three countries in it, the United States, China and Russia first.
 function drawGroup(id) {
-  const [, kind, tone, fill, n] = id.split('|'), col = COLOR[tone] || COLOR.ink, c = document.createElement('canvas'), H = 26, font = '600 14px "Archivo Map", sans-serif';
-  let g = c.getContext('2d'); g.font = font; const w = Math.ceil(g.measureText(n).width), W = 28 + w + 9;
+  const [, kind, tone, fill, n, codes] = id.split('|'), from = (codes || '').split('.').map(codeOf).filter(Boolean).slice(0, 3), pre = from.length ? 8 + 11 * from.length : 0, col = COLOR[tone] || COLOR.ink, c = document.createElement('canvas'), H = 26, font = '600 14px "Archivo Map", sans-serif';
+  let g = c.getContext('2d'); g.font = font; const w = Math.ceil(g.measureText(n).width), W = 28 + pre + w + 9;
   c.width = W * R; c.height = H * R; g = c.getContext('2d', {willReadFrequently: true}); g.scale(R, R); g.lineJoin = g.lineCap = 'round';
   g.beginPath(); g.roundRect(1, 1, W - 2, H - 2, (H - 2) / 2); g.fillStyle = TONE.panel; g.fill(); g.strokeStyle = col; g.globalAlpha = tone === 'ink' ? 0.45 : 0.75; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1;
-  g.save(); g.translate(16, H / 2); g.scale(0.44, 0.44); const p = new Path2D(iconPath(kind)); g.fillStyle = g.strokeStyle = col;
+  g.save(); g.translate(16 + pre, H / 2); g.scale(0.44, 0.44); const p = new Path2D(iconPath(kind)); g.fillStyle = g.strokeStyle = col;
   if (fill === 'dots') { g.lineWidth = 3.4; g.setLineDash([0.1, 6]); g.stroke(p); } else if (kind === 'patrol') { g.lineWidth = 3; g.stroke(p); } else g.fill(p);
-  g.restore(); g.font = font; g.fillStyle = COLOR.ink; g.textBaseline = 'middle'; g.fillText(n, 28, H / 2 + 0.8);
+  g.restore(); g.font = font; g.fillStyle = COLOR.ink; g.textBaseline = 'middle'; g.fillText(n, 28 + pre, H / 2 + 0.8); for (let i = from.length - 1; i >= 0; i--) drawFlag(g, from[i], 14 + 11 * i, H / 2, 17, {round: true});
   return g.getImageData(0, 0, c.width, c.height);
 }
+// The flag beside a single marker, and nothing at all where the country isn't known or has no flag.
+function drawBadge(id) {
+  const c = document.createElement('canvas'), S = 18; c.width = c.height = S * R; const g = c.getContext('2d', {willReadFrequently: true}); g.scale(R, R); drawFlag(g, id.slice(5), S / 2, S / 2, 15, {round: true}); return g.getImageData(0, 0, S * R, S * R);
+}
+// The map can only compare numbers within a group, so there a country is a number: its two letters in base 26, from 1. 0 is none.
+export const codeNumber = c => /^[A-Z]{2}$/.test(c || '') && hasFlag(c) ? (c.charCodeAt(0) - 65) * 26 + c.charCodeAt(1) - 64 : 0;
+export const codeOf = n => +n > 0 ? String.fromCharCode(65 + Math.floor((n - 1) / 26), 65 + (n - 1) % 26) : '';
 export const isHeli = t => /^(H\d|AS|EC|UH|CH|MH|AH|SH|S\d\d|R44|R66|B06|B4|A1[0-6]9|LYNX|NH90|MI\d|KA\d|TIGR|GAZL|PUMA|V22|EH10|BK17|B412|B429)/i.test(t || '');
