@@ -35,6 +35,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 | `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
 | `oddsPast()` | How a situation's odds moved. One stepped line, shown only once they have moved |
+| `straitFor()` | Ships through a strait on its conflict's page, against an ordinary year |
 | `.fresh` | The one fact people came for, with its age |
 | `.odds` with `.bar` | Chances. A percentage is always written beside the bar. `.bar s` is the range |
 | `meter()` | A level on a fixed scale, such as seriousness. Never a chance |

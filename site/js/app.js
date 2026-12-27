@@ -12,7 +12,7 @@ import {createReports} from './social.js';
 import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {placed, ageText} from './motion.js';
-import {lastDay, lastDayList, oddsPast} from './recent.js';
+import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
 import {follows, fresh, opened, followButton} from './follow.js';
 import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
@@ -211,7 +211,7 @@ function viewConflict(c) {
   const deep = analysisOf(c.id, render);
   const ev = db.allEvents.filter(e => e.conflictId === c.id && e.t <= now() + DAY / 2);
   return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}), following(c),
-    ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...oddsPast(db.past[c.id], db.assessments.find(a => a.conflictId === c.id && !a.buildupId), Date.now()), ...analysisMore(deep),
+    ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...oddsPast(db.past[c.id], db.assessments.find(a => a.conflictId === c.id && !a.buildupId), Date.now()), ...straitFor(c.id), ...analysisMore(deep),
     el('h3', {text: 'About this entry', 'data-note': c.reviewed || c.asOf ? `Reviewed ${fmtDay(dayMs(c.reviewed || c.asOf))}` : null}), dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
     c.quiet ? el('p', {class: 'warn small', text: 'No recent reports collected. That does not mean it is quiet.'}) : null,
     c.latest?.text ? el('p', {class: 'small'}, `Newest collected report, not reviewed: ${c.latest.text} `, link(c.latest.url, c.latest.source || 'source')) : null,
@@ -497,7 +497,7 @@ async function main() {
   loadShipNames().then(soon);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
-  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
+  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadStraits(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
   await more(); soon(); S.full = true;
   if (!phone.matches || location.hash.length > 1) lookCloser().then(soon);
   // The recording is published every few minutes at no fixed moment, so look often; an unchanged file costs almost nothing.

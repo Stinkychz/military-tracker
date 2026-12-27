@@ -90,6 +90,10 @@ jobs:
         if: always() && hashFiles('recorder/peacekeepers/collect.mjs') != ''
         continue-on-error: true
         run: timeout 60 node recorder/peacekeepers/collect.mjs --state _live/state/peacekeepers.json --out _live
+      - name: Count ships through the straits # once a day; PortWatch is about a week behind
+        if: always() && hashFiles('recorder/straits/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 100 node recorder/straits/collect.mjs --state _live/state/straits.json --out _live
       - name: Collect attacks on ships
         if: always() && hashFiles('recorder/shipattacks/collect.mjs') != ''
         continue-on-error: true
