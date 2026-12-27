@@ -109,3 +109,10 @@ test('ships near the target take a full number only from the estimates file', ()
   assert.equal(one([]).count, 1); assert.equal(one([]).estimate, null);
   assert.equal(one([{ situation: 'cuba', kind: 'warship', estimate: 3, low: 1, high: 6 }]).high, 6);
 });
+
+test('confirmed and full ship numbers come from the same file, and weak signal groups stay off the map', () => {
+  const r = E.shipRows([ship(1), ship(2), ship(3)], cuba, now, 10, [{ situation: 'cuba', kind: 'warship', confirmed: 1, estimate: 2, low: 1, high: 4 }]).find((x) => x.kind === 'warship');
+  assert.deepEqual([r.count, r.reported, r.estimate], [1, 3, 2]);
+  const g = (strength) => [{ state: 'alert', kind: 'group_dark', strength, lat: 60, lon: 5, title: 't', evidence: ['e'], ordinary: ['o'], asOf: '2026-12-26T00:00:00Z' }];
+  assert.equal(mergeBuildups([], g('moderate'), []).length, 0); assert.equal(mergeBuildups([], g('strong'), []).length, 1);
+});
