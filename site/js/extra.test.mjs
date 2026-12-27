@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
+import {warheadText, rings, extraAt, X, linkBases, likelyNow, groupHomes, othersAbroad, ownHome, sameUnit} from './extra.js'; import {db} from './data.js'; import {DAY} from './util.js'; import {pausedText, weak} from './extra-views.js';
 test('a warhead estimate is always worded as one', () => {
   assert.equal(warheadText({low: 100, high: 150}), '100–150'); assert.equal(warheadText({low: 200, high: 200}), 'about 200'); assert.equal(warheadText({low: 480, high: null}), 'at least 480');
   assert.equal(warheadText({low: 0, high: 0}), '0');  assert.equal(warheadText({low: 0, high: 360}), '0–360'); assert.equal(warheadText(null), null);
@@ -39,4 +39,8 @@ test('a unit known only by its region or parent formation gets no home marker', 
 test('a paused aircraft check is said in words, and single aircraft are kept apart', () => {
   assert.equal(pausedText([]), ''); assert.equal(pausedText(undefined), ''); assert.match(pausedText(['AE', 'US', 'FR']), /for the United States and 2 other countries,/); assert.match(pausedText(['FR', 'DE']), /for France and 1 other country,/); assert.match(pausedText(['FR']), /for France,/);
   assert.ok(weak({x: 'anomaly', strength: 'weak', count: 1}) && !weak({x: 'anomaly', strength: 'strong', count: 4}) && !weak({strength: 'weak', count: 1}));
+});
+test('an estimate finds the hand-checked report of the same ship by country and hull number', () => {
+  const same = sameUnit([{id: 'us-ddg-75', layer: 'ship', country: 'US', hull: 'DDG-75'}, {id: 'a', layer: 'ship', country: 'CN', hull: '57'}, {id: 'b', layer: 'ship', country: 'CN', hull: '57'}, {id: 'sh-x', layer: 'ship', country: 'RU', hull: ''}]);
+  assert.equal(same({id: 'sh-us-ddg-75', country: 'US', hull: 'DDG 75'}), 'us-ddg-75'); assert.equal(same({id: 'sh-cn-57', country: 'CN', hull: '57'}), 'sh-cn-57'); assert.equal(same({id: 'sh-x', country: 'RU', hull: ''}), 'sh-x'); assert.equal(same({id: 'sh-gb', country: 'GB', hull: 'DDG-75'}), 'sh-gb');
 });

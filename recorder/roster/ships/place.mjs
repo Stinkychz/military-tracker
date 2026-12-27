@@ -124,13 +124,15 @@ export function place(roster, sources, kept = {}, now = Date.now()) {
   }
   roster.sightings = [...rows.values()].map(({ checked, ...s }) => s).sort((a, b) => ms(b.t) - ms(a.t) || (a.id < b.id ? -1 : 1));
   for (const u of roster.units) { const b = best.get(u.id); u.last = b?.last || null; if (b && !b.hand) keep[u.id] = b.last; } // a checked report is reread each time, so a correction sticks
+  // A checked report is written once. When a later report comes in by itself, the map has to know, or it keeps showing the old one.
+  for (const u of roster.units) { const b = best.get(u.id); delete u.newer; if (b && !b.hand && u.reportId && b.last.how === 'report') u.newer = true; }
   for (const u of roster.units) delete u.seen;
   roster.coverage = coverage(roster.units, roster.fleets, now); roster.placed = new Date(now).toISOString();
   return keep;
 }
 
-/** What the map draws: ships with a dated place that no checked report already shows. */
-export const placedOnly = (roster) => ({ v: 1, generated: roster.placed, note: 'Last publicly known place of ships. Old places are not where a ship is now.', units: roster.units.filter((u) => u.last && !u.reportId && u.status !== 'building').map(({ id, name, hull, class: c, kind, country, last }) => ({ id, name, hull, class: c, kind, country, last })) });
+/** What the map draws: ships with a dated place that no checked report already shows, or that is newer than the checked report `reportId`. */
+export const placedOnly = (roster) => ({ v: 1, generated: roster.placed, note: 'Last publicly known place of ships. Old places are not where a ship is now.', units: roster.units.filter((u) => u.last && (!u.reportId || u.newer) && u.status !== 'building').map(({ id, name, hull, class: c, kind, country, last, reportId }) => ({ id, name, hull, class: c, kind, country, last, ...(reportId ? { reportId } : {}) })) });
 /** Newest storable signal of every ship recorded in the last days, from the hour files and the live file. */
 export function newestSignals(live) {
   const seen = new Map(), take = (assets) => { for (const [id, a] of Object.entries(assets || {})) if (id.startsWith('ms-')) { const p = Array.isArray(a.p?.[0]) ? a.p.at(-1) : a.p; if (p && !(seen.get(id)?.p[0] >= p[0])) seen.set(id, { ...a, id, p }); } };
