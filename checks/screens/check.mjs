@@ -39,6 +39,9 @@ async function open([width, height], motion, offline) {
   // Nothing looks at the picture, so the graphics calls that would paint it are skipped. Placing marks is ordinary script and still runs in full.
   await p.addInitScript(() => { for (const G of [globalThis.WebGL2RenderingContext, globalThis.WebGLRenderingContext]) if (G) for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) if (G.prototype[f]) G.prototype[f] = () => {}; });
   await c.route(u => !u.href.startsWith(url), (r, q) => q.url().startsWith('https://ais.openwaters.io/v1/vessels?q=23&') ? r.fulfill({json: {features: ships.slice(0, 49)}}) : /ais\.openwaters\.io\/v1\/vessels\?q=/.test(q.url()) ? r.fulfill({json: {features: ships.slice(49).filter((_, i) => i % 58 === (q.url().match(/q=(\d\d)/)?.[1] ?? 99) - 20)}}) : r.abort());
+  // Wikipedia's answer about a photo, in the shape it gives, with a long credit line.
+  await c.route('https://en.wikipedia.org/**', (r, q) => r.fulfill({headers: {'access-control-allow-origin': '*'}, json: {query: {pages: [q.url().includes('pageimages') ? {pageimage: 'A.jpg'} : {imageinfo: [{thumburl: 'https://thumb.wikimedia.org/a.jpg', thumbwidth: 640, thumbheight: 400, mime: 'image/jpeg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:A.jpg', extmetadata: {Artist: {value: '<p>United States Navy</p>U.S. Navy photo by Mass Communication Specialist Seaman Kaylianna Genier'}, LicenseShortName: {value: 'Public domain'}}}]}]}}}));
+  await c.route('https://thumb.wikimedia.org/**', r => r.fulfill({contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#567"/></svg>'}));
   return {c, p, errors, touch};
 }
 const ready = p => p.waitForFunction(() => globalThis.tracker?.state.full && tracker.state.tried && tracker.db.byId.size, null, {timeout: 60000});

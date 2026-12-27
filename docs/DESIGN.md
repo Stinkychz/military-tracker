@@ -32,6 +32,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 | `.sit` | A situation in the list: name, state, the odds that matter most |
 | `followButton()` | Follow a conflict. Followed ones come first in the list with "3 new". Remembered in the browser only |
 | `.row` | Any item that opens something |
+| `photo(x)` | A photo of the ship or aircraft, under its name. Always with photographer and license. Says so when it shows only the same type or class. Its space is held while it loads, and closes when there is none |
 | `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
 | `oddsPast()` | How a situation's odds moved. One stepped line, shown only once they have moved |

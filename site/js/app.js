@@ -13,6 +13,7 @@ import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {placed, ageText} from './motion.js';
 import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
+import {photo, typeName} from './photo.js';
 import {follows, fresh, opened, followButton} from './follow.js';
 import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
@@ -124,7 +125,7 @@ async function pick(id, fly, linked) {
 function drawSelection(x) { if (x?.x === 'est') return M.select(x, null, X.estView.area(x.listId)); M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
 function close() { S.sel = null; S.path = null; S.live?.watch?.(null); M?.select(null); try { if (!phone.matches && history.state?.item) return history.back(); history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
-const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
+const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${typeName(x.type, x.country) || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${typeName(x.type, x.country) || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
 const row = x => el('button', {class: 'row', type: 'button', 'aria-current': S.sel === x.id ? 'true' : null, onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
 const many = (list, max = 60) => { const box = el('div', {class: 'many', 'data-n': list.length}); const add = n => { box.append(...list.slice(box.childElementCount, n).map(row)); if (list.length > n) { const b = el('button', {class: 'btn', type: 'button', text: `Show ${Math.min(max, list.length - n)} more`, onclick: () => { b.remove(); add(n + max); }}); box.append(b); } }; add(max); return box; };
 const dl = pairs => el('dl', {}, pairs.filter(p => p[1] != null && p[1] !== '').flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {}, v instanceof Node ? v : String(v))]));
@@ -137,6 +138,7 @@ function viewAsset(x) {
   const certain = x.widened ? `Shown on purpose as a wide area, because the map doesn't pinpoint troops on the ground.` : x.group === 'United Nations' ? 'The mission works across this area. The marker is only its middle.' : x.regionOnly && f.latest ? 'Reports give only "the region". The marker is a stand-in for the whole circle, not a position.' : f.precision === 'area' ? `Only the area was reported. It was somewhere within about ${f.radiusKm || 300} km.` : f.precision === 'reported' ? `Placed from a described position, good to about ${f.radiusKm || 50} km.` : x.kind === 'sub' ? '' : 'Reported at this port or base.';
   return [
     el('h2', {text: x.name}), el('p', {class: 'dim', text: [x.hull, x.type, country(x.country)].filter(Boolean).join(', ')}),
+    photo(x),
     el('div', {class: 'fresh'}, el('b', {text: f.place}), el('span', {text: `${x.kind === 'sub' ? 'Last public sighting' : 'Reported'} ${fmtDay(dayMs(f.date))}, ${agoDays(f.age)}. `}), el('span', {class: 'dim', text: certain}),
       x.kind === 'sub' ? el('p', {class: 'dim', text: 'Submarines on patrol are not public. Where it has been since is unknown.'}) : null),
     !Number.isFinite(x.lat) ? el('p', {class: 'dim', text: 'No place was given that could be put on the map.'}) : null, f.latest ? el('p', {text: x.note}) : el('p', {class: 'dim', text: 'An earlier report. Go back to now for the latest.'}),
@@ -148,7 +150,8 @@ function viewAsset(x) {
 }
 function viewLive(x) {
   const air = x.layer !== 'ship';
-  return [el('h2', {text: x.name}), el('p', {class: 'dim', text: [x.type || (air ? 'Aircraft type not known' : ''), x.op, country(x.country)].filter(Boolean).join(', ')}),
+  return [el('h2', {text: x.name}), el('p', {class: 'dim', text: [typeName(x.type, x.country) || (air ? 'Aircraft type not known' : ''), x.op, country(x.country)].filter(Boolean).join(', ')}),
+    photo(x),
     el('div', {class: 'fresh'}, x.lastSeen || !isNow() ? el('b', {text: `${x.lastSeen ? 'Last seen' : 'Heard'} ${agoMin(x.seen, x.lastSeen ? Date.now() : now())}`}) : el('b', {}, 'Last signal ', el('span', {'data-heard': x.seen, text: ageText(Date.now() - x.seen)}), ' ago'),
       el('span', {class: 'dim', text: x.lastSeen ? `${x.why || 'No signal since.'} It may have left without being heard.` : x.near ? 'It is heard but gives no position. The marker is the receiver that hears it, so the aircraft is somewhere in the circle.' : x.projected ? 'The marker is projected from there, straight on at the last speed and heading. The dashed line is the projected part.' : x.ended ? 'It was moving, but that signal is too old to follow. The marker shows its last real position.' : 'This is the position it broadcast.'})),
     air && !x.lastSeen && !x.near && isNow() ? el('button', {class: 'btn', type: 'button', text: 'Watch it live, second by second', onclick: () => watchLive(x.name, `icao=${x.id.slice(3)}&zoom=8`)}) : null,
