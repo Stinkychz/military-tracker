@@ -575,7 +575,7 @@ function say(text) { const f = $('fail'); f.textContent = text; f.hidden = false
 const NO_MAP = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past() {}, sats() {}, zones() {}, buildups() {}, radar() {}, social() {}, night() {}, select() {}, fit() {}, region() {}, show() {}, flat() {}, settle() {}};
 const pause = () => new Promise(r => globalThis.requestIdleCallback ? requestIdleCallback(r, {timeout: 1200}) : setTimeout(r, 60));
 // Files arrive in a burst. Drawing everything again for each one is what froze phones, so they share one redraw.
-function soon() { soon.wait ??= setTimeout(async () => { await pause(); soon.wait = null; await refresh(); T.draw(); openLink(); }, 350); }
+function soon() { soon.wait ??= setTimeout(async () => { await pause(); if (phone.matches && M?.map?.isZooming?.()) await new Promise(r => M.map.once('moveend', r)); soon.wait = null; await refresh(); T.draw(); openLink(); }, 350); }
 function openLink() { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (!h || S.sel) return; const c = h.startsWith('stake-') && !find(h) && conflictOf(h, db.conflicts); if (c && !stakesOf(c, openLink)) return; if (find(h)) pick(h, true, true); else if (S.full && !S.lost) { S.lost = true; say('The item in this link is no longer on the map.'); } }
 // The big files: estimated positions, and the place names that live posts are matched to. A phone waits until someone zooms in or opens a list.
 let closer = null;
@@ -590,7 +590,7 @@ async function main() {
   const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; }), news = loadNews().catch(() => {});
   M = NO_MAP;
   const map = createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = S.list = null; S.q = $('q').value = ''; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; S.strip = true; peek(true); openPanel(true); render(); panel.scrollTop = 0; }, onArea: e => { const id = S.warn && areaAt(M.map, e.point); if (id) pickArea(id); return !!id; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }}).then(m => {
-    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); if (M.map.getZoom() > 4 && S.on.has('home') && !X.based) loadHomes().then(refresh); }; M.map.on('zoom', near);
+    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); if (M.map.getZoom() > 4 && S.on.has('home') && !X.based) loadHomes().then(refresh); }; M.map.on(phone.matches ? 'moveend' : 'zoom', near);
     // Moving the map while a chosen item or a map list is open means the map is what matters now, so the sheet steps down to its strip.
     M.map.on('dragstart', () => { if (!phone.matches || S.peek || !panel.classList.contains('open') || !(S.sel || S.list)) return; peek(true); render(); syncBack(); });
   }).catch(e => { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); clearTimeout(say.t); });
