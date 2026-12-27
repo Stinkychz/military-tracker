@@ -15,7 +15,7 @@ import { flights } from './preparation/charters.mjs';
 
 const gunzip = promisify(zlib.gunzip);
 const GAP = RULES.air.minSilence, SPACING = 120, BIN = 600, CELL = 0.5;
-export const RULES_VERSION = 3; // raise this when the reading rules change, and stored days are rebuilt
+export const RULES_VERSION = 4; // raise this when the reading rules change, and stored days are rebuilt
 export class Coverage { // lowest altitude heard per half-degree cell per 10 minutes, from all aircraft, with who heard it
   constructor(start) { this.start = start; this.low = new Map(); }
   key(t, lat, lon) { return (Math.floor((t - this.start) / BIN) * 360 + Math.min(359, Math.floor((lat + 90) / CELL))) * 720 + (Math.floor((lon + 180) / CELL) % 720); }
@@ -103,9 +103,11 @@ async function main() {
         hired.push(...flights(j, start, end)); // airliners hired by the military, which the military list leaves out
         const pts = r.pts.filter((p) => p.t >= start && p.t < end);
         for (const p of pts) cov.add(j.icao, p.t, p.lat, p.lon, p.alt ?? 40000);
-        if ((r.mil || airframes[j.icao]) && realAddress(j.icao) && r.meta.type !== 'TWR' && pts.length) {
+        // An aircraft that only a list calls military has to be military there; police and government ones count only when the feed has them.
+        const meta = (r.mil || airframes[j.icao]) && realAddress(j.icao) && r.meta.type !== 'TWR' && pts.length ? describe(r.meta, j.icao, airframes) : null;
+        if (meta && (r.mil || !meta.role)) {
           if (!r.mil) listed++;
-          mil.push([j.icao, { ...describe(r.meta, j.icao, airframes), milSource: r.mil ? 'feed' : 'list' }, pts]);
+          mil.push([j.icao, { ...meta, milSource: r.mil ? 'feed' : 'list' }, pts]);
         }
       } catch { bad++; }
     }

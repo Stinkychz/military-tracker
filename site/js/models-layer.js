@@ -26,7 +26,7 @@ void main() {
 const SUN = [-0.5, 0.42, 0.76]; // from the upper left, as on most maps
 // How long each model is drawn next to the others. True sizes would leave a fighter beside a carrier too small to see.
 const SCALE = {carrier: 1.5, rampcarrier: 1.42, amphib: 1.3, landing: 1.12, support: 1.15, destroyer: 1.12, patrol: 0.86, sub: 1.05, missilesub: 1.22, bomber: 1.2, transport: 1.18, radarplane: 1.05, jet: 1.02, fourjet: 1.06, flyingwing: 1.15, prop: 1, smallprop: 0.8, trainer: 0.7, fighter: 0.86, heli: 0.82, twinrotor: 0.86, tiltrotor: 0.82, drone: 0.76, tank: 0.8, launcher: 0.9};
-export const modelSize = (shape, zoom) => (34 + 34 * Math.max(0, Math.min(1, (zoom - 4.5) / 5))) * (SCALE[shape] || 1);
+export const modelSize = (shape, zoom) => (34 + 34 * Math.max(0, Math.min(1, (zoom - 4) / 5.5))) * (SCALE[shape] || 1);
 /** Which way a direction on the ground points on the screen: columns are the model's starboard, bow and up. `far` holds the place and the map's centre on a globe. */
 export function turning(heading, pitch, bearing = 0, far = null) {
   const R = Math.PI / 180, h = (heading - bearing) * R, p = pitch * R, s = Math.sin(h), c = Math.cos(h);
@@ -72,7 +72,7 @@ export function painter(gl) {
 const WAKE = (() => { const p = [], n = [], c = [], v = (x, y, a) => { p.push(x, y, 0); n.push(0, 0, 1); c.push(255, 255, 255, a); }, quad = (a, b, d, e) => { for (const k of [a, b, d, a, d, e]) v(...k); }; for (const f of [1, -1]) quad([f * 0.012, 0.47, 0.75], [f * 0.03, 0.42, 0.65], [f * 0.24, -0.62, 0], [f * 0.13, -0.62, 0]); quad([-0.045, -0.44, 0.6], [0.045, -0.44, 0.6], [0.085, -1.05, 0], [-0.085, -1.05, 0]); return {p, n, c}; })();
 
 /** Adds the models to the map. `layers` are the marker layers whose items may become models; an item needs a `shape`. Returns a function that says whether models are showing. */
-export function addModels(map, {layers, before, from = 4.5}) {
+export function addModels(map, {layers, before, from = 4}) {
   let draw, shown = [], key = '', last = 0, ok = true;
   const find = () => {
     last = performance.now(); let list = [];

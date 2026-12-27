@@ -4,7 +4,7 @@ import fs from 'node:fs'; import {createHash} from 'node:crypto';
 const root = new URL('../site/', import.meta.url), read = f => fs.readFileSync(new URL(f, root), 'utf8');
 const js = ['js/', 'social/', 'estimates/'].flatMap(d => fs.readdirSync(new URL(d, root)).filter(f => /(?<!test)\.m?js$/.test(f)).sort().map(f => d + f));
 // These load after the first map, so they are not fetched early.
-const LATER = ['models-layer', 'trails', 'war-layer', 'war-view'].map(f => `js/${f}.js`);
+const LATER = ['models', 'models-layer', 'trails', 'war-layer', 'war-view'].map(f => `js/${f}.js`);
 const stamp = f => `${f}?v=${createHash('sha256').update(read(f)).digest('hex').slice(0, 10)}`;
 const map = JSON.stringify({imports: Object.fromEntries(js.map(f => ['./' + f, './' + stamp(f)]))});
 const old = read('index.html');

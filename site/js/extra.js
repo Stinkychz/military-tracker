@@ -5,7 +5,7 @@ import {db, opt, good, reindex} from './data.js';
 import {circle, country, dayMs, dayOf, DAY} from './util.js';
 /** The US and the UK can both give advice on one place, so a taken id gets a number. Two items with one id would open as the same item. */
 export function clueId(c, i, used) { const id = 'clue-' + (c.id || `${c.kind}-${c.situation || ''}-${c.place || i}`); let own = id; for (let n = 2; used.has(own); n++) own = `${id}-${n}`; used.add(own); return own; }
-export const X = {abroad: [], homes: [], homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
+export const X = {abroad: [], homes: [], natl: [], based: null, homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
 /** "100–150", "about 200" or "at least 480", as the file's own rules ask. A range nobody published says "roughly", so it can't pass for one. */
@@ -105,7 +105,7 @@ export async function loadExtra() {
   step('europe/strikes-on-ukraine.json', () => db.more = readEvents({onUa, onRu, asia, us, ships}));
   finish();
 }
-export function finish() { linkBases(); db.extra = [...X.homes, ...X.armies, ...X.abroad, ...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
+export function finish() { linkBases(); db.extra = [...X.homes, ...X.natl, ...X.armies, ...X.abroad, ...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
 const sectors = () => (X.front?.reports[0]?.sectors || []).map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true}));
 
 export async function loadTroops() {
@@ -137,10 +137,26 @@ export function likelyNow(list, moving, assets) {
   const live = new Set(moving.flatMap(m => [m.id, m.ref, m.unit]).filter(Boolean)), at = new Map(assets.map(a => [a.id, a]));
   return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !live.has(e.listId) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
 }
-/** Squadrons by the base they belong to, one marker per base. They deploy, so this never says where the aircraft are. */
-export async function loadHomes() {
-  if (X.homeFile) return X.homeFile; const f = await opt('roster/squadrons.json', true, true); if (!Array.isArray(f?.units)) return null;
-  X.homeFile = f; X.homes = groupHomes(f); finish(); return f;
+/** Every counted aircraft and ship where it belongs, and one number per country for those whose base or port nobody names. They deploy, so this never says where they are. Without those files, the squadron list still marks the bases. */
+let homing = null;
+export const loadHomes = () => homing ||= (async () => {
+  const [air, sea] = await Promise.all(['based', 'ported'].map(f => opt(`roster/${f}.json`, true, true)));
+  if (Array.isArray(air?.bases)) { X.based = {air, sea: Array.isArray(sea?.bases) ? sea : null}; Object.assign(X, readBased(X.based)); finish(); return; }
+  const f = await opt('roster/squadrons.json', true, true); if (!Array.isArray(f?.units)) { homing = null; return; }
+  X.homeFile = f; X.homes = groupHomes(f); finish();
+})();
+/** Both files have the same shape. `kind` says what a home holds; a country's number adds the two up. */
+export function readBased(files) {
+  const homes = [], by = new Map();
+  for (const kind of ['air', 'sea']) {
+    const f = files[kind]; if (!f) continue;
+    for (const h of good(f.bases)) if (placed(h) && h.count > 0) homes.push({...h, id: `home-${h.id}`, x: 'home', holds: kind, operator: h.country, n: Math.round(h.count), units: h.units || []});
+    for (const c of f.countries || []) if (c.country && c.total > 0) {
+      const o = by.get(c.country) || {id: 'natl-' + c.country, x: 'natl', name: `${country(c.country)}, home not known`, country: c.country, operator: c.country, n: 0};
+      if (!placed(o) && placed(c)) Object.assign(o, {lat: c.lat, lon: c.lon}); o[kind] = c; o.n += Math.round(c.noBase || 0); by.set(c.country, o);
+    }
+  }
+  return {homes, natl: [...by.values()].filter(c => c.n && placed(c))};
 }
 export function groupHomes(f, kind = '') {
   const at = new Map();
