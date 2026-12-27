@@ -46,9 +46,9 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: ICON_RATIO}); });
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('load', r));
   // Handing the map data it already has makes it sort and place everything again, so only real changes go in, and a layer with nothing to draw is switched off.
-  const have = {}, put = (id, data) => {
+  let fresh = 0; const have = {}, put = (id, data) => {
     const key = JSON.stringify(data); if (have[id] === key) return; const some = data.features ? data.features.length > 0 : true, was = have[id + '?'] ?? true; have[id] = key; have[id + '?'] = some;
-    map.getSource(id)?.setData(data);
+    map.getSource(id)?.setData(data); fresh = performance.now() + 3000;
     if (some !== was && id !== 'sat') for (const l of map.getStyle().layers) if (l.source === id) map.setLayoutProperty(l.id, 'visibility', some ? 'visible' : 'none');
   };
   const src = (id, data = fc([]), more = {}) => map.addSource(id, {type: 'geojson', data, ...more});
@@ -105,7 +105,9 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     const pic = ['concat', `grp|${kind}|`, GROUP_TONE, `|${s.startsWith('est') ? 'dots' : 'solid'}|`, ['to-string', ['get', 'point_count_abbreviated']]];
     const many = {'icon-image': '', 'text-field': ['format', ['image', pic], {'vertical-align': 'center'}], 'text-size': 14, 'text-optional': false, 'text-variable-anchor': ['center', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'], 'text-radial-offset': 1};
     for (const k in many) map.setLayoutProperty(s + '-many', k, many[k]);
-    map.setPaintProperty(s + '-many', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
+    // Zoomed out, a group stays hidden until trim() has found it on the near side of the globe, so new data can't flash beside it.
+    const show = unseen => ['case', ['boolean', ['feature-state', 'edge'], unseen], 0, 1];
+    map.setPaintProperty(s + '-many', 'text-opacity', ['step', ['zoom'], show(true), 4.5, show(false)]);
   }
   // The warhead range is what people look for, so it shows before the name does.
   map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3, ['get', 'count'], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
@@ -155,9 +157,10 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   const trim = () => {
     const low = map.getZoom() < 4.5; if (!low && !trimmed) return; trimmed = low;
     const o = map.project(map.getCenter()), r = rim(), w = map.getContainer().clientWidth;
-    for (const f of map.queryRenderedFeatures({layers: MANY})) { const edge = low && (atRim(f, o, r) || (f.source === 'zone-names' && Math.abs(map.project(f.geometry.coordinates).x - w / 2) > w / 2 - 45)), at = {source: f.source, id: f.id}; if (f.id != null && !!map.getFeatureState(at).edge !== edge) map.setFeatureState(at, {edge}); }
+    for (const f of map.queryRenderedFeatures({layers: MANY})) { const edge = low && (atRim(f, o, r) || (f.source === 'zone-names' && Math.abs(map.project(f.geometry.coordinates).x - w / 2) > w / 2 - 45)), at = {source: f.source, id: f.id}; if (f.id != null && map.getFeatureState(at).edge !== edge) map.setFeatureState(at, {edge}); }
   };
-  let last = 0; map.on('move', () => { if (performance.now() - last > (small ? 200 : 80)) { last = performance.now(); trim(); } }); map.on('idle', trim);
+  let last = 0; const soon = () => { if (performance.now() - last > (small ? 200 : 80)) { last = performance.now(); trim(); } };
+  map.on('move', soon); map.on('render', () => { if (performance.now() < fresh) soon(); }); map.on('idle', trim);
   const near = (p, layers, r) => map.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], {layers});
   const best = (p, r) => {
     const d = f => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); };

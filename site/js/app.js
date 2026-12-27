@@ -1,9 +1,9 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
+import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
 import {createMap, CLOSER} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
-import {viewExtra, subExtra, pageExtra, conflictExtra, basePicture} from './extra-views.js';
+import {viewExtra, subExtra, pageExtra, weak, conflictExtra, basePicture} from './extra-views.js';
 import {viewCountries, viewCountry, countryList, subCountry} from './countries.js';
 import {loadRadar, radarAt, findRadar, subRadar, viewRadar, viewRadarArea, basePhoto} from './radar.js';
 import {createTimeline} from './timeline.js';
@@ -120,13 +120,13 @@ const fold = (title, list) => list.length ? el('details', {}, el('summary', {tex
 const ui = {row, many, fold, dl, find: id => find(id), again: () => { if (S.sel?.startsWith('country-')) render(); }};
 function viewAsset(x) {
   const f = x.fix; if (!f) return [el('h2', {text: x.name}), el('p', {class: 'dim', text: 'Nothing had been reported about this yet at the time shown. Drag the timeline forward.'})];
-  const certain = x.widened ? `Shown on purpose as a wide area, because the map doesn't pinpoint troops on the ground.` : x.group === 'United Nations' ? 'The mission works across this area. The marker is only its middle.' : x.regionOnly && f.latest ? 'Reports give only "the region". The marker is a stand-in for the whole circle, not a position.' : f.precision === 'area' ? `Only the area was reported. It could be anywhere within about ${f.radiusKm || 300} km.` : f.precision === 'reported' ? `Placed from a described position, good to about ${f.radiusKm || 50} km.` : x.kind === 'sub' ? '' : 'Reported at this port or base.';
+  const certain = x.widened ? `Shown on purpose as a wide area, because the map doesn't pinpoint troops on the ground.` : x.group === 'United Nations' ? 'The mission works across this area. The marker is only its middle.' : x.regionOnly && f.latest ? 'Reports give only "the region". The marker is a stand-in for the whole circle, not a position.' : f.precision === 'area' ? `Only the area was reported. It was somewhere within about ${f.radiusKm || 300} km.` : f.precision === 'reported' ? `Placed from a described position, good to about ${f.radiusKm || 50} km.` : x.kind === 'sub' ? '' : 'Reported at this port or base.';
   return [
     el('h2', {text: x.name}), el('p', {class: 'dim', text: [x.hull, x.type, country(x.country)].filter(Boolean).join(', ')}),
     el('div', {class: 'fresh'}, el('b', {text: f.place}), el('span', {text: `${x.kind === 'sub' ? 'Last public sighting' : 'Reported'} ${fmtDay(dayMs(f.date))}, ${agoDays(f.age)}. `}), el('span', {class: 'dim', text: certain}),
       x.kind === 'sub' ? el('p', {class: 'dim', text: 'Submarines on patrol are not public. Where it has been since is unknown.'}) : null),
     !Number.isFinite(x.lat) ? el('p', {class: 'dim', text: 'No place was given that could be put on the map.'}) : null, f.latest ? el('p', {text: x.note}) : el('p', {class: 'dim', text: 'An earlier report. Go back to now for the latest.'}),
-    dl([['Status', f.latest ? STATUS[x.status] || x.status : null], ['Group', x.group]]), source(f.latest ? x : {url: f.url, source: 'report for this position'}),
+    dl([[f.age > 14 ? 'Status then' : 'Status', f.latest ? STATUS[x.status] || x.status : null], ['Group', x.group]]), source(f.latest ? x : {url: f.url, source: 'report for this position'}),
     ...(isNow() && find('est-' + x.id) ? [el('h3', {text: 'Where it probably is now'}), row(find('est-' + x.id))] : []),
     x.fixes.length > 1 ? el('h3', {text: 'Reported movements'}) : null,
     x.fixes.length > 1 ? el('p', {class: 'small dim', text: 'The dashed line joins reports. It is not the route taken.'}) : null,
@@ -326,8 +326,8 @@ let turn = 0;
 async function refresh() {
   if (!S.ready) return;
   const t = now(), mine = ++turn, moving = await movingAt(t, isNow()); if (mine !== turn) return;
-  S.moving = moving; const refs = new Set(moving.map(m => m.ref).filter(Boolean)), ok = x => S.nat.has(nation(x.isBase ? x.operator : x.country));
-  const g = {carrier: [], ship: [], sub: [], unit: []}; for (const a of assetsAt(t)) if (ok(a) && !refs.has(a.id)) g[a.layer].push(a);
+  S.moving = moving; const refs = new Set(moving.flatMap(m => [m.ref, m.unit]).filter(Boolean)), ok = x => S.nat.has(nation(x.isBase ? x.operator : x.country));
+  const g = {carrier: [], ship: [], sub: [], unit: []}; for (const a of assetsAt(t)) if (ok(a) && !refs.has(a.id) && !tooOld(a)) g[a.layer].push(a);
   g.ship.push(...moving.filter(m => m.layer === 'ship' && ok(m))); g.aircraft = moving.filter(m => m.layer === 'aircraft' && ok(m));
   const liveIds = new Set(moving.map(m => m.id)); g.parked = isNow() ? db.lastSeen.filter(m => !liveIds.has(m.id) && ok(m)) : [];
   const ev = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat)); g.event = ev.filter(e => !e.signal); g.signal = ev.filter(e => e.signal); g.base = db.bases.filter(ok);
@@ -343,7 +343,7 @@ async function refresh() {
   M.past(!isNow());
   Object.assign(e, {patrol: e.patrol.filter(who), units: e.units.filter(who)}); drawAreas(e);
   Object.assign(S.shown, {radar: ra.reduce((n, a) => n + a.found.length, 0) || null, home: X.homes.length ? g.home.length : null, army: X.armies.length ? g.army.length : null, missile: e.missile.length, social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
-  S.items = {...g, radar: ra, missile: e.missile, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly, ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
+  S.items = {...g, radar: ra, missile: e.missile, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly.filter(a => !weak(a)), ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
   const z = S.on.has('zones') && Date.now() - t < 7 * DAY; M.zones(z ? withFront(e) : []); M.buildups(z ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
   if (S.sel) { const x = find(S.sel); if (x && !x.live) drawSelection(x); }
   if (S.on.has('social')) S.social = await reports.at(t, isNow()); if (mine !== turn) return; M.social(S.on.has('social') ? S.social : []);

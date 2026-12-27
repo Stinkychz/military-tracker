@@ -91,8 +91,12 @@ function known(id) {
   const parts = [['confirmed', 'Placed recently'], ['estimated', 'Likely area only'], ['stale', 'Placed too long ago'], ['never', 'Never placed by a public source']].filter(([k]) => c[k]);
   return [el('div', {class: 'fresh'}, el('b', {text: `${c.minimum ? 'At least ' : ''}${num(c.known)} ${c.label.toLowerCase()} exist`}), parts.length ? tally(parts.map(([k, n]) => [n, num(c[k])])) : null, p(c.note, 'small dim'))];
 }
+/** An empty list must not read as "all is well" when the check itself is on hold. */
+export const pausedText = codes => !codes?.length ? '' : `Aircraft check paused over the holidays for ${codes.length === 1 ? country(codes[0]) : `${codes.includes('US') ? 'the United States' : country(codes[0])} and ${num(codes.length - 1)} other ${codes.length === 2 ? 'country' : 'countries'}`}, because far fewer aircraft fly than normal. None is listed as missing there until flying picks up.`;
+const paused = () => { const t = pausedText(X.anomaly?.aircraft?.holiday); return t ? p(t, 'warn small') : null; };
 const learning = () => X.anomaly?.aircraft?.state === 'learning' ? p(`Learning what is normal for aircraft, ${X.anomaly.aircraft.days} of ${X.anomaly.aircraft.need} days recorded. Until then none is listed as missing.`, 'warn small') : null;
 /** The page behind a layer's name: totals and notes that don't fit on the map. The list of what is drawn follows it. */
+export const weak = a => a.x === 'anomaly' && a.strength === 'weak' && a.count === 1;
 export function pageExtra(id, ui) {
   if (id === 'nuke') return [p(`Nine countries hold about ${num(X.forces.reduce((n, f) => n + f.total, 0))} warheads. All numbers are outside estimates. Governments don’t confirm them.`), X.forces.length ? tally(X.forces.map(force)) : null, X.forces[0] ? src(X.forces[0]) : null];
   if (id === 'army') {
@@ -106,7 +110,7 @@ export function pageExtra(id, ui) {
   }
   if (id === 'est' || id === 'estair') return X.estView ? [p('Calculated, not seen. Nobody has reported these units at these places.'), p(id === 'est' ? X.estView.data.limits : 'Likely landing places of aircraft whose signal stopped in flight.', 'small dim'), el('p', {class: 'small dim'}, 'Based on: ', ...(X.estView.data.credits || []).flatMap((c, i) => [i ? ', ' : '', link(c.url, c.source), ` (${c.license})`]))] : [p('Estimates are not available right now, or are still loading.')];
   if (id === 'missile') return [p('Bases, fixed launch sites, warning radars and plants that public sources name. This is not every site. Each country’s page lists the systems it has.'), p('Circles are home bases of launchers that move. A list made by hand on the date shown at each site.', 'small dim'), X.gaps.length ? el('h3', {text: 'What is left out'}) : null, X.gaps.length ? items([...X.gaps].sort((a, b) => (b.why === 'withheld') - (a.why === 'withheld')).map(gap)) : null];
-  if (id === 'clue') return [X.clue.length ? null : p('Nothing unusual was measured in the latest readings.'), learning(), ui.fold('Other readings, not shown to be unusual', X.other), ui.fold('Planned launches', X.planned)];
+  if (id === 'clue') return [X.clue.length ? null : p('Nothing unusual was measured in the latest readings.'), learning(), paused(), ui.fold('Single aircraft not heard for longer than usual, weak evidence', (X.anomaly?.items || []).filter(weak)), ui.fold('Other readings, not shown to be unusual', X.other), ui.fold('Planned launches', X.planned)];
   if (id === 'firing') return [p('Areas that governments announced for firing, launches or other hazards. The notices are plans, not events.'), creditsOf(/Safety/)];
   if (id === 'patrol') return [p('Submarine-hunting aircraft that circled low over open sea in the past week. It does not mean a submarine was found.')];
   if (id === 'exercise') { const today = dayOf(Date.now()), next = X.exercise.filter(e => !(e.end && e.end < today) && !(e.start && e.start <= today)).sort((a, b) => (a.start || '9').localeCompare(b.start || '9')); return [p('Shown on the map only while they run.'), next.length ? el('h3', {text: 'Coming up'}) : null, ...next.map(ui.row)]; }
