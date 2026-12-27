@@ -2,6 +2,7 @@ import {fc, pt, poly, lineF, circle, nation, agoMin, DAY} from './util.js';
 import {drawIcon, showAbove, isHeli, COLOR, TONE, ICON_RATIO} from './icons.js';
 import {freshness} from './data.js';
 import {tilting, dressEarth} from './basemap.js';
+import {START, light as firstOutline} from './first-globe.js'; import {sharpness, watch} from './pace.js';
 const SEA = TONE.sea, LAND = TONE.land, FONT = ['Archivo Map'];
 const SEAS = [['North Atlantic Ocean', -40, 34, 1], ['South Atlantic Ocean', -15, -28, 1], ['North Pacific Ocean', -160, 32, 1], ['South Pacific Ocean', -125, -28, 1], ['Indian Ocean', 78, -22, 1], ['Arctic Ocean', 0, 84, 1], ['Mediterranean Sea', 18, 35, 3], ['Black Sea', 34.5, 43.2, 3], ['Red Sea', 38, 20, 3], ['Arabian Sea', 65, 14, 2.5], ['Persian Gulf', 51.5, 27, 4], ['Gulf of Oman', 59, 24.6, 4.5], ['Gulf of Aden', 48, 12.2, 4], ['Bay of Bengal', 88, 14, 3], ['South China Sea', 113.5, 12, 2.5], ['East China Sea', 125.5, 29, 3.5], ['Yellow Sea', 123, 35.8, 4], ['Sea of Japan', 135, 40, 3.2], ['Philippine Sea', 132, 19, 2.5], ['Sea of Okhotsk', 149, 54, 3], ['Bering Sea', -178, 58, 3], ['Baltic Sea', 19.5, 57, 4], ['North Sea', 3, 56.5, 3.5], ['Norwegian Sea', 2, 67.5, 3], ['Barents Sea', 40, 74.5, 3], ['Caribbean Sea', -75, 15, 2.8], ['Gulf of Mexico', -90, 25, 3], ['Coral Sea', 154, -17, 3]];
 // Whole-world views drop these, or they bury the ships and each other. Looking back, events are the story and always show.
@@ -48,16 +49,16 @@ const library = id => new Promise((done, fail) => { const s = document.getElemen
 // Lets a tap, a drag or a frame go first. Building the map in one go holds a slow phone for half a second.
 export const breathe = () => new Promise(r => setTimeout(r));
 export async function createMap(node, {onPick, onList, onZoneless, pad = () => ({})}) {
-  const countries = async n => { const t = await (await fetch(`geo/countries-${n}.json`)).json(); await library('topojson'); return {land: topojson.feature(t, t.objects.countries), lines: topojson.mesh(t, t.objects.countries, (a, b) => a !== b)}; };
+  const countries = async n => { const t = await (n === 'light' ? firstOutline : fetch(`geo/countries-${n}.json`).then(r => r.json())); await library('topojson'); return {land: topojson.feature(t, t.objects.countries), lines: topojson.mesh(t, t.objects.countries, (a, b) => a !== b)}; };
   const light = countries('light'); light.catch(() => {});
   await Promise.all([library('maplibre'), document.fonts.load('400 16px "Archivo Map"').catch(() => {})]);
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:760px)').matches;
   const lean = tilting(), map = new maplibregl.Map({
     // Not 150: MapLibre re-measures the globe every 10 frames, and a fade that also takes 10 frames (150 ms at 60 a second) keeps the two waking each other forever, so the map never stops redrawing.
-    container: node, pixelRatio: Math.min(devicePixelRatio || 1, 2), center: small ? [36, 34] : [34, 34], zoom: small ? Math.max(0.7, Math.min(1.55, 1.55 + Math.log2(Math.max(1, innerHeight - 254) / 450))) : Math.min(3.2, Math.max(1.6, 2.25 + Math.log2(Math.min(innerWidth - 400, innerHeight - 130) / 670))), minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 120, maxPitch: 60, touchPitch: false, transformCameraUpdate: lean.camera,
+    container: node, pixelRatio: sharpness(), ...START, minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 120, maxPitch: 60, touchPitch: false, transformCameraUpdate: lean.camera,
     style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': TONE.space, 'horizon-color': '#4d8fd6', 'fog-color': TONE.space, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
   });
-  map.setPadding(pad()); map.touchZoomRotate.disableRotation(); map.keyboard.enable();
+  watch(map); map.setPadding(pad()); map.touchZoomRotate.disableRotation(); map.keyboard.enable();
   map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: ICON_RATIO}); });
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('load', r));
   // Handing the map data it already has makes it sort and place everything again, so only real changes go in, and a layer with nothing to draw is switched off.

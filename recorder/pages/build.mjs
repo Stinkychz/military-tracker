@@ -16,7 +16,8 @@ const clock = (t) => `${day(t)}, ${new Date(t).toISOString().slice(11, 16)} UTC`
 const chance = (p) => (p < 0.05 ? 'under 5%' : `${Math.round(p * 100)}%`); // the same words as the map
 const short = (s, n) => (s.length <= n ? s : `${s.slice(0, n).replace(/\s+\S*$/, '')}…`);
 
-const CSS = `@font-face{font-family:Archivo;font-weight:400 700;font-display:swap;src:url(../vendor/archivo-latin.woff2) format("woff2")}
+const CSS = `@font-face{font-family:Archivo;font-weight:400 700;font-display:swap;src:url(../vendor/archivo-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0,U+B0,U+B7,U+D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2212}
+@font-face{font-family:Archivo;font-weight:400 700;font-display:swap;src:url(../vendor/archivo-latin-more.woff2) format("woff2");unicode-range:U+A1-AF,U+B1-B6,U+B8-D6,U+D8-131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+300-323,U+2039-2044,U+20AC,U+2122,U+2191-2193,U+2215}
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111924;color:#f1f5fa;font:400 16px/1.55 Archivo,"Segoe UI",Roboto,sans-serif}
 main{max-width:680px;margin:0 auto;padding:24px 16px 64px}a{color:inherit;text-decoration-color:#6d8099;text-underline-offset:3px}a:hover{text-decoration-color:currentColor}:focus-visible{outline:2px solid #f1f5fa;outline-offset:2px;border-radius:6px}
 h1{font-size:28px;line-height:1.2;margin:24px 0 4px;text-wrap:balance}h2{font-size:18px;margin:40px 0 8px}p{margin:8px 0}.dim{color:#9fafc2;font-size:14px}ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-bottom:1px solid #212c3a;overflow-wrap:anywhere}

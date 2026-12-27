@@ -8,7 +8,7 @@ const LATER = ['models', 'models-layer', 'trails', 'war-layer', 'war-view'].map(
 const stamp = f => `${f}?v=${createHash('sha256').update(read(f)).digest('hex').slice(0, 10)}`;
 const map = JSON.stringify({imports: Object.fromEntries(js.map(f => ['./' + f, './' + stamp(f)]))});
 const old = read('index.html');
-const next = old.replace(/<script type="importmap">.*?<\/script>/s, `<script type="importmap">${map}</script>`).replace(/app\.css(\?v=\w+)?"/, stamp('app.css') + '"').replace(/src="js\/app\.js(\?v=\w+)?"/, `src="${stamp('js/app.js')}"`)
+const next = old.replace(/<script type="importmap">.*?<\/script>/s, `<script type="importmap">${map}</script>`).replace(/app\.css(\?v=\w+)?"/, stamp('app.css') + '"').replace(/src="(js\/(?:app|first-globe)\.js)(\?v=\w+)?"/g, (m, f) => `src="${stamp(f)}"`)
   .replace(/vendor\/[\w.-]+\.(js|css)(\?v=\w+)?(?=")/g, m => stamp(m.split('?')[0]))
   // Names every script the page starts with, so the browser fetches them together instead of finding them one inside another.
   .replace(/<!--early-->.*?<!--\/early-->/s, `<!--early-->${js.filter(f => !f.startsWith('social/') && !LATER.includes(f)).map(f => `<link rel="modulepreload" href="${stamp(f)}">`).join('')}<!--/early-->`);

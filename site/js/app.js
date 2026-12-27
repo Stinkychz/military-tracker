@@ -1,5 +1,6 @@
 import {dayOf, el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
 import {db, loadStatic, loadBases, loadLive, loadBetween, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, setShips, moveShip, setAir, loadShipNames, nameHiddenShips, shipNameRows, pathOf} from './data.js';
+import {leave} from './first-globe.js';
 import {createMap, breathe, CLOSER, SHAPE} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
@@ -585,6 +586,8 @@ async function main() {
   await dated; S.ready = true; await draw(); T.draw(); live.then(soon); news.then(soon);
   await map; await breathe(); await draw(); const x = S.sel && find(S.sel); if (x) { drawSelection(x); fitTo(x); } openLink();
   await M.outline; S.mapped = true;
+  // The picture shown meanwhile goes once the real map has drawn its land.
+  if (M.map.isSourceLoaded) { const m = M.map, end = performance.now() + 2000, look = () => m.isSourceLoaded('land') || performance.now() > end ? (m.once('render', leave), m.triggerRepaint()) : setTimeout(look, 40); look(); } else leave();
   // Everything below waits until the map is on screen, and gives a tap or a drag the first turn.
   await pause(); begin(); M.dress?.().then(soon);
   reports.set(true, false).then(drawReports);
