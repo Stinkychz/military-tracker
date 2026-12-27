@@ -1,7 +1,7 @@
 // Shares each country's counted aircraft out over the home bases of its squadrons, so that every counted aircraft is shown once:
 // at the base its unit belongs to, or in the country's number with no known base. The shares are worked out, not published.
 
-const NAMES = ['Typhoon', 'Rafale', 'Gripen', 'Tornado', 'Hawk', 'Merlin', 'Wildcat', 'Voyager', 'A400M', 'Chinook', 'Apache', 'Black Hawk', 'Tejas', 'Jaguar', 'Reaper', 'Heron', 'Dhruv', 'Cheetah', 'Chetak', 'Rudra', 'Prachand', 'Cougar', 'Puma', 'Panther', 'Dauphin', 'Lynx', 'Oryx', 'Wedgetail', 'Poseidon', 'Tutor', 'Juno', 'Prefect', 'Phenom', 'Mushshak', 'Kiran', 'Ching-kuo', 'Tucano', 'Alouette', 'Gazelle', 'Caravan', 'Hermes', 'Eitan', 'Alpha Jet', 'Shadow', 'Globemaster', 'King Air', 'Xingu', 'Mirage III', 'Mirage 5', 'Mirage F1', 'Mirage 2000'];
+const NAMES = ['Boeing 737', 'Typhoon', 'Rafale', 'Gripen', 'Tornado', 'Hawk', 'Merlin', 'Wildcat', 'Voyager', 'A400M', 'Chinook', 'Apache', 'Black Hawk', 'Tejas', 'Jaguar', 'Reaper', 'Heron', 'Dhruv', 'Cheetah', 'Chetak', 'Rudra', 'Prachand', 'Cougar', 'Puma', 'Panther', 'Dauphin', 'Lynx', 'Oryx', 'Wedgetail', 'Poseidon', 'Tutor', 'Juno', 'Prefect', 'Phenom', 'Mushshak', 'Kiran', 'Ching-kuo', 'Tucano', 'Alouette', 'Gazelle', 'Caravan', 'Hermes', 'Eitan', 'Alpha Jet', 'Shadow', 'Globemaster', 'King Air', 'Xingu', 'Mirage III', 'Mirage 5', 'Mirage F1', 'Mirage 2000'];
 /** Names that lists use for a type that other lists call by its number. */
 const SAME = [['Poseidon', 'P8'], ['AS[- ]?532\\w*', 'Cougar'], ['Hercules', 'C130']];
 /** The aircraft types named in a text: { "F16": Set of variant letters }. "F-16C/D" and "F-16CJ" both name F16. */
@@ -23,6 +23,7 @@ export function sameType(a, b) {
 }
 /** The most aircraft one unit is given. What is left over has no known base: many counted aircraft are stored or in units nobody lists. */
 export function room(u) {
+  if (u.most) return u.most;
   const size = /\b(?:wing|base|command|units at)\b/i.test(u.name) ? 75 : /brigade|regiment/i.test(u.name) ? 45 : 30;
   return u.kind === 'trainer' ? size * 3 : size;
 }
@@ -38,6 +39,12 @@ const add = (o, k, n) => { o[k] = (o[k] || 0) + n; };
 /** The hand-kept army units in the form homeBases() reads, each with its own article as the source. */
 export function armyUnits({ country, service: s, asOf, units }) {
   return Object.fromEntries(units.map(({ article, ...u }) => [`${country}|${article}|${u.name}`, { country, service: s, link: { title: article, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replace(/ /g, '_'))}`, asOf }, units: [{ kind: 'helicopter', ...u }] }]));
+}
+/** Units kept by hand with the sources they name, one group per source and service, in the form homeBases() reads. */
+export function keptUnits({ country, service: usual, asOf, sources, units }) {
+  const out = {};
+  for (const { source, service: s = usual, ...u } of units) (out[`${country}|${source}|${s}`] ||= { country, service: s, link: { asOf, ...sources[source] }, units: [] }).units.push({ ...u, operator: s });
+  return out;
 }
 /** { bases, countries } from fleets.json and squadrons.json. `centre` gives a point per country for the number that has no base. */
 export function based(fleets, squadrons, centre = {}) {

@@ -64,6 +64,8 @@ async function one(size) {
   const map = async view => { const r = await p.evaluate(drawn); for (const [g, t] of r.problems) if (view === 'first screen' || g !== 'Map marks under a panel') add(g, t, `${at} ${view}`); (info[at] ??= {})[view] = r.count; clock(`${at} ${view} map`); };
   await look('first screen'); await map('first screen');
   for (const t of ['layers', 'events', 'situations']) { await p.click(`[data-tab=${t}]`); await p.waitForTimeout(350); await look(t); }
+  // The warning page, with an area chosen.
+  await p.click('[data-tab=layers]'); await p.waitForTimeout(200); await p.getByText('Is my area at risk?').first().click(); await p.waitForSelector('select.pick'); await p.selectOption('select.pick', 'CU-03'); await p.waitForTimeout(500); await look('area at risk'); await p.click('[data-tab=situations]'); await p.waitForTimeout(350);
   await p.evaluate(() => { const b = tracker.db.buildups[0]; document.querySelectorAll('#body .row').forEach(r => { if (b && r.textContent.includes(b.title)) r.click(); }); }); await p.waitForTimeout(500); await still(p); await look('details');
   if (touch) { const r = await p.evaluate(() => { const x = tracker.state.sel && tracker.db.byId.get(tracker.state.sel), q = x && tracker.map.project([x.lon, x.lat]), o = tracker.map.getCanvas().getBoundingClientRect(), e = q && document.elementFromPoint(q.x + o.x, q.y + o.y); return !q || e?.tagName === 'CANVAS'; }); if (!r) add('Hidden selection', 'The place just opened is behind the panel', `${at} details`); }
   await p.evaluate(() => (document.querySelector('#shut')?.offsetParent ? document.querySelector('#shut') : document.querySelector('.back'))?.click()); await p.waitForTimeout(400);

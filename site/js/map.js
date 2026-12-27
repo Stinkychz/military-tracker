@@ -47,7 +47,7 @@ function hatch() {
 const library = id => new Promise((done, fail) => { const s = document.getElementById(id); if (globalThis[{maplibre: 'maplibregl', topojson: 'topojson'}[id]]) return done(); if (s.failed) return fail(new Error(id)); s.addEventListener('load', done); s.addEventListener('error', () => fail(new Error(id))); });
 // Lets a tap, a drag or a frame go first. Building the map in one go holds a slow phone for half a second.
 export const breathe = () => new Promise(r => setTimeout(r));
-export async function createMap(node, {onPick, onList, onZoneless, pad = () => ({})}) {
+export async function createMap(node, {onPick, onList, onArea, onZoneless, pad = () => ({})}) {
   const countries = async n => { const t = await (await fetch(`geo/countries-${n}.json`)).json(); await library('topojson'); return {land: topojson.feature(t, t.objects.countries), lines: topojson.mesh(t, t.objects.countries, (a, b) => a !== b)}; };
   const light = countries('light'); light.catch(() => {});
   await Promise.all([library('maplibre'), document.fonts.load('400 16px "Archivo Map"').catch(() => {})]);
@@ -74,7 +74,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // A light outline comes first, a quarter of the size, so there is land to look at while the rest is added.
   // Only borders between countries are drawn as lines: a drawn coast never quite fits the one in the satellite picture.
   const put2 = d => { map.getSource('land').setData(d.land); map.getSource('borders').setData(d.lines); }, land = n => countries(n).then(put2), outline = light.then(put2).catch(() => {});
-  const earth = dressEarth(map, {small});
+  let paint; const earth = dressEarth(map, {small, after: new Promise(r => { paint = r; })});
   src('night'); lay('night', 'fill', 'night', {'fill-color': TONE.space, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.26, 7, 0.08], 'fill-antialias': false});
   await breathe();
   // Zones go under everything that can be tapped.
@@ -149,14 +149,15 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // The top layer gets its place first, so the order of the layers is the order of importance.
   for (const id of [...PRIORITY].reverse()) for (const l of [id + '-many', id]) if (map.getLayer(l)) map.moveLayer(l, 'sel-ring');
 
-  // The 3D models, the ground held in wars and the trails come after the first map, so they don't hold it up. What they are asked to draw meanwhile waits here.
+  // The Earth's pictures, the 3D models, the ground held in wars and the trails come after the first map, so they don't hold it up. What they are asked to draw meanwhile waits here.
   const late = {wars: null, trails: null}, asked = {}, ask = k => (...a) => { asked[k] = a; late[k]?.(...a); };
   let models = null; const dress = async () => {
+    paint();
     const [later, {addModels}, {addWars}, {addTrails}] = await Promise.all([import('./models.js'), import('./models-layer.js'), import('./war-layer.js'), import('./trails.js')]); await breathe();
-    late.wars = addWars(map, {before: 'sel-area'}); late.trails = addTrails(map, {before: 'sel-area', calm}); for (const k in late) if (asked[k]) late[k](...asked[k]); await breathe();
+    late.wars = addWars(map, {before: 'sel-area'}); await breathe(); late.trails = addTrails(map, {before: 'sel-area', calm}); for (const k in late) if (asked[k]) late[k](...asked[k]); await breathe();
     addModels(map, {layers: [...CLUSTERED, 'sel'], before: map.getStyle().layers.find(l => l.type === 'symbol' && CLUSTERED.some(c => l.id.startsWith(c)))?.id});
     // The small markers were drawn as plain shapes so far. Now they get the models seen from above.
-    models = later; showAbove(later.fromAbove); for (const id of map.listImages()) if (/^(carrier|amphib|surface|patrol|support|sub|aircraft|heli)\|\w+\|solid/.test(id)) map.updateImage(id, drawIcon(id));
+    models = later; showAbove(later.fromAbove); for (const id of map.listImages()) if (/^(carrier|amphib|surface|patrol|support|sub|aircraft|heli)\|\w+\|solid/.test(id)) { map.updateImage(id, drawIcon(id)); await breathe(); }
   };
 
   // A phone gets the full outline only when it is moved closer, where the difference can be seen.
@@ -201,7 +202,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   const atRim = (f, o = map.project(map.getCenter()), r = rim()) => { const q = map.project(f.geometry.coordinates), y = q.y - o.y; return Math.hypot(q.x - o.x, y) > r - 30 || (f.source === 'buildup-names' && Math.hypot(q.x - 130 - o.x, y) > r); };
   let trimmed = false;
   const trim = () => {
-    const {clientWidth: wide, clientHeight: high} = map.getContainer(), floor = high - (pad().bottom || 0) - 12, cutOff = q => Math.abs(q.x - wide / 2) > wide / 2 - 45 || q.y > floor;
+    const {clientWidth: wide, clientHeight: high} = map.getContainer(), floor = high - (map.getPadding().bottom || 0) - 12, cutOff = q => Math.abs(q.x - wide / 2) > wide / 2 - 45 || q.y > floor;
     const low = map.getZoom() < 5; if (!low && !trimmed) return; trimmed = low;
     const o = map.project(map.getCenter()), r = rim();
     for (const f of map.queryRenderedFeatures({layers: MANY})) { const edge = low && (atRim(f, o, r) || (f.source === 'zone-names' && cutOff(map.project(f.geometry.coordinates)))), at = {source: f.source, id: f.id}; if (f.id != null && map.getFeatureState(at).edge !== edge) map.setFeatureState(at, {edge}); }
@@ -220,6 +221,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
       onList(kids.map(k => k.properties.id)); map.easeTo({center: f.geometry.coordinates, zoom: z <= 11 ? Math.min(z + 0.3, 11) : Math.max(map.getZoom(), 7), padding: pad(), duration: calm ? 0 : 500}); return;
     }
     if (f) return onPick(f.properties.id);
+    if (onArea?.(e)) return;
     // Areas overlap, so a tap that lands in several offers all of them, smallest first.
     const a = [...new Set(near(e.point, AREA, 3).sort((p, q) => (p.properties.size || 0) - (q.properties.size || 0)).map(q => q.properties.id))]; if (a.length > 1) return onList(a); if (a.length) return onPick(a[0]);
     onZoneless();
