@@ -89,6 +89,7 @@ addEventListener('popstate', e => {
 function pad() {
   if (!phone.matches) return {top: 0, right: $('detail').hidden ? 0 : $('detail').offsetWidth + 12, left: panel.getBoundingClientRect().right, bottom: innerHeight - $('timeline').getBoundingClientRect().top};
   const open = panel.classList.contains('open'), sheet = Math.min($('tabs').offsetHeight + panel.offsetHeight, innerHeight - 200);
+  if (open && panel.offsetWidth < innerWidth) return {top: 60, right: 0, left: panel.offsetWidth, bottom: innerHeight - $('timeline').getBoundingClientRect().top};
   return {top: open ? 60 : 130, right: 0, left: 0, bottom: open ? sheet : innerHeight - $('timeline').getBoundingClientRect().top};
 }
 function find(id) {

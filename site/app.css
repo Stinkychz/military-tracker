@@ -123,7 +123,7 @@ details{border-top:1px solid var(--line)}details:first-of-type{margin-top:16px}s
 /* Tablets and small windows */
 @media(min-width:761px) and (max-width:1023px){:root{--side:320px}#live{display:none}#tabs{padding-inline:8px}#tabs svg{display:none}}
 /* A phone on its side, or a very low window: search, tabs and one line of timeline */
-@media(min-width:761px) and (max-height:560px){.brand,#live{display:none}#top{height:64px;padding:10px 12px 0}#find{margin:0}#tabs{top:76px;height:52px}#panel{top:128px}#timeline{--tl:60px;height:60px;flex-direction:row;align-items:center;gap:12px}:root{--tl:60px}.seg{display:none}.plot{height:52px;margin:4px 0}}
+@media(min-width:761px) and (max-height:560px){.brand,#live{display:none}#top{height:64px;padding:10px 12px 0}#find{margin:0}#tabs{top:76px;height:52px;padding-block:3px 4px}#panel{top:128px}#timeline{--tl:60px;height:60px;flex-direction:row;align-items:center;gap:12px}:root{--tl:60px}.seg{display:none}.plot{height:52px;margin:4px 0}}
 
 /* Phone: the map fills the screen, and the timeline and tabs share one dock at the bottom */
 @media(max-width:760px){
@@ -151,5 +151,10 @@ details{border-top:1px solid var(--line)}details:first-of-type{margin-top:16px}s
 }
 @media(max-width:760px) and (max-height:440px){:root{--tl:56px;--nav:52px}#top-story{display:none!important}#tabs button{flex-direction:row;gap:8px}#tabs{padding-block:2px}#timeline{flex-direction:row;align-items:center;gap:12px}.seg{display:none}.plot{height:48px;margin:0}#panel{height:calc(100dvh - var(--nav) - 60px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-@media(max-width:350px){.past .when::before{content:""!important}.seg button{padding:0 7px}#find svg{display:none}#q{padding-right:12px}#live{max-width:calc(100vw - 184px)}}
+@media(max-width:350px){.past .when::before{content:""!important}.seg button{padding:0 7px}#find svg{display:none}#q{padding-right:12px}#live{max-width:calc(100vw - 168px)}}
+/* A phone on its side: the sheet takes one side, so the map stays in view beside it */
+@media(min-width:560px) and (max-width:760px) and (max-height:440px){#panel{width:55%;border-radius:0 20px 0 0}}
+/* A phone with everything enlarged to about 200% */
+@media(max-width:300px){#live,#tabs svg{display:none}#tabs{padding-inline:4px}#timeline{padding-inline:8px;gap:8px}.when{white-space:normal;min-width:0}#now{padding:0 8px}}
+@media(max-width:300px) and (max-height:440px){.past .plot,.past #play{display:none}#panel{height:52dvh}}
 @media(pointer:coarse){.seg{padding:0}.seg button,#now,#credit button{min-height:44px}}
