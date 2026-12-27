@@ -89,6 +89,11 @@ test('visitors, home aircraft and aircraft passing over are told apart', () => {
   assert.deepEqual(r.aircraft, ['v']); assert.deepEqual(r.basedThere.aircraft, ['h1', 'b']); assert.deepEqual(r.unclear, ['s']);
   assert.ok(r.total.low < r.total.estimate && r.total.estimate < r.total.high);
 });
+test('aircraft that fall silent high over the area are never counted as none there', () => {
+  const up = (id, d = 0) => [id, { type: 'B762', reg: id, country: 'US', p: [far, [now - 3600 - d * DAY, 27.9, -82.5, 27000, 410]] }], tankers = (l) => E.aircraftRows(new Map(l), florida, now, opt).find((x) => x.kind === 'tanker');
+  const r = tankers([up('a'), up('b'), up('c')]); assert.deepEqual([r.count, r.estimate, r.flying.length], [0, null, 3]); assert.match(r.how, /3 were last heard in flight/);
+  assert.equal(tankers([up('a')]).estimate, 0); assert.equal(tankers([up('a', 5), up('b', 5), up('c', 5)]).flying.length, 0);
+});
 test('one earlier visit does not make an aircraft based here', () => {
   const field = (d) => [now - d * DAY, 47.6, -117.6, 2000], box = (d) => [now - d * DAY, 27.85, -82.5, 0, 0, 0, 'g'];
   const got = (p) => E.aircraftRows(new Map([['x', { type: 'K35R', reg: 'x', p }]]), florida, now, opt).find((r) => r.kind === 'tanker');

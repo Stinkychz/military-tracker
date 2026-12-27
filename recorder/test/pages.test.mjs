@@ -34,3 +34,7 @@ test('every conflict is in the list and the sitemap, and an odd id cannot name a
   const out = build({ ...d, conflicts: [c, { ...c, id: '../x' }] }, now);
   assert.deepEqual(Object.keys(out), ['conflict/ukraine.html', 'conflict/index.html', 'sitemap.xml']); assert.match(out['sitemap.xml'], /conflict\/ukraine\.html/);
 });
+test('an unusual movement the system found itself is on the page of its conflict, marked as unreviewed', () => {
+  const b = { id: 'auto-tanker_surge-ukraine-2026-12-27', conflictId: 'ukraine', title: '11 tankers arrived', signals: [{ observed: 'Normal is 2.' }] };
+  assert.match(page(c, { ...d, buildups: [b] }, now), /11 tankers arrived.*Normal is 2\. Found automatically, not reviewed/); assert.doesNotMatch(page({ ...c, id: 'iran' }, { ...d, buildups: [b] }, now), /tankers/);
+});

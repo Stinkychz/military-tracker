@@ -5,7 +5,7 @@ import {db, opt, good, reindex} from './data.js';
 import {circle, country, dayMs, dayOf, DAY} from './util.js';
 /** The US and the UK can both give advice on one place, so a taken id gets a number. Two items with one id would open as the same item. */
 export function clueId(c, i, used) { const id = 'clue-' + (c.id || `${c.kind}-${c.situation || ''}-${c.place || i}`); let own = id; for (let n = 2; used.has(own); n++) own = `${id}-${n}`; used.add(own); return own; }
-export const X = {abroad: [], homes: [], natl: [], based: null, homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
+export const X = {abroad: [], homes: [], homeFile: null, armies: [], armyFile: null, est: [], estView: null, nuke: [], missile: [], gaps: [], forces: [], front: null, control: null, units: [], firing: [], clue: [], other: [], planned: [], sight: [], senkaku: [], taiwan: [], patrol: [], exercise: [], anomaly: null, accounted: null, troops: null, sites: [], losses: null, confirmed: null, credits: {}, photos: null};
 
 export const num = n => Math.round(n).toLocaleString('en');
 /** "100–150", "about 200" or "at least 480", as the file's own rules ask. A range nobody published says "roughly", so it can't pass for one. */
@@ -47,7 +47,7 @@ const WHAT = {military: 'Announced military firing', space: 'Announced rocket la
 
 function readFiring(file, closures) {
   const nga = good(file?.areas).map(a => ({...a, x: 'firing', name: WHAT[a.kind] || WHAT.hazard, place: a.near || '', from: Date.parse(a.issued), until: Date.parse(a.expires), rings: (a.shapes || []).flatMap(rings), lines: (a.shapes || []).filter(s => s.line?.length > 1).map(s => unwrap(s.line.map(([p, q]) => [q, p])))}));
-  const china = (closures || []).filter(c => c.status !== 'cancelled').map((c, i) => ({...c, id: `msa-${c.number || i}-${c.published}`, x: 'firing', name: c.kind === 'space' ? 'Announced rocket launch or debris area' : 'Announced Chinese military exercise area', place: `${c.office} waters, China`, text: c.title, from: dayMs(c.published), until: Math.max(...(c.windows || []).map(w => Date.parse(w.end)), c.to ? dayMs(c.to) + 16 * 36e5 : 0), rings: (c.areas || []).flatMap(a => a.points?.length > 2 ? rings({polygon: a.points}) : a.points?.length ? rings({centre: a.points[0], radiusKm: a.radiusKm}) : []), lines: [], source: 'China Maritime Safety Administration'}));
+  const china = (closures || []).filter(c => c.status !== 'cancelled').map((c, i) => ({...c, id: `msa-${c.number || i}-${c.published}`, x: 'firing', name: c.kind === 'space' ? 'Announced rocket launch or debris area' : 'Announced Chinese military exercise area', place: `${c.office} waters, China`, title: undefined, text: c.title, from: dayMs(c.published), until: Math.max(...(c.windows || []).map(w => Date.parse(w.end)), c.to ? dayMs(c.to) + 16 * 36e5 : 0), rings: (c.areas || []).flatMap(a => a.points?.length > 2 ? rings({polygon: a.points}) : a.points?.length ? rings({centre: a.points[0], radiusKm: a.radiusKm}) : []), lines: [], source: 'China Maritime Safety Administration'}));
   return [...nga, ...china].filter(a => (a.rings.length || a.lines.length) && a.until > 0).map(a => ({...a, ...middle([...a.rings, ...a.lines])}));
 }
 function readSightings(a) {
@@ -105,7 +105,7 @@ export async function loadExtra() {
   step('europe/strikes-on-ukraine.json', () => db.more = readEvents({onUa, onRu, asia, us, ships}));
   finish();
 }
-export function finish() { linkBases(); db.extra = [...X.homes, ...X.natl, ...X.armies, ...X.abroad, ...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
+export function finish() { linkBases(); db.extra = [...X.homes, ...X.armies, ...X.abroad, ...X.nuke, ...X.missile, ...X.units, ...X.firing, ...X.clue, ...X.other, ...X.planned, ...X.sight, ...X.patrol, ...X.exercise, ...(X.anomaly?.items || []), ...sectors()]; reindex(); }
 const sectors = () => (X.front?.reports[0]?.sectors || []).map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true}));
 
 export async function loadTroops() {
@@ -137,16 +137,11 @@ export function likelyNow(list, moving, assets) {
   const live = new Set(moving.flatMap(m => [m.id, m.ref, m.unit]).filter(Boolean)), at = new Map(assets.map(a => [a.id, a]));
   return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !live.has(e.listId) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
 }
-/** Every counted aircraft at the base it belongs to, and one number per country for those with no known base. They deploy, so this never says where the aircraft are. Without that file, the squadron list still marks the bases. */
+/** Squadrons by the base they belong to, one marker per base. They deploy, so this never says where the aircraft are. */
 export async function loadHomes() {
-  if (X.based || X.homeFile) return; const b = await opt('roster/based.json', true, true); if (Array.isArray(b?.bases)) { X.based = b; Object.assign(X, readBased(b)); finish(); return; }
-  const f = await opt('roster/squadrons.json', true, true); if (!Array.isArray(f?.units)) return null;
-  X.homeFile = f; X.homes = groupHomes(f); finish();
+  if (X.homeFile) return X.homeFile; const f = await opt('roster/squadrons.json', true, true); if (!Array.isArray(f?.units)) return null;
+  X.homeFile = f; X.homes = groupHomes(f); finish(); return f;
 }
-export const readBased = b => ({
-  homes: good(b.bases).filter(h => placed(h) && h.count > 0).map(h => ({...h, id: 'home-' + h.id, x: 'home', operator: h.country, n: Math.round(h.count), units: h.units || []})),
-  natl: (b.countries || []).filter(c => c.country && placed(c) && c.total > 0).map(c => ({...c, id: 'natl-' + c.country, x: 'natl', operator: c.country, n: Math.round(c.noBase || 0)})),
-});
 export function groupHomes(f, kind = '') {
   const at = new Map();
   for (const u of f.units) {

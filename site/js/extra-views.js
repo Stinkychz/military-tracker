@@ -1,7 +1,7 @@
 // Detail panels and layer pages for the layers in extra.js. `ui` carries the shared pieces from app.js.
 import {el, link, fmtDay, fmtBoth, dayMs, dayOf, agoDays, agoMin, ageDays, country} from './util.js';
 import {db} from './data.js';
-import {X, ownHome, HELD, warheadText, num, loadPhotos} from './extra.js'; import {PLURAL} from './countries.js';
+import {X, ownHome, HELD, warheadText, num, loadPhotos} from './extra.js';
 
 const p = (text, cls = '') => text ? el('p', {class: cls, text}) : null;
 const src = x => x.url || x.source ? el('p', {class: 'small'}, 'Source: ', link(x.url, x.source || 'link')) : null;
@@ -65,24 +65,12 @@ const CREW = {fighter: 'Fighters', helicopter: 'Helicopters', trainer: 'Training
 const squadrons = n => `${num(n)} ${n === 1 ? 'squadron or unit' : 'squadrons and units'}`;
 const army = h => [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: `${num(h.units.length)} ground ${h.units.length === 1 ? 'unit' : 'units'}`}), el('span', {class: 'dim', text: `They belong here. They may be deployed elsewhere. ${h.radiusKm > 5 ? 'Only the town is known.' : ''}`})),
   items(h.units.map(u => el('li', {}, link(u.url, u.name), el('div', {class: 'small dim', text: [u.type, u.size, u.partOf && `part of ${u.partOf}`, u.asOf && `list from ${u.asOf}`].filter(Boolean).join(', ')})))), p('Source: Wikipedia (CC BY-SA 4.0), a page per unit.', 'small dim')];
-const kindName = k => PLURAL[k] || k.replace(/^./, c => c.toUpperCase());
-const planes = n => `${num(n)} aircraft`;
-const byKind = kinds => Object.entries(kinds || {}).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => [kindName(k), num(Math.round(n))]);
-const homeOf = h => [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: `About ${planes(h.n)} belong here`}), el('span', {class: 'dim', text: 'They may be flying or deployed elsewhere right now.'})), tally(byKind(h.kinds)),
-  h.units.length ? el('h3', {text: 'Units'}) : null, h.units.length ? tally(h.units.map(u => [u.name, u.count ? `about ${num(Math.round(u.count))}` : '', u.aircraft || (u.kind && kindName(u.kind)) || ''])) : null,
-  p('Worked out by sharing the country’s published fleet among its known squadrons, so these numbers are estimates.', 'small dim'), h.asOf ? p(`The squadron list is from ${h.asOf}.`, 'small dim') : null];
-/** A country's whole published fleet: what is drawn at its bases, and what no source gives a base for. */
-const natl = (c, ui) => [...head(country(c.country), 'Military aircraft'), el('div', {class: 'fresh'}, el('b', {text: `${planes(c.total)} counted`}), el('span', {class: 'dim', text: `${c.total > c.n ? `About ${num(c.total - c.n)} are drawn at the base they belong to. ` : ''}${c.n ? `${num(c.n)} have no known base.` : ''} This marker stands for the whole country, not a place.`})),
-  tally(Object.entries(c.kinds || {}).filter(q => q[1].total > 0).sort((a, b) => b[1].total - a[1].total).map(([k, v]) => [kindName(k), num(v.total), v.total > v.based ? `${num(Math.round(v.total - v.based))} with no known base` : ''])),
-  c.n ? p('No known base means they are in published fleet counts, but no list we can use says where they belong.', 'small dim') : null, ui.find('country-' + c.country) ? el('h3', {text: 'All forces'}) : null, ui.find('country-' + c.country) ? ui.row(ui.find('country-' + c.country)) : null];
-const home = h => h.army ? army(h) : h.n ? homeOf(h) : [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: squadrons(h.units.length)}), el('span', {class: 'dim', text: `They belong here. Their aircraft may be deployed elsewhere.${h.asOf ? ` This list is from ${h.asOf}.` : ''}`})),
+const home = h => h.army ? army(h) : [...head(h.name, `Home base in ${country(h.country)}`), el('div', {class: 'fresh'}, el('b', {text: squadrons(h.units.length)}), el('span', {class: 'dim', text: `They belong here. Their aircraft may be deployed elsewhere.${h.asOf ? ` This list is from ${h.asOf}.` : ''}`})),
   tally(h.units.map(u => [u.name, '', [u.aircraft, CREW[u.kind] || u.kind?.replace(/^./, c => c.toUpperCase()), u.operator].filter(Boolean).join(', ')])), h.url ? el('p', {class: 'small'}, 'Source: ', link(h.url, h.source), ' (CC BY-SA 4.0)') : null];
-const VIEW = {natl, home, est, nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
+const VIEW = {home, est, nuke, missile, firing, clue, sight, patrol, exercise, runit, anomaly, troops, front};
 export const viewExtra = (x, ui) => VIEW[x.x](x, ui);
 export function subExtra(x) {
   if (x.x === 'nuke') return x.count ? `${x.count} warheads, ${country(x.operator)}` : `${KIND[x.kind] || 'Nuclear site'}, ${country(x.operator)}`;
-  if (x.x === 'natl') return x.n ? `${num(x.n)} of ${planes(x.total)} have no known base` : `${planes(x.total)}, all at known bases`;
-  if (x.x === 'home' && x.n) return `About ${planes(x.n)} belong here, ${country(x.country)}`;
   if (x.x === 'home') return `${x.army ? `${num(x.units.length)} ground ${x.units.length === 1 ? 'unit' : 'units'}` : squadrons(x.units.length)}, ${country(x.country)}`;
   if (x.x === 'est') return `Estimated, ${pct(x.p)} chance within ${num(x.radiusKm)} km`;
   if (x.x === 'missile') return `${SITE[x.kind] || 'Missile site'}${x.system ? `, ${x.system}` : ''}, ${country(x.operator)}`;
@@ -117,10 +105,6 @@ export function pageExtra(id, ui) {
     return [p(`${num(f.units.length)} ground units that Wikipedia describes as active, at their home bases. This is not where they are now.`), p(`${num(lost)} have no home base that could be placed.`, 'small dim'), wide.length ? el('details', {}, el('summary', {text: `Only a wide area known, ${wide.length}`}), p('Not on the map, because a marker would look more exact than it is. The distance is how far off the area can be.', 'small dim'), tally(wide.map(u => [u.name, `${num(u.radiusKm)} km`, [country(u.country), u.precision === 'parent' ? `known only from the unit above it${u.partOf ? `, ${u.partOf}` : ''}` : u.home].filter(Boolean).join(', ')]))) : null, held ? p(`Ukraine’s ${num(held)} units are left off the map on purpose, because of the war.`, 'warn small') : null];
   }
   if (id === 'home') {
-    if (X.based) {
-      const at = X.based.countries.reduce((s, c) => [s[0] + c.total, s[1] + c.noBase], [0, 0]);
-      return [p(`${num(at[0])} military aircraft are counted worldwide. About ${num(at[0] - at[1])} are drawn at the base they belong to, and ${num(at[1])} have no known base.`), p('This is where they belong, not where they are now. Aircraft heard flying are part of the same total.', 'small dim'), ui.fold('No known base, by country', X.natl.filter(c => c.n).sort((a, b) => b.n - a.n))];
-    }
     const f = X.homeFile, lost = f?.units.filter(u => u.homeBase?.lat == null) || [];
     return f ? [p(`${squadrons(f.units.length)} at the bases they belong to. This is not where their aircraft are now.`), lost.length ? el('details', {}, el('summary', {text: `Base not placed on the map, ${lost.length}`}), tally(lost.map(u => [u.name, '', [u.aircraft, u.homeBase?.name, country(u.country)].filter(Boolean).join(', ')]))) : null] : [p('Squadron lists are not available right now, or are still loading.')];
   }

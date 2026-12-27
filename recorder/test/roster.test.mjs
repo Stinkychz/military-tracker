@@ -7,6 +7,7 @@ import zlib from 'node:zlib';
 import { fromMictronics, merge, unzip } from '../roster/airframes.mjs';
 import { coverage, heard, units } from '../roster/build.mjs';
 import { HOLD_DAYS, kindOf, readCountry, settle, total } from '../roster/fleets.mjs';
+import { armyUnits, based, sameType, typesIn } from '../roster/based.mjs';
 import { fromBrackets, fromLists, fromTables, homeBases, readSquadrons } from '../roster/squadrons.mjs';
 import { count, fleetRows } from '../roster/wikitable.mjs';
 
@@ -125,4 +126,26 @@ test('fleet options: rows still flying under "Previous", wrong rows, German tabl
   assert.match(de.sources[0].url, /^https:\/\/de\.wikipedia/);
   const o = { asOf: '2025-10-01', sources: { s: { name: 'S', url: 'u' } }, totals: { CN: { count: 7, source: 's' } } };
   assert.deepEqual(coverage({ CN: { rows: [] } }, {}, o)[0].other, { count: 7, asOf: '2025-10-01', name: 'S', url: 'u' });
+});
+test('counted aircraft are shared over home bases, and every one is in the total exactly once', () => {
+  assert.ok(sameType(typesIn('F-16C/D'), typesIn('F-16CJ')));
+  assert.ok(!sameType(typesIn('C-130H'), typesIn('C-130J')));
+  assert.ok(sameType(typesIn('Poseidon MRA1'), typesIn('P-8A')));
+  const unit = (id, aircraft, kind = 'fighter', lat = 1, more = {}) => ({ id, name: id, country: 'XX', operator: 'Air Force', kind, aircraft, homeBase: { name: 'Base ' + lat, lat, lon: 2 }, source: 0, ...more });
+  const row = (type, kind, count) => ({ operator: 'Air Force', type, variant: '', kind, count });
+  const fleets = [{ country: 'XX', rows: [row('F-16', 'fighter', 90), row('MiG-29', 'fighter', 7), row('UH-60', 'helicopter', 100), row('An-2', 'transport', null)] }, { country: 'YY', rows: [row('Su-27', 'fighter', 5)] }];
+  const squadrons = { sources: [{ asOf: '2026-01-01' }], units: [unit('1 Sqn', 'F-16C'), unit('2 Sqn', 'F-16D', 'fighter', null), unit('Brigade', 'UH-60', 'helicopter', 3, { holds: [['UH-60', 53]] })] };
+  const { bases, countries } = based(fleets, squadrons, { XX: [5, 6] }), xx = countries[0];
+  // A squadron takes at most 30, one whose base has no position counts as unplaced, and a brigade stops at what it is known to hold.
+  assert.deepEqual(bases.map((b) => [b.name, b.count, b.kinds, b.asOf]), [['Base 1', 30, { fighter: 30 }, '2026-01-01'], ['Base 3', 53, { helicopter: 53 }, '2026-01-01']]);
+  assert.deepEqual([xx.total, xx.based, xx.noBase, xx.lat], [197, 83, 114, 5]);
+  assert.deepEqual(xx.kinds, { fighter: { total: 97, based: 30 }, helicopter: { total: 100, based: 53 } });
+  assert.deepEqual([countries[1].based, countries[1].noBase], [0, 5], 'a country with no unit list keeps its whole number');
+});
+test('the kept lists are complete: every country has a middle point, every army unit a base and a source', () => {
+  const json = (f) => JSON.parse(fs.readFileSync(new URL('../roster/' + f, import.meta.url), 'utf8')), centres = json('centres.json');
+  for (const c of Object.keys(json('articles.json'))) assert.equal(centres[c]?.length, 2, c);
+  const { units: army, sources } = homeBases(armyUnits(json('army-units.json')));
+  assert.equal(army.length, sources.length);
+  for (const u of army) assert.ok(u.homeBase.lat !== null && u.operator === 'Army' && sources[u.source].url, u.name);
 });
