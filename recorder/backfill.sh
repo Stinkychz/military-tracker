@@ -14,11 +14,21 @@ for i in $(seq $((N < 3 ? N : 3)) -1 1) $(seq $((N < 7 ? N : 7)) -1 4) $(seq "$N
   year=${day%%-*}
   list=$(curl -fsSL --retry 3 "https://raw.githubusercontent.com/adsblol/globe_history_$year/main/PREFERRED_RELEASES.txt")
   urls=$(grep "/v${day//-/.}-planes-readsb-" <<<"$list" | head -1 | tr ',' '\n' || true)
+  # Some days list a whole .tar beside the split .tar.aa, .tar.ab: two copies, and joining them breaks the archive.
+  if grep -q '\.tar\.aa$' <<<"$urls"; then urls=$(grep '\.tar\.a[a-z]$' <<<"$urls"); fi
   if [ -z "$urls" ]; then echo "$day: not published yet"; continue; fi
   rm -rf "$TMP" && mkdir -p "$TMP" && echo "$day: downloading" && date -u
+  # The archive's other server usually has its own copy of the day, for when the preferred one is damaged.
+  if [[ $urls == *readsb-staging-* ]]; then other=${urls//readsb-staging-/readsb-prod-}; else other=${urls//readsb-prod-/readsb-staging-}; fi
+  got=
+  for copy in "$urls" "$other"; do
+    rm -rf "$TMP" && mkdir -p "$TMP"
+    if (for u in $copy; do curl -fsSL --retry 3 "$u" || exit 1; done) | tar -xf - -C "$TMP" --wildcards '*trace_full_*' \
+       && node --max-old-space-size=12000 recorder/backfill.mjs --src "$TMP" --day "$day" --out "$OUT"; then got=1; break; fi
+    echo "$day: this copy could not be used: ${copy%%$'\n'*}"
+  done
   # One bad day must not stop the others; it is tried again on the next run.
-  if (for u in $urls; do curl -fsSL --retry 3 "$u" || exit 1; done) | tar -xf - -C "$TMP" --wildcards '*trace_full_*' \
-     && node --max-old-space-size=12000 recorder/backfill.mjs --src "$TMP" --day "$day" --out "$OUT"; then
+  if [ -n "$got" ]; then
     cutoff=$(date -u -d '-60 day' +%F)
     for d in "$OUT"/tracks/* "$OUT"/state/open/*; do if [[ "$(basename "$d" .json)" < "$cutoff" ]]; then rm -rf "$d"; fi; done
     (cd "$OUT" && rm -rf .git && git init -q -b archive && git add -A && git commit -qm "Archive through $day" && git push -qf "$PUSH_URL" archive; rm -rf .git)
