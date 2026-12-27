@@ -4,12 +4,13 @@ import {createMap, breathe, CLOSER} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, weak, conflictExtra, basePicture} from './extra-views.js';
-import {viewCountries, viewCountry, countryList, subCountry} from './countries.js';
+import {viewCountries, viewCountry, countryList, subCountry, fleetHits} from './countries.js';
 import {loadRadar, radarAt, radarPage, findRadar, subRadar, viewRadar, viewRadarArea, basePhoto} from './radar.js';
 import {createTimeline} from './timeline.js';
 import {iconPath, iconDetail, drawIcon, COLOR, TONE, ICON_RATIO} from './icons.js';
 import {createReports} from './social.js';
 import {folded, meter} from './ui.js';
+import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
 
 const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)'), wide = matchMedia('(min-width:1500px)');
@@ -82,7 +83,8 @@ function syncBack() {
 function shutSheet() { close(); S.list = null; S.page = null; openPanel(false); render(); }
 addEventListener('popstate', e => {
   if (stepping) { stepping = false; syncBack(); return; }
-  if (!phone.matches || !panel.classList.contains('open')) return;
+  if (!phone.matches) { if (S.sel && !e.state?.item) { S.sel = null; M?.select(null); try { history.replaceState(null, '', location.pathname + location.search); } catch {} render(); } return; }
+  if (!panel.classList.contains('open')) return;
   const at = e.state?.sheet || 0;
   if (!at) return shutSheet();
   if (depth() > at && S.sel) close();
@@ -104,14 +106,16 @@ function find(id) {
   if (x.fixes) { const fix = fixAt(x, now()); return fix ? {...x, fix, lat: fix.lat, lon: fix.lon} : {...x, fix: null, lat: NaN, lon: NaN}; }
   return x;
 }
-async function pick(id, fly) {
+async function pick(id, fly, linked) {
   const x = find(id); if (!x) return; S.sel = id; openPanel(true); render(); (wide.matches ? $('detail') : panel).scrollTop = 0;
-  try { history.replaceState(history.state, '', x.isSat || x.live || x.isSocial || x.isRadar ? '#' : '#' + encodeURIComponent(id)); } catch {}
+  // Beside the map, an opened item is one step in the browser's history, so its Back button closes the item and not the site.
+  const url = x.isSat || x.live || x.isSocial || x.isRadar ? '#' : '#' + encodeURIComponent(id), step = !phone.matches && !linked && !history.state?.item;
+  try { step ? history.pushState({item: true}, '', url) : history.replaceState(history.state, '', url); } catch {}
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) M.select(x, p); }
 }
 function drawSelection(x) { if (x?.x === 'est') return M.select(x, null, X.estView.area(x.listId)); M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
-function close() { S.sel = null; M?.select(null); try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
+function close() { S.sel = null; M?.select(null); try { if (!phone.matches && history.state?.item) return history.back(); history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
 const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
 const row = x => el('button', {class: 'row', type: 'button', 'aria-current': S.sel === x.id ? 'true' : null, onclick: () => pick(x.id, true)}, mark(x), el('span', {}, el('b', {text: x.title || x.name}), el('small', {text: sub(x)})));
@@ -152,6 +156,11 @@ function trackRecord() {
   const a = r.all, day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
   return el('p', {class: 'small dim'}, r.broken ? 'The saved forecasts have been altered or damaged, so no track record is shown. ' : a.scored ? `Track record: the likeliest outcome came true in ${a.right} of ${a.scored} forecasts, from about ${a.periods} separate 90-day tests. Error ${a.error.toFixed(2)}, against ${a.usualError.toFixed(2)} for quoting the usual shares. ` : `These odds are saved every day and checked once their 90 days are over. The first results are due around ${day(r.firstScores)}. `, link(r.url, 'Saved forecasts'), ', ', link(r.rules, 'scoring rules'));
 }
+/** The likeliest result in a few words, with its own chance. A headline like "No attack: 70% in all" adds several outcomes up, so its number is used, not that of the first one. */
+function topOf(o) {
+  const t = o?.outcomes?.[0]; if (!t) return null;
+  const text = o.headline || t.label, m = /^(.*?):? (\d+)% in all$/.exec(text); return m ? {text: m[1], p: m[2] / 100} : {text, p: t.p};
+}
 function likely(o) {
   if (!o) return [];
   const src = o.url ? [' ', link(o.url, o.source)] : [], g = o.gravity;
@@ -159,7 +168,7 @@ function likely(o) {
     g ? meter(g.level, g.of, g.word) : null, g ? el('p', {class: 'small dim', text: `Level ${g.level} of ${g.of}${g.asOf ? `, from data to ${fmtDay(dayMs(g.asOf))}` : ''}`}) : null,
     o.compare ? el('p', {class: 'small', text: o.compare}) : null,
     g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
-    el('h3', {'data-note': o.outcomes[0] ? `Top outcome ${chance(o.outcomes[0].p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
+    el('h3', {'data-note': topOf(o) ? `${topOf(o).text.length < 34 ? topOf(o).text.replace(/^./, c => c.toUpperCase()) : 'Likeliest'}, ${chance(topOf(o).p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
     o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
     o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null, o.outcomes.length ? trackRecord() : null];
@@ -176,24 +185,27 @@ function odds(a) {
     a.history?.length ? el('h3', {text: 'How the estimate changed'}) : null,
     a.history?.length ? el('ul', {class: 'past-list'}, [...a.history].reverse().map(h => el('li', {}, el('b', {text: `${fmtDay(Date.parse(h.at))}: ${Object.entries(h.p).map(([k, v]) => `${a.outcomes.find(o => o.id === k)?.label || k} ${Math.round(v * 100)}%`)[0]}`}), el('div', {class: 'small dim', text: h.why})))) : null];
 }
+const today = () => isNow() ? null : el('p', {class: 'warn small', text: 'This describes today, not the time on the timeline.'});
 function viewBuildup(b) {
   const deep = analysisOf(b.id.replace('buildup-', ''), render);
-  return [el('h2', {text: b.title}), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}),
-    ...analysisLead(deep), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...analysisMore(deep), ...db.assessments.filter(a => a.buildupId === b.id).flatMap(odds),
+  // The odds of the one thing the buildup is about come first. What they rest on follows further down.
+  const own = db.assessments.filter(a => a.buildupId === b.id).map(odds);
+  return [el('h2', {text: b.title}), today(), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}),
+    ...analysisLead(deep), ...own.flatMap(o => o.slice(0, 4)), ...newsList(newsAt(now(), b.id.replace('buildup-', '')), now(), {open: true}), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...own.flatMap(o => o.slice(4)), ...analysisMore(deep),
     ...preparation(b.id.replace('buildup-', '')),
-    el('h3', {text: 'Signs seen'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
+    el('h3', {text: 'What has been seen so far'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
     b.alternatives?.length ? el('h3', {text: 'Other explanations'}) : null, el('ul', {class: 'past-list'}, (b.alternatives || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text}))),
     b.notFound?.length ? el('h3', {text: 'Looked for, not confirmed'}) : null, el('ul', {class: 'past-list'}, (b.notFound || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text})))];
 }
 function viewConflict(c) {
   const deep = analysisOf(c.id, render);
   const ev = db.allEvents.filter(e => e.conflictId === c.id && e.t <= now() + DAY / 2);
-  return [el('h2', {text: c.name}), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}),
-    ...analysisLead(deep), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...analysisMore(deep),
-    dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
+  return [el('h2', {text: c.name}), today(), el('p', {}, el('span', {class: 'state ' + (fighting(c) ? 'f' : 't'), text: STATE[c.status] || c.status})), el('p', {style: 'margin-top:12px', text: c.summary}),
+    ...analysisLead(deep), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', style: 'margin-top:12px', text: 'See the front line', onclick: () => openPage('front')}) : null, ...newsList(newsAt(now(), c.id), now(), {open: true}), ...likely(db.outlook.find(o => o.conflictId === c.id)), ...analysisMore(deep),
+    el('h3', {text: 'About this entry', 'data-note': c.reviewed || c.asOf ? `Reviewed ${fmtDay(dayMs(c.reviewed || c.asOf))}` : null}), dl([['Between', (c.parties || []).join(', ')], ['Last reviewed', c.reviewed || c.asOf ? fmtDay(dayMs(c.reviewed || c.asOf)) : 'Not reviewed'], ['Confidence', c.confidence]]),
     c.quiet ? el('p', {class: 'warn small', text: 'No recent reports collected. That does not mean it is quiet.'}) : null,
     c.latest?.text ? el('p', {class: 'small'}, `Newest collected report, not reviewed: ${c.latest.text} `, link(c.latest.url, c.latest.source || 'source')) : null,
-    el('p', {class: 'small dim', text: 'Circles show where fighting or tension is reported. They are not front lines.'}), source(c), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', text: 'See the front line', onclick: () => openPage('front')}) : null,
+    el('p', {class: 'small dim', text: 'Circles show where fighting or tension is reported. They are not front lines.'}), source(c),
     ...db.assessments.filter(a => a.conflictId === c.id && !a.buildupId).flatMap(odds),
     ...preparation(c.id), ...conflictExtra(c), ev.length ? el('h3', {text: 'Events'}) : null, ev.length ? many(ev, 20) : null];
 }
@@ -215,7 +227,8 @@ const PLAIN = {zones: 'fight', front: 'fight', firing: 'announced', exercise: 'a
 const layerGlyph = ([id, , icon]) => PLAIN[id] ? zoneGlyph(PLAIN[id]) : glyph(icon, ['signal', 'clue'].includes(id) ? 'tension' : 'ink', id.startsWith('est') ? 'dots' : ['parked', 'sight', 'patrol', 'clue', 'social'].includes(id));
 function layerNote(id) {
   const live = liveStatus(Date.now()), next = X.exercise.filter(e => e.start && Date.parse(e.start) > Date.now()).sort((a, b) => a.start.localeCompare(b.start))[0];
-  if (!isNow() && ['zones', 'front', 'clue'].includes(id) && Date.now() - now() >= 7 * DAY) return 'Drawn only for the past week';
+  if (!isNow() && ['front', 'clue'].includes(id) && Date.now() - now() >= 7 * DAY) return 'Drawn only for the past week';
+  if (id === 'zones' && Date.now() - now() >= 7 * DAY) return 'Today’s areas. Buildups only for the past week';
   if (S.on.has(id) && isNow() && M.map.getZoom() < (CLOSER[id === 'social' ? 'social-dot' : id] || 0)) return 'Zoom in to see these';
   const all = X.accounted?.categories?.find(c => c.id === {aircraft: 'aircraft', ship: 'ships', sub: 'submarines'}[id]);
   if (all && isNow() && (id !== 'aircraft' || live.t)) return `${all.minimum ? 'At least ' : ''}${all.known.toLocaleString('en')} exist${id === 'aircraft' ? `, ${live.heard} heard now` : ''}`;
@@ -255,11 +268,11 @@ function viewLayers() {
 }
 function viewReports() {
   const none = !isNow() && reports.since && now() < Date.parse(reports.since) ? `Social media reports were first recorded on ${fmtDay(Date.parse(reports.since))}.` : 'No reports in the day before this time. That does not mean nothing happened.';
-  return [el('h3', {style: 'margin-top:0', text: 'Social media reports, unverified'}), S.social.length ? many(S.social, 5) : el('p', {class: 'dim', text: none}),
+  return [el('h3', {text: 'Social media reports, unverified'}), S.social.length ? many(S.social, 3) : el('p', {class: 'dim', text: none}),
     el('p', {class: 'small', style: 'margin-top:12px'}, link('https://github.com/Stinkychz/military-tracker/issues/new?template=report.yml', 'Send in a post from X'), ' (needs a GitHub account)')];
 }
 function viewEvents() {
-  const list = db.allEvents.filter(e => e.t <= now() + DAY / 2 && !e.quiet && (!e.signal || S.on.has('signal'))), out = [el('h2', {class: 'sr', text: 'Events'}), ...(S.on.has('social') ? viewReports() : [])];
+  const list = db.allEvents.filter(e => e.t <= now() + DAY / 2 && !e.quiet && (!e.signal || S.on.has('signal'))), out = [el('h2', {class: 'sr', text: 'Events'}), ...newsList(newsAt(now()), now(), {about: i => db.byId.get(i.conflictId)?.name}), ...(S.on.has('social') ? viewReports() : [])];
   if (!list.length) return [...out, el('p', {class: 'dim', text: 'No events recorded up to this time.'}), el('button', {class: 'btn', type: 'button', text: 'Back to now', onclick: () => T.set(null)})];
   const max = 80; let day = '';
   for (const e of list.slice(0, max)) { if (e.day !== day) { day = e.day; out.push(el('h3', {text: fmtDay(dayMs(day))})); } out.push(row(e)); }
@@ -267,10 +280,12 @@ function viewEvents() {
 }
 // A situation in the list: what it is, and the tested or estimated odds that matter most for it.
 function situation(x) {
-  const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = look?.outcomes?.[0];
+  const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look);
   const p = a ? a.outcomes.find(o => o.id === a.range.outcome) : top; if (!p) return row(x);
-  const text = a ? `${p.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}` : `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${(look.headline || p.label).replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`;
+  const text = a ? `${p.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}` : `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${p.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`;
   const b = row(x); b.classList.add('sit');
+  // The heading above already says whether it is fighting or tension, so this line carries the newest headline instead.
+  const n = headlineFor(now(), x.conflictId || x.id.replace('buildup-', '')); if (n) b.lastChild.querySelector('small').textContent = `${agoMin(n.t, now()).replace(/^./, c => c.toUpperCase())}: ${n.title}`;
   if (look?.gravity) b.lastChild.append(meter(look.gravity.level, look.gravity.of, look.gravity.word));
   b.lastChild.append(el('span', {class: 'next'}, el('span', {text}), el('strong', {text: chance(p.p)}), el('span', {class: 'bar'}, el('u', {style: `width:${p.p * 100}%`}), a ? el('s', {style: `left:${a.range.low * 100}%;width:${(a.range.high - a.range.low) * 100}%`}) : null)));
   return b;
@@ -283,7 +298,8 @@ function viewSituations() {
 }
 function listView() {
   let out;
-  if (S.q) { const w = S.q.toLowerCase(), r = [...countryList().filter(c => c.name.toLowerCase().includes(w)), ...search(S.q, [...S.moving, ...S.social, ...X.est.filter(e => !e.air && !db.byId.has(e.unit) && !S.moving.some(m => m.unit === e.unit || m.ref === e.unit))])].map(y => find(y.id) || y); out = [el('h2', {text: r.length ? `${r.length} found` : 'Nothing found'}), r.length ? many(r) : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship name, hull number, base or place.`})]; }
+  if (S.q) { const w = S.q.toLowerCase(), r = [...countryList().filter(c => c.name.toLowerCase().includes(w)), ...search(S.q, [...S.moving, ...S.social, ...X.est.filter(e => !e.air && !db.byId.has(e.unit) && !S.moving.some(m => m.unit === e.unit || m.ref === e.unit))])].map(y => find(y.id) || y); const fleets = fleetHits(S.q, () => { if (S.q) render(); }), heads = newsAt(now()).filter(i => w.split(/\s+/).every(y => i.title.toLowerCase().includes(y))), n = r.length + fleets.length + heads.length;
+    out = [el('h2', {text: n ? `${n} found` : 'Nothing found'}), r.length ? many(r) : null, fleets.length ? el('h3', {text: 'Who has this aircraft'}) : null, fleets.length ? el('div', {class: 'many'}, fleets.map(f => el('button', {class: 'row', type: 'button', onclick: () => pick('country-' + f.country, true)}, glyph('aircraft', nation(f.country)), el('span', {}, el('b', {text: f.title}), el('small', {text: f.note}))))) : null, ...newsList(heads, now(), {title: 'In the news'}), n ? null : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship, hull number, aircraft type, base or place.`})]; }
   else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; openPanel(false); render(); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
   else if (S.page) out = [el('button', {class: 'back', type: 'button', text: '‹ Layers', onclick: () => { S.page = null; openPanel(true); render(); }}), ...viewPage()];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
@@ -354,7 +370,7 @@ async function refresh() {
   Object.assign(S.shown, {radar: ra.reduce((n, a) => n + a.found.length, 0) || null, home: X.homes.length ? g.home.length : null, army: X.armies.length ? g.army.length : null, missile: e.missile.length, social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
   S.items = {...g, radar: ra, missile: e.missile, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly.filter(a => !weak(a)), ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
   await breathe(); if (mine !== turn) return;
-  const z = S.on.has('zones') && Date.now() - t < 7 * DAY; M.zones(z ? withFront(e) : []); M.buildups(z ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
+  const z = S.on.has('zones'), week = Date.now() - t < 7 * DAY; M.zones(!z ? [] : week ? withFront(e) : db.conflicts.filter(fighting)); if (z && !week && !S.told) { S.told = true; say('Conflict areas are drawn as they are today, not as they were then.'); } M.buildups(z && week ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
   if (S.sel) { const x = find(S.sel); if (x && !x.live) drawSelection(x); }
   if (S.on.has('social')) S.social = await reports.at(t, isNow()); if (mine !== turn) return; M.social(S.on.has('social') ? S.social : []);
   if (!T.playing) render(); status(); credit();
@@ -399,7 +415,7 @@ function credit() {
   if (S.on.has('radar')) c.push(['https://sentinels.copernicus.eu/', `Contains modified Copernicus Sentinel data ${new Date().getUTCFullYear()}`]);
   if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); if (S.on.has('social')) c.push(['https://bsky.app/', 'Bluesky'], ['https://www.geonames.org/', 'GeoNames (CC BY)']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
   const open = $('credit').classList.contains('open');
-  $('credit').replaceChildren(el('button', {type: 'button', 'aria-expanded': String(open), text: M?.map.getZoom() >= 5 ? '© OpenStreetMap and other sources' : 'Data sources', onclick: e => e.currentTarget.setAttribute('aria-expanded', String($('credit').classList.toggle('open')))}), el('span', {}, ...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t.replace(/^Data: /, ''))])));
+  $('credit').replaceChildren(el('button', {type: 'button', 'aria-expanded': String(open), text: M?.map.getZoom() >= 5 && !phone.matches ? '© OpenStreetMap and other sources' : 'Data sources', onclick: e => e.currentTarget.setAttribute('aria-expanded', String($('credit').classList.toggle('open')))}), el('span', {}, ...c.flatMap(([u, t], i) => [i ? ', ' : 'Data: ', link(u, t.replace(/^Data: /, ''))])));
 }
 let satJob;
 async function startSats() {
@@ -421,7 +437,7 @@ const NO_MAP = {map: {getZoom: () => 0}, set() {}, areas() {}, troops() {}, past
 const pause = () => new Promise(r => globalThis.requestIdleCallback ? requestIdleCallback(r, {timeout: 1200}) : setTimeout(r, 60));
 // Files arrive in a burst. Drawing everything again for each one is what froze phones, so they share one redraw.
 function soon() { soon.wait ??= setTimeout(async () => { await pause(); soon.wait = null; await refresh(); T.draw(); openLink(); }, 350); }
-function openLink() { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (h && !S.sel && find(h)) pick(h, true); }
+function openLink() { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} if (!h || S.sel) return; if (find(h)) pick(h, true, true); else if (S.full && !S.lost) { S.lost = true; say('The item in this link is no longer on the map.'); } }
 // The big files: estimated positions, and the place names that live posts are matched to. A phone waits until someone zooms in or opens a list.
 let closer = null;
 function lookCloser() {
@@ -432,14 +448,14 @@ async function main() {
   body.replaceChildren(...Array.from({length: 8}, () => el('div', {class: 'skel'})));
   history.replaceState(null, '', location.href);
   // The dated reports, the live aircraft and the map load side by side, and each is shown as soon as it is there.
-  const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; });
+  const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; }), news = loadNews().catch(() => {});
   M = NO_MAP;
   const map = createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = null; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }}).then(m => {
     M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); }; M.map.on('zoom', near);
   }).catch(e => { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); clearTimeout(say.t); });
   T = createTimeline($('timeline'), {events: () => (db.allEvents || []).filter(e => !e.signal || S.on.has('signal')), coverage: () => db.coverage, onEvent: id => { S.fromTab = false; S.page = null; pick(id, true); }, onTime: () => { if (main.wait) return; main.wait = setTimeout(() => { main.wait = 0; refresh(); }, 90); }});
   const draw = async () => { try { await refresh(); } catch (e) { console.error(e); say('Part of the map could not be drawn. The lists still work.'); render(); } };
-  await dated; S.ready = true; await draw(); T.draw(); live.then(soon);
+  await dated; S.ready = true; await draw(); T.draw(); live.then(soon); news.then(soon);
   await map; await breathe(); await draw(); const x = S.sel && find(S.sel); if (x) { drawSelection(x); if (Number.isFinite(x.lat)) M.fly(x, pad()); } openLink();
   await M.outline; S.mapped = true;
   // Everything below waits until the map is on screen, and gives a tap or a drag the first turn.
@@ -451,7 +467,7 @@ async function main() {
   const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
   await more(); soon(); S.full = true;
   if (!phone.matches || location.hash.length > 1) lookCloser().then(soon);
-  setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); await loadCoverage(); if (isNow()) refresh(); T.draw(); }, 6e4);
+  setInterval(async () => { if (document.hidden) return; await Promise.all([loadLive(S.on.has('signal')), loadNews()]); await loadCoverage(); if (isNow()) refresh(); T.draw(); }, 6e4);
   const again = async () => { if (document.hidden) return; await loadStatic(); await more(); if (closer) await loadLikely(); soon(); };
   setInterval(again, 15 * 6e4); addEventListener('online', async () => { await loadLive(S.on.has('signal')); await again(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

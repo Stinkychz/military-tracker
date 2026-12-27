@@ -22,6 +22,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 1. Open with the answer: a `p.lead` of two or three sentences.
 2. Give each topic one `h3`, followed by its content. From three topics on, `folded()` in `js/ui.js` turns them into sections that open on a tap. The first starts open.
 3. A closed section must still say something. It shows how many items it holds, or the `data-note` on its `h3`, such as "2 of 7 seen".
+   Add `data-open` to an `h3` whose section should start open too. Use it at most once on a page.
 4. Before adding a caption, badge or card, take one away.
 
 ## Pieces
@@ -30,6 +31,7 @@ If something new doesn't fit a piece below, change the piece here first, then us
 |---|---|
 | `.sit` | A situation in the list: name, state, the odds that matter most |
 | `.row` | Any item that opens something |
+| `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `.fresh` | The one fact people came for, with its age |
 | `.odds` with `.bar` | Chances. A percentage is always written beside the bar. `.bar s` is the range |
 | `meter()` | A level on a fixed scale, such as seriousness. Never a chance |
