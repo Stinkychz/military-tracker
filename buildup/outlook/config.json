@@ -166,7 +166,8 @@
   "ukraine": {
    "kind": "war",
    "dyads": "Russia .*Ukraine$",
-   "states": 1
+   "states": 1,
+   "home": "^Ukraine$"
   },
   "iran": {
    "kind": "war",
@@ -177,7 +178,8 @@
     "checked": "2026-12-26",
     "source": "Gulf News, citing US Central Command",
     "url": "https://gulfnews.com/world/mena/174-ships-turned-back-us-tightens-naval-blockade-on-iran-as-uss-levin-patrols-arabian-sea-1.500790917"
-   }
+   },
+   "home": "^Iran$"
   },
   "yemen-saudi": {
    "kind": "war",
@@ -185,7 +187,8 @@
    "states": 0,
    "others": {
     "country": "^Yemen"
-   }
+   },
+   "home": "^Yemen"
   },
   "lebanon": {
    "kind": "war",
@@ -193,7 +196,8 @@
    "states": 0,
    "others": {
     "country": "^Lebanon$"
-   }
+   },
+   "home": "^Lebanon$"
   },
   "gaza": {
    "kind": "war",
@@ -201,7 +205,8 @@
    "states": 0,
    "others": {
     "country": "^Israel$"
-   }
+   },
+   "home": "^Israel$"
   },
   "sudan": {
    "kind": "war",
@@ -209,7 +214,8 @@
    "states": 0,
    "others": {
     "country": "^Sudan$"
-   }
+   },
+   "home": "^Sudan$"
   },
   "drc": {
    "kind": "war",
@@ -217,12 +223,14 @@
    "states": 0,
    "others": {
     "country": "^DR Congo"
-   }
+   },
+   "home": "^DR Congo"
   },
   "afghanistan-pakistan": {
    "kind": "war",
    "dyads": "Afghanistan - Government of Pakistan",
-   "states": 1
+   "states": 1,
+   "home": "^Afghanistan$"
   },
   "pakistan-insurgencies": {
    "kind": "war",
@@ -230,7 +238,8 @@
    "states": 0,
    "others": {
     "country": "^Pakistan$"
-   }
+   },
+   "home": "^Pakistan$"
   },
   "ethiopia": {
    "kind": "war",
@@ -238,7 +247,8 @@
    "states": 0,
    "others": {
     "country": "^Ethiopia$"
-   }
+   },
+   "home": "^Ethiopia$"
   },
   "myanmar": {
    "kind": "war",
@@ -246,7 +256,8 @@
    "states": 0,
    "others": {
     "country": "^Myanmar"
-   }
+   },
+   "home": "^Myanmar"
   },
   "lake-chad": {
    "kind": "war",
@@ -255,7 +266,8 @@
    "others": {
     "country": "^(Nigeria|Niger|Cameroon|Chad)$",
     "groups": "\\b(IS|JAS)\\b"
-   }
+   },
+   "home": "^(Nigeria|Niger|Cameroon|Chad)$"
   },
   "sahel": {
    "kind": "war",
@@ -263,7 +275,8 @@
    "states": 0,
    "others": {
     "country": "^(Mali|Burkina Faso)$"
-   }
+   },
+   "home": "^(Mali|Burkina Faso)$"
   },
   "somalia": {
    "kind": "war",
@@ -271,7 +284,8 @@
    "states": 0,
    "others": {
     "country": "^Somalia$"
-   }
+   },
+   "home": "^Somalia$"
   },
   "south-sudan": {
    "kind": "war",
@@ -279,7 +293,8 @@
    "states": 0,
    "others": {
     "country": "^South Sudan$"
-   }
+   },
+   "home": "^South Sudan$"
   },
   "mozambique": {
    "kind": "war",
@@ -287,7 +302,8 @@
    "states": 0,
    "others": {
     "country": "^Mozambique$"
-   }
+   },
+   "home": "^Mozambique$"
   },
   "syria": {
    "kind": "war",
@@ -295,7 +311,8 @@
    "states": 0,
    "others": {
     "country": "^Syria$"
-   }
+   },
+   "home": "^Syria$"
   },
   "haiti": {
    "kind": "war",
@@ -303,7 +320,8 @@
    "states": 0,
    "others": {
     "country": "^Haiti$"
-   }
+   },
+   "home": "^Haiti$"
   },
   "colombia": {
    "kind": "war",
@@ -311,7 +329,8 @@
    "states": 0,
    "others": {
     "country": "^Colombia$"
-   }
+   },
+   "home": "^Colombia$"
   },
   "nato-russia": {
    "kind": "tension",

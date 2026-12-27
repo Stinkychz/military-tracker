@@ -6,7 +6,7 @@ import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { readJson, writeJson } from '../lib/store.mjs';
 import { steadyFetch } from '../lib/http.mjs';
-import { about, group, headline, isNews } from './sort.mjs';
+import { about, fightDays, group, headline, isNews } from './sort.mjs';
 
 const FILES = 'https://data.gdeltproject.org/gdeltv2/', STEP = 15 * 60e3, KEEP = 48 * 3600e3, AT_ONCE = 6;
 const PER_RUN = 24; // the first runs also fill in the past day, newest first
@@ -52,9 +52,10 @@ export async function run({ state, now = Date.now(), fetchImpl = fetch }) {
   state.done = state.done.sort().slice(-200);
   const urls = new Set();
   state.items = state.items.filter((i) => now - i.t < KEEP && isNews(i.title) && !urls.has(i.url) && urls.add(i.url)).map((i) => ({ ...i, c: about(i.title) }));
+  const items = group(state.items); state.days = fightDays(state.days, items, now); state.daysSince ||= new Date(now).toISOString().slice(0, 10);
   return { v: 1, generated: now, lastOk: state.lastOk || null, newest: state.newest || null, errors, reviewed: false,
     source: 'The GDELT Project', url: 'https://www.gdeltproject.org/', note: 'Headlines as each site wrote them, sorted by fixed rules. Nobody has checked them. sites is how many sites carried the story, often the same agency copy, so it is not a count of independent sources.',
-    items: group(state.items) };
+    daysSince: state.daysSince, days: state.days, items };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
