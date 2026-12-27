@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import * as gravity from './gravity.mjs';
 
 const DAY = 86400e3, iso = (t) => new Date(t).toISOString().slice(0, 10), n0 = (x) => Math.round(x).toLocaleString('en-US');
 const softmax = ({ coef, intercept }, x) => { const z = intercept.map((b, k) => b + coef[k].reduce((a, c, i) => a + c * x[i], 0)), m = Math.max(...z), e = z.map((v) => Math.exp(v - m)), s = e.reduce((a, b) => a + b); return e.map((v) => v / s); };
@@ -27,7 +28,7 @@ export function war(days, dataTo, states, cfg) {
 export const tension = (since, cfg) => softmax(cfg, [Math.log(Math.min(Math.max(since, 7), 9999))]);
 
 const WAR_SRC = { source: 'Uppsala Conflict Data Program', url: 'https://ucdp.uu.se/downloads/' }, MID_SRC = { source: 'Militarized Interstate Disputes', url: 'https://correlatesofwar.org/data-sets/mids/' };
-export function outlook(conflicts, deaths, assessments, cfg, now) {
+export function outlook(conflicts, deaths, assessments, cfg, now, { forces = [], buildups = [] } = {}) {
   const items = [], end = iso(now + cfg.windowDays * DAY);
   for (const c of conflicts) {
     const s = cfg.situations[c.id], base = { id: 'outlook-' + c.id, conflictId: c.id, name: c.name, windowDays: cfg.windowDays, windowEnds: end };
@@ -35,35 +36,37 @@ export function outlook(conflicts, deaths, assessments, cfg, now) {
     if (!s) { none('No odds yet. This situation is new here and has not been matched to past records.'); continue; }
     if (s.kind === 'none') { none(s.why); continue; }
     if (s.kind === 'war') {
-      const age = deaths && (now - Date.parse(deaths.dataTo)) / DAY, r = deaths && age < 120 ? war(deaths.days[c.id] || {}, deaths.dataTo, s.states, cfg.war) : null;
-      if (!r) { none(deaths && age < 120 ? 'No odds yet. Too few deaths were recorded in the past year for the tested method.' : 'No odds now. The death records are missing or too old.'); continue; }
+      const age = deaths && (now - Date.parse(deaths.dataTo)) / DAY, g = deaths && age < 120 ? gravity.war(deaths.days[c.id] || {}, deaths.dataTo) : {}, r = deaths && age < 120 ? war(deaths.days[c.id] || {}, deaths.dataTo, s.states, cfg.war) : null;
+      if (!r) { none(deaths && age < 120 ? 'No odds yet. Too few deaths were recorded in the past year for the tested method.' : 'No odds now. The death records are missing or too old.'); Object.assign(items.at(-1), g); continue; }
       const b = Math.max(r.d90, cfg.war.base), quiet = r.d90 < 5;
       const outcomes = list([['stops', quiet ? `It stays quiet: under ${Math.ceil(b * 0.1)} deaths` : `Fighting nearly stops: under ${n0(Math.max(b * 0.1, 1))} deaths`], ['eases', `Fighting eases: ${n0(b * 0.1)} to ${n0(b * 0.5)} deaths`],
         ['same', `It goes on at about this level: ${n0(b * 0.5)} to ${n0(b * 2)} deaths`], ['worse', `It gets much worse: over ${n0(b * 2)} deaths`]], r.p, 0.05);
-      items.push({ ...base, outcomes, headline: outcomes[0].label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
+      items.push({ ...base, ...g, outcomes, headline: outcomes[0].label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
         basisNote: 'Tested on 8,500 past forecasts from 2012 to 2025. Its top pick came true 52% of the time.',
         how: `${n0(r.d90)} deaths in fighting were recorded in the 90 days to ${deaths.dataTo}. Anything after that date, including truces and new offensives, is not in the odds yet. Recorded deaths are below the true number.` });
     } else if (s.kind === 'tension') {
       // Reports collected since then can show newer force than the date entered by hand.
       const raised = c.auto?.includes?.('status') && c.asOf > (s.lastForce.date || '') ? c.asOf : null, date = raised || s.lastForce.date;
-      const p = tension(date ? Math.floor((now - Date.parse(date)) / DAY) : 9999, cfg.tension);
+      const since = date ? Math.floor((now - Date.parse(date)) / DAY) : 9999, p = tension(since, cfg.tension);
       const outcomes = list([['none', `No shots, strikes or ramming between ${s.between}`], ['minor', 'An incident with force but no deaths'], ['deadly', 'A deadly clash or worse']], p, date ? 0.05 : 0.01);
-      items.push({ ...base, outcomes, headline: outcomes[0].label, basis: 'tested', ...(s.lastForce.url && !raised ? { source: s.lastForce.source, url: s.lastForce.url } : raised ? { source: c.source, url: c.url } : MID_SRC),
+      items.push({ ...base, gravity: gravity.tension(since), outcomes, headline: outcomes[0].label, basis: 'tested', ...(s.lastForce.url && !raised ? { source: s.lastForce.source, url: s.lastForce.url } : raised ? { source: c.source, url: c.url } : MID_SRC),
         basisNote: 'Tested on 1,722 past forecasts from 2005 to 2014. Where force was recent, it said "no force" too often: when it said about 60%, that came true 46% of the time.',
         how: raised ? `Rests on how recently force was used: news reports of ${raised}.` : date ? `Rests on how recently force was used: ${date}. ${s.lastForce.what}.` : `Rests on how long it has been since force was used between them: none in the records since at least 1993.` });
     } else {
       const b = cfg.buildups[c.id], a = assessments.find((x) => x.id === b.assessment), f = a?.outcomes?.find((o) => o.id === 'force')?.p;
       if (!Number.isFinite(f)) { none('No odds now. The buildup estimate is missing.'); continue; }
       const split = (rows, total) => { const n = rows.reduce((t, r) => t + r[2], 0); return rows.map((r) => (total * r[2]) / n); };
-      const outcomes = list([...b.force, ...b.none], [...split(b.force, f), ...split(b.none, 1 - f)], 0.05);
-      items.push({ ...base, buildupId: b.buildupId, outcomes, headline: f < 0.5 ? `No attack: ${Math.round((1 - f) * 100)}% in all` : `An attack of some kind: ${Math.round(f * 100)}% in all`, basis: 'part tested', basisNote: b.note, source: 'Past buildups, with sources', url: 'https://github.com/Stinkychz/military-tracker/tree/main/buildup/backtest' });
+      const outcomes = list([...b.force, ...b.none], [...split(b.force, f), ...split(b.none, 1 - f)], 0.05).map((o) => (b.harm[o.id] ? { ...o, harm: b.harm[o.id] } : o));
+      const g = gravity.buildup(a, forces.filter((r) => r.situation === c.id), buildups.find((x) => x.id === b.buildupId)?.signals || [], b.peers);
+      items.push({ ...base, buildupId: b.buildupId, gravity: g, compare: gravity.compare(a, now), outcomes, headline: f < 0.5 ? `No attack: ${Math.round((1 - f) * 100)}% in all` : `An attack of some kind: ${Math.round(f * 100)}% in all`, basis: 'part tested', basisNote: b.note, source: 'Past buildups, with sources', url: 'https://github.com/Stinkychz/military-tracker/tree/main/buildup/backtest' });
     }
   }
   return { v: 1, generated: new Date(now).toISOString(), windowDays: cfg.windowDays, items };
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const dir = process.argv[process.argv.indexOf('--data') + 1], read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } };
-  const o = outlook(read(path.join(dir, 'conflicts.json')), read(path.join(dir, 'war-deaths.json'), null), read(path.join(dir, 'assessments.json'), []), read(path.join(import.meta.dirname, 'config.json')), Date.now());
+  const o = outlook(read(path.join(dir, 'conflicts.json')), read(path.join(dir, 'war-deaths.json'), null), read(path.join(dir, 'assessments.json'), []), read(path.join(import.meta.dirname, 'config.json')), Date.now(),
+    { forces: read(path.join(dir, 'buildup-checks.json'), {}).forces, buildups: read(path.join(dir, 'buildups.json'), []) });
   fs.writeFileSync(path.join(dir, 'outlook.json'), JSON.stringify(o, null, 1));
-  for (const i of o.items) console.log(i.conflictId.padEnd(22), i.basis.padEnd(12), i.outcomes.map((x) => `${Math.round(x.p * 100)}% ${x.id}`).join(', '));
+  for (const i of o.items) console.log(i.conflictId.padEnd(22), i.basis.padEnd(12), `${i.gravity?.level ?? '-'}/${i.gravity?.of ?? '-'}`, i.outcomes.map((x) => `${Math.round(x.p * 100)}% ${x.id}`).join(', '));
 }

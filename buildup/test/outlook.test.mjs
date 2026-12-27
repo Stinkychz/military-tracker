@@ -50,3 +50,21 @@ test('a broken download changes nothing', async () => {
   await assert.rejects(update(st, cfg.situations, now, async (u) => ({ ok: true, text: async () => (u.endsWith('/') ? 'GEDEvent_v26_0_11.csv' : 'id,dyad_name\n1,x\n') })));
   assert.deepEqual(st, { files: [], dataTo: '2026-10-31', days: {} });
 });
+import * as gravity from '../outlook/gravity.mjs';
+const peers = cfg.buildups.cuba.peers, sig = (o) => ({ signals: { air: 0, naval: 0, ground: 0, recent: 0, ...o } }), tk = (n) => ({ situation: 'cuba', kind: 'tanker', place: 'Florida', count: n, estimate: n, low: n, high: n });
+test('seriousness counts the kinds of force at their mark', () => {
+  const l = (o, rows = []) => gravity.buildup(sig(o), rows, [], peers).level;
+  assert.deepEqual([l({}), l({}, [tk(4)]), l({ air: 1 }), l({ air: 1, naval: 1 }), l({ air: 1, naval: 1, ground: 1 }), l({ air: 1, recent: 1 })], [1, 2, 3, 4, 5, 5]);
+  const t = (n) => gravity.buildup(sig({ air: 1 }), [tk(n)], [], peers).facts.some((f) => /^20 or more/.test(f)); assert.ok(t(20) && !t(19));
+  assert.equal(peers.byKinds.reduce((s, r) => s + r[1], 0), 36);
+});
+test('seriousness of a war follows recorded deaths and compares with its usual pace', () => {
+  const w = gravity.war({ '2026-11-20': 1200, '2026-05-01': 300 }, '2026-11-30'); assert.equal(w.gravity.level, 4); assert.match(w.compare, /^1,200 deaths.*against 98 in.* It has become deadlier/);
+  assert.equal(gravity.war({}, '2026-11-30').gravity.level, 1); assert.deepEqual([10, 200, 9999].map((d) => gravity.tension(d).level), [3, 2, 1]);
+});
+test('seriousness never changes the odds, and Cuba shows what each attack would cost', () => {
+  const a = [{ ...force(0.3)[0], ...sig({ air: 1 }), because: [{ date: '1990-01-31' }], history: [{ at: '2026-12-24', p: { force: 0.15 } }, { at: '2026-12-25', p: { force: 0.3 } }] }];
+  const get = (extra) => outlook(conflicts, deaths, a, cfg, now, extra).items.find((i) => i.conflictId === 'cuba'), x = get({ forces: [tk(25)] }), y = get({});
+  assert.deepEqual(x.outcomes, y.outcomes); assert.ok(x.outcomes.filter((o) => o.harm).length === 3);
+  assert.match(x.compare, /under 1% in any 90 days.*30% now\. The odds were 15% on Dec 24/);
+});
