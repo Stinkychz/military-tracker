@@ -1,5 +1,5 @@
 // Turns data/estimates.json into shapes for the map. Draws nothing itself.
-//   const e = await loadEstimates();            // null when the file isn't there
+//   const e = view(data);                       // data is estimates.json
 //   e.points      GeoJSON points, one per estimate: {id, name, country, kind, p, radiusKm, basis}
 //   e.area(id)    GeoJSON of where that ship probably is: features with share 0.8 (wider) and 0.5; a circle for aircraft
 //   e.item(id)    the full record, for the detail panel
@@ -59,7 +59,4 @@ export function view(data) {
       return made.get(id);
     },
   };
-}
-export async function loadEstimates(url = 'data/estimates.json') {
-  try { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) return null; const d = await r.json(); return Array.isArray(d.items) ? view(d) : null; } catch { return null; }
 }

@@ -16,6 +16,7 @@ const VIEWS = [['Cuba', [-80, 24]], ['Europe', [20, 48]], ['East Asia', [125, 28
 const snap = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(here, 'snapshot.json.gz')))), TYPE = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2'};
 const served = {bytes: 0};
 const server = http.createServer((q, s) => {
+  if (served.down) return q.socket.destroy();
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html', f = path.join(root, p.startsWith('data/') ? '' : 'site', path.normalize('/' + p));
   const kept = p.startsWith('data/') && snap.files[p.slice(5)], b = kept ? Buffer.from(kept) : fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null; // a data file newer than the saved ones comes from data/
   if (!b) return s.writeHead(404).end();
@@ -30,8 +31,8 @@ const ships = Array.from({length: 240}, (_, i) => { const [x, y] = PORTS[i % POR
 const req = createRequire(import.meta.url); let pw; for (const n of [process.env.PLAYWRIGHT, 'playwright-core', 'playwright'].filter(Boolean)) { try { pw = req(n); break; } catch {} }
 if (!pw) { console.error('Install playwright-core first.'); process.exit(2); }
 const browser = await pw.chromium.launch({...(process.env.CHROME ? {executablePath: process.env.CHROME} : process.env.CI ? {channel: 'chrome'} : {}), args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']});
-async function open([width, height], motion) {
-  const touch = Math.min(width, height) <= 500, c = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1, reducedMotion: motion ? 'no-preference' : 'reduce', timezoneId: 'America/Phoenix'}), p = await c.newPage(), errors = []; p.setDefaultTimeout(15000);
+async function open([width, height], motion, offline) {
+  const touch = Math.min(width, height) <= 500, c = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1, reducedMotion: motion ? 'no-preference' : 'reduce', timezoneId: 'America/Phoenix', serviceWorkers: offline ? 'allow' : 'block'}), p = await c.newPage(), errors = []; p.setDefaultTimeout(15000);
   p.on('pageerror', e => errors.push(e.message));
   // The page's clock starts a minute after the data was saved, so ages and the timeline are the same on every run.
   await p.addInitScript(at => { const D = Date, gap = at - D.now(); globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + gap); } static now() { return D.now() + gap; } }; }, snap.at + 6e4);
@@ -40,7 +41,7 @@ async function open([width, height], motion) {
   await c.route(u => !u.href.startsWith(url), (r, q) => q.url().startsWith('https://ais.openwaters.io/v1/vessels?q=23&') ? r.fulfill({json: {features: ships.slice(0, 49)}}) : /ais\.openwaters\.io\/v1\/vessels\?q=/.test(q.url()) ? r.fulfill({json: {features: ships.slice(49).filter((_, i) => i % 58 === (q.url().match(/q=(\d\d)/)?.[1] ?? 99) - 20)}}) : r.abort());
   return {c, p, errors, touch};
 }
-const ready = p => p.waitForFunction(() => globalThis.tracker?.state.ready && tracker.state.tried && tracker.db.byId.size, null, {timeout: 60000});
+const ready = p => p.waitForFunction(() => globalThis.tracker?.state.full && tracker.state.tried && tracker.db.byId.size, null, {timeout: 60000});
 // Settled: every file drawn and the marks placed twice over with nothing left to load. Answers whether the map also came to rest, which means it stopped redrawing.
 // A map that never rests redraws the same picture 60 times a second, which heats a phone and drains its battery.
 const still = (p, patience = 900) => p.evaluate(patience => new Promise(r => { const m = tracker.map, t0 = performance.now(), placed = new Set(); let calm = 0, t; const look = () => {
@@ -62,6 +63,7 @@ async function one(size) {
   await p.evaluate(() => (document.querySelector('#shut')?.offsetParent ? document.querySelector('#shut') : document.querySelector('.back'))?.click()); await p.waitForTimeout(400);
   const plot = await p.locator('.plot').boundingBox(); await p.mouse.click(plot.x + plot.width / 2, plot.y + plot.height - 5); await p.waitForTimeout(400); await look('looking back');
   if (await p.locator('#now').isVisible()) await p.click('#now', {timeout: 4000}).catch(() => add('Too small to tap', 'Back to now can not be tapped', `${at} looking back`));
+  await p.waitForFunction(() => tracker.state.closer); // the big files, which load once someone looks closer
   let restless = false; // once per size: which view it happens at is luck
   for (const [name, center] of VIEWS) for (const zoom of ZOOMS) { await p.evaluate(v => { tracker.map.jumpTo({...v, padding: {top: 0, bottom: 0, left: 0, right: 0}}); }, {center, zoom}); if (!await still(p) && !restless && !await still(p, 2500)) { restless = true; add('Map never stops redrawing', 'Nothing moves, but the same picture is drawn again without end', `${at} ${name} zoom ${zoom}`); } await map(`${name} zoom ${zoom}`); }
   for (const e of errors) add('Page error', e.slice(0, 160), at); await c.close();
@@ -71,13 +73,21 @@ async function speed(size) {
   const {c, p} = await open(size, true), s = await c.newCDPSession(p); await s.send('Network.enable'); await s.send('Network.emulateNetworkConditions', {offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 1e5}); await s.send('Emulation.setCPUThrottlingRate', {rate: 4});
   await p.addInitScript(() => { globalThis.long = []; new PerformanceObserver(l => long.push(...l.getEntries().map(e => e.duration))).observe({type: 'longtask', buffered: true}); });
   const t = performance.now(); served.bytes = 0; await p.goto(url, {waitUntil: 'commit'});
-  await p.waitForFunction(() => globalThis.tracker?.state.ready, null, {timeout: 60000, polling: 100}); const first = performance.now() - t, kb = served.bytes / 1024; await ready(p); await p.waitForTimeout(8000); const total = served.bytes / 1024, load = await p.evaluate(() => { const l = long.splice(0); return [l.reduce((a, b) => a + b, 0), Math.max(0, ...l)]; });
+  await p.waitForFunction(() => globalThis.tracker?.state.ready, null, {timeout: 60000, polling: 50}); const lists = performance.now() - t; await p.waitForFunction(() => tracker.state.mapped, null, {timeout: 60000, polling: 50}); const first = performance.now() - t, kb = served.bytes / 1024; await ready(p); await p.waitForTimeout(8000); const total = served.bytes / 1024, load = await p.evaluate(() => { const l = long.splice(0); return [l.reduce((a, b) => a + b, 0), Math.max(0, ...l)]; });
   const move = await p.evaluate(async () => { const m = tracker.map, r = m._render.bind(m), work = []; m._render = (...a) => { const t = performance.now(), v = r(...a); work.push(performance.now() - t); return v; };
     for (const [center, zoom] of [[[-60, 30], 2.5], [[10, 45], 3.5], [[30, 40], 5], [[60, 30], 1.5]]) await new Promise(done => { m.easeTo({center, zoom, duration: 1200}); m.once('moveend', done); }); m._render = r; work.sort((a, b) => a - b); return {frames: work.length, middle: work[work.length >> 1], slow: work[Math.floor(work.length * 0.95)]}; });
-  await c.close(); const n = Math.round; return {'first map, seconds': +(first / 1000).toFixed(1), 'downloaded before the first map, KB': n(kb), 'downloaded in all, KB': n(total), 'page frozen while loading, ms in all': n(load[0]), 'longest freeze while loading, ms': n(load[1]), 'work per frame while moving, ms': n(move.middle), 'slowest frames while moving, ms': n(move.slow), 'frames in 5 seconds of moving': move.frames};
+  await c.close(); const n = Math.round; return {'headline and lists, seconds': +(lists / 1000).toFixed(1), 'map with land and reports, seconds': +(first / 1000).toFixed(1), 'downloaded before the first map, KB': n(kb), 'downloaded in all, KB': n(total), 'page frozen while loading, ms in all': n(load[0]), 'longest freeze while loading, ms': n(load[1]), 'work per frame while moving, ms': n(move.middle), 'slowest frames while moving, ms': n(move.slow), 'frames in 5 seconds of moving': move.frames};
+}
+// After one visit the page must open with no internet, with the saved reports on the map.
+async function offline(size) {
+  const {c, p} = await open(size, false, true), at = size.join('x'); await p.goto(url); await ready(p); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);
+  served.down = true; await c.setOffline(true); await p.reload({timeout: 20000}).catch(() => {});
+  const ok = await p.waitForFunction(() => globalThis.tracker?.state.full && tracker.state.mapped, null, {timeout: 20000}).then(() => still(p)).then(() => p.evaluate(drawn)).then(r => r.count > 5, () => false);
+  served.down = false; if (!ok) add('Does not open offline', 'After one visit, the page and its map should open without internet', at); await c.close();
 }
 let fast; try {
   if (!args.includes('--no-speed')) fast = await speed([390, 844]); // alone, so nothing else slows it
+  if (sizes.some(s => s[0] === 390)) await offline([390, 844]).catch(e => add('Does not open offline', e.message.split('\n')[0], '390x844'));
   const queue = [...sizes]; await Promise.all(Array.from({length: 3}, async () => { while (queue.length) { const s = queue.shift(); try { await one(s); } catch (e) { add('Check could not finish', e.message.split('\n')[0], s.join('x')); } } }));
 } finally { await browser.close(); server.close(); }
 

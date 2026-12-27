@@ -9,7 +9,7 @@ const FILES = {fleets: 'roster/fleets.json', subs: 'roster/submarines.json', shi
 const PLURAL = {fighter: 'Fighters', helicopter: 'Helicopters', trainer: 'Trainers', bomber: 'Bombers', drone: 'Drones', tanker: 'Tankers', attack: 'Attack aircraft', transport: 'Transport aircraft', reconnaissance: 'Reconnaissance aircraft', 'early warning': 'Early warning aircraft', 'maritime patrol': 'Maritime patrol aircraft', 'search and rescue': 'Search and rescue aircraft', other: 'Other aircraft'};
 const F = {}, loading = {};
 /** Resolves once every file a country page can use has answered, with or without data. */
-export const loadCountries = () => loading.all ||= Promise.all(Object.entries(FILES).map(async ([k, f]) => { F[k] = await opt(f, true); if (!F[k]) db.missing.delete(f); })).then(() => { loading.done = true; setTimeout(() => loading.all = null, 36e5); });
+export const loadCountries = () => loading.all ||= Promise.all(Object.entries(FILES).map(async ([k, f]) => { F[k] = await opt(f, true, true); if (!F[k]) db.missing.delete(f); })).then(() => { loading.done = true; setTimeout(() => loading.all = null, 36e5); });
 
 const cat = id => X.accounted?.categories?.find(c => c.id === id), of = (id, c) => cat(id)?.countries?.find(q => q.country === c);
 /** "2,987 placed recently, 1,739 too long ago, 53,701 never" from the four states that add up to the full number. */

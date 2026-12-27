@@ -4,18 +4,19 @@ export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support s
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
 export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
-async function get(path, fresh) {
+async function get(path, fresh, save) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
   if (!r.ok) throw new Error(path + ' ' + r.status);
-  const v = await r.json();
+  const copy = save && r.clone(), v = await r.json();
   if (v && !Array.isArray(v) && v.v > 1) { db.newer.add(path); throw new Error(path + ' is in a newer format'); }
+  if (save) keep(path, copy);
   return v;
 }
-// The browser keeps the last good copy of each main file, so the map still opens when a file or the network fails.
+// The browser keeps the last good copy of each file as it arrived, so the map still opens when a file or the network fails.
 const store = 'caches' in globalThis ? caches.open('military-tracker-1').catch(() => null) : Promise.resolve(null);
-const keep = async (path, v) => { try { await (await store)?.put('/kept/' + path, new Response(JSON.stringify(v))); } catch {} };
+const keep = async (path, r) => { try { await (await store)?.put('/kept/' + path, r); } catch {} };
 const kept = async path => { try { return await (await (await store)?.match('/kept/' + path))?.json() ?? null; } catch { return null; } };
-export const opt = async (path, fresh, save) => { try { const v = await get(path, fresh); db.missing.delete(path); if (save) keep(path, v); return v; } catch { db.missing.add(path); return save ? kept(path) : null; } };
+export const opt = async (path, fresh, save) => { try { const v = await get(path, fresh, save); db.missing.delete(path); return v; } catch { db.missing.add(path); return save ? kept(path) : null; } };
 export const good = a => Array.isArray(a) ? a.filter(x => x && x.id) : [];
 
 function eventClass(e) {
@@ -34,9 +35,22 @@ export function rosterShip(u) {
 /** After four months a ship from the lists leaves the map. Search and the country pages still have it. */
 export const tooOld = a => !!a.roster && a.fix.age > 120;
 export async function loadStatic() {
-  const [rep, bases, subBases, ev, conf, cev, bu, as, bUs, bMea, bEu, bAs, repMea, repEu, bRu, bCn, un, checks, attacks, usUnits, look, track, rosterSeen] = await Promise.all(['reported.json', 'bases.json', 'sub-bases.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'bases-us.json', 'bases-mea.json', 'bases-europe.json', 'bases-asia.json', 'reported-mea.json', 'reported-europe.json', 'bases-russia.json', 'bases-china-navy.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json', 'outlook.json', 'track-record.json', 'roster/ships-placed.json'].map(f => opt(f, true, true)));
+  const [rep, ev, conf, cev, bu, as, repMea, repEu, un, checks, attacks, usUnits, look, track, rosterSeen] = await Promise.all(['reported.json', 'events.json', 'conflicts.json', 'conflict-events.json', 'buildups.json', 'assessments.json', 'reported-mea.json', 'reported-europe.json', 'un-missions.json', 'checks.json', 'ship-attacks.json', 'us/deployments.json', 'outlook.json', 'track-record.json', 'roster/ships-placed.json'].map(f => opt(f, true, true)));
   const today = dayOf(Date.now()), list = f => good(Array.isArray(f) ? f : f?.units || f?.records || f?.deployments);
   db.assets = [...new Map([...good(rep), ...good(repMea), ...good(repEu), ...good(un), ...list(usUnits), ...list(rosterSeen).map(rosterShip).filter(Boolean)].map(a => [a.id, a])).values()].filter(a => a.asOf && !(a.showUntil && a.showUntil < today)).map(a => a.kind === 'ground' && Number.isFinite(a.lat) && a.group !== 'United Nations' ? {...a, lat: Math.round(a.lat * 2) / 2, lon: Math.round(a.lon * 2) / 2, radiusKm: Math.max(60, a.radiusKm || 0), precision: 'area', widened: true} : a).map(a => ({...a, layer: layerOf(a.kind), fixes: [...(a.track || []), {lat: a.lat, lon: a.lon, place: a.place, date: a.asOf, url: a.url, precision: a.precision, radiusKm: a.radiusKm}]}));
+  const gone = new Set([...good(cev), ...good(attacks)].flatMap(e => e.replaces || []));
+  db.events = [
+    ...good(ev).filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, title: e.name, t: dayMs(e.asOf) + DAY / 2, day: e.asOf})),
+    ...[...good(cev), ...good(attacks)].filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, name: e.title, asOf: e.date, day: e.date, hasTime: !!e.time, t: e.time ? Date.parse(`${e.date}T${e.time.slice(0, 5)}:00Z`) || dayMs(e.date) + DAY / 2 : dayMs(e.date) + DAY / 2})),
+  ];
+  db.events.forEach(e => e.cls = eventClass(e));
+  db.hold = new Set((checks?.hold || []).map(h => h?.id || h));
+  db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as); db.outlook = good(look?.items); db.record = track;
+  reindex();
+}
+/** Bases are off at first, so their files wait until the map is up. Nuclear sites are joined to them, so load these first. */
+export async function loadBases() {
+  const [bases, subBases, bUs, bMea, bEu, bAs, bRu, bCn] = await Promise.all(['bases.json', 'sub-bases.json', 'bases-us.json', 'bases-mea.json', 'bases-europe.json', 'bases-asia.json', 'bases-russia.json', 'bases-china-navy.json'].map(f => opt(f, true, true)));
   const sb = good(subBases), b = [...good(bases), ...good(bUs), ...good(bMea), ...good(bEu), ...good(bAs), ...good(bRu), ...good(bCn)].map(x => ({...x})), SAME = {'us-kitsap-bangor': 'us-kitsap', 'us-guam': 'us-naval-base-guam'};
   // One marker per place: a submarine port within about 6 km of a listed naval base adds its note to that base.
   for (const s of sb) {
@@ -46,14 +60,6 @@ export async function loadStatic() {
   // The airport list repeats some bases already described by hand.
   const close = (p, q) => Math.hypot(p.lat - q.lat, (p.lon - q.lon) * Math.cos(p.lat * Math.PI / 180)) < 0.018;
   db.bases = b.filter(x => !x.id.startsWith('oa-') || !b.some(y => !y.id.startsWith('oa-') && close(x, y))).map(x => ({...x, isBase: true, nat: x.operator}));
-  const gone = new Set([...good(cev), ...good(attacks)].flatMap(e => e.replaces || []));
-  db.events = [
-    ...good(ev).filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, title: e.name, t: dayMs(e.asOf) + DAY / 2, day: e.asOf})),
-    ...[...good(cev), ...good(attacks)].filter(e => !gone.has(e.id)).map(e => ({...e, isEvent: true, name: e.title, asOf: e.date, day: e.date, hasTime: !!e.time, t: e.time ? Date.parse(`${e.date}T${e.time.slice(0, 5)}:00Z`) || dayMs(e.date) + DAY / 2 : dayMs(e.date) + DAY / 2})),
-  ];
-  db.events.forEach(e => e.cls = eventClass(e));
-  db.hold = new Set((checks?.hold || []).map(h => h?.id || h));
-  db.conflicts = good(conf); db.buildups = good(bu); db.assessments = good(as); db.outlook = good(look?.items); db.record = track;
   reindex();
 }
 let signalEvents = [];
@@ -71,10 +77,13 @@ export async function loadLive(signals = false) {
     const WORD = {signal_lost: 'Signal lost', signal_returned: 'Signal returned', group_lost: 'Several signals lost together'};
     const WHY = {likely_landed: 'It was low and slowing, so it most likely landed.', likely_coverage: 'It was probably out of range of receivers.', cannot_tell: 'There is not enough to say why.', unexplained: 'No landing or coverage explanation fits. That does not show it was deliberate.'};
     signalEvents = ev.flatMap(x => good(x)).map(e => ({...e, signal: true, isEvent: true, hasTime: true, cls: 'signal', t: e.t * 1000, day: dayOf(e.t * 1000), asOf: dayOf(e.t * 1000), name: `${WORD[e.type] || 'Signal change'}: ${e.name || e.asset}`, title: `${WORD[e.type] || 'Signal change'}: ${e.name || e.asset}`, note: [WHY[e.reading], ...(e.evidence || [])].filter(Boolean).join(' '), quiet: e.reading !== 'unexplained'}));
-    // The recording strip is a detail: it must never hold up the map.
-    db.coverageReady = Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); db.coverage.set(d, c || []); db.missing.delete(`coverage/${d}.json`); } }));
     reindex();
   }
+}
+/** When positions were being recorded, for the strip under the timeline. One small file per day, so it waits until the map is up. */
+export async function loadCoverage() {
+  const days = (db.index?.days || []).slice(-30);
+  await Promise.all(days.map(async d => { if (d === days.at(-1) || !db.coverage.has(d)) { const c = await opt(`coverage/${d}.json`, true); db.coverage.set(d, c || []); db.missing.delete(`coverage/${d}.json`); } }));
 }
 const liveTime = () => { const g = db.live?.generated ?? db.live?.t ?? db.live?.start ?? db.index?.generated; return g ? (g > 1e12 ? g : g * 1000) : null; };
 export function liveStatus(now) {
@@ -121,7 +130,7 @@ export function shipNamed(s, r) {
 }
 export async function loadShipNames() { const f = await opt('roster/ship-radio.json', true, true); if (f?.ships) { db.shipRadio = f.ships; if (shipList.length) setShips(shipList, Date.now()); } }
 export async function loadLastSeen() {
-  const f = await opt('last-known.json', true); if (!f) return;
+  const f = await opt('last-known.json', true, true); if (!f) return;
   db.lastSeen = Object.entries(f.assets || {}).flatMap(([id, a]) => { const p = last(a.p); return p ? [{...toMoving(id, a, p, Date.now()), lastSeen: true, landed: a.landed, why: a.why, layer: 'parked'}] : []; });
 }
 /** The recorded path of one asset over the few hours before t, for drawing behind it. */
