@@ -115,7 +115,8 @@ const FEEDS = { digitraffic: ['Fintraffic / digitraffic.fi, CC BY 4.0', 'https:/
 const HISTORY = 400 * DAY;
 export function place(roster, sources, kept = {}, now = Date.now()) {
   const best = new Map(), keep = {}, known = new Set(roster.units.map((u) => u.id));
-  const offer = (id, last, hand) => { const t = ms(last.t); if (!known.has(id) || !(t <= now + DAY)) return; const b = best.get(id); if (!b || t > ms(b.last.t) || (t === ms(b.last.t) && hand)) best.set(id, { last, hand }); };
+  const old = new Set(Object.values(kept)), offer = (id, last, hand) => { const t = ms(last.t); if (!known.has(id) || !(t <= now + DAY)) return; const b = best.get(id); if (!b || t > ms(b.last.t) || (t === ms(b.last.t) && (hand || old.has(b.last)))) best.set(id, { last, hand }); };
+  // What an earlier run kept gives way to the same day read again, so a corrected place sticks.
   for (const [id, last] of Object.entries(kept)) offer(id, last, false);
   const all = sightings(roster.units, sources), byId = new Map(roster.units.map((u) => [u.id, u]));
   for (const s of all) offer(s.id, s.last, s.checked);

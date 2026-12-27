@@ -121,7 +121,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   }
   await breathe();
   // The warhead range is what people look for, so it shows before the name does.
-  map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3, ['case', ['==', ['get', 'count'], ''], '', ['concat', ['get', 'count'], ' warheads']], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
+  map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3.5, ['case', ['==', ['get', 'count'], ''], '', ['concat', ['get', 'count'], ' warheads']], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
   const from = (s, z) => { for (const l of [s, s + '-many']) map.setLayerZoomRange(l, z, 24); }; for (const s in CLOSER) if (s !== 'radar') from(s, CLOSER[s]);
   src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 21, 'circle-radius-transition': {duration: calm ? 0 : 260}, 'circle-color': 'rgba(241,245,250,.1)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 1.6}); icon('sel', 'sel', 0.85, {}, 1); map.setLayoutProperty('sel', 'text-field', '');
 
