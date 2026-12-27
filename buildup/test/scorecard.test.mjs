@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { outlook } from '../outlook/outlook.mjs';
 import { merge } from '../outlook/deaths.mjs';
-import { run, score, makeDay } from '../scorecard/scorecard.mjs';
+import { entry, run, score, makeDay } from '../scorecard/scorecard.mjs';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const cfg = read('../outlook/config.json'), conflicts = read('../../data/conflicts.json'), deaths = read('../outlook/deaths.json'), T = Date.parse('2026-12-27T02:00:00Z'), DAY = 86400e3;
 const a = [{ id: 'assess-cuba', outcomes: [{ id: 'force', p: 0.3 }, { id: 'none', p: 0.7 }], signals: { air: 1 } }], look = (t) => outlook(conflicts, deaths, a, cfg, t);
@@ -42,4 +42,12 @@ test('deaths between the watched governments are collected, and Ukraine is not t
   const r = (n) => ({ dyad_name: n, type_of_violence: '1', date_end: '2026-12-30', best: '2' }), G = (x, y) => r(`Government of ${x} - Government of ${y}`);
   const m = merge({}, [G('Cuba', 'United States of America'), G('Russia (Soviet Union)', 'Ukraine'), G('Cambodia (Kampuchea)', 'Thailand'), G('Finland', 'Russia (Soviet Union)')], { from: '2026-12-01', to: '2026-12-31' }, cfg.situations);
   assert.equal(m.cuba['2026-12-30'], 2); assert.equal(m['thailand-cambodia']['2026-12-30'], 2); assert.equal(m['nato-russia']['2026-12-30'], 2); assert.deepEqual(m.taiwan, {});
+});
+
+test('the 30-day chance of a deadly attack is saved and scored apart from the bands', () => {
+  const c = { windowDays: 90, usual: { war: [0.29, 0.21, 0.37, 0.13] }, attacks: { usual: 0.7 }, situations: { x: { kind: 'war', dyads: 'X' } } };
+  const e = entry({ conflictId: 'x', base: 25, outcomes: [{ id: 'same', p: 1 }], attack: { p: 0.8, days: 30 } }, c), d = { day: '2026-01-01', from: '2026-01-02', to: '2026-04-01' };
+  assert.deepEqual(e.attack, { p: 0.8, days: 30, usual: 0.7 });
+  assert.equal(score(d, e, { days: { x: { '2026-01-31': 2 } } }, c, [], '2026-05-01').attack.happened, true);
+  assert.deepEqual(score(d, e, { days: { x: { '2026-02-01': 2 } } }, c, [], '2026-05-01').attack, { said: 0.8, happened: false, error: 1.28, usual: 0.98 });
 });

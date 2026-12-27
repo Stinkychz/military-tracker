@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { outlook, round, war, tension } from '../outlook/outlook.mjs';
+import { attack, outlook, round, war, tension } from '../outlook/outlook.mjs';
 import { merge, mergeOthers, parseCsv, span, summary, update } from '../outlook/deaths.mjs';
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url)));
 const cfg = read('../outlook/config.json'), conflicts = read('../../data/conflicts.json'), deaths = read('../outlook/deaths.json');
@@ -120,4 +120,12 @@ test('the newer war model gives fair odds for every war, and the older one steps
 test('two outcomes with the same top chance are called too close, not decided by order', () => {
   const o = outlook(conflicts, { ...deaths, history: five }, force(0.3), cfg, now, { model }).items.filter((i) => i.basis === 'tested' && i.base);
   for (const i of o) assert.equal(i.headline === 'Too close to call', i.outcomes[0].p === i.outcomes[1].p, i.conflictId);
+});
+
+test('the chance of another deadly attack follows how often they happen, and leads when the bands tie', () => {
+  const p = (d) => attack(d, '2026-11-30', 0, now, cfg.attacks), daily = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [new Date(Date.parse('2026-11-30') - i * 86400e3).toISOString().slice(0, 10), 3]));
+  assert.ok(p(daily) > 0.95 && p({ '2026-02-01': 40 }) < 0.4); assert.equal(p({}), null);
+  const o = outlook(conflicts, { ...deaths, history: five }, force(0.3), cfg, now, { model }).items;
+  for (const i of o.filter((x) => x.base)) { assert.ok(i.attack.p > 0 && i.attack.p <= 0.95, i.conflictId); if (i.lead) assert.equal(i.outcomes[0].p, i.outcomes[1].p); }
+  assert.equal(o.find((x) => x.conflictId === 'iran').lead.label, 'Another deadly attack'); assert.ok(!o.find((x) => x.conflictId === 'cuba').attack);
 });

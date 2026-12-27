@@ -36,6 +36,13 @@ export function war(days, dataTo, states, cfg, past = null, model = null) {
   const more = { d2: L(past.d2), d5: L(past.d5), pk: L(past.peak) - a, sd: swing, ch: a - L(sum(90, 180)), age: L(past.years), oc: L(Math.max(past.near90 - d90, 0)), ocy: L(Math.max(past.near365 - d365, 0)) };
   return { d90, d365, p: blend(model, [...x, ...model.terms.slice(8).map((k) => more[k])].map((v) => +v.toFixed(9)), cfg.capWorse) };
 }
+/** The chance that an attack which kills someone is recorded in the next 30 days. Tested only for wars with 25 or more deaths in a year. */
+export function attack(days, dataTo, states, now, cfg) {
+  const end = Date.parse(dataTo), on = Object.entries(days).filter(([, v]) => v > 0).map(([d, v]) => [(end - Date.parse(d)) / DAY, v]).filter(([b]) => b >= 0 && b < 365);
+  const count = (n) => L(on.filter(([b]) => b < n).length), dead = (n) => L(on.reduce((s, [b, v]) => (b < n ? s + v : s), 0)); if (!on.length) return null;
+  const x = [states, L(Math.min(...on.map(([b]) => b))), count(30), count(90), count(365), dead(90), dead(365), Math.min(Math.max((now - end) / DAY / 30, 1), 2)];
+  return 1 / (1 + Math.exp(-cfg.coef.reduce((s, c, i) => s + c * x[i], cfg.intercept)));
+}
 export const tension = (since, cfg) => softmax(cfg, [Math.log(Math.min(Math.max(since, 7), 9999))]);
 
 const WAR_SRC = { source: 'Uppsala Conflict Data Program', url: 'https://ucdp.uu.se/downloads/' }, MID_SRC = { source: 'Militarized Interstate Disputes', url: 'https://correlatesofwar.org/data-sets/mids/' };
@@ -54,7 +61,11 @@ export function outlook(conflicts, deaths, assessments, cfg, now, { forces = [],
       const outcomes = list([['stops', quiet ? `It stays quiet: under ${Math.ceil(b * 0.1)} deaths` : few ? `Few or no battle deaths: under ${Math.ceil(b * 0.1)}` : `Fighting nearly stops: under ${n0(Math.max(b * 0.1, 1))} deaths`], ['eases', `Fighting eases: ${n0(b * 0.1)} to ${n0(b * 0.5)} deaths`],
         ['same', `It goes on at about this level: ${n0(b * 0.5)} to ${n0(b * 2)} deaths`], ['worse', `It gets much worse: over ${n0(b * 2)} deaths`]], r.p, 0.05);
       const top = outcomes[0], tied = outcomes.filter((o) => o.p === top.p), calm = tied.some((o) => ['stops', 'eases'].includes(o.id)) && (g.gravity.setBy === 'recent events' || seen.days >= 8);
-      items.push({ ...base, ...g, base: b, outcomes, headline: tied.length > 1 ? 'Too close to call' : calm ? `${top.id === 'stops' ? 'Few' : 'Fewer'} battle deaths, though attacks are still reported` : top.label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
+      const chance = Math.min(Math.round(attack(deaths.days[c.id], deaths.dataTo, s.states, now, cfg.attacks) * 20) / 20, 0.95), ends = iso(now + cfg.attacks.days * DAY);
+      const next = { attack: { p: chance, days: cfg.attacks.days, ends, label: 'Another attack that kills someone, in fighting between these sides', note: 'Tested on 9,172 past forecasts: when it said about 75%, that came true 74% of the time. Attacks that kill nobody are not counted, because no long record of them exists.' } };
+      // A tie between bands says little, so the page then leads with the question that has a clear answer.
+      if (tied.length > 1 && chance > 0.5) next.lead = { label: 'Another deadly attack', p: chance, ends };
+      items.push({ ...base, ...g, ...next, base: b, outcomes, headline: tied.length > 1 ? 'Too close to call' : calm ? `${top.id === 'stops' ? 'Few' : 'Fewer'} battle deaths, though attacks are still reported` : top.label.split(':')[0], basis: 'tested', dataTo: deaths.dataTo, ...WAR_SRC,
         basisNote: 'Tested on 9,172 past forecasts from 2012 to 2026, with records as late as they really are. Its top pick came true 54% of the time.',
         how: `The odds count only fighting that involves a government: ${n0(r.d90)} recorded deaths in the 90 days to ${deaths.dataTo}. Anything after that date, including truces and new offensives, is not in the odds yet. Recorded deaths are below the true number.${calm ? ' Attacks have been reported since then and are not in these odds. The odds are about deaths: attacks can go on while few people are killed.' : ''}` });
     } else if (s.kind === 'tension') {

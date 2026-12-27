@@ -26,13 +26,15 @@ export function wait(old, t) {
 }
 /** A reading this soon after another would use up one of the day's readings and show nothing new. */
 export const tooSoon = (old, t) => t - (old?.generated ?? 0) < 60;
-export function build({ old, t, assets, recorded }) {
-  return { v: 1, generated: t, recorded: recorded ? t : old?.recorded ?? 0, reads: { day: dayOf(t), n: readsToday(old, t) + 1 }, attribution, assets };
+export function build({ old, t, assets, recorded, requests = 1 }) {
+  return { v: 1, generated: t, recorded: recorded ? t : old?.recorded ?? 0, reads: { day: dayOf(t), n: readsToday(old, t) + requests }, attribution, assets };
 }
 export const aircraftOf = (live) => Object.fromEntries(Object.entries(live.assets || {}).filter(([id]) => id.startsWith('ac-')));
+/** Aircraft asked for by address are read only now and then, so an extra reading passes the last ones on, with their own older times. */
+export const listed = (old, now) => Object.fromEntries(Object.entries(old?.assets || {}).filter(([, a]) => a.feed === 'registered' && now - a.asOf < 1800));
 /** One reading in the same form as live.json. */
 export function toAssets({ t, obs }, airframes) {
-  return Object.fromEntries(obs.map((o) => [o.id, { ...describe(o.meta, o.id.slice(3), airframes), heard: true, p: o.pos ? point(o.pos) : null, ...(o.rough && { rough: o.rough }), feed: 'adsblol', asOf: t }]));
+  return Object.fromEntries(obs.map((o) => [o, describe(o.meta, o.id.slice(3), airframes)]).filter(([, meta]) => meta).map(([o, meta]) => [o.id, { ...meta, heard: true, p: o.pos ? point(o.pos) : null, ...(o.rough && { rough: o.rough }), feed: 'adsblol', asOf: t }]));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -47,7 +49,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (from) {
     const live = readJson(from, null), feed = live?.feeds?.adsblol;
     if (!feed?.ok) console.log('The recording has no new aircraft reading.');
-    else writeJson(out, build({ old, t: live.generated, assets: aircraftOf(live), recorded: true }));
+    else writeJson(out, build({ old, t: live.generated, assets: aircraftOf(live), recorded: true, requests: Math.abs((live.feeds.registered?.lastOk || 0) - live.generated) < 120 ? 2 : 1 }));
   } else {
     const s = wait(old, now()); console.log(`Last recording ${now() - (old?.recorded ?? 0)} s ago, waiting ${s} s, ${readsToday(old, now())} readings today`);
     await new Promise((ok) => setTimeout(ok, s * 1000));
@@ -57,7 +59,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     else {
       const read = parseAdsb(await getJson('https://api.adsb.lol/v2/mil'));
       if (!read.obs.length) throw new Error('adsb.lol listed no aircraft');
-      writeJson(out, build({ old, t: now(), assets: toAssets(read, await loadAirframes(path.join(process.env.RUNNER_TEMP || '/tmp', 'airframes.json'))) }));
+      writeJson(out, build({ old, t: now(), assets: { ...listed(old, now()), ...toAssets(read, await loadAirframes(path.join(process.env.RUNNER_TEMP || '/tmp', 'airframes.json'))) } }));
       console.log(`${read.obs.length} aircraft`);
     }
   }

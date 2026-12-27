@@ -12,6 +12,7 @@ import {createReports} from './social.js';
 import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor, when} from './news.js';
 import {placed, ageText} from './motion.js';
+import {keepCurrent} from './update.js';
 import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
 import {photo, typeName} from './photo.js';
 import {search, matcher} from './find.js';
@@ -38,17 +39,19 @@ const GROUPS = [
     ['clue', 'Unusual readings', 'event', 'Heat, GPS jamming, official notices', false], ['firing', 'Announced firing areas', null, 'Firing, launches and hazards at sea', false],
     ['exercise', 'Exercises', null, 'While they run', false]]],
   ['places', 'Places', [
-    ['nuke', 'Nuclear sites', 'nuke', 'With estimated warheads', false], ['missile', 'Missile and air defense sites', 'missile', 'Zoom in for names and circles', false], ['base', 'Bases', 'base', 'Worldwide. Zoom in for more US sites', false], ['home', 'Squadron home bases', 'home', 'Where aircraft belong, not where they are', false], ['army', 'Ground unit home bases', 'ground', 'Where units belong, not where they are', false], ['troops', 'Troops abroad', null, 'US and others, by country', false]]],
+    ['nuke', 'Nuclear sites', 'nuke', 'With estimated warheads', false], ['missile', 'Missile and air defense sites', 'missile', 'Zoom in for names and circles', false], ['base', 'Bases', 'base', 'Worldwide. Zoom in for more US sites', false], ['home', 'Home bases and ports', 'home', 'Where planes and ships belong, not where they are', true], ['army', 'Ground unit home bases', 'ground', 'Where units belong, not where they are', false], ['troops', 'Troops abroad', null, 'US and others, by country', false]]],
 ];
 const LAYERS = GROUPS.flatMap(g => g[2]);
 const SIMPLE = LAYERS.filter(l => l[4]).map(l => l[0]), DETAILED = [...SIMPLE, 'nuke', 'missile', 'social', 'clue', 'patrol', 'exercise'];
 const saved = (() => { try { return JSON.parse(localStorage.getItem('mt-view')) || {}; } catch { return {}; } })();
 // The map used to start with twice as many layers on. Everyone gets the simple view once, and can add layers back.
 if (saved.on && !(saved.v >= 3)) saved.on = SIMPLE;
+// Homes now count every aircraft and ship and show only close in, so they are switched on once for everyone.
+if (saved.on && !(saved.v >= 4)) saved.on = [...new Set([...saved.on, 'home'])];
 // Layers a returning visitor has already had the chance to switch off. Anything newer starts in its own default state.
 const OLD = ['carrier', 'ship', 'sub', 'aircraft', 'zones', 'event', 'signal', 'unit', 'parked', 'base', 'sat'];
 const S = {social: [], peek: false, strip: false, flat: false, on: new Set([...(saved.on || []), ...LAYERS.filter(l => l[4] && !(saved.on && (saved.known || OLD).includes(l[0]))).map(l => l[0])]), open: new Set(saved.open || ['forces']), page: null, nat: new Set(saved.nat || ['us', 'cn', 'ru', 'other']), tab: 'situations', sel: null, list: null, q: '', shown: {}, items: {}, moving: [], sats: [], ships: 'connecting', ready: false, raw: {}, drawn: {}};
-const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({v: 3, on: [...S.on], nat: [...S.nat], open: [...S.open], known: LAYERS.map(l => l[0])})); } catch {} };
+const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({v: 4, on: [...S.on], nat: [...S.nat], open: [...S.open], known: LAYERS.map(l => l[0])})); } catch {} };
 const NAT = {us: 'United States', cn: 'China', ru: 'Russia', other: 'Everyone else'};
 let M, T, post = null; // post: the open social report, kept so that a refresh doesn't reload its posts
 const reports = createReports(() => { clearTimeout(reports.wait); reports.wait = setTimeout(drawReports, 1500); });
@@ -68,7 +71,7 @@ function zoneGlyph(kind) {
 }
 const DOTS = {front: 'fight', firing: 'announced', exercise: 'announced', runit: 'held', troops: 'held', patrol: 'announced'};
 const shape = k => SHAPE[k] || k;
-const mark = x => x.x === 'stake' ? glyph('base', 'ink') : x.isRadar || x.isRadarArea ? glyph('contact', 'ink', true) : x.x === 'country' ? glyph('base', nation(x.code)) : x.isSocial ? glyph('report', 'ink', true) : x.x === 'nuke' ? glyph(x.plain ? 'base' : 'nuke', nation(x.operator), x.precision === 'area') : x.x === 'home' ? glyph(x.army ? 'ground' : 'home', nation(x.country)) : x.x === 'est' ? glyph(shape(x.kind), nation(x.country), 'dots') : x.x === 'missile' ? glyph('missile', nation(x.operator), x.ring) : x.x === 'sight' ? glyph('surface', nation(x.country), true) : x.x === 'clue' || x.x === 'anomaly' ? glyph('event', x.supports === false ? 'dim' : 'tension', true) : x.x && x.x !== 'site' ? zoneGlyph(DOTS[x.x] || 'announced') : x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('tension') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : shape(x.kind), nation(x.country), x.lastSeen || x.near || (!x.live && x.fix?.precision === 'area'));
+const mark = x => x.x === 'stake' ? glyph('base', 'ink') : x.isRadar || x.isRadarArea ? glyph('contact', 'ink', true) : x.x === 'country' ? glyph('base', nation(x.code)) : x.isSocial ? glyph('report', 'ink', true) : x.x === 'nuke' ? glyph(x.plain ? 'base' : 'nuke', nation(x.operator), x.precision === 'area') : x.x === 'natl' ? glyph('home', nation(x.country), 'dots') : x.x === 'home' ? glyph(x.army ? 'ground' : 'home', nation(x.country)) : x.x === 'est' ? glyph(shape(x.kind), nation(x.country), 'dots') : x.x === 'missile' ? glyph('missile', nation(x.operator), x.ring) : x.x === 'sight' ? glyph('surface', nation(x.country), true) : x.x === 'clue' || x.x === 'anomaly' ? glyph('event', x.supports === false ? 'dim' : 'tension', true) : x.x && x.x !== 'site' ? zoneGlyph(DOTS[x.x] || 'announced') : x.isConflict ? zoneGlyph(fighting(x) ? 'fight' : 'tension') : x.isBuildup ? zoneGlyph('tension') : x.isSat ? glyph('sat', 'ink', true) : x.isBase ? glyph('base', nation(x.operator)) : x.isEvent ? glyph('event', x.cls === 'fight' ? 'fight' : x.cls === 'signal' ? 'tension' : 'ink', x.precision === 'area' || x.quiet) : glyph(x.live && x.layer !== 'ship' ? 'aircraft' : shape(x.kind), nation(x.country), x.lastSeen || x.near || (!x.live && x.fix?.precision === 'area'));
 const fighting = c => ['war', 'active'].includes(c.status);
 const STATE = {war: 'War', active: 'Active fighting', ceasefire: 'Ceasefire', tension: 'Tension, no fighting'};
 const STATUS = {deployed: 'Deployed', underway: 'At sea', port: 'In port', maintenance: 'In maintenance', transit: 'In transit'};
@@ -190,7 +193,7 @@ function trackRecord() {
 }
 /** The likeliest result in a few words, with its own chance. A headline like "No attack: 70% in all" adds several outcomes up, so its number is used, not that of the first one. */
 function topOf(o) {
-  if (o?.lead) return {text: o.lead.label, p: o.lead.p};
+  if (o?.lead) return {text: o.lead.label, p: o.lead.p, ends: o.lead.ends};
   const t = o?.outcomes?.[0]; if (!t) return null;
   const text = o.headline || t.label, m = /^(.*?):? (\d+)% in all$/.exec(text); return m ? {text: m[1], p: m[2] / 100} : {text, p: t.p};
 }
@@ -202,6 +205,8 @@ function likely(o) {
     o.compare ? el('p', {class: 'small', text: o.compare}) : null,
     g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
     el('h3', {'data-note': topOf(o) ? `${topOf(o).text.length < 34 ? topOf(o).text.replace(/^./, c => c.toUpperCase()) : 'Likeliest'}, ${chance(topOf(o).p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
+    o.attack ? el('div', {class: 'odds'}, el('div', {}, el('span', {text: `${o.attack.label}, by ${fmtDay(dayMs(o.attack.ends))}`}), el('b', {style: 'flex:none', text: o.attack.p >= 0.95 ? '95% or more' : chance(o.attack.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${o.attack.p * 100}%`}))) : null,
+    o.attack ? el('p', {class: 'small dim', text: o.attack.note}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
     o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
     o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null, o.outcomes.length ? trackRecord() : null];
@@ -295,7 +300,7 @@ function viewPage() {
 function viewLayers() {
   const same = l => l.length === S.on.size && l.every(id => S.on.has(id)), view = (name, l) => el('button', {type: 'button', 'aria-pressed': String(same(l)), text: name, onclick: () => { S.on = new Set(l); remember(); refresh(); }});
   return [el('h2', {class: 'sr', text: 'Layers'}),
-    el('div', {class: 'seg views', role: 'group', 'aria-label': 'How much the map shows'}, view('Simple', SIMPLE), view('Detailed', DETAILED)), el('p', {class: 'small dim', style: 'margin:8px 0 16px', text: same(SIMPLE) ? 'Conflicts, ships, aircraft and submarines. Detailed adds nuclear and missile sites, social media posts and warning signs.' : same(DETAILED) ? 'Everything in Simple, plus nuclear and missile sites, social media posts and warning signs.' : 'Your own choice of layers. Simple brings back the calm view.'}),
+    el('div', {class: 'seg views', role: 'group', 'aria-label': 'How much the map shows'}, view('Simple', SIMPLE), view('Detailed', DETAILED)), el('p', {class: 'small dim', style: 'margin:8px 0 16px', text: same(SIMPLE) ? 'Conflicts, ships, aircraft and submarines, and their home bases when zoomed in. Detailed adds nuclear and missile sites, social media posts and warning signs.' : same(DETAILED) ? 'Everything in Simple, plus nuclear and missile sites, social media posts and warning signs.' : 'Your own choice of layers. Simple brings back the calm view.'}),
     ...GROUPS.map(([gid, title, list]) => { const open = S.open.has(gid), n = list.filter(l => S.on.has(l[0])).length;
       return el('section', {class: 'group'}, el('h3', {}, el('button', {type: 'button', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete(gid) : S.open.add(gid); remember(); render(); }}, el('span', {text: title}), el('small', {text: `${n} of ${list.length} on`}), el('svg', {viewBox: '0 0 16 16', 'aria-hidden': 'true'}, el('path', {svg: true, d: 'M4 6 L8 10 L12 6', fill: 'none', stroke: 'currentColor', 'stroke-width': 2})))), open ? list.map(layerRow) : null); }),
     el('div', {class: 'layer'}, el('button', {class: 'open', type: 'button', onclick: () => openPage('countries')}, glyph('base', 'ink', true), el('span', {}, el('b', {text: 'Countries and totals'}), el('small', {text: 'Everything known to exist, placed or not'})))),
@@ -305,7 +310,7 @@ function viewLayers() {
       zoneGlyph('fight'), 'Fighting', zoneGlyph('tension'), 'Tension, a ceasefire or forces gathering', glyph('surface', 'us'), 'Ship', glyph('carrier', 'us'), 'Aircraft carrier at sea', glyph('sub', 'us'), 'Submarine', glyph('aircraft', 'us'), 'Aircraft', glyph('event', 'fight'), 'Something that happened in the past 3 days', glyph('base', 'ink'), 'Shown when you open a conflict: a place it is fought over',
       groupGlyph('surface', 'us', 3), 'Several close together. Tap to see them. White when they are from different sides',
       glyph('surface', 'us', true), 'Outline: only the area is known', glyph('surface', 'us', 'dots'), 'Dotted: estimated, nobody has seen it there', el('span', {style: 'opacity:.45;display:grid'}, glyph('surface', 'us')), 'Faded: an older report',
-      ...(S.on.has('social') ? [glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped circle'] : []), ...(S.on.has('nuke') ? [glyph('nuke', 'other'), 'Nuclear site, with estimated warheads'] : []), ...(S.on.has('missile') ? [glyph('missile', 'other'), 'Missile or air defense site'] : []), ...(['patrol', 'firing', 'exercise', 'clue'].some(id => S.on.has(id)) ? [zoneGlyph('announced'), 'Announced, searched or approximate area'] : [])),
+      ...(S.on.has('social') ? [glyph('report', 'ink', true), 'Unverified social media posts, somewhere in the striped circle'] : []), ...(S.on.has('home') ? [groupGlyph('home', 'us', 48), 'Planes and ships that belong at this base or port. Dotted house: nobody names where'] : []), ...(S.on.has('nuke') ? [glyph('nuke', 'other'), 'Nuclear site, with estimated warheads'] : []), ...(S.on.has('missile') ? [glyph('missile', 'other'), 'Missile or air defense site'] : []), ...(['patrol', 'firing', 'exercise', 'clue'].some(id => S.on.has(id)) ? [zoneGlyph('announced'), 'Announced, searched or approximate area'] : [])),
     el('p', {class: 'small dim', style: 'margin-top:12px', text: 'Moving ships and aircraft are carried on from their last signal, for up to 8 minutes for aircraft and 30 for ships. Zoom in for what did not fit.'}),
     el('h3', {text: 'About'}), el('p', {class: 'small dim', text: 'Everything here comes from public sources. Most ships are known only from dated reports, so check the age on each one. Missing from the map does not mean missing from the sea.'}),
     db.newer.size ? el('p', {class: 'warn small', text: 'Some data is in a newer format than this page. Reload to update.'}) : null,
@@ -327,7 +332,7 @@ function viewEvents() {
 // A situation in the list: what it is, and the tested or estimated odds that matter most for it.
 function situationOdds(x) {
   const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), o = a?.outcomes.find(o => o.id === a.range.outcome); if (o) return {text: `${o.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}`, p: o.p};
-  const look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look); return top && {text: `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${top.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`, p: top.p};
+  const look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look); return top && {text: `Most likely by ${fmtDay(dayMs(top.ends || look.windowEnds))}: ${top.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`, p: top.p};
 }
 function situation(x) {
   const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id);
@@ -434,7 +439,7 @@ async function refresh() {
   const liveIds = new Set(moving.map(m => m.id)); g.parked = isNow() ? db.lastSeen.filter(m => !liveIds.has(m.id) && ok(m)) : [];
   const ev = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat) && t - e.t < 3 * DAY); g.event = ev.filter(e => !e.signal); g.signal = ev.filter(e => e.signal); g.base = db.bases.filter(ok);
   const e = extraAt(t), who = x => S.nat.has(nation(x.operator || x.country));
-  g.nuke = e.nuke.filter(who); g.sight = e.sight.filter(who); e.missile = e.missile.filter(who); g.missile = e.missile.filter(s => !s.ring); g.home = X.homes.filter(who); g.army = X.armies.filter(who);
+  g.nuke = e.nuke.filter(who); g.sight = e.sight.filter(who); e.missile = e.missile.filter(who); g.missile = e.missile.filter(s => !s.ring); g.home = X.homes.filter(who).sort((a, b) => (b.n || 0) - (a.n || 0)); g.natl = X.natl.filter(who); g.army = X.armies.filter(who);
   const likely = isNow() ? likelyNow(X.est.filter(who), moving, assetsAt(t)) : []; g.estair = likely.filter(q => q.air);
   // Each ship is drawn once: a recent report where it was reported, or an estimate once that report has aged. Aged reports stay in the layer's list, in search and on past dates.
   const guess = new Set(likely.map(q => q.unit)), drawn = new Set(); S.old = {};
@@ -446,12 +451,12 @@ async function refresh() {
   // A nuclear site and its base share one marker while both layers are on.
   if (S.on.has('nuke')) g.base = g.base.filter(b => !b.nuke?.some(id => g.nuke.some(n => n.id === id && n.base === b.id)));
   S.raw = {aircraft: g.aircraft, ship: g.ship}; for (const k in S.raw) S.drawn[k] = g[k] = g[k].map(nowPlace);
-  for (const k in g) { S.shown[k] = g[k].length; M.set(k, S.on.has(k) ? g[k] : []); }
+  for (const k in g) { S.shown[k] = g[k].length; M.set(k, S.on.has(k === 'natl' ? 'home' : k) ? g[k] : []); }
   S.shown.base = db.bases.filter(ok).length; M.set('site', S.on.has('base') && S.nat.has('us') ? db.sites : []); M.troops(S.on.has('troops') ? [...X.troops?.countries || [], ...X.abroad].filter(c => who(c) && c.activeDuty >= 100 && Number.isFinite(c.lat)) : []);
   const ra = radarAt(t); M.radar(S.on.has('radar') ? ra : []);
   M.past(!isNow()); await breathe(); if (mine !== turn) return;
   Object.assign(e, {patrol: e.patrol.filter(who), units: e.units.filter(who)}); drawAreas(e);
-  Object.assign(S.shown, {radar: ra.reduce((n, a) => n + a.found.length, 0) || null, home: X.homes.length ? g.home.length : null, army: X.armies.length ? g.army.length : null, missile: e.missile.length, social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
+  Object.assign(S.shown, {radar: ra.reduce((n, a) => n + a.found.length, 0) || null, home: X.homes.length ? [...g.home, ...g.natl].reduce((n, h) => n + (h.n ?? 1), 0) : null, army: X.armies.length ? g.army.length : null, missile: e.missile.length, social: null, zones: db.conflicts.length + db.buildups.length, front: null, clue: e.clue.length + e.anomaly.length, firing: e.firing.length, exercise: e.exercise.length, patrol: e.patrol.length, sat: S.sats.length || null, parked: db.lastSeen.length ? g.parked.length : null});
   S.items = {...g, radar: ra, missile: e.missile, base: db.bases.filter(ok), zones: [...db.buildups, ...db.conflicts], clue: [...e.anomaly.filter(a => !weak(a)), ...e.clue], firing: e.firing, exercise: e.exercise, patrol: e.patrol, sat: S.sats, troops: X.troops?.countries || []};
   await breathe(); if (mine !== turn) return;
   const z = S.on.has('zones'), week = Date.now() - t < 7 * DAY; M.zones(!z ? [] : week ? withFront(e) : db.conflicts.filter(fighting), c => !(week && db.byId.has('buildup-' + c.id))); if (z && !week && !S.told) { S.told = true; say('Conflict areas are drawn as they are today, not as they were then.'); } M.buildups(z && week ? db.buildups : []); M.night(t); M.show('sat', S.on.has('sat') && isNow());
@@ -554,7 +559,7 @@ async function main() {
   const dated = loadStatic().catch(() => {}), live = loadLive(S.on.has('signal')).catch(() => {}).then(() => { S.tried = true; }), news = loadNews().catch(() => {});
   M = NO_MAP;
   const map = createMap($('map'), {pad: () => pad(), onPick: id => { S.fromTab = false; S.page = S.list = null; S.q = $('q').value = ''; pick(id); }, onList: ids => { close(); S.page = null; S.q = $('q').value = ''; S.list = ids; S.strip = true; peek(true); openPanel(true); render(); panel.scrollTop = 0; }, onZoneless: () => { if (S.sel || S.list) { close(); S.list = null; render(); } openPanel(false); render(); }}).then(m => {
-    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); }; M.map.on('zoom', near);
+    M = m; const near = () => { document.body.classList.toggle('near', M.map.getZoom() > 3); if (M.map.getZoom() > 2) lookCloser(); if (M.map.getZoom() > 4 && S.on.has('home') && !X.based) loadHomes().then(refresh); }; M.map.on('zoom', near);
     // Moving the map while a chosen item or a map list is open means the map is what matters now, so the sheet steps down to its strip.
     M.map.on('dragstart', () => { if (!phone.matches || S.peek || !panel.classList.contains('open') || !(S.sel || S.list)) return; peek(true); render(); syncBack(); });
   }).catch(e => { console.error(e); say('This browser could not start the map (WebGL is needed). The lists still work.'); clearTimeout(say.t); });
@@ -570,7 +575,7 @@ async function main() {
   let namer; import('../ships/names.mjs').then(m => { namer = m.namer({loadRows: shipNameRows}); }).catch(() => {}); // without it, hidden ships keep the name they broadcast
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); if (namer) nameHiddenShips(namer).then(() => { if (isNow()) soon(); }).catch(() => {}); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
-  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadStraits(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
+  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadStraits(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('army')) await loadArmies(); };
   await more(); soon(); S.full = true;
   if (!phone.matches || location.hash.length > 1) lookCloser().then(soon);
   // The recording is published every few minutes at no fixed moment, so look often; an unchanged file costs almost nothing.
@@ -581,6 +586,7 @@ async function main() {
   startAir({wanted: () => !document.hidden && isNow() && S.on.has('aircraft') && navigator.onLine !== false, focus: known => { if (S.sel && known.has(S.sel)) return 2; const b = M?.map.getBounds(); return S.moving.some(x => known.has(x.id) && (!b || b.contains([x.lon, x.lat]))) ? 1 : 0; }, onAir: l => { setAir(l); if (S.path && l.some(x => x.id === S.sel)) { const s = l.find(x => x.id === S.sel); S.path = [...S.path, {t: s.seen, lat: s.lat, lon: s.lon}]; } if (isNow()) soon(); }});
   setInterval(again, 15 * 6e4); addEventListener('online', async () => { await loadLive(S.on.has('signal')); await again(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  keepCurrent({busy: () => !isNow() || T.playing || !!S.sel || !!S.list || !!S.q || !!document.querySelector('dialog[open]') || phone.matches && panel.classList.contains('open')});
 }
 for (const b of $('tabs').children) b.addEventListener('click', () => { const again = phone.matches && panel.classList.contains('open') && S.tab === b.dataset.tab && !S.sel && !S.list && !S.q && !S.page; close(); S.list = null; S.page = null; S.q = $('q').value = ''; S.tab = b.dataset.tab; S.fromTab = true; peek(S.strip = false); openPanel(!again); render(); panel.scrollTop = 0; });
 $('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; S.page = null; peek(S.strip = false); openPanel(!!S.q); render(); });

@@ -24,3 +24,5 @@ Not scored: incidents without deaths, and which kind of attack or settlement Cub
 
 Usual shares: wars 29, 21, 37 and 12% (18,638 past months; nearly stops, eases, same, much worse); a deadly clash 8% (4,221 past months); US force after a buildup 33% (12 of 36).
 Changing a rule needs a dated line here, and it applies only to forecasts saved after it.
+
+**2026-12-27, for forecasts saved from now on.** Wars also carry the chance that an attack which kills someone happens in the next 30 days. The answer is yes if UCDP records a death between the named sides in the 30 days after the forecast's day. It is scored at the same time as the 90-day bands, kept apart from their totals, and compared with always quoting 65% (19,031 past months).

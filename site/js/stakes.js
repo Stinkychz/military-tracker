@@ -3,7 +3,7 @@
 import {el, link, fmtDay, dayMs, DAY} from './util.js';
 import {db, opt} from './data.js';
 
-const got = new Map(), asked = new Map(), day = d => fmtDay(dayMs(d)), OLD_DAYS = 90;
+const got = new Map(), asked = new Map(), day = d => `${fmtDay(dayMs(d))}${+d.slice(0, 4) === new Date().getFullYear() ? '' : ` ${d.slice(0, 4)}`}`, OLD_DAYS = 90;
 /** A place as the page uses it, with an id of its own so that it can be chosen and linked to. */
 export const placesOf = s => s.places.map(p => ({...p, x: 'stake', id: `stake-${s.conflictId}-${p.id}`, conflictId: s.conflictId}));
 /** Asks for a conflict's file once, and calls `then` when it arrives. A conflict nobody has written about has no file. */

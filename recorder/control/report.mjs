@@ -13,5 +13,5 @@ for (const w of readJson(path.join(dir, 'index.json'), { wars: [] }).wars) {
   }
   const m = readJson(path.join(dir, w.id, 'moves.json'), { moves: [], steps: [] });
   console.log(`moves.json: ${fs.statSync(path.join(dir, w.id, 'moves.json')).size >> 10} KB, ${m.steps.length} steps`);
-  for (const x of m.moves) console.log(x.days ? `last ${x.days} days` : '', x.from, x.to, x.side, `${x.km2} km2, ${x.places} places`);
+  for (const x of m.moves) console.log(x.days ? `last ${x.days} days` : '', x.from, x.to, x.side, `${x.km2} km2, ${x.places ?? x.patches.length} ${x.places ? 'places' : 'patches'}`);
 }

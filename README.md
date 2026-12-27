@@ -39,6 +39,8 @@ None of these means somebody switched a transmitter off on purpose. The data can
 - A parked aircraft sends nothing, so it is absent from every live feed. `last-known.json` keeps each military aircraft at the last place it was heard in the past 14 days: `p` is that position with its time, `landed` and `why` say whether it looked like a landing, and `from` is the newest earlier point more than 300 km away. It may have moved since without being heard.
 - A position with flag `o` is the feed's last fix, up to its stated time; the aircraft was heard later without one.
 - `cat` is the airframe list's category. `milSource` says who called the aircraft military: the `feed`, or only the `list`, which can be wrong.
+- Whose aircraft is it: `recorder/lib/role.mjs` checks every aircraft against published evidence, because the feed's military mark also covers flying clubs and royal jets. Civilian ones are not kept. `role` is `government`, `police` or `coast guard`; without it the aircraft is military. `maybe` gives the reason when it is only probably military. `model` is the military type name of airliners and business jets. No aircraft is called military because of where or how it flies.
+- The feed `registered` asks every 15 minutes for up to 300 military aircraft that the feed's own list leaves out: ones the FAA Aircraft Registry says belong to US armed forces, contractors that work for them, and listed ones heard before. The list is `roster/registry.json`, made daily.
 - In `live.json`, `rough` is where the receiver that heard an aircraft roughly is, not where the aircraft is. It is never saved to tracks.
 
 ## Roster of aircraft
@@ -388,6 +390,10 @@ Ukraine comes from [VIINA](https://github.com/zhukovyuri/VIINA) (ODbL), read twi
 
 - Shares are of all Ukraine, Crimea included. A place counts with all the land nearer to it than to any other place, so the line is only as fine as the distance between villages, and gains over a week or a month are rough. Other counts of the same month differ by tens to hundreds of square km.
 - The source is usually a few days behind. `latest` is the day it describes.
+The other wars come from maps that volunteers keep up to date on Wikimedia Commons, read by `recorder/control/commons.mjs` every six hours. `recorder/control/maps.mjs` lists them, with the color of each side. The script reads the picture's colors, so town names and roads are filled in from what is around them. A picture that no longer lines up with the country's outline, or has colors it does not know, is refused: `control/status.json` says so, and the last good reading stays with its own date. Older versions of the same picture give the past. A patch over 2% of the country in one step carries `maybeRedrawn`, because it is more often volunteers changing how they color empty land than ground taken. These areas are marked `approx`, because a volunteer drew them by hand, and `checked` is when the script last looked for a newer version.
+
+Not covered: Haiti, Ethiopia, the Lake Chad area, Mozambique, Colombia, Iran and the fighting in and around Pakistan. No free, openly licensed map of who holds what there was found that is recent enough or can be read by a script. Eastern Congo's is from May 2025.
+
 - `node recorder/control/report.mjs <control folder>` prints all of it as numbers.
 
 ## Alerts

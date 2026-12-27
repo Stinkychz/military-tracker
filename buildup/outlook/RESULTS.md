@@ -39,6 +39,17 @@ Gain 0.010, 95% interval 0.006 to 0.014, and better in 14 of 15 years (worse in 
 
 New terms: deaths over 2 and 5 years, the deadliest 90 days of five years, how much months swing, the change from the 90 days before, the war's age, and other deaths in the same country. `model.json` is made by `model-test/export.py` from UCDP's files; `history.json` holds the days before November 2025. If the history is missing, the first method is used.
 
+## The chance that attacks continue. Live for 30 days since 2026-12-27
+Rules written first: PROTOCOL-attacks.md. Same 9,172 forecasts. The question is whether an attack that kills someone is recorded, because no long record of harmless attacks exists. Error is on the same 0 to 2 scale.
+
+| Question | Method | Share by recent activity | Overall share | Verdict |
+|---|---|---|---|---|
+| A deadly attack within 30 days | **0.262** | 0.281 | 0.429 | live: gain 0.014 to 0.025, every band within 5 points |
+| A deadly attack within 90 days | 0.181 | 0.194 | 0.284 | not live: said 35%, came true 42% |
+| Deadly attacks on 8 or more of 30 days | 0.144 | 0.240 | 0.357 | not live: said 45%, came true 39% |
+
+Knowing whether a deadly attack happened in the last 30 days cuts the 30-day error to 0.248, but it was 9 points off in one band and history's list is fuller than ours, so it is not used.
+
 ## Does news fill the weeks the death records miss? Tested 2026-12-27, and no
 Rules written first: PROTOCOL-news.md. 9,172 forecasts for 132 conflicts, 2012 to August 2026, with the records 1 to 2 months old as they are in real use. News is GDELT's daily count of assaults, fights and mass violence by country.
 
