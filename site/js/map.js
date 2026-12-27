@@ -1,5 +1,6 @@
 import {fc, pt, poly, lineF, circle, nation, agoMin, DAY} from './util.js';
-import {drawIcon, showAbove, isHeli, COLOR, TONE, ICON_RATIO} from './icons.js';
+import {drawIcon, showAbove, isHeli, codeNumber, COLOR, TONE, ICON_RATIO} from './icons.js';
+import {hasFlag, loadFlags} from './flags.js';
 import {freshness} from './data.js';
 import {tilting, dressEarth} from './basemap.js';
 const SEA = TONE.sea, LAND = TONE.land, FONT = ['Archivo Map'];
@@ -58,7 +59,9 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
     style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': TONE.space, 'horizon-color': '#4d8fd6', 'fog-color': TONE.space, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
   });
   map.setPadding(pad()); map.touchZoomRotate.disableRotation(); map.keyboard.enable();
-  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) map.addImage(e.id, drawIcon(e.id), {pixelRatio: ICON_RATIO}); });
+  map.on('styleimagemissing', e => { if (e.id.includes('|') && !map.hasImage(e.id)) { map.addImage(e.id, drawIcon(e.id), {pixelRatio: ICON_RATIO}); drawnIds.add(e.id); } });
+  // Flags are drawn blank until their picture has come, which waits for the first map (dress() below).
+  const drawnIds = new Set();
   await new Promise(r => map.isStyleLoaded() ? r() : map.once('load', r));
   // Handing the map data it already has makes it sort and place everything again, so only real changes go in, and a layer with nothing to draw is switched off.
   let fresh = 0; const have = {}, put = (id, data) => {
@@ -78,7 +81,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   src('night'); lay('night', 'fill', 'night', {'fill-color': TONE.space, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 1, small ? 0.42 : 0.26, 7, small ? 0.14 : 0.08], 'fill-antialias': false});
   await breathe();
   // Zones go under everything that can be tapped.
-  // An area is a soft patch without an outline: red where there is fighting, a fainter amber where there is tension. Only a chosen area gets a line around it.
+  // An area is a soft patch without an outline: red where there is fighting, a fainter orange where there is tension. Only a chosen area gets a line around it.
   const patch = (id, from, color, op, glow) => { lay(id + '-fill', 'fill', from, {'fill-color': color, 'fill-opacity': op, 'fill-antialias': false}); lay(id + '-glow', 'line', from, {'line-color': color, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 5, 6, 22], 'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 5, 6, 22], 'line-opacity': glow}); };
   const HOT = ['get', 'fighting']; src('buildup'); patch('buildup', 'buildup', COLOR.tension, 0.08, 0.12);
   src('zones'); patch('zone', 'zones', ['case', HOT, COLOR.fight, COLOR.tension], ['case', HOT, 0.2, 0.08], ['case', HOT, 0.22, 0.12]);
@@ -89,7 +92,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   src('social'); lay('social', 'fill', 'social', {'fill-pattern': 'hatch', 'fill-opacity': ['case', ['>', ['get', 'r'], 100], 0.2, 0.55]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]}); lay('social-line', 'line', 'social', {'line-color': COLOR.ink, 'line-width': 1, 'line-opacity': ['case', ['>', ['get', 'r'], 100], 0.25, 0.7]}, {}, {filter: ['any', ['>', ['get', 'r'], 100], ['>=', ['zoom'], 5]]});
   src('names'); lay('names', 'symbol', 'names', {'text-color': '#a9b8ca', 'text-halo-color': LAND, 'text-halo-width': 1.2, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 1, 7, 0]}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 15], 'text-max-width': 7}, {minzoom: 2});
   src('seas', fc(SEAS.map(([n, x, y, z]) => pt(x, y, {n, z})))); lay('seas', 'symbol', 'seas', {'text-color': '#6f8db0', 'text-halo-color': SEA, 'text-halo-width': 1}, {'text-field': ['get', 'n'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 11, 5, 16], 'text-letter-spacing': 0.06, 'text-max-width': 8}, {filter: ['>=', ['zoom'], ['get', 'z']]});
-  src('zone-names', fc([]), {generateId: true}); lay('zone-names', 'symbol', 'zone-names', {'text-color': ['case', ['get', 'fighting'], '#ffb0a6', '#ffd99a'], 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': ['case', ['==', ['get', 'mapped'], true], 1.8, 0.4]});
+  src('zone-names', fc([]), {generateId: true}); lay('zone-names', 'symbol', 'zone-names', {'text-color': ['case', ['get', 'fighting'], '#ffb0a6', '#ffcf9c'], 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': ['case', ['==', ['get', 'mapped'], true], 1.8, 0.4]});
 
   // The name stands at the circle's left edge, clear of the markers inside, and is never dropped for a lesser name.
   src('buildup-names', fc([]), {generateId: true}); lay('buildup-names', 'symbol', 'buildup-names', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-anchor': 'right', 'text-justify': 'right', 'text-offset': [-0.5, 0], 'text-allow-overlap': true});
@@ -106,7 +109,9 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   src('sel-line'); lay('sel-line', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 1.6, 'line-opacity': 0.85, 'line-dasharray': [2, 2]}, {}, {filter: ['!', ['get', 'real']]}); lay('sel-line-real', 'line', 'sel-line', {'line-color': COLOR.ink, 'line-width': 2}, {}, {filter: ['get', 'real']});
 
   // A name that is not shown yet must be empty, not see-through, or it would still push other markers away.
-  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': TONE.space, 'text-halo-width': 1.6, 'text-opacity': 1}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': id === 'sel', 'icon-ignore-placement': id === 'sel', 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'rank'], ['get', 'point_count'], 0]], 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': more.at ? ['step', ['zoom'], '', more.at, ['get', 'name']] : ['get', 'name'], 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.3, 'text-max-width': 10}, filter ? {filter} : {});
+  // Beside every marker stands its country's flag, so that sides can be told apart without colour. Closer in, the name follows it.
+  const flag = ['case', ['!=', ['get', 'flag'], ''], ['image', ['get', 'flag']], ''], named = at => { const mark = ['format', flag, {'vertical-align': 'center'}], full = ['format', flag, {'vertical-align': 'center'}, ['case', ['!=', ['get', 'flag'], ''], ' ', ''], {}, ['get', 'name'], {}]; return at ? ['step', ['zoom'], mark, at, full] : full; };
+  const icon = (id, source, size, more = {}, opacity = ['get', 'op'], filter) => lay(id, 'symbol', source, {'icon-opacity': opacity, 'text-color': COLOR.ink, 'text-halo-color': TONE.space, 'text-halo-width': 1.6, 'text-opacity': 1}, {'icon-image': ['get', 'icon'], 'icon-size': size, 'icon-allow-overlap': id === 'sel', 'icon-ignore-placement': id === 'sel', 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'rank'], ['get', 'point_count'], 0]], 'icon-rotate': ['coalesce', ['get', 'rot'], 0], 'icon-rotation-alignment': id === 'aircraft' ? 'map' : 'viewport', 'icon-pitch-alignment': 'viewport', 'text-field': named(more.at), 'text-font': FONT, 'text-size': 13, 'text-optional': true, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.1, 'text-max-width': 10}, filter ? {filter} : {});
   // From zoom 4 (a whole number, since MapLibre works such a value out once for each), an item with a `shape` is drawn as a 3D model instead. Set once here: changing it later while new data arrives can make MapLibre mix up two versions of a tile.
   const flatOnly = op => ['step', ['zoom'], op, 4, ['case', ['has', 'shape'], 0, op]];
   const grow = (a, b) => ['interpolate', ['linear'], ['zoom'], 1, a, 7, b];
@@ -127,12 +132,12 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   aside('natl', ['format', ['image', ['get', 'icon']], {'vertical-align': 'center'}]);
   for (const s of CLUSTERED) {
     if (CLUSTERED.indexOf(s) % 8 === 0) await breathe();
-    src(s, fc([]), {cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'home' ? 110 : s === 'aircraft' || s === 'sea' ? 72 : 60, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {...Object.fromEntries(TONES.map(t => [t, ['max', ['case', ['==', ['get', 'tone'], t], 1, 0]]])), ...(s === 'home' ? {n: ['+', ['coalesce', ['get', 'n'], 1]]} : {})}});
+    src(s, fc([]), {generateId: true, cluster: true, clusterRadius: s === 'carrier' ? 26 : s === 'home' ? 110 : s === 'aircraft' || s === 'sea' ? 72 : 60, clusterMaxZoom: s === 'aircraft' ? 5 : 12, clusterProperties: {...Object.fromEntries(TONES.map(t => [t, ['max', ['case', ['==', ['get', 'tone'], t], 1, 0]]])), low: ['min', ['case', ['all', ['==', ['get', 'tone'], 'other'], ['>', ['get', 'nat'], 0]], ['get', 'nat'], 999]], high: ['max', ['case', ['==', ['get', 'tone'], 'other'], ['get', 'nat'], 0]], ...(s === 'home' ? {n: ['+', ['coalesce', ['get', 'n'], 1]]} : {})}});
     icon(s, s, s === 'carrier' ? grow(0.78, 1) : s === 'nuke' ? grow(0.42, 0.9) : s === 'home' ? 1 : grow(0.6, 0.85), {at: s === 'carrier' ? 3 : s === 'home' ? 6 : 4.2}, flatOnly(['get', 'op']), ['!', ['has', 'point_count']]);
     icon(s + '-many', s, 1, {}, 1, ['has', 'point_count']);
     const kind = {carrier: 'carrier', sea: 'surface', unit: 'ground', event: 'event', signal: 'event', parked: 'aircraft', aircraft: 'aircraft', nuke: 'nuke', missile: 'missile', home: 'home', army: 'ground', est: 'surface', estair: 'aircraft', 'social-dot': 'report'}[s];
     // A group's marker and number are one drawn pill inside a piece of text, because only text can step aside to a free spot beside the group's middle.
-    const pic = ['concat', `grp|${kind}|`, GROUP_TONE, `|${s.startsWith('est') ? 'dots' : 'solid'}|`, s === 'home' ? SHORT : ['to-string', ['get', 'point_count_abbreviated']]];
+    const pic = ['concat', `grp|${kind}|`, GROUP_TONE, `|${s.startsWith('est') ? 'dots' : 'solid'}|`, s === 'home' ? SHORT : ['to-string', ['get', 'point_count_abbreviated']], '|', ['case', has('us'), `${codeNumber('US')}.`, ''], ['case', has('cn'), `${codeNumber('CN')}.`, ''], ['case', has('ru'), `${codeNumber('RU')}.`, ''], ['case', ['>', ['get', 'high'], 0], ['concat', ['to-string', ['get', 'low']], '.'], ''], ['case', ['>', ['get', 'high'], ['get', 'low']], ['concat', ['to-string', ['get', 'high']], '.'], '']];
     aside(s + '-many', ['format', ['image', pic], {'vertical-align': 'center'}]);
     // Zoomed out, a group stays hidden until trim() has found it on the near side of the globe, so new data can't flash beside it.
     // The change comes at a whole zoom level, because MapLibre works this out once for each level of map tiles.
@@ -141,7 +146,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   }
   await breathe();
   // The warhead range is what people look for, so it shows before the name does.
-  map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], '', 3.5, ['case', ['==', ['get', 'count'], ''], '', ['concat', ['get', 'count'], ' warheads']], 6, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']]]);
+  map.setLayoutProperty('nuke', 'text-field', ['step', ['zoom'], ['format', flag, {'vertical-align': 'center'}], 3.5, ['format', flag, {'vertical-align': 'center'}, ' ', {}, ['case', ['==', ['get', 'count'], ''], '', ['concat', ['get', 'count'], ' warheads']], {}], 6, ['format', flag, {'vertical-align': 'center'}, ' ', {}, ['case', ['==', ['get', 'count'], ''], ['get', 'name'], ['concat', ['get', 'name'], '\n', ['get', 'count'], ' warheads']], {}]]);
   map.setLayoutProperty('home', 'text-radial-offset', 2.6);
   const from = (s, z) => { for (const l of [s, s + '-many']) if (map.getLayer(l)) map.setLayerZoomRange(l, z, 24); }; for (const s in CLOSER) if (s !== 'radar') from(s, CLOSER[s]);
   src('sel'); lay('sel-ring', 'circle', 'sel', {'circle-radius': 21, 'circle-radius-transition': {duration: calm ? 0 : 260}, 'circle-color': 'rgba(241,245,250,.1)', 'circle-stroke-color': COLOR.ink, 'circle-stroke-width': 1.6}); icon('sel', 'sel', 0.85, {}, flatOnly(1)); map.setLayoutProperty('sel', 'text-field', '');
@@ -153,6 +158,8 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   const late = {wars: null, trails: null}, asked = {}, ask = k => (...a) => { asked[k] = a; late[k]?.(...a); };
   let models = null; const dress = async () => {
     paint();
+    // A few flags at a time, so a slow phone still answers to touch in between.
+    loadFlags().then(async ok => { let n = 0; if (ok) for (const id of [...drawnIds]) if (/^flag\||^grp\|.*\.$/.test(id)) { map.updateImage(id, drawIcon(id)); if (++n % 12 === 0) await breathe(); } });
     const [later, {addModels}, {addWars}, {addTrails}] = await Promise.all([import('./models.js'), import('./models-layer.js'), import('./war-layer.js'), import('./trails.js')]); await breathe();
     late.wars = addWars(map, {before: 'sel-area'}); await breathe(); late.trails = addTrails(map, {before: 'sel-area', calm}); for (const k in late) if (asked[k]) late[k](...asked[k]); await breathe();
     addModels(map, {layers: [...CLUSTERED, 'sel'], before: map.getStyle().layers.find(l => l.type === 'symbol' && CLUSTERED.some(c => l.id.startsWith(c)))?.id});
@@ -188,8 +195,9 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
   // A group at the globe's rim can step aside into empty space, so groups too close to the rim are hidden until the globe turns.
   // Conflict names go by the same rule, and by the screen's sides, where they would be cut in half, and by the timeline, which would cover them.
   map.setPaintProperty('zone-names', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
+  for (const s of CLUSTERED) map.setPaintProperty(s, 'text-opacity', ['step', ['zoom'], ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1], 5, 1]); // a flag beside a marker at the rim would hang over space
   map.setPaintProperty('buildup-names', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
-  const MANY = [...CLUSTERED.map(s => s + '-many'), 'zone-names', 'buildup-names'], rim = () => {
+  const MANY = [...CLUSTERED, ...CLUSTERED.map(s => s + '-many'), 'zone-names', 'buildup-names'], rim = () => {
     const c = map.getCenter(), z = map.getZoom(), R = 512 * 2 ** z / (2 * Math.PI * Math.cos(c.lat * Math.PI / 180)), D = map.transform.cameraToCenterDistance;
     return map.getProjection()?.type === 'mercator' ? Infinity : D * R / Math.sqrt((D + R) ** 2 - R ** 2);
   };
@@ -201,13 +209,13 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
     map.on('move', place); map.on('resize', place); map.on('projectiontransition', place); place();
   }
   // The name of a buildup runs about 130 px to the left of its point, so both ends must be on the globe.
-  const atRim = (f, o = map.project(map.getCenter()), r = rim()) => { const q = map.project(f.geometry.coordinates), y = q.y - o.y; return Math.hypot(q.x - o.x, y) > r - 30 || (f.source === 'buildup-names' && Math.hypot(q.x - 130 - o.x, y) > r); };
+  const atRim = (f, o = map.project(map.getCenter()), r = rim()) => { const q = map.project(f.geometry.coordinates), y = q.y - o.y; return Math.hypot(q.x - o.x, y) > r - 44 || (f.source === 'buildup-names' && Math.hypot(q.x - 130 - o.x, y) > r); };
   let trimmed = false;
   const trim = () => {
     const {clientWidth: wide, clientHeight: high} = map.getContainer(), floor = high - (map.getPadding().bottom || 0) - 12, cutOff = q => Math.abs(q.x - wide / 2) > wide / 2 - 45 || q.y > floor;
     const low = map.getZoom() < 5; if (!low && !trimmed) return; trimmed = low;
     const o = map.project(map.getCenter()), r = rim();
-    for (const f of map.queryRenderedFeatures({layers: MANY})) { const edge = low && (atRim(f, o, r) || (f.source === 'zone-names' && cutOff(map.project(f.geometry.coordinates)))), at = {source: f.source, id: f.id}; if (f.id != null && map.getFeatureState(at).edge !== edge) map.setFeatureState(at, {edge}); }
+    for (const f of map.queryRenderedFeatures({layers: MANY})) { const edge = low && (atRim(f, o, r) || (f.source === 'zone-names' && cutOff(map.project(f.geometry.coordinates))) || (f.properties.cluster && Math.abs(map.project(f.geometry.coordinates).x - wide / 2) > wide / 2 - 26)), at = {source: f.source, id: f.id}; if (f.id != null && map.getFeatureState(at).edge !== edge) map.setFeatureState(at, {edge}); }
   };
   let last = 0; const soon = () => { if (performance.now() - last > (small ? 300 : 80)) { last = performance.now(); trim(); } };
   map.on('move', soon); map.on('render', () => { if (performance.now() < fresh) soon(); }); map.on('idle', trim);
@@ -242,7 +250,7 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
     const gap = r => Math.min(...r.map(([o, a]) => Math.hypot(o - x.lon, a - x.lat))), close = parts.filter(r => r.every(([o]) => Math.abs(o - x.lon) < 60)).sort((a, b) => gap(a) - gap(b)); return (x.x === 'est' && !x.air ? close.filter((r, i) => !i || gap(r) < 12) : close).flat();
   }
   // A house with the number of aircraft and ships that belong there. Dotted: they exist, but nobody names their base or port.
-  const houseOf = x => ({icon: `grp|home|${nation(x.country)}|${x.x === 'natl' ? 'dots' : 'solid'}|${shortNum(x.n)}`, op: 1, n: x.n, rank: x.n, tone: nation(x.country), country: x.country});
+  const houseOf = x => ({icon: `grp|home|${nation(x.country)}|${x.x === 'natl' ? 'dots' : 'solid'}|${shortNum(x.n)}|${codeNumber(x.country) ? codeNumber(x.country) + '.' : ''}`, op: 1, n: x.n, rank: x.n, tone: nation(x.country), country: x.country});
   const markerOf = x => {
     if (x.isSocial) return {icon: 'report|ink|open', op: 1};
     if (x.x === 'nuke') return {icon: `${x.plain ? 'base' : 'nuke'}|${nation(x.operator)}|${x.precision === 'area' ? 'open' : 'solid'}`, op: 1, count: x.count || ''};
@@ -261,9 +269,9 @@ export async function createMap(node, {onPick, onList, onArea, onZoneless, pad =
     return {icon: `${shape(x.kind)}|${nation(x.country)}|${x.fix?.precision === 'area' ? 'open' : 'solid'}`, op: freshness(x.fix?.age ?? 0)};
   };
   const feat = x => {
-    const m = markerOf(x), [kind, tone, fill] = m.icon.split('|'), heli = isHeli(x.type) && x.layer !== 'ship';
+    const of = x.isEvent || x.isSocial || x.isRadar ? '' : x.operator || x.nat || x.country, m = markerOf(x), [kind, tone, fill] = m.icon.split('|'), heli = isHeli(x.type) && x.layer !== 'ship';
     const model = models && !['home', 'natl', 'est'].includes(x.x) && !x.isBase && !x.isEvent && (fill === 'solid' || x.lastSeen) ? models.shapeOf(kind === 'aircraft' ? heli ? 'heli' : kind : x.kind || kind, x.type, x.country) : null;
-    return pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, tone, kind: heli ? 'heli' : x.kind || '', ...m, ...(model ? {shape: model, wake: !!x.live && x.layer === 'ship' && x.kt >= 3} : {})});
+    return pt(x.lon, x.lat, {id: x.id, name: x.short || x.name, tone, nat: codeNumber(of), flag: hasFlag(of) && !m.icon.startsWith('grp|') ? `flag|${of}` : '', kind: heli ? 'heli' : x.kind || '', ...m, ...(model ? {shape: model, wake: !!x.live && x.layer === 'ship' && x.kt >= 3} : {})});
   };
   const parts = {}; let joining = false;
   return {

@@ -103,7 +103,7 @@ export async function shade(map, on) {
   if (!shown) return; // closed while the outlines were loading
   if (map.getSource('risk')) map.getSource('risk').setData(data);
   else {
-    const under = map.getLayer('zone-fill') ? 'zone-fill' : undefined, amber = '#ffb83d';
+    const under = map.getLayer('zone-fill') ? 'zone-fill' : undefined, amber = '#ff9a2b';
     map.addSource('risk', {type: 'geojson', data});
     map.addLayer({id: 'risk', type: 'fill', source: 'risk', paint: {'fill-color': amber, 'fill-opacity': ['get', 'op']}}, under);
     map.addLayer({id: 'risk-line', type: 'line', source: 'risk', paint: {'line-color': amber, 'line-width': 0.8, 'line-opacity': 0.45}}, under);
