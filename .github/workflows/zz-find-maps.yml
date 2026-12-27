@@ -1,0 +1,27 @@
+name: Find maps
+on: { pull_request: { paths: ['.github/workflows/zz-find-maps.yml'] } }
+permissions: { contents: read }
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          cat > f.py <<'P'
+          import json,time,urllib.parse,urllib.request
+          def q(**k):
+              k.update(format='json',action='query',prop='imageinfo',iiprop='timestamp|size|user|extmetadata',iiextmetadatafilter='LicenseShortName')
+              for t in range(3):
+                  try: return json.load(urllib.request.urlopen(urllib.request.Request('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(k),headers={'User-Agent':'open-source-military-tracker/1.0 (automated, open source)'}),timeout=20)).get('query',{}).get('pages',{})
+                  except Exception as e: print('!',e); time.sleep(6)
+              return {}
+          def show(p,since='2026'):
+              for x in sorted(p.values(),key=lambda x:x.get('imageinfo',[{}])[0].get('timestamp',''),reverse=True):
+                  i=x.get('imageinfo')
+                  if i and i[0]['timestamp'][:4]>=since: print(i[0]['timestamp'][:10],i[0]['width'],i[0]['height'],i[0]['extmetadata'].get('LicenseShortName',{}).get('value'),x['title'])
+          show(q(titles='File:Map of the Somali Civil War.svg|File:MaliWar.svg|File:Zone-de-controle-M23.svg|File:Jihadist Insurgency in Burkina Faso.svg|File:Southern Sudan Civil War.svg|File:Libyan Civil War.svg|File:War in Central African Republic.svg'),'2000')
+          for t in ['Gaza war control map','Syrian civil war map','Ethiopian civil war map Fano','Lebanon Israel occupation map 2026','Haiti gangs control map','Cabo Delgado insurgency map','Boko Haram insurgency map','ISWAP map','Al-Shabaab Somalia control map','Sahel insurgency map JNIM','Colombia ELN FARC dissidents map','M23 Kivu control map','South Sudan civil war map 2026','Afghanistan Pakistan conflict map 2026','Balochistan insurgency map','Pakistan Taliban map 2026','Military situation 2026','Iran war 2026 map','Niger insurgency map','Somaliland SSC-Khatumo control map']:
+              print('#',t); show(q(generator='search',gsrnamespace=6,gsrsearch=t+' filetype:drawing',gsrlimit=40)); time.sleep(1.5)
+              show(q(generator='search',gsrnamespace=6,gsrsearch=t+' filetype:bitmap',gsrlimit=20,gsrsort='last_edit_desc')); time.sleep(1.5)
+          P
+          python3 -I f.py
