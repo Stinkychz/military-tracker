@@ -167,5 +167,6 @@ test('places: captions, seas, old reports and the small file', () => {
   assert.equal(units[1].last.place, 'P'); assert.equal(units[1].seen, undefined);
   assert.deepEqual(r.sightings.map((s) => s.t), ['2026-12-01', '2026-11-01', '2026-10-23']);
   units[0].reportId = 'x'; assert.deepEqual(placedOnly(r).units.map((u) => u.id), ['b']);
+  units[0].newer = true; assert.deepEqual(placedOnly(r).units.map((u) => [u.id, u.reportId]), [['a', 'x'], ['b', undefined]]);
   const sea = seaArea(['Red Sea']); assert.ok(sea.lat > 12 && sea.lat < 28 && sea.lon > 33 && sea.lon < 43); assert.equal(seaArea(['No Sea']), null);
 });

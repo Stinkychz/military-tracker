@@ -1,4 +1,4 @@
-import {fc, pt, poly, lineF, circle, nation, DAY} from './util.js';
+import {fc, pt, poly, lineF, circle, nation, agoMin, DAY} from './util.js';
 import {drawIcon, isHeli, COLOR, TONE, ICON_RATIO} from './icons.js';
 import {freshness} from './data.js';
 const SEA = TONE.sea, LAND = TONE.land, FONT = ['Archivo Map'];
@@ -230,7 +230,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     radar(areas) {
       const box = ([x0, y0, x1, y1]) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
       put('radar-box', fc(areas.map(a => box(a.box))));
-      put('radar-name', fc(areas.map(a => pt(a.box[0], a.box[3], {id: a.id, n: `${a.found.length} ships by radar`}))));
+      put('radar-name', fc(areas.map(a => pt(a.box[0], a.box[3], {id: a.id, n: `${a.found.length} ships by radar, ${agoMin(a.seen, Date.now())}`}))));
       put('radar', fc(areas.flatMap(a => a.found.map(s => pt(s.lon, s.lat, {id: s.id, big: s.lengthM >= 150, op: s.seenBefore >= 2 ? 0.5 : 1})))));
     },
     night(t) { if (Math.abs(t - (have.nightAt || 0)) > 3e5) { have.nightAt = t; put('night', nightShade(t)); } },

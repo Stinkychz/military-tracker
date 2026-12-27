@@ -120,12 +120,19 @@ export async function loadSites() {
 /** Where units that nobody has reported lately probably are. A big file, so it loads after everything else and only once it is wanted. */
 export async function loadLikely() {
   const d = await opt('estimates.json', true, true); if (!Array.isArray(d?.items)) return; const v = X.estView = estimates(d);
-  X.est = good(v.data.items).filter(placed).map(i => ({...i, x: 'est', id: 'est-' + i.id, unit: i.id, air: i.kind === 'air', source: i.from?.source, url: i.from?.url}));
+  const same = sameUnit(db.assets);
+  X.est = good(v.data.items).filter(placed).map(i => ({...i, x: 'est', id: 'est-' + same(i), unit: same(i), listId: i.id, air: i.kind === 'air', source: i.from?.source, url: i.from?.url}));
+}
+/** Estimates use the ship lists' ids and hand-checked reports have their own, so the two are matched by country and hull number. A number several ships share matches none. */
+export function sameUnit(assets) {
+  const key = (c, h) => /\d/.test(h || '') ? `${c}|${h.toUpperCase().replace(/[^A-Z0-9]/g, '')}` : '', by = new Map(), ids = new Set(assets.map(a => a.id));
+  for (const a of assets) if (['carrier', 'sub', 'ship'].includes(a.layer)) { const k = key(a.country, a.hull); if (k) by.set(k, by.has(k) ? null : a.id); }
+  return i => ids.has(i.id) || i.kind === 'air' ? i.id : by.get(key(i.country, i.hull)) || i.id;
 }
 /** Leaves out units that are heard live, and ones whose dated marker already stands inside the estimated area. */
 export function likelyNow(list, moving, assets) {
-  const live = new Set(moving.flatMap(m => [m.id, m.ref, m.unit])), at = new Map(assets.map(a => [a.id, a]));
-  return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
+  const live = new Set(moving.flatMap(m => [m.id, m.ref, m.unit]).filter(Boolean)), at = new Map(assets.map(a => [a.id, a]));
+  return list.filter(e => { const a = at.get(e.unit); return !live.has(e.unit) && !live.has(e.listId) && !(a && placed(a) && a.fix?.precision !== 'area' && e.radiusKm <= 100 && near(a, e, e.radiusKm)); });
 }
 /** Squadrons by the base they belong to, one marker per base. They deploy, so this never says where the aircraft are. */
 export async function loadHomes() {
@@ -157,7 +164,7 @@ export function extraAt(t, now = Date.now()) {
   const recent = now - t < 7 * DAY, day = dayOf(t), report = X.front?.reports.find(r => Date.parse(r.published) <= t + 6e4);
   const fresh = report && t - Date.parse(report.published) < 4 * DAY;
   return {
-    nuke: X.nuke, missile: X.missile, sight: X.sight.filter(s => s.t <= t && t - s.t < 30 * DAY), patrol: X.patrol.filter(p => p.t <= t && t - p.t < 7 * DAY),
+    nuke: X.nuke, missile: X.missile, sight: X.sight.filter(s => s.t <= t && t - s.t < 7 * DAY), patrol: X.patrol.filter(p => p.t <= t && t - p.t < 7 * DAY),
     firing: X.firing.filter(a => a.from <= t && a.until > t), clue: recent ? X.clue.filter(c => placed(c) && t >= c.t - DAY && t - c.t < 2 * DAY) : [],
     exercise: X.exercise.filter(e => e.start && e.end && e.start <= day && e.end >= day), anomaly: recent ? X.anomaly?.items.filter(placed) || [] : [],
     sectors: fresh ? report.sectors.map(s => ({...s, x: 'front', id: 'front-' + s.id, sector: true, published: report.published})) : [], control: recent ? X.control : null, units: recent ? X.units.filter(u => t - u.t < 14 * DAY) : [],

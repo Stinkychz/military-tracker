@@ -1,11 +1,11 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
+import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
 import {createMap, breathe, CLOSER} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, weak, conflictExtra, basePicture} from './extra-views.js';
 import {viewCountries, viewCountry, countryList, subCountry} from './countries.js';
-import {loadRadar, radarAt, findRadar, subRadar, viewRadar, viewRadarArea, basePhoto} from './radar.js';
+import {loadRadar, radarAt, radarPage, findRadar, subRadar, viewRadar, viewRadarArea, basePhoto} from './radar.js';
 import {createTimeline} from './timeline.js';
 import {iconPath, iconDetail, drawIcon, COLOR, TONE, ICON_RATIO} from './icons.js';
 import {createReports} from './social.js';
@@ -17,14 +17,14 @@ const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'
 const GROUPS = [
   ['forces', 'Forces', [
     ['carrier', 'Aircraft carriers', 'carrier', 'Dated reports', true], ['ship', 'Other ships', 'surface', 'Dated reports and live signals', true],
-    ['radar', 'Ships seen by radar', 'contact', 'By satellite, unidentified', true],
-    ['sub', 'Submarines', 'sub', 'Last public sighting only', true], ['est', 'Estimated ships and subs', 'sub', 'Where unseen ones probably are', true], ['aircraft', 'Aircraft', 'aircraft', 'Recorded signals', true],
+    ['radar', 'Ships seen by radar', 'contact', 'Unidentified, satellite passes of the past 2 days', false],
+    ['sub', 'Submarines', 'sub', 'Last public sighting only', true], ['est', 'Estimated ships and subs', 'sub', 'Where ones not seen lately probably are', true], ['aircraft', 'Aircraft', 'aircraft', 'Recorded signals', true],
     ['parked', 'Aircraft last seen', 'aircraft', 'Not heard now, past 14 days', false], ['estair', 'Estimated aircraft', 'aircraft', 'Where silent ones probably landed', false], ['unit', 'Air and ground units', 'ground', 'Dated reports', false],
-    ['sight', 'Warships seen near Japan', 'surface', 'Reported by Japan, past 30 days', true], ['patrol', 'Submarine hunts', 'patrol', 'Patrol aircraft, past week', true],
+    ['sight', 'Warships seen near Japan', 'surface', 'Reported by Japan, past 7 days', true], ['patrol', 'Submarine hunts', 'patrol', 'Patrol aircraft, past week', true],
     ['sat', 'Military satellites', 'sat', 'Calculated from published orbits', false]]],
   ['conflict', 'Conflict', [
     ['zones', 'Conflicts and buildups', null, 'Fighting, tension, assessments', true], ['front', 'Front line in Ukraine', null, 'Who holds what, attacks per sector', true],
-    ['event', 'Events', 'event', 'The week before the time shown', true], ['social', 'Social media reports', 'report', 'Unverified posts, past day', true], ['signal', 'Signals lost and returned', 'event', 'Unexplained ones, past day', false]]],
+    ['event', 'Events', 'event', 'The 3 days before the time shown', true], ['social', 'Social media reports', 'report', 'Unverified posts, past day', true], ['signal', 'Signals lost and returned', 'event', 'Unexplained ones, past day', false]]],
   ['signs', 'Warning signs', [
     ['clue', 'Unusual readings', 'event', 'Heat, GPS jamming, official notices', true], ['firing', 'Announced firing areas', null, 'Firing, launches and hazards at sea', false],
     ['exercise', 'Exercises', null, 'While they run', true]]],
@@ -33,10 +33,12 @@ const GROUPS = [
 ];
 const LAYERS = GROUPS.flatMap(g => g[2]);
 const saved = (() => { try { return JSON.parse(localStorage.getItem('mt-view')) || {}; } catch { return {}; } })();
+// Radar finds were on at first and filled the map with old unnamed dots, so they are switched off once for everyone.
+if (saved.on && !(saved.v >= 2)) saved.on = saved.on.filter(id => id !== 'radar');
 // Layers a returning visitor has already had the chance to switch off. Anything newer starts in its own default state.
 const OLD = ['carrier', 'ship', 'sub', 'aircraft', 'zones', 'event', 'signal', 'unit', 'parked', 'base', 'sat'];
 const S = {social: [], on: new Set([...(saved.on || []), ...LAYERS.filter(l => l[4] && !(saved.on && (saved.known || OLD).includes(l[0]))).map(l => l[0])]), open: new Set(saved.open || ['forces']), page: null, nat: new Set(saved.nat || ['us', 'cn', 'ru', 'other']), tab: 'situations', sel: null, list: null, q: '', shown: {}, items: {}, moving: [], sats: [], ships: 'connecting', ready: false};
-const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({on: [...S.on], nat: [...S.nat], open: [...S.open], known: LAYERS.map(l => l[0])})); } catch {} };
+const remember = () => { try { localStorage.setItem('mt-view', JSON.stringify({v: 2, on: [...S.on], nat: [...S.nat], open: [...S.open], known: LAYERS.map(l => l[0])})); } catch {} };
 const NAT = {us: 'United States', cn: 'China', ru: 'Russia', other: 'Everyone else'};
 let M, T, post = null; // post: the open social report, kept so that a refresh doesn't reload its posts
 const reports = createReports(() => { clearTimeout(reports.wait); reports.wait = setTimeout(drawReports, 1500); });
@@ -108,7 +110,7 @@ async function pick(id, fly) {
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) M.select(x, p); }
 }
-function drawSelection(x) { if (x?.x === 'est') return M.select(x, null, X.estView.area(x.unit)); M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
+function drawSelection(x) { if (x?.x === 'est') return M.select(x, null, X.estView.area(x.listId)); M.select(x, x?.fixes && x.fix ? x.fixes.slice(0, x.fix.index + 1) : null); }
 function close() { S.sel = null; M?.select(null); try { history.replaceState(history.state, '', location.pathname + location.search); } catch {} }
 
 const sub = x => x.isRadar || x.isRadarArea ? subRadar(x) : x.x === 'country' ? subCountry(x) : x.isSocial ? `Unverified. ${x.authors === 1 ? '1 account' : `${x.authors} accounts`}, posted ${agoMin(Math.min(Date.parse(x.lastSeen), now()), now())}` : x.x && x.x !== 'site' ? subExtra(x) : x.isSat ? 'Satellite' : x.isConflict ? STATE[x.status] || x.status : x.isBuildup ? 'Assessment' : x.isBase ? `Base, ${country(x.country)}` : x.isEvent ? `${x.hasTime ? fmtBoth(x.t) : fmtDay(x.t)}${x.place ? ', ' + x.place : ''}` : x.lastSeen ? `${x.type || 'Aircraft'}, last seen ${agoMin(x.seen, Date.now())}` : x.live ? `${x.type || 'Aircraft'}, ${country(x.country)}, heard ${agoMin(x.seen, now())}` : x.fix ? `${x.fix.place}, ${agoDays(x.fix.age)}` : `${x.place}, not reported yet at this time`;
@@ -208,7 +210,7 @@ const viewBase = b => [el('h2', {text: b.name}), el('p', {class: 'dim', text: `$
 const viewSat = s => [el('h2', {text: s.name}), el('p', {class: 'dim', text: 'Military satellite'}), el('div', {class: 'fresh'}, el('b', {text: `${Math.round(s.alt).toLocaleString('en')} km up`}), el('span', {class: 'dim', text: `Calculated from its published orbit of ${fmtBoth(s.epoch)}.`})), el('p', {class: 'small'}, 'Source: ', link('https://celestrak.org/', 'CelesTrak'))];
 
 const inWeek = () => { const t = now(); return db.allEvents.filter(e => e.t <= t + DAY / 2 && e.t > t - (e.signal ? 1 : 7) * DAY); };
-function openPage(id) { close(); S.list = null; S.page = id; if (id === 'troops') loadTroops().then(() => { finish(); render(); }); if (id === 'home') loadHomes().then(refresh); if (id === 'army') loadArmies().then(refresh); openPanel(true); render(); panel.scrollTop = 0; }
+function openPage(id) { close(); S.list = null; S.page = id; if (id === 'troops') loadTroops().then(() => { finish(); render(); }); if (id === 'home') loadHomes().then(refresh); if (id === 'army') loadArmies().then(refresh); if (id === 'radar') loadRadar(true).then(refresh).then(render); openPanel(true); render(); panel.scrollTop = 0; }
 const PLAIN = {zones: 'fight', front: 'fight', firing: 'announced', exercise: 'announced', troops: 'us'};
 const layerGlyph = ([id, , icon]) => PLAIN[id] ? zoneGlyph(PLAIN[id]) : glyph(icon, ['signal', 'clue'].includes(id) ? 'tension' : 'ink', id.startsWith('est') ? 'dots' : ['parked', 'sight', 'patrol', 'clue', 'social'].includes(id));
 function layerNote(id) {
@@ -234,7 +236,7 @@ function viewPage() {
   if (S.page === 'countries') return viewCountries(ui);
   const l = LAYERS.find(q => q[0] === S.page), [id, name] = l, on = S.on.has(id), list = id === 'social' ? S.social : S.items[id] || [];
   const order = id === 'nuke' ? [...list].sort((a, b) => (b.warheads?.high ?? b.warheads?.low ?? -1) - (a.warheads?.high ?? a.warheads?.low ?? -1)) : ['event', 'signal', 'sight', 'patrol'].includes(id) ? [...list].sort((a, b) => b.t - a.t) : list;
-  return [el('h2', {text: name}), el('button', {class: 'btn', type: 'button', style: 'margin:12px 0 16px', 'aria-pressed': String(on), text: on ? 'Shown on the map' : 'Show on the map', onclick: () => toggle(id)}), ...pageExtra(id, ui),
+  return [el('h2', {text: name}), el('button', {class: 'btn', type: 'button', style: 'margin:12px 0 16px', 'aria-pressed': String(on), text: on ? 'Shown on the map' : 'Show on the map', onclick: () => toggle(id)}), ...(id === 'radar' ? radarPage(now(), ui) : pageExtra(id, ui)), S.old?.[id]?.length ? ui.fold('Not on the map, last report too old', S.old[id]) : null, id === 'est' && S.unseen?.length ? ui.fold('Not on the map, only the home port is known', S.unseen) : null,
     ...(id === 'front' ? [] : [list.length ? el('h3', {text: isNow() ? `${list.length.toLocaleString('en')} on the map${on ? '' : ' when switched on'}` : `${list.length.toLocaleString('en')} at the time shown`}) : el('p', {class: 'dim gap', text: id === 'parked' && !on ? 'Switch this on to load it.' : id === 'sat' ? 'Switch this on to calculate positions.' : 'Nothing to show at this time.'}), many(order.map(q => q.id && find(q.id) || q))])];
 }
 function viewLayers() {
@@ -316,7 +318,7 @@ function render() {
   }
   for (const b of $('tabs').children) b.setAttribute('aria-current', String(b.dataset.tab === S.tab && !S.q && (!phone.matches || panel.classList.contains('open'))));
 }
-function toggle(id) { S.on.has(id) ? S.on.delete(id) : S.on.add(id); remember(); if (id === 'social') reports.set(S.on.has(id)).then(drawReports); if (id === 'signal') (S.on.has('signal') ? loadLive(true) : Promise.resolve()).then(() => { refresh(); T.draw(); }); if (id === 'sat' && S.on.has('sat')) startSats(); if (id === 'troops' && S.on.has(id)) loadTroops().then(() => { finish(); refresh(); }); if (id === 'home' && S.on.has(id)) loadHomes().then(refresh); if (id === 'army' && S.on.has(id)) loadArmies().then(refresh); if (id === 'base' && S.on.has(id)) loadSites().then(refresh); if (id === 'parked' && S.on.has('parked') && !db.lastSeen.length) loadLastSeen().then(() => refresh()); refresh(); }
+function toggle(id) { S.on.has(id) ? S.on.delete(id) : S.on.add(id); remember(); if (id === 'social') reports.set(S.on.has(id)).then(drawReports); if (id === 'signal') (S.on.has('signal') ? loadLive(true) : Promise.resolve()).then(() => { refresh(); T.draw(); }); if (id === 'sat' && S.on.has('sat')) startSats(); if (id === 'troops' && S.on.has(id)) loadTroops().then(() => { finish(); refresh(); }); if (id === 'home' && S.on.has(id)) loadHomes().then(refresh); if (id === 'army' && S.on.has(id)) loadArmies().then(refresh); if (id === 'radar' && S.on.has(id)) loadRadar(true).then(refresh); if (id === 'base' && S.on.has(id)) loadSites().then(refresh); if (id === 'parked' && S.on.has('parked') && !db.lastSeen.length) loadLastSeen().then(() => refresh()); refresh(); }
 
 async function drawReports() {
   if (!S.ready) return;
@@ -331,10 +333,16 @@ async function refresh() {
   const g = {carrier: [], ship: [], sub: [], unit: []}; for (const a of assetsAt(t)) if (ok(a) && !refs.has(a.id) && !tooOld(a)) g[a.layer].push(a);
   g.ship.push(...moving.filter(m => m.layer === 'ship' && ok(m))); g.aircraft = moving.filter(m => m.layer === 'aircraft' && ok(m));
   const liveIds = new Set(moving.map(m => m.id)); g.parked = isNow() ? db.lastSeen.filter(m => !liveIds.has(m.id) && ok(m)) : [];
-  const ev = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat)); g.event = ev.filter(e => !e.signal); g.signal = ev.filter(e => e.signal); g.base = db.bases.filter(ok);
+  const ev = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat) && t - e.t < 3 * DAY); g.event = ev.filter(e => !e.signal); g.signal = ev.filter(e => e.signal); g.base = db.bases.filter(ok);
   const e = extraAt(t), who = x => S.nat.has(nation(x.operator || x.country));
   g.nuke = e.nuke.filter(who); g.sight = e.sight.filter(who); e.missile = e.missile.filter(who); g.missile = e.missile.filter(s => !s.ring); g.home = X.homes.filter(who); g.army = X.armies.filter(who);
-  const likely = isNow() ? likelyNow(X.est.filter(who), moving, assetsAt(t)) : []; g.est = likely.filter(q => !q.air); g.estair = likely.filter(q => q.air);
+  const likely = isNow() ? likelyNow(X.est.filter(who), moving, assetsAt(t)) : []; g.estair = likely.filter(q => q.air);
+  // Each ship is drawn once: a recent report where it was reported, or an estimate once that report has aged. Aged reports stay in the layer's list, in search and on past dates.
+  const guess = new Set(likely.map(q => q.unit)), drawn = new Set(); S.old = {};
+  if (isNow()) for (const k of ['carrier', 'ship', 'sub']) { const old = x => !x.live && outdated(x, guess.has(x.id)); S.old[k] = g[k].filter(old); g[k] = g[k].filter(x => !old(x)); }
+  for (const k of ['carrier', 'ship', 'sub']) for (const x of g[k]) drawn.add(x.id);
+  // Nobody has seen these this year. A dot at the home port says nothing new, so they are listed and not drawn.
+  const sea = likely.filter(q => !q.air && !drawn.has(q.unit)), unseen = q => q.basis === 'home port'; g.est = sea.filter(q => !unseen(q)); S.unseen = sea.filter(unseen);
   for (const q of g.sight) q.age = Math.round((t - q.t) / DAY);
   // A nuclear site and its base share one marker while both layers are on.
   if (S.on.has('nuke')) g.base = g.base.filter(b => !b.nuke?.some(id => g.nuke.some(n => n.id === id && n.base === b.id)));
@@ -440,7 +448,7 @@ async function main() {
   loadShipNames().then(soon);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
-  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadRadar(), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
+  const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
   await more(); soon(); S.full = true;
   if (!phone.matches || location.hash.length > 1) lookCloser().then(soon);
   setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); await loadCoverage(); if (isNow()) refresh(); T.draw(); }, 6e4);
