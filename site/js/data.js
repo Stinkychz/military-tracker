@@ -1,8 +1,9 @@
 // Loads every data file, keeps the last good copy, and answers "what was known at time t".
 import {dayMs, dayOf, ageDays, DAY} from './util.js';
+import {withSignal} from './live-air.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), air: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
 async function get(path, fresh, save) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
@@ -123,7 +124,7 @@ export async function movingAt(t, isNow) {
   if (isNow) {
     const all = new Map(db.ships);
     for (const [id, a] of Object.entries(db.live?.assets || {})) { const p = last(a.p); if (p && !db.hold.has(id) && !(all.get(id)?.seen > p[0] * 1000)) all.set(id, toMoving(id, a, p, t)); else if (!p) { const n = heardNear(id, a, t); if (n) all.set(id, n); } }
-    return [...all.values()];
+    return db.air.size ? [...all.values()].map(x => withSignal(x, db.air.get(x.id))) : [...all.values()];
   }
   const files = await Promise.all([hourFile(t - 36e5), hourFile(t)]), found = new Map();
   for (const f of files) for (const [id, a] of Object.entries(f?.assets || {})) {
@@ -137,6 +138,8 @@ export function setShips(list, now) {
   shipList = list;
   db.ships = new Map(list.map(s => [s.id, shipMarker(s, now)]));
 }
+/** Newer aircraft signals read straight from AvioADSB. Kept in memory only, like the ships. */
+export function setAir(list) { for (const s of list) db.air.set(s.id, s); }
 /** One ship whose signal just came in over the live stream. */
 export function moveShip(s, now) { if (db.ships.has(s.id)) db.ships.set(s.id, shipMarker(s, now)); }
 const shipMarker = (s, now) => ({id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, cog: s.cog, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...shipNamed(s, db.shipRadio[s.mmsi])});

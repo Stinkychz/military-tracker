@@ -21,7 +21,7 @@ The map in `site/` is plain files that read `data/` when opened. A recording run
 
 `site/js/motion.js` moves ships and aircraft every second between real signals, straight on at the last speed and course. The panel says so and counts the age of the last signal, and a dashed line shows the projected part. It stops after 8 minutes for aircraft and 30 for ships, and the marker goes back to the last real position. On recorded military flights, half the projected aircraft positions were within 2 km after 5 minutes and 6 km after 7 minutes; after 10 minutes they were no better than the last known place. The 30 minutes for ships is a judgement, not measured.
 
-Real aircraft positions arrive with each recording. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
+Real aircraft positions arrive with each recording, about every 5 minutes. In between, `site/js/live-air.js` lets the viewer's browser read AvioADSB, which hears fewer aircraft: every 20 seconds at first, then every minute, within its 100 requests a day per network. Those positions are shown with credit and never saved. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window, at the place the map is showing. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
 
 ## Signal lost and returned
 
