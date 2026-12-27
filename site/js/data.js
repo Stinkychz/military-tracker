@@ -3,7 +3,7 @@ import {dayMs, dayOf, ageDays, DAY} from './util.js';
 import {withSignal} from './live-air.js';
 export const KIND = {carrier: 'Aircraft carriers', ship: 'Warships and support ships', sub: 'Submarines', aircraft: 'Aircraft', parked: 'Aircraft last seen', unit: 'Air and ground units'};
 const layerOf = k => k === 'carrier' ? 'carrier' : k === 'sub' ? 'sub' : k === 'air' || k === 'ground' ? 'unit' : 'ship';
-export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, past: {}, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), air: new Map(), shipRadio: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
+export const db = {assets: [], bases: [], events: [], conflicts: [], buildups: [], assessments: [], outlook: [], record: null, past: {}, live: null, index: null, byId: new Map(), missing: new Set(), newer: new Set(), lastSeen: [], radar: [], photos: [], ships: new Map(), air: new Map(), shipRadio: {}, shipFound: {}, coverage: new Map(), more: [], extra: [], sites: [], hold: new Set()};
 
 async function get(path, fresh, save) {
   const r = await fetch('data/' + path, {cache: fresh ? 'no-cache' : 'default', signal: AbortSignal.timeout(20000)});
@@ -77,10 +77,27 @@ export function reindex() {
   db.allEvents = [...db.events, ...db.more, ...signalEvents].sort((a, b) => b.t - a.t);
   db.byId = new Map([...db.extra, ...db.sites, ...db.bases, ...db.allEvents, ...db.buildups.map(b => ({...b, isBuildup: true})), ...db.conflicts.map(c => ({...c, isConflict: true})), ...db.assets].map(x => [x.id, x]));
 }
+// Aircraft positions go to a small file on GitHub as soon as they are read, a minute or more before the page's own data is published, and once more between two recordings.
+// GitHub allows 60 of these requests an hour without an account, so the file is asked for every 75 seconds at most.
+const BETWEEN = 'https://api.github.com/repos/Stinkychz/military-tracker/contents/aircraft.json?ref=live';
+let published = null, between = null, askAt = 0;
+/** The published recording with its aircraft replaced by a newer reading, if there is one. Ships stay as they are. */
+export function freshest(live, b) {
+  if (!live || !(b?.generated > live.generated) || !b.assets) return live;
+  return {...live, generated: b.generated, assets: {...Object.fromEntries(Object.entries(live.assets || {}).filter(([id]) => !id.startsWith('ac-'))), ...b.assets}};
+}
+export async function loadBetween(now = Date.now()) {
+  if (now < askAt) return; askAt = now + 75e3;
+  try {
+    const r = await fetch(BETWEEN, {headers: {accept: 'application/vnd.github.raw+json'}, signal: AbortSignal.timeout(15000)});
+    if (!r.ok) { const reset = +r.headers.get('x-ratelimit-reset') * 1000; askAt = Math.max(now + 5 * 6e4, r.headers.get('x-ratelimit-remaining') === '0' ? reset : 0); return; }
+    const b = await r.json(); if (b?.v === 1) { between = b; db.live = freshest(published, between); }
+  } catch { askAt = now + 5 * 6e4; }
+}
 // Signal changes run to thousands a day, so they load only when that layer is on.
 export async function loadLive(signals = false) {
   const [live, index] = await Promise.all([opt('live.json', true, true), opt('index.json', true, true)]);
-  if (live) db.live = live;
+  if (live) { published = live; db.live = freshest(published, between); }
   if (index) {
     db.index = index;
     const days = (index.days || []).slice(-30), ev = signals ? await Promise.all(days.slice(-7).map(d => opt(`events/${d}.json`, d === days.at(-1)))) : [];
@@ -141,15 +158,21 @@ export function setShips(list, now) {
 /** Newer aircraft signals read straight from AvioADSB. Kept in memory only, like the ships. */
 export function setAir(list) { for (const s of list) db.air.set(s.id, s); }
 /** One ship whose signal just came in over the live stream. */
-export function moveShip(s, now) { if (db.ships.has(s.id)) db.ships.set(s.id, shipMarker(s, now)); }
-const shipMarker = (s, now) => ({id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, cog: s.cog, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...shipNamed(s, db.shipRadio[s.mmsi])});
+export function moveShip(s, now) { if (!db.ships.has(s.id)) return; db.ships.set(s.id, shipMarker(s, now)); shipList = shipList.map(x => x.id === s.id ? s : x); }
+const shipMarker = (s, now) => ({id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, cog: s.cog, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...(shipNamed(s, db.shipRadio[s.mmsi]) || shipNamed(s, db.shipFound[s.mmsi]))});
 let shipList = [];
 /** The ship list names a live ship by its radio number. When the two disagree on the country, the number can't be trusted. */
 export function shipNamed(s, r) {
   if (!r || (s.country && r.country && s.country !== r.country)) return null;
-  return {name: r.name, broadcast: s.name, hull: r.hull, type: r.type || 'Ship', op: r.op, country: r.country || s.country, homePort: r.homePort, article: r.article, ref: r.report, unit: r.id};
+  return {name: r.sure === false ? `Probably ${r.name}` : r.name, broadcast: s.name, facts: r.facts, unsure: r.sure === false, hull: r.hull, type: r.type || 'Ship', op: r.op, country: r.country || s.country, homePort: r.homePort, article: r.article, ref: r.report, unit: r.id};
 }
 export async function loadShipNames() { const f = await opt('roster/ship-radio.json', true, true); if (f?.ships) { db.shipRadio = f.ships; if (shipList.length) setShips(shipList, Date.now()); } }
+/** Names for ships that broadcast only "US GOV VESSEL" or the like. find comes from ships/names.mjs; the answer stays in memory. */
+export async function nameHiddenShips(find) {
+  const found = await find(shipList.filter(s => !shipNamed(s, db.shipRadio[s.mmsi])));
+  db.shipFound = found; setShips(shipList, Date.now());
+}
+export const shipNameRows = async () => (await get('roster/ship-names.json', false, true)).ships;
 export async function loadLastSeen() {
   const f = await opt('last-known.json', true, true); if (!f) return;
   db.lastSeen = Object.entries(f.assets || {}).flatMap(([id, a]) => { const p = last(a.p); return p ? [{...toMoving(id, a, p, Date.now()), lastSeen: true, landed: a.landed, why: a.why, layer: 'parked'}] : []; });
