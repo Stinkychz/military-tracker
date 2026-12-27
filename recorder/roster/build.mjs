@@ -12,7 +12,7 @@ import { listDays, readJson, writeJson } from '../lib/store.mjs';
 import { loadRegistry, SOURCE as REGISTRY, toAsk } from './registry.mjs';
 import { LISTS, loadLists } from './airframes.mjs';
 import { readCountry, settle, total } from './fleets.mjs';
-import { armyUnits, based } from './based.mjs';
+import { armyUnits, based, keptUnits } from './based.mjs';
 import { baseTitles, homeBases, listedPlaces, readSquadrons } from './squadrons.mjs';
 import { articles, places } from './wiki.mjs';
 import { fleetRows } from './wikitable.mjs';
@@ -112,7 +112,7 @@ async function main() {
   const known = addRegistry(await loadAirframes(path.join(process.env.RUNNER_TEMP || '/tmp', 'airframes.json')), { aircraft: st.registry || {} });
 
   const by = units(st.lists, st.last, now, known), cover = coverage(st.countries, by, json('./other-totals.json'));
-  const squadrons = homeBases({ ...st.squadrons, ...armyUnits(json('./army-units.json')) }, st.places, st.airfields);
+  const squadrons = homeBases({ ...keptUnits(json('./china-units.json')), ...keptUnits(json('./russia-units.json')), ...armyUnits(json('./army-units.json')), ...st.squadrons }, st.places, st.airfields);
   const sum = (k) => cover.reduce((s, c) => s + (c[k] || 0), 0);
   const totals = { published: sum('published'), drones: sum('drones'), listed: Object.values(by).flat().length, located: Object.values(by).flat().filter((u) => u.last).length, countries: cover.filter((c) => c.published !== null).length, squadrons: squadrons.units.length };
   const sources = [...Object.entries(LISTS).map(([id, { name, url, licence }]) => ({ id, name, url, licence })),

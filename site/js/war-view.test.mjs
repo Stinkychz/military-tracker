@@ -21,3 +21,9 @@ test('in a war of armed groups every side gets its own color, and recolored land
   assert.equal(d.gains.length, 1); assert.equal(d.arrows.length, 0);
   assert.match(gained(war, [{...moves[0], days: 30}], 30).text, /900/);
 });
+
+test('a map that is months old says so', async () => {
+  const {holds} = await import('./war-view.js'), w = {defender: 'A', attacker: 'B', precision: 'approx', dates: ['2025-05-16'], sides: {A: {name: 'Army'}, B: {name: 'Rebels'}}}, now = Date.parse('2026-12-27');
+  assert.equal(holds(w, {B: 12.3}, '2025-05-16', now), 'Held by Rebels: about 12%. Newest map: May 2025.');
+  assert.equal(holds({...w, dates: ['2026-12-20']}, {B: 12.3}, '2026-12-20', now), 'Held by Rebels: about 12%.');
+});

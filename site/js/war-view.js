@@ -1,6 +1,6 @@
 // The part of a war's page about the ground: who holds how much, where the line moved, where it used to be, and a slider through time.
 import {el, dayMs, DAY} from './util.js';
-import {dateAt, drawWar, facing, tints} from './war-layer.js';
+import {dateAt, drawWar, facing, tints, OLD} from './war-layer.js';
 
 const F = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}), M = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'}), full = d => F.format(dayMs(d));
 const num = n => n.toLocaleString('en', {maximumFractionDigits: n < 10 ? 1 : 0}), km = n => `${num(n)} km²`, pct = n => `${n >= 10 ? Math.round(n) : Math.round(n * 10) / 10}%`;
@@ -15,16 +15,16 @@ export function oldLines(war, steps) {
   add(dateAt(war.dates, new Date(dayMs(last) - 365 * DAY).toISOString().slice(0, 10)), 'A year ago'); return out;
 }
 /** One sentence on how much the attacker holds. */
-export function holds(war, share, day) {
-  const [a, b] = facing(war), n = pct(share[a] || 0); // group names can be plural, so there the sentence has no verb
-  return war.precision === 'approx' ? `Held by ${war.sides[a].name}: about ${n}.` : `${war.sides[a].name} ${day === war.dates.at(-1) ? 'holds' : 'held'} ${n} of ${war.sides[b].name}.`;
+export function holds(war, share, day, now = Date.now()) {
+  const [a, b] = facing(war), n = pct(share[a] || 0), last = war.dates.at(-1), old = day === last && now - dayMs(last) > OLD ? ` Newest map: ${M.format(dayMs(last))}.` : ''; // group names can be plural, so there the sentence has no verb
+  return (war.precision === 'approx' ? `Held by ${war.sides[a].name}: about ${n}.` : `${war.sides[a].name} ${day === last && !old ? 'holds' : 'held'} ${n} of ${war.sides[b].name}.`) + old;
 }
 /** One sentence on who gained in a stretch of days. */
 export function gained(war, moves, days) {
   const list = moves.filter(m => m.days === days);
-  const sum = s => list.filter(m => m.side === s).reduce((n, m) => n + m.km2 - (m.patches || []).reduce((q, p) => q + (p.maybeRedrawn ? p.km2 : 0), 0), 0), [a, b] = facing(war), x = sum(a), y = sum(b), name = s => war.sides[s].name;
+  const sum = s => list.filter(m => m.side === s).reduce((n, m) => n + m.km2 - (m.patches || []).reduce((q, p) => q + (p.maybeRedrawn ? p.km2 : 0), 0), 0), [a, b] = facing(war), x = sum(a), y = sum(b), name = s => war.sides[s].name, near = n => war.precision === 'approx' && n >= 10 ? +n.toPrecision(2) : n;
   if (x + y < 1) return {list, text: `The line barely moved in ${days} days.`};
-  const [win, w, lose, l] = x >= y ? [a, x, b, y] : [b, y, a, x]; return {list, text: `In ${days} days ${name(win)} gained about ${km(w)}${l >= 1 ? ` and ${name(lose)} ${km(l)}` : ''}.`};
+  const [win, w, lose, l] = x >= y ? [a, x, b, y] : [b, y, a, x]; return {list, text: `In ${days} days ${name(win)} gained about ${km(near(w))}${l >= 1 ? ` and ${name(lose)} ${km(near(l))}` : ''}.`};
 }
 
 /** Builds the page part. `show` takes a drawWar() result to put on the map, or null for the ordinary picture. */
