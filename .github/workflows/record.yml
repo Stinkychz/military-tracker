@@ -42,6 +42,11 @@ jobs:
         id: record
         continue-on-error: true
         run: node recorder/record.mjs --data _live
+      - name: Show the new aircraft positions at once # the rest of this run takes another minute
+        if: steps.record.outcome == 'success'
+        continue-on-error: true
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: node recorder/between.mjs --out _new --from _live/live.json && mkdir -p _new && timeout 60 bash recorder/publish-live.sh _new
       - name: Collect social reports
         if: always() && hashFiles('recorder/social/collect.mjs') != ''
         continue-on-error: true
@@ -223,7 +228,7 @@ jobs:
           cp _alerts/alerts.json _site/data/alerts.json
           rm -f _alerts/.git && cd _alerts && git init -q -b alerts && git add -A && git commit -qm "Checked $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alerts
-      - name: Send alerts # each one is an issue, and also goes to the ntfy phone app if the NTFY_TOPIC secret is set
+      - name: Send alerts # to the ntfy phone app (secret NTFY_TOPIC); the issue is only the record, so it mentions nobody
         id: send
         if: steps.alerts.outcome == 'success'
         continue-on-error: true
@@ -231,7 +236,7 @@ jobs:
         run: |
           # Alerts link to the map only once there is a page to open.
           [ -f _site/index.html ] && map="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" || map=
-          node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --mention "$GITHUB_REPOSITORY_OWNER" --map "$map" ${{ inputs.test_alert && '--test' || '' }}
+          node recorder/alerts/send.mjs --alerts _alerts/alerts.json --repo "$GITHUB_REPOSITORY" --map "$map" ${{ inputs.test_alert && '--test' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - name: Publish
