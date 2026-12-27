@@ -5,9 +5,9 @@
    "tanker",
    "airlift"
   ],
-  "known": 24,
-  "caught": 18,
-  "how": "Tankers listed on 26 December, from another receiver network, as moved to Florida (10 KC-135s from Washington state, 4 from Ohio, 10 KC-46s), checked against adsb.lol tracks. The other 6 were mostly not looked up because their tail numbers were not published, so this is a rough rate until that day's full record is checked. Cargo aircraft use the same rate because they fly with the same kind of transponder.",
+  "known": 20,
+  "caught": 19,
+  "how": "Tankers that observers on another receiver network listed by tail number or base as flown to Florida by 26 December: 8 KC-135s from Washington state, 8 KC-46s, and 4 KC-135s from Ohio. The full adsb.lol record of that day, read by the fixed rules without the list, holds the landing of 19. The other one took off from Ohio and was lost over Kentucky. Both networks miss an aircraft that is silent, so the true rate may be lower. Cargo aircraft use the same rate because they fly with the same kind of transponder.",
   "source": "The Aviationist",
   "url": "https://theaviationist.com/2026/12/26/u-s-military-assets-surge-closer-to-cuba-amid-rising-tensions/"
  }

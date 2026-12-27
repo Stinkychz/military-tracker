@@ -163,6 +163,7 @@ export function loadHistory(dir, now, R = RULES) {
     for (const f of fs.existsSync(td) ? fs.readdirSync(td).filter(f => f.endsWith('.json')).sort() : [])
       for (const [id, a] of Object.entries(read(path.join(td, f), {}).assets || {})) {
         const cur = assets.get(id) || { ...a, p: [] };
+        for (const k of ['name', 'type', 'reg', 'op', 'country']) cur[k] ||= a[k];   // an early record can lack what a later one gives
         cur.p.push(...a.p.filter(p => p[0] <= now && p[1] != null && p[2] != null)); assets.set(id, cur);
       }
     events.push(...read(path.join(dir, 'events', day + '.json'), []).filter(e => e.t <= now));

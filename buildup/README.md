@@ -27,7 +27,7 @@ Evidence not checked for 21 days is marked "Not updated", and the range then kee
 
 ## Confirmed counts and full numbers
 `forces` in buildup-checks.json has one row per situation and kind (tanker, airlift, bomber, fighter, carrier, amphib, warship, sub). `count` is what was seen, `estimate` the likely full number, `low` and `high` an 80% range, `how` the working in words. A null estimate means it can't be worked out, never zero.
-- Arrivals: seen divided by the catch rate. The rate comes from known-landings.json (landings known from another list, checked against our signals) or from takeoffs whose landing was missed, whichever is lower.
+- Arrivals: seen divided by the catch rate. The rate comes from known-landings.json (landings known from another list, checked against our signals) or from takeoffs whose landing was missed, whichever is lower; the range covers both. An aircraft counts as based in an area if it flew low there on at least as many days as around any other airfield.
 - Based there: the middle between the number heard and the number the unit officially has (watch.json, `home`). A home aircraft missing from `regs` that returns from abroad can be mistaken for an arrival.
 - Fighters and bombers seldom broadcast, so they get no estimate. Ships take theirs from data/estimates.json when it has a row for the situation.
 - Hand-checked evidence shows its age after 14 days and drops out after 60. A hand count (`hand`) is used only until that day's full record is in the archive.
