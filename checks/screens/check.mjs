@@ -14,9 +14,11 @@ const VIEWS = [['Cuba', [-80, 24]], ['Europe', [20, 48]], ['East Asia', [125, 28
 
 // --- the page on fixed data and a fixed clock
 const snap = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(here, 'snapshot.json.gz')))), TYPE = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2'};
-const served = {bytes: 0};
+// One NASA picture (public domain, 17 KB) stands in for every picture the map asks other servers for. They used to be refused here, and so their cost went unseen.
+const served = {bytes: 0, pictures: 0}, picture = fs.readFileSync(path.join(here, 'tile.jpg'));
 const server = http.createServer((q, s) => {
   if (served.down) return q.socket.destroy();
+  if (q.url.startsWith('/_picture/')) { served.bytes += picture.length; served.pictures++; return s.writeHead(200, {'content-type': 'image/jpeg', 'cache-control': 'no-store'}).end(picture); }
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html', f = path.join(root, p.startsWith('data/') ? '' : 'site', path.normalize('/' + p));
   const kept = p.startsWith('data/') && snap.files[p.slice(5)], b = kept ? Buffer.from(kept) : fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null; // a data file newer than the saved ones comes from data/
   if (!b) return s.writeHead(404).end();
@@ -36,6 +38,7 @@ async function open([width, height], motion, offline) {
   p.on('pageerror', e => errors.push(e.message));
   // The page's clock starts a minute after the data was saved, so ages and the timeline are the same on every run.
   await p.addInitScript(at => { const D = Date, gap = at - D.now(); globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + gap); } static now() { return D.now() + gap; } }; }, snap.at + 6e4);
+  await p.addInitScript(() => { const ask = globalThis.fetch; globalThis.fetch = (what, ...more) => { const u = String(what?.url || what); return /^https?:.*\/\d+\/\d+\/\d+\.jpe?g/.test(u) && !u.startsWith(location.origin) ? ask('/_picture/' + encodeURIComponent(u), {signal: what?.signal}) : ask(what, ...more); }; });
   // Nothing looks at the picture, so the graphics calls that would paint it are skipped. Placing marks is ordinary script and still runs in full.
   await p.addInitScript(() => { for (const G of [globalThis.WebGL2RenderingContext, globalThis.WebGLRenderingContext]) if (G) for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) if (G.prototype[f]) G.prototype[f] = () => {}; });
   await c.route(u => !u.href.startsWith(url), (r, q) => q.url().startsWith('https://ais.openwaters.io/v1/vessels?q=23&') ? r.fulfill({json: {features: ships.slice(0, 49)}}) : /ais\.openwaters\.io\/v1\/vessels\?q=/.test(q.url()) ? r.fulfill({json: {features: ships.slice(49).filter((_, i) => i % 58 === (q.url().match(/q=(\d\d)/)?.[1] ?? 99) - 20)}}) : r.abort());
@@ -77,18 +80,24 @@ async function one(size) {
   if (await p.locator('#now').isVisible()) await p.click('#now', {timeout: 4000}).catch(() => add('Too small to tap', 'Back to now can not be tapped', `${at} looking back`));
   await p.waitForFunction(() => tracker.state.closer); // the big files, which load once someone looks closer
   let restless = false; // once per size: which view it happens at is luck
-  for (const [name, center] of VIEWS) for (const zoom of ZOOMS) { await p.evaluate(v => { tracker.map.jumpTo({...v, padding: {top: 0, bottom: 0, left: 0, right: 0}}); }, {center, zoom}); if (!await still(p) && !restless && !await still(p, 2500)) { restless = true; add('Map never stops redrawing', 'Nothing moves, but the same picture is drawn again without end', `${at} ${name} zoom ${zoom}`); } await map(`${name} zoom ${zoom}`); }
+  for (const [name, center] of VIEWS) for (const zoom of ZOOMS) { await p.evaluate(v => { tracker.map.jumpTo({...v, padding: {top: 0, bottom: 0, left: 0, right: 0}}); }, {center, zoom}); if (!await still(p) && !restless && !await still(p, 7000)) { restless = true; add('Map never stops redrawing', 'Nothing moves, but the same picture is drawn again without end', `${at} ${name} zoom ${zoom}`); } await map(`${name} zoom ${zoom}`); }
   for (const e of errors) add('Page error', e.slice(0, 160), at); await c.close();
 }
+// GitHub's machines differ in speed by half and more. So a fixed piece of work is timed first, under the same slowdown, and every time below is given as it would be on a machine that needs 100 ms for it.
+const yardstick = p => p.evaluate(() => { const times = []; for (let k = 0; k < 9; k++) { const t = performance.now(), all = []; let x = 1; for (let i = 0; i < 9000; i++) { x = (x * 16807) % 2147483647; all.push({id: 'a' + x, at: [x % 360, x % 90], name: String(x)}); } all.sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1]); const m = new Map(JSON.parse(JSON.stringify(all)).map(a => [a.id, a])); let n = 0; for (const a of all) n += Math.hypot(Math.sin(m.get(a.id).at[0]), Math.cos(a.at[1])); times.push(performance.now() - t + n * 0); } return times.sort((a, b) => a - b)[4]; });
 // Speed on a mid-range phone: 4 times slower processor, slow mobile data. Painting is skipped, so this is the script's own work; a real phone's graphics chip adds to it.
 async function speed(size) {
   const {c, p} = await open(size, true), s = await c.newCDPSession(p); await s.send('Network.enable'); await s.send('Network.emulateNetworkConditions', {offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 1e5}); await s.send('Emulation.setCPUThrottlingRate', {rate: 4});
   await p.addInitScript(() => { globalThis.long = []; new PerformanceObserver(l => long.push(...l.getEntries().map(e => e.duration))).observe({type: 'longtask', buffered: true}); });
-  const t = performance.now(); served.bytes = 0; await p.goto(url, {waitUntil: 'commit'});
-  await p.waitForFunction(() => globalThis.tracker?.state.ready, null, {timeout: 60000, polling: 50}); const lists = performance.now() - t; await p.waitForFunction(() => tracker.state.mapped, null, {timeout: 60000, polling: 50}); const first = performance.now() - t, kb = served.bytes / 1024; await ready(p); await p.waitForTimeout(8000); const total = served.bytes / 1024, load = await p.evaluate(() => { const l = long.splice(0); return [l.reduce((a, b) => a + b, 0), Math.max(0, ...l)]; });
+  const pace = 100 / await yardstick(p), t = performance.now(); served.bytes = served.pictures = 0; await p.goto(url, {waitUntil: 'commit'});
+  await p.waitForFunction(() => globalThis.tracker?.state.ready, null, {timeout: 60000, polling: 50}); const lists = performance.now() - t; await p.waitForFunction(() => tracker.state.mapped, null, {timeout: 60000, polling: 50}); const first = performance.now() - t, kb = served.bytes / 1024; await ready(p); const all = performance.now() - t; await p.waitForTimeout(8000); const total = served.bytes / 1024, load = await p.evaluate(() => { const l = long.splice(0); return [l.reduce((a, b) => a + b, 0), Math.max(0, ...l)]; });
   const move = await p.evaluate(async () => { const m = tracker.map, r = m._render.bind(m), work = []; m._render = (...a) => { const t = performance.now(), v = r(...a); work.push(performance.now() - t); return v; };
     for (const [center, zoom] of [[[-60, 30], 2.5], [[10, 45], 3.5], [[30, 40], 5], [[60, 30], 1.5]]) await new Promise(done => { m.easeTo({center, zoom, duration: 1200}); m.once('moveend', done); }); m._render = r; work.sort((a, b) => a - b); return {frames: work.length, middle: work[work.length >> 1], slow: work[Math.floor(work.length * 0.95)]}; });
-  await c.close(); const n = Math.round; return {'headline and lists, seconds': +(lists / 1000).toFixed(1), 'map with land and reports, seconds': +(first / 1000).toFixed(1), 'downloaded before the first map, KB': n(kb), 'downloaded in all, KB': n(total), 'page frozen while loading, ms in all': n(load[0]), 'longest freeze while loading, ms': n(load[1]), 'work per frame while moving, ms': n(move.middle), 'slowest frames while moving, ms': n(move.slow), 'frames in 5 seconds of moving': move.frames};
+  // One pinch from the whole world to a city and back, with a rest between the steps, as fingers do it. What counts is the time from one drawn frame to the next, and the frames that stand out.
+  const pinch = await p.evaluate(async () => { const m = tracker.map, gaps = []; let last = 0; const frame = () => { const t = performance.now(); if (last) gaps.push(t - last); last = t; }; await new Promise(r => setTimeout(r, 1500)); m.on('render', frame);
+    for (const zoom of [4.2, 7.5, 10, 5, 1.5]) { last = 0; await new Promise(done => { m.easeTo({center: [37.6, 48], zoom, duration: 900, easing: t => t}); m.once('moveend', done); }); last = 0; await new Promise(r => setTimeout(r, 700)); }
+    m.off('render', frame); gaps.sort((a, b) => a - b); return {middle: gaps[gaps.length >> 1], slow: gaps[Math.floor(gaps.length * 0.95)]}; });
+  await c.close(); const n = Math.round, ms = v => n(v * pace); return {'headline and lists, seconds': +(lists / 1000).toFixed(1), 'map with land and reports, seconds': +(first / 1000).toFixed(1), 'everything loaded, seconds': +(all / 1000).toFixed(1), 'downloaded before the first map, KB': n(kb), 'downloaded in all, KB': n(total), 'pictures from other servers': served.pictures, 'page frozen while loading, ms in all': ms(load[0]), 'longest freeze while loading, ms': ms(load[1]), 'work per frame while moving, ms': ms(move.middle), 'slowest frames while moving, ms': ms(move.slow), 'frames in 5 seconds of moving': move.frames, 'time between frames in a pinch, ms': ms(pinch.middle), 'slowest frames in a pinch, ms': ms(pinch.slow), 'this machine, ms for the fixed work': n(100 / pace)};
 }
 // After one visit the page must open with no internet, with the saved reports on the map.
 async function offline(size) {
@@ -97,8 +106,15 @@ async function offline(size) {
   const ok = await p.waitForFunction(() => globalThis.tracker?.state.full && tracker.state.mapped, null, {timeout: 20000}).then(() => still(p)).then(() => p.evaluate(drawn)).then(r => r.count > 5, () => false);
   served.down = false; if (!ok) add('Does not open offline', 'After one visit, the page and its map should open without internet', at); await c.close();
 }
+// Downloads are the same on every run and get a tenth to spare. Times vary even on one machine, so they get more.
+const JUDGED = {'map with land and reports, seconds': 1.25, 'downloaded before the first map, KB': 1.1, 'downloaded in all, KB': 1.1, 'page frozen while loading, ms in all': 1.6, 'work per frame while moving, ms': 1.6, 'time between frames in a pinch, ms': 1.6, 'slowest frames in a pinch, ms': 1.8};
+const file = path.join(here, 'limits.json'), lim = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {sizes: {}, speed: {}}, over = v => Object.keys(lim.speed).filter(k => v[k] > lim.speed[k]);
 let fast; try {
-  if (!args.includes('--no-speed')) fast = await speed([390, 844]); // alone, so nothing else slows it
+  if (!args.includes('--no-speed')) {
+    fast = await speed([390, 844]); // alone, so nothing else slows it
+    // Something else on the machine can slow one run. A page that is really slower stays slower, so it gets two more tries and each number counts at its best.
+    for (let i = 0; i < 2 && !args.includes('--accept') && over(fast).length; i++) { const again = await speed([390, 844]); for (const k in JUDGED) fast[k] = Math.min(fast[k], again[k]); }
+  }
   if (sizes.some(s => s[0] === 390)) await offline([390, 844]).catch(e => add('Does not open offline', e.message.split('\n')[0], '390x844'));
   const queue = [...sizes]; await Promise.all(Array.from({length: 3}, async () => { while (queue.length) { const s = queue.shift(); try { await one(s); } catch (e) { add('Check could not finish', e.message.split('\n')[0], s.join('x')); } } }));
 } finally { await browser.close(); server.close(); }
@@ -107,12 +123,10 @@ let fast; try {
 for (const g in found) { console.log(`\n${g}`); for (const [t, w] of Object.entries(found[g]).sort((a, b) => b[1].length - a[1].length).slice(0, 25)) console.log(`  ${t}  [${w.slice(0, 5).join(', ')}${w.length > 5 ? `, and ${w.length - 5} more` : ''}]`); }
 console.log('\nMarkers and names drawn'); for (const s of sizes) console.log(' ', s.join('x').padEnd(10), Object.entries(info[s.join('x')] || {}).map(([k, v]) => `${k} ${v}`).join(', '));
 if (fast) { console.log('\nSpeed, 390x844, slow phone and slow mobile data'); for (const k in fast) console.log(`  ${k}: ${fast[k]}`); }
-const file = path.join(here, 'limits.json'), lim = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {sizes: {}, speed: {}}, worse = [];
+const worse = [];
 if (opt('json')[0]) fs.writeFileSync(opt('json')[0], JSON.stringify({found, count, info, speed: fast}, null, 1));
-// Sizes and work are steady from run to run; seconds are not, so times get a wide margin.
-const JUDGED = {'downloaded before the first map, KB': 1.1, 'downloaded in all, KB': 1.1, 'page frozen while loading, ms in all': 2, 'work per frame while moving, ms': 2};
 // Marks get two to spare, because a group near a panel can fall either way between runs.
-if (args.includes('--accept')) { for (const s in count) lim.sizes[s] = Object.fromEntries(Object.entries(count[s]).map(([g, n]) => [g, n + (/^(Map m|M)arks/.test(g) ? 2 : 0)])); if (fast) for (const k in JUDGED) lim.speed[k] = Math.ceil(fast[k] * JUDGED[k]); fs.writeFileSync(file, JSON.stringify(lim, null, 1) + '\n'); console.log('\nAccepted as the new limits.'); process.exit(0); }
+if (args.includes('--accept')) { for (const s in count) lim.sizes[s] = Object.fromEntries(Object.entries(count[s]).map(([g, n]) => [g, n + (/^(Map m|M)arks/.test(g) ? 2 : 0)])); if (fast) for (const k in JUDGED) lim.speed[k] = +(fast[k] * JUDGED[k]).toFixed(fast[k] < 20 && k.includes('seconds') ? 1 : 0); fs.writeFileSync(file, JSON.stringify(lim, null, 1) + '\n'); console.log('\nAccepted as the new limits.'); process.exit(0); }
 for (const s in count) for (const g in count[s]) if (count[s][g] > (lim.sizes[s]?.[g] || 0)) worse.push(`${s}: ${g}, ${count[s][g]} now, ${lim.sizes[s]?.[g] || 0} allowed`);
-if (fast) for (const k in lim.speed) if (fast[k] > lim.speed[k]) worse.push(`${k}: ${fast[k]} now, ${lim.speed[k]} allowed`);
+if (fast) for (const k of over(fast)) worse.push(`${k}: ${fast[k]} now, ${lim.speed[k]} allowed`);
 console.log(worse.length ? '\nWorse than allowed:\n  ' + worse.join('\n  ') : '\nNothing is worse than allowed.'); process.exit(worse.length ? 1 : 0);

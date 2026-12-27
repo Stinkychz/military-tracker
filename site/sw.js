@@ -1,7 +1,7 @@
 // Lets the page open without internet. It keeps the page's own files; the page keeps its data itself (site/js/data.js).
 // Data requests are never answered from here, so nothing old can pass for new.
 const CACHE = 'military-tracker-page-1', HOME = new URL('./', self.location).href;
-const ALSO = ['vendor/archivo-latin.woff2', 'vendor/archivo-latin-map.woff2', 'vendor/flags.webp', 'geo/countries-light.json', 'geo/countries-50m.json', 'geo/names.json', 'ships/live-ships.mjs', 'ships/classify.mjs', 'ships/names.mjs', 'earth/0/0/0.webp', 'earth/1/0/0.webp', 'earth/1/0/1.webp', 'earth/1/1/0.webp', 'earth/1/1/1.webp'];
+const ALSO = ['vendor/archivo-latin.woff2', 'vendor/archivo-latin-more.woff2', 'vendor/archivo-latin-map.woff2', 'vendor/flags.webp', 'geo/countries-light.json', 'geo/countries-50m.json', 'geo/names.json', 'ships/live-ships.mjs', 'ships/classify.mjs', 'ships/names.mjs', 'earth/0/0/0.webp', 'earth/1/0/0.webp', 'earth/1/0/1.webp', 'earth/1/1/0.webp', 'earth/1/1/1.webp'];
 const stamped = url => new URL(url).searchParams.has('v'), path = url => new URL(url).pathname, picture = url => path(url).startsWith(path(HOME) + 'earth/'); // the Earth's pictures never change
 
 /** Keeps this version of the page with every file it names, then drops files only an older version used. */
