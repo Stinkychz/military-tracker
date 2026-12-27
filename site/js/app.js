@@ -1,5 +1,5 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, search, setShips, moveShip, loadShipNames, pathOf} from './data.js';
+import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, search, setShips, moveShip, setAir, loadShipNames, pathOf} from './data.js';
 import {createMap, breathe, CLOSER} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
@@ -12,6 +12,7 @@ import {createReports} from './social.js';
 import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor} from './news.js';
 import {placed, ageText} from './motion.js';
+import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
 import {analysisOf, analysisLead, analysisMore} from './analysis.js';
 
 const $ = id => document.getElementById(id), body = $('body'), panel = $('panel'), phone = matchMedia('(max-width:760px)'), wide = matchMedia('(min-width:1500px)');
@@ -152,7 +153,7 @@ function viewLive(x) {
     dl([['Time', fmtBoth(x.seen)], ['Altitude', air && x.alt != null ? `${Math.round(x.alt).toLocaleString('en')} ft` : null], ['Speed', x.kt != null ? `${Math.round(x.kt)} knots` : null], ['Heading', x.hdg != null ? `${Math.round(x.hdg)}°` : null], ['Registration', x.reg], ['Length', x.lengthM ? `${x.lengthM} m` : null], ['Hull number', x.hull], ['Home port', x.homePort], x.broadcast ? ['Calls itself', x.broadcast] : ['Shown because', x.basis]]),
     x.broadcast ? el('p', {class: 'small'}, 'Named by its radio number. ', x.article ? link(`https://en.wikipedia.org/wiki/${encodeURIComponent(x.article.replace(/ /g, '_'))}`, 'About this ship') : null) : null,
     ...(x.ref && find(x.ref) ? [el('h3', {text: 'Dated report'}), row(find(x.ref))] : []),
-    el('p', {class: 'small'}, 'Source: ', air ? link('https://www.adsb.lol/', 'adsb.lol') : link('https://openwaters.io/ais/', 'Open Waters AIS')),
+    el('p', {class: 'small'}, 'Source: ', air ? link('https://www.adsb.lol/', 'adsb.lol') : link('https://openwaters.io/ais/', 'Open Waters AIS'), ...(x.via ? ['. Last signal: ', ...AIR_CREDIT.flatMap(([u, t], i) => [i ? ', ' : '', link(u, t)])] : [])),
     x.direct ? el('p', {class: 'small dim', text: 'Ship signals can be wrong or faked, and a ship picks its own type.'}) : null];
 }
 // Every possible outcome of one situation, most likely first. Worked out by buildup/outlook.
@@ -258,7 +259,7 @@ function viewPage() {
   const l = LAYERS.find(q => q[0] === S.page), [id, name] = l, on = S.on.has(id), list = id === 'social' ? S.social : S.items[id] || [];
   const order = id === 'nuke' ? [...list].sort((a, b) => (b.warheads?.high ?? b.warheads?.low ?? -1) - (a.warheads?.high ?? a.warheads?.low ?? -1)) : ['event', 'signal', 'sight', 'patrol'].includes(id) ? [...list].sort((a, b) => b.t - a.t) : list;
   return [el('h2', {text: name}), el('button', {class: 'btn', type: 'button', style: 'margin:12px 0 16px', 'aria-pressed': String(on), text: on ? 'Shown on the map' : 'Show on the map', onclick: () => toggle(id)}), ...(id === 'radar' ? radarPage(now(), ui) : pageExtra(id, ui)), S.old?.[id]?.length ? ui.fold('Not on the map, last report too old', S.old[id]) : null, id === 'est' && S.unseen?.length ? ui.fold('Not on the map, only the home port is known', S.unseen) : null,
-    id === 'aircraft' && isNow() ? el('button', {class: 'btn', type: 'button', text: 'Watch all military aircraft live', onclick: () => watchLive('Military aircraft', 'mil&zoom=3')}) : null,
+    id === 'aircraft' && isNow() ? el('button', {class: 'btn', type: 'button', text: 'Watch all military aircraft live', onclick: () => { const c = M?.map.getCenter(); watchLive('Military aircraft', c ? `mil&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&zoom=${Math.max(3, M.map.getZoom() + 1).toFixed(1)}` : 'mil&zoom=3'); }}) : null,
     ...(id === 'front' ? [] : [list.length ? el('h3', {text: isNow() ? `${list.length.toLocaleString('en')} on the map${on ? '' : ' when switched on'}` : `${list.length.toLocaleString('en')} at the time shown`}) : el('p', {class: 'dim gap', text: id === 'parked' && !on ? 'Switch this on to load it.' : id === 'sat' ? 'Switch this on to calculate positions.' : 'Nothing to show at this time.'}), many(order.map(q => q.id && find(q.id) || q))])];
 }
 function viewLayers() {
@@ -440,7 +441,7 @@ function status() {
   n.textContent = !isNow() ? 'Looking back in time' : !S.tried ? 'Loading aircraft' : !s.t ? 'Live aircraft unavailable' : `${navigator.onLine === false ? 'Offline, saved' : 'Updated'} ${agoMin(s.t, Date.now()).replace(/ minutes?/, ' min')}`;
 }
 function credit() {
-  const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
+  const c = [['https://www.adsb.lol/', 'adsb.lol (ODbL)']]; if (S.on.has('aircraft') && db.air.size) c.push(...AIR_CREDIT); if (S.on.has('ship')) c.push(...(S.credits || []).map(x => [x.url, x.text])); if (M?.map.getZoom() >= 5) c.push(['https://www.openstreetmap.org/copyright', '© OpenStreetMap'], ['https://openfreemap.org', 'OpenFreeMap']);
   if (S.on.has('radar')) c.push(['https://sentinels.copernicus.eu/', `Contains modified Copernicus Sentinel data ${new Date().getUTCFullYear()}`]);
   if (S.on.has('sat')) c.push(['https://celestrak.org/', 'CelesTrak']); if (S.on.has('social')) c.push(['https://bsky.app/', 'Bluesky'], ['https://www.geonames.org/', 'GeoNames (CC BY)']); const key = c.map(x => x[1]).join(); if (credit.key === key) return; credit.key = key;
   const open = $('credit').classList.contains('open');
@@ -500,6 +501,7 @@ async function main() {
   setInterval(async () => { if (document.hidden) return; const had = db.live?.generated; await loadLive(S.on.has('signal')); if (db.live?.generated === had) return status(); await loadCoverage(); if (isNow()) refresh(); T.draw(); }, 2e4);
   setInterval(async () => { if (document.hidden) return; await loadNews(); if (isNow()) refresh(); }, 6e4); setInterval(tick, 1000);
   const again = async () => { if (document.hidden) return; await loadStatic(); await more(); if (closer) await loadLikely(); soon(); };
+  startAir({wanted: () => !document.hidden && isNow() && S.on.has('aircraft') && navigator.onLine !== false, onAir: l => { setAir(l); if (S.path && l.some(x => x.id === S.sel)) { const s = l.find(x => x.id === S.sel); S.path = [...S.path, {t: s.seen, lat: s.lat, lon: s.lon}]; } if (isNow()) soon(); }});
   setInterval(again, 15 * 6e4); addEventListener('online', async () => { await loadLive(S.on.has('signal')); await again(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
