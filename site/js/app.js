@@ -1,5 +1,5 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
+import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
 import {createMap, CLOSER} from './map.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, conflictExtra, basePicture} from './extra-views.js';
@@ -324,8 +324,8 @@ let turn = 0;
 async function refresh() {
   if (!S.ready) return;
   const t = now(), mine = ++turn, moving = await movingAt(t, isNow()); if (mine !== turn) return;
-  S.moving = moving; const refs = new Set(moving.map(m => m.ref).filter(Boolean)), ok = x => S.nat.has(nation(x.isBase ? x.operator : x.country));
-  const g = {carrier: [], ship: [], sub: [], unit: []}; for (const a of assetsAt(t)) if (ok(a) && !refs.has(a.id)) g[a.layer].push(a);
+  S.moving = moving; const refs = new Set(moving.flatMap(m => [m.ref, m.unit]).filter(Boolean)), ok = x => S.nat.has(nation(x.isBase ? x.operator : x.country));
+  const g = {carrier: [], ship: [], sub: [], unit: []}; for (const a of assetsAt(t)) if (ok(a) && !refs.has(a.id) && !tooOld(a)) g[a.layer].push(a);
   g.ship.push(...moving.filter(m => m.layer === 'ship' && ok(m))); g.aircraft = moving.filter(m => m.layer === 'aircraft' && ok(m));
   const liveIds = new Set(moving.map(m => m.id)); g.parked = isNow() ? db.lastSeen.filter(m => !liveIds.has(m.id) && ok(m)) : [];
   const ev = inWeek().filter(e => !e.quiet && Number.isFinite(e.lat)); g.event = ev.filter(e => !e.signal); g.signal = ev.filter(e => e.signal); g.base = db.bases.filter(ok);
