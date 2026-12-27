@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aircraftOf, allowed, build, DAILY, readsToday, toAssets, wait } from '../between.mjs';
+import { aircraftOf, allowed, build, DAILY, readsToday, toAssets, tooSoon, wait } from '../between.mjs';
 
 const day = Date.parse('2026-12-27T00:00:00Z') / 1000, old = (n, recorded = 0) => ({ recorded, reads: { day: '2026-12-27', n } });
 
@@ -24,6 +24,7 @@ test('the extra reading settles about halfway between recordings', () => {
     while (age < 130 || age > 200) { age = (age + wait(old(1, day), day + age)) % 320; assert.ok(++i < 10, `from ${start}`); }
   }
 });
+test('no extra reading right after another one', () => { assert.equal(tooSoon({ generated: day }, day + 20), true); assert.equal(tooSoon({ generated: day }, day + 130), false); assert.equal(tooSoon(null, day), false); });
 test('a recording passes on its aircraft but no ships, and resets the clock', () => {
   const assets = aircraftOf({ assets: { 'ac-ae0001': { name: 'RCH1' }, 'ms-1': { name: 'ship' } } });
   assert.deepEqual(Object.keys(assets), ['ac-ae0001']);

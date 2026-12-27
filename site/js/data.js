@@ -159,7 +159,7 @@ export function setShips(list, now) {
 export function setAir(list) { for (const s of list) db.air.set(s.id, s); }
 /** One ship whose signal just came in over the live stream. */
 export function moveShip(s, now) { if (!db.ships.has(s.id)) return; db.ships.set(s.id, shipMarker(s, now)); shipList = shipList.map(x => x.id === s.id ? s : x); }
-const shipMarker = (s, now) => ({id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, cog: s.cog, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...(shipNamed(s, db.shipRadio[s.mmsi]) || shipNamed(s, db.shipFound[s.mmsi]))});
+const shipMarker = (s, now) => ({id: s.id, live: true, direct: true, name: s.name, type: {navy: 'Navy ship', support: 'Naval support ship', coastguard: 'Coast guard ship', government: 'Government ship', military: 'Ship that says it is military', doubtful: 'Ship with a doubtful identity'}[s.category] || 'Ship', basis: s.basis, country: s.country, layer: 'ship', kind: 'surface', lat: s.lat, lon: s.lon, kt: s.kt, hdg: s.hdg, cog: s.cog, lengthM: s.lengthM, seen: s.t * 1000, path: [], old: now - s.t * 1000 > 2 * 36e5, ...(shipNamed(s, db.shipRadio[s.mmsi]) || shipNamed(s, db.shipFound[s.mmsi]))});
 let shipList = [];
 /** The ship list names a live ship by its radio number. When the two disagree on the country, the number can't be trusted. */
 export function shipNamed(s, r) {

@@ -235,7 +235,10 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 
 - `build.mjs` runs daily with the aircraft roster. It reads the fleet articles named in `pages.txt`, and each ship's own article, from the bulk copy of Wikipedia that dumps.wikimedia.org publishes, and does nothing until a new copy is out. Radio (MMSI) numbers, IMO numbers and home port positions come from Wikidata. Dated port visits in a ship's own article are kept too. Small navies that no article lists ship by ship are in `listed.json`, read by hand, each with its source and date.
 - `reports.mjs` looks every two hours for named ships with a day and a known place in China Military Online, TASS and Russian Fleet Analysis. iTamilRadar refuses requests from GitHub, so only the older reports use it. Places come from `places.json`, a list of ports and seas. `seen.json` holds older reports found the same way and checked by hand.
+- `recorder/shipnews/` does the same for every other navy, so ship reports stay current without anyone writing them. It reads the dated log [GONAVY](http://www.gonavy.jp/CVLocation.html) keeps of each US carrier (every six hours; the page changes about once a week), naval news feeds (every two hours) and the headlines already collected for the map. A report counts only when one sentence names a ship on the list, one known place and a day. Plans, history and unclear days are left out. "Day of the report" means the text gave no other day. "There since ..., no departure listed" means the log shows the carrier coming in and nothing after it.
+- A vague newer report ("in the Atlantic") doesn't replace a precise one from the five days before that lies inside it, unless the precise one was a port.
 - `place.mjs` runs with every recording and fills in `last` from all of these, the checked reports in `data/`, US Navy releases and photo captions, Japanese Joint Staff releases, and radio signals that may be stored. It also writes `data/roster/ships-placed.json`, a small file with only the ships that have a place no checked report already shows.
+- `homeports.mjs` turns the home port a list names in words into the article of that port, so that its position can be looked up. `ported.mjs` then writes `data/roster/ported.json` with every page build: each counted ship and submarine once, at its home port or in its country's number (`total` = `based` + `noBase`). A list row in `fleets` may carry `homes: [{homePort, lat, lon, count}]`. A ship known only by its fleet is counted under `fleets`. A home port is where a ship belongs, never a sighting.
 
 | Field | What it holds |
 |---|---|
@@ -370,6 +373,19 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 | `europe/russian-units.json` | Daily assessments by the Institute for the Study of War, published by the [Critical Threats Project](https://www.criticalthreats.org/analysis), hourly check, about one page a day | Russian brigades, regiments and divisions reported in a front sector or region, with the date and a link. Facts only, no text is copied. Areas are whole sectors, not positions, and most units are never named |
 | `europe/confirmed.json` | [Oryx, collected by Lee Drake](https://github.com/leedrake5/Russia-Ukraine), MIT, every 6 hours | Losses on both sides with a photo or video each. Real losses are higher |
 | `europe/losses.json` | Ukraine's General Staff through [Petro Ivaniuk's dataset](https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset), MIT, every 6 hours | Russian equipment losses as Ukraine claims them, not confirmed |
+
+## Areas of control and front lines
+
+`control/index.json` lists the wars with a map of who holds what: the `sides`, every date there is a file for, the source and its licence, and `precision` (`line` for a line drawn from current settlement data, `approx` for a rough area from the best dated source).
+
+- `control/<war>/<date>.json`: each side's area as polygons, its size in square km, its share of the country, and `front`, the lines where the sides meet with the attacker on the left. Neighbouring areas share exactly the same points.
+- `control/<war>/moves.json`: ground that changed hands in the last 7, 30 and 90 days and between dates (`moves`), each patch with its size and the direction the line moved, and the size of each side's area week by week (`steps`). Patches under 5 square km count in the total but are not drawn.
+
+Ukraine comes from [VIINA](https://github.com/zhukovyuri/VIINA) (ODbL), read twice a day by `recorder/europe/control.mjs`. It starts the day before the full invasion, with Crimea and the breakaway areas of 2014 as [Natural Earth](https://www.naturalearthdata.com/) (public domain) draws them, kept only where VIINA agrees. What to know when quoting it:
+
+- Shares are of all Ukraine, Crimea included. A place counts with all the land nearer to it than to any other place, so the line is only as fine as the distance between villages, and gains over a week or a month are rough. Other counts of the same month differ by tens to hundreds of square km.
+- The source is usually a few days behind. `latest` is the day it describes.
+- `node recorder/control/report.mjs <control folder>` prints all of it as numbers.
 
 ## Alerts
 

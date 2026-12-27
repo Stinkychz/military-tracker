@@ -9,6 +9,8 @@ import { place, placedOnly, seaArea } from '../roster/ships/place.mjs';
 import { addListed, dropExports, finder } from '../roster/ships/build.mjs';
 import { visits } from '../roster/ships/visits.mjs';
 import { chinaPage, collect, daysIn, feedItems, fromBlog, fromChina, fromRussia, placeIn } from '../roster/ships/reports.mjs';
+import { portArticle } from '../roster/ships/homeports.mjs';
+import { ported } from '../roster/ships/ported.mjs';
 import fs from 'node:fs';
 
 const TODAY = '2026-12-01';
@@ -191,4 +193,27 @@ test('a Wikidata number goes to the right ship, and a name two ships share settl
 test('the name list for hidden ships leaves out ships being built and holds no positions', () => {
   const u = { id: 'a', name: 'USS Example', hull: 'DDG-1', class: 'C', country: 'US', status: 'active', call: 'NAAB', last: { lat: 1, lon: 2 } };
   assert.deepEqual(nameRows([u, { ...u, status: 'building' }, { ...u, name: '12' }]), [['US', 'USS Example', 'DDG-1', 'C', 'a', '', 'NAAB', '', '']]);
+});
+
+test('home ports named in words lead to one article, and ports a ship has left do not', () => {
+  assert.equal(portArticle('US', 'Galveston'), 'Galveston, Texas');
+  assert.equal(portArticle('US', 'Sitka, Alaska, U.S.'), 'Sitka, Alaska');
+  assert.equal(portArticle('US', 'Beaumont, TX'), 'Beaumont, Texas');
+  assert.equal(portArticle('GB', 'Portsmouth'), 'HMNB Portsmouth');
+  assert.equal(portArticle('US', 'Portsmouth, Virginia'), 'Portsmouth, Virginia');
+  assert.equal(portArticle('CA', 'CCG Base Quebec'), 'Quebec City');
+  assert.equal(portArticle('US', 'Montauk, New York (until 2024)'), '');
+  assert.equal(portArticle('PH', 'Everett'), null, 'the port of the navy that sold the ship');
+  assert.equal(portArticle('CN', 'East Sea Fleet'), null);
+});
+test('every counted ship is at one home port or in its country number', () => {
+  const at = { lat: 50.8, lon: -1.1 }, u = (id, more) => ({ id, name: id, hull: '', kind: 'surface', country: 'GB', status: 'active', homePort: '', home: null, asOf: '2026-12-01', ...more });
+  const r = ported({ generated: 1, units: [u('a', { homePort: 'Portsmouth', home: at }), u('b', { homePort: 'HMNB Portsmouth', home: { lat: 50.81, lon: -1.11 } }), u('c'), u('d', { status: 'building', home: at }), u('e', { country: 'RU', homePort: 'Northern Fleet' }), u('f', { country: 'RU', homePort: 'Baltic Fleet, Black Sea Fleet' })], fleets: [{ country: 'GB', kind: 'patrol', count: 5, homes: [{ homePort: 'Clyde', lat: 56.07, lon: -4.8, count: 2 }] }] },
+    { units: [{ id: 's', name: 's', country: 'GB', status: 'active', homePort: { name: 'HMNB Clyde', lat: 56.066, lon: -4.817 } }], fleets: [{ country: 'RU', count: 3 }] }, { GB: [54, -2] });
+  const [gb, ru] = ['GB', 'RU'].map((c) => r.countries.find((x) => x.country === c));
+  assert.deepEqual([gb.total, gb.based, gb.noBase, gb.lat], [9, 5, 4, 54]);
+  assert.deepEqual([ru.total, ru.based, ru.noBase, ru.lat], [5, 0, 5, null]);
+  assert.deepEqual(ru.fleets, { 'Northern Fleet': 1 }, 'a list of several fleets names none');
+  assert.deepEqual(r.bases.map((b) => b.count).sort(), [2, 3], 'one marker for one port');
+  assert.equal(r.bases.reduce((n, b) => n + b.count, 0), gb.based);
 });
