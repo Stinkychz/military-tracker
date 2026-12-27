@@ -110,12 +110,13 @@ It should look like the board of a strategy game: the real world, seen from abov
 
 - `js/war-layer.js` shades each side's ground in its own colour, with the front as one dark line that carries both colours. Bright patches are ground won, arrows show which way the line moved, dashed lines are older fronts.
 - An approximate map (`precision: "approx"`) is paler and never gets a front line.
+- A map more than 30 days old is fainter still, and the strip and page give its month.
 - A war with mapped ground has no patch or circle for the same fighting.
 - The slider, the gains and the comparison are on the war's own page (`js/war-view.js`), not on the map.
 
 ## Motion
 
-150 to 300 ms, only to show where something came from or that a tap worked. The dot beside "Updated" is the only thing that moves by itself. All of it stops when the visitor's device asks for less motion.
+150 to 300 ms, only to show where something came from or that a tap worked. Only the dot beside "Updated" and the lights on trails move by themselves. All of it stops when the visitor's device asks for less motion.
 
 ## Speed on phones
 
