@@ -59,3 +59,8 @@ test('the likeliest outcome is named without its death counts', () => {
   const o = { conflictId: 'x', windowEnds: '2027-04-20', outcomes: [{ label: 'It goes on at about this level: 8,598 to 34,390 deaths', p: 0.65 }] };
   assert.match(standing(c, { ...base, outlook: [o] }, now).lead, /Most likely by 20 Apr: it goes on at about this level, 65%\./);
 });
+test('an unusual movement and aircraft that fell silent overhead are in the short read', () => {
+  const rows = [{ situation: 'iran', kind: 'tanker', place: 'the Gulf states', count: 0, estimate: null, flying: Array(9).fill('x'), asOf: new Date(now).toISOString() }];
+  const n = standing(c, { ...base, rows, findings: [{ title: '11 refueling tankers arrived in the Gulf states in 72 hours', normal: 3 }] }, now);
+  assert.match(n.lead, /Unusual: 11 refueling tankers arrived in the Gulf states in 72 hours, against a normal 3\./); assert.match(n.lead, /9 refueling tankers last heard flying over the Gulf states/); assert.match(n.near[0].text, /0 confirmed.*Another 9 were last heard flying/);
+});

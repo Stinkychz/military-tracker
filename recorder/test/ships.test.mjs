@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classify, mayStore } from '../../site/ships/classify.mjs';
-import { moved, start, toFollow } from '../../site/ships/live-ships.mjs';
+import { moved, start, toFollow, toShip } from '../../site/ships/live-ships.mjs';
 import { parseShips } from '../feeds/openwaters.mjs';
 
 const cat = (name, type, mmsi = 366000001, length = 100) => classify({ mmsi, name, type, length })?.category ?? null;
@@ -14,6 +14,9 @@ test('which ships count as military', () => {
   assert.equal(cat('USNS MERCY', 58), 'support');
   for (const n of ['CG STORIS', 'USCGC ELM', 'CG29145', 'KV MOB 2219']) assert.equal(cat(n, 35), 'coastguard', n);
   for (const [n, t] of [['JS FALCON', 70], ['HMS JUSTICE', 31], ['HMS SURPRISE', 37], ['USS CONSTITUTION', 36], ['NAVY ROSE', 37], ['FRENCH WARSHIP', 37], ['POLICE 5', 35], ['INDIANA', 79], ['CGM MARCO POLO', 70]]) assert.equal(cat(n, t), null, n);
+  assert.equal(cat('FRENCH WARSHIP', 31, 228888888), 'doubtful');
+  for (const [t, id] of [[35, 228000000], [52, 227999999], [31, 228711700]]) assert.equal(cat('FRENCH WARSHIP', t, id), 'navy', String(id));
+  assert.equal(toShip({ mmsi: 228888888, name: 'FRENCH WARSHIP', type: 31, flag: 'FR' }, 114.4, 22.2, 1).country, '');
   assert.equal(cat('ROCKFISH RACHEL', 35, 338924343, 12), null);
   assert.equal(cat('NAVY BUOY', 35, 993660001), null);
 });

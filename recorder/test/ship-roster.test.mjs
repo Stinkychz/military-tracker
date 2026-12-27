@@ -3,12 +3,17 @@ import assert from 'node:assert/strict';
 import { gone, readFleet, shipsIn, clean, skipped } from '../roster/ships/wiki.mjs';
 import { readArticle } from '../roster/ships/article.mjs';
 import { parseBlock } from '../roster/ships/dump.mjs';
-import { byRadio } from '../lib/ship-radio.mjs';
+import { byRadio, nameRows } from '../lib/ship-radio.mjs';
 import { assemble, classKey, coverage, filled, kindOf, lone, parsePages } from '../roster/ships/build.mjs';
-import { place, placedOnly, seaArea } from '../roster/ships/place.mjs';
-import { addListed, dropExports } from '../roster/ships/build.mjs';
+import { place, placedOnly, seaArea, sharper } from '../roster/ships/place.mjs';
+import { addListed, dropExports, finder } from '../roster/ships/build.mjs';
 import { visits } from '../roster/ships/visits.mjs';
+import { chinaShips, fromChinese, zhDay } from '../roster/ships/chinese.mjs';
+import { fromRussianPost, russianShips } from '../roster/ships/russian.mjs';
+import { setHomes } from '../roster/ships/homes.mjs';
 import { chinaPage, collect, daysIn, feedItems, fromBlog, fromChina, fromRussia, placeIn } from '../roster/ships/reports.mjs';
+import { portArticle } from '../roster/ships/homeports.mjs';
+import { ported } from '../roster/ships/ported.mjs';
 import fs from 'node:fs';
 
 const TODAY = '2026-12-01';
@@ -125,8 +130,10 @@ test('news: places and days', () => {
   assert.deepEqual(daysIn('on December 30 and 2 January', '2026-01-05'), ['2025-12-30', '2026-01-02']);
   assert.deepEqual(daysIn('on May 3, 2019', '2026-01-05'), [null]);
 });
+const vessel = (country, name, hull, fleet = '') => ({ id: `${country}-${name}`, country, name, hull, fleet, status: 'active', operator: 'Navy', homePort: '' });
+const CHINA = [vessel('CN', 'Yueyang', '575', 'South Sea Fleet'), vessel('CN', 'Luohe', '545', 'East Sea Fleet'), vessel('CN', 'Dingzhou', '603', 'North Sea Fleet')];
 test('news: China names ships with hull numbers', () => {
-  const at = (text) => fromChina({ text, published: '2026-12-03', url: 'u' }).map((s) => [s.name, s.hull, s.t, s.place, s.status]);
+  const find = chinaShips(CHINA), at = (text) => fromChina({ text, published: '2026-12-03', url: 'u' }, find).map((s) => [s.name, s.hull, s.t, s.place, s.status]);
   assert.deepEqual(at('The guided-missile frigate Yueyang (Hull 575) arrives at the Port of Safaga, Egypt, on the morning of November 29, 2026.'), [['Yueyang', '575', '2026-11-29', 'Safaga', 'port']]);
   assert.deepEqual(at('The frigate Yueyang (Hull 575) steams during an escort mission in the Gulf of Aden.'), [['Yueyang', '575', '2026-12-03', 'Gulf of Aden, on escort duty (day of the report)', 'underway']]);
   assert.deepEqual(at('The frigate Yueyang (Hull 575) fires its main gun.'), []);
@@ -143,10 +150,39 @@ test('news: Russian ships, only names on the list, history left out', () => {
 });
 test('news: a source that fails does not stop the others, and nothing is read twice', async () => {
   let reads = 0; const get = async (u) => { if (/tass/.test(u)) throw new Error('HTTP 503'); if (/16502950/.test(u)) { reads++; return '<p>2026-11-30 10:00:00</p><p>The frigate Yueyang (Hull 575) arrives at Safaga on November 29.</p>'; } return u.includes('chinamil') ? '<a href="16502950.html">x</a>' : '<rss></rss>'; };
-  const st = await collect({}, [], Date.parse('2026-12-01'), get);
+  const st = await collect({}, CHINA, Date.parse('2026-12-01'), get);
   assert.equal(st.sightings.length, 1); assert.match(st.errors.join(), /TASS/);
-  const n = reads; await collect(st, [], Date.parse('2026-12-01'), get); assert.equal(reads, n); assert.equal(st.sightings.length, 1);
+  const n = reads; await collect(st, CHINA, Date.parse('2026-12-01'), get); assert.equal(reads, n); assert.equal(st.sightings.length, 1);
   assert.equal(feedItems('<item><title>A</title><link>l</link><pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;B&lt;/p&gt;</description></item>')[0].html, '<p>B</p>');
+});
+test('news: Chinese text gives a named port, or only the fleet the ship trained with', () => {
+  const at = (text) => fromChinese({ text, published: '2026-12-14', url: 'u' }, chinaShips(CHINA)).map((s) => [s.name, s.t, s.place, !!s.vague]);
+  assert.deepEqual(at('12月3日，岳阳舰靠泊塞得港。'), [['Yueyang', '2026-12-03', 'Port Said', false]]);
+  assert.deepEqual(at('近日，北部战区海军定州舰在某海域开展训练。'), [['Dingzhou', '2026-12-14', 'Training with the Northern fleet, no place named', true]]);
+  assert.deepEqual(at('去年，岳阳舰抵达塞得港。'), [], 'old news is not a sighting');
+  assert.equal(zhDay('12月30日', '2026-01-04'), '2025-12-30');
+});
+test('news: Russian defence ministry posts', () => {
+  const names = russianShips([vessel('RU', 'Kondopoga', '027'), vessel('RU', 'Marshal Shaposhnikov', '543'), vessel('RU', 'Pyotr Morgunov', '117')]);
+  const at = (text) => fromRussianPost({ text, published: '2026-10-12', url: 'u' }, names).map((s) => [s.name, s.place, s.status]);
+  assert.deepEqual(at('Большой десантный корабль «Кондопога» прибыл в порт Дудинка.'), [['Kondopoga', 'Dudinka (day of the report)', 'port']]);
+  assert.deepEqual(at('Большой десантный корабль «Пётр Моргунов» провёл стрельбы в Баренцевом море.').map((x) => x[0]), ['Pyotr Morgunov']);
+  assert.deepEqual(at('Фрегат «Маршал Шапошников» вышел из Владивостока в сентябре.\nОтряд прибыл в Индонезию.'), [], 'the port left weeks ago is not where it is');
+  assert.deepEqual(at('Корабль «Неизвестный» прибыл в порт Дудинка.'), []);
+});
+test('a vague report never hides a real place from the month before', () => {
+  const at = (t, more) => ({ last: { t, lat: 25, lon: 125, radiusKm: 20, how: 'report', ...more } }), dim = (t) => at(t, { radiusKm: 900, vague: true });
+  assert.equal(sharper(dim('2026-12-10'), [at('2026-11-20')]).last.t, '2026-11-20');
+  assert.equal(sharper(dim('2026-12-10'), [at('2026-09-20'), dim('2026-12-01')]), null);
+});
+test('home ports: a port when one is named, else only the fleet', () => {
+  const u = (country, homePort, ownPort, hull = '1') => setHomes([{ country, homePort, ownPort, hull, home: null }])[0];
+  assert.deepEqual([u('RU', 'Northern Fleet', '').fleet, u('RU', 'Northern Fleet', '').home, u('RU', 'Northern Fleet', '').homePort], ['Northern Fleet', null, '']);
+  const s = u('RU', 'Pacific Fleet', 'Vladivostok'); assert.deepEqual([s.fleet, s.homePort, s.home.lat, 'ownPort' in s], ['Pacific Fleet', 'Vladivostok', 43.11, false]);
+  assert.equal(u('US', 'Norfolk', 'x').homePort, 'Norfolk');
+});
+test('earlier sightings: well formed, and every one from a public page', () => {
+  for (const x of here('earlier.json')) { assert.ok(['CN', 'RU'].includes(x.country) && /^20\d\d-\d\d-\d\d$/.test(x.t) && x.t <= '2026-12-27' && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180 && x.radiusKm > 0, x.name); assert.match(x.url, /^https?:/); }
 });
 test('hand-read lists: used only where nothing else lists the navy, and well formed', () => {
   const l = [{ country: 'GT', operator: 'N', source: 's', url: 'u', asOf: '2026-01-01', ships: [['Kukulkán', 'GC-1051', 'x', 'Patrol vessel']], counts: [[2, 'y', 'Patrol boat']] }], u = [], f = [];
@@ -176,4 +212,37 @@ test('places: a caption naming the city confirms a ship in the yard there, and m
   assert.deepEqual([run('maintenance').place, run('maintenance').t, run('maintenance').status], ['The yard', '2026-12-15', 'maintenance']);
   assert.equal(run('port').place, 'Norfolk');
   assert.equal(run('maintenance', { a: { t: '2026-12-15', lat: 36.95, lon: -76.33, place: 'Norfolk', how: 'report' } }).place, 'The yard', 'a kept wrong place is corrected');
+});
+test('a Wikidata number goes to the right ship, and a name two ships share settles nothing', () => {
+  const find = finder([{ c: 'US', n: 'USS Example', h: 'DDG-1', m: 'NAAB', a: 'USS Example (DDG-1)' }, { c: 'US', n: 'USS Twin', h: '', m: 'NAAC', a: '' }, { c: 'US', n: 'USS Twin', h: '', m: 'NAAD', a: '' }]);
+  assert.equal(find({ country: 'US', name: 'USS Example', hull: 'DDG-1', article: '' }).m, 'NAAB');
+  assert.equal(find({ country: 'US', name: 'Other', hull: '', article: 'USS Example (DDG-1)' }).m, 'NAAB');
+  assert.equal(find({ country: 'US', name: 'USS Twin', hull: '', article: '' }), null);
+});
+test('the name list for hidden ships leaves out ships being built and holds no positions', () => {
+  const u = { id: 'a', name: 'USS Example', hull: 'DDG-1', class: 'C', country: 'US', status: 'active', call: 'NAAB', last: { lat: 1, lon: 2 } };
+  assert.deepEqual(nameRows([u, { ...u, status: 'building' }, { ...u, name: '12' }]), [['US', 'USS Example', 'DDG-1', 'C', 'a', '', 'NAAB', '', '']]);
+});
+
+test('home ports named in words lead to one article, and ports a ship has left do not', () => {
+  assert.equal(portArticle('US', 'Galveston'), 'Galveston, Texas');
+  assert.equal(portArticle('US', 'Sitka, Alaska, U.S.'), 'Sitka, Alaska');
+  assert.equal(portArticle('US', 'Beaumont, TX'), 'Beaumont, Texas');
+  assert.equal(portArticle('GB', 'Portsmouth'), 'HMNB Portsmouth');
+  assert.equal(portArticle('US', 'Portsmouth, Virginia'), 'Portsmouth, Virginia');
+  assert.equal(portArticle('CA', 'CCG Base Quebec'), 'Quebec City');
+  assert.equal(portArticle('US', 'Montauk, New York (until 2024)'), '');
+  assert.equal(portArticle('PH', 'Everett'), null, 'the port of the navy that sold the ship');
+  assert.equal(portArticle('CN', 'East Sea Fleet'), null);
+});
+test('every counted ship is at one home port or in its country number', () => {
+  const at = { lat: 50.8, lon: -1.1 }, u = (id, more) => ({ id, name: id, hull: '', kind: 'surface', country: 'GB', status: 'active', homePort: '', home: null, asOf: '2026-12-01', ...more });
+  const r = ported({ generated: 1, units: [u('a', { homePort: 'Portsmouth', home: at }), u('b', { homePort: 'HMNB Portsmouth', home: { lat: 50.81, lon: -1.11 } }), u('c'), u('d', { status: 'building', home: at }), u('e', { country: 'RU', homePort: 'Northern Fleet' }), u('f', { country: 'RU', homePort: 'Baltic Fleet, Black Sea Fleet' })], fleets: [{ country: 'GB', kind: 'patrol', count: 5, homes: [{ homePort: 'Clyde', lat: 56.07, lon: -4.8, count: 2 }] }] },
+    { units: [{ id: 's', name: 's', country: 'GB', status: 'active', homePort: { name: 'HMNB Clyde', lat: 56.066, lon: -4.817 } }], fleets: [{ country: 'RU', count: 3 }] }, { GB: [54, -2] });
+  const [gb, ru] = ['GB', 'RU'].map((c) => r.countries.find((x) => x.country === c));
+  assert.deepEqual([gb.total, gb.based, gb.noBase, gb.lat], [9, 5, 4, 54]);
+  assert.deepEqual([ru.total, ru.based, ru.noBase, ru.lat], [5, 0, 5, null]);
+  assert.deepEqual(ru.fleets, { 'Northern Fleet': 1 }, 'a list of several fleets names none');
+  assert.deepEqual(r.bases.map((b) => b.count).sort(), [2, 3], 'one marker for one port');
+  assert.equal(r.bases.reduce((n, b) => n + b.count, 0), gb.based);
 });

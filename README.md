@@ -11,7 +11,7 @@ An open source map of military ships, aircraft and submarines, built only from p
 
 `next.yml` does the lining up: it waits 5 minutes on the `recording-timer` environment's wait timer (Settings > Environments), which uses no machine, then starts the recording and any hourly or daily job that is overdue. Without that wait timer it starts nothing, and only GitHub's own timer runs, which can be late or skip. GitHub switches timers off after 60 days without changes to the code. Only `timer.yml` has one, so nothing else stops when that happens. Nothing here needs a paid service or an AI assistant to keep running.
 
-Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
+Recorded data is kept off `main`: branch `data` (live recording), branch `archive` (completed days), branch `live` (only the newest aircraft reading) and branch `alerts` (what the last check for big changes saw). Each is one commit that is replaced, so the repository stays small. Positions are kept for 60 days, events and the recording log for a year.
 
 ## The map and its data are separate
 
@@ -21,7 +21,7 @@ The map in `site/` is plain files that read `data/` when opened. A recording run
 
 `site/js/motion.js` moves ships and aircraft every second between real signals, straight on at the last speed and course. The panel says so and counts the age of the last signal, and a dashed line shows the projected part. It stops after 8 minutes for aircraft and 30 for ships, and the marker goes back to the last real position. On recorded military flights, half the projected aircraft positions were within 2 km after 5 minutes and 6 km after 7 minutes; after 10 minutes they were no better than the last known place. The 30 minutes for ships is a judgement, not measured.
 
-Real aircraft positions arrive with each recording, about every 5 minutes. In between, `site/js/live-air.js` lets the viewer's browser read AvioADSB, which hears fewer aircraft: every 20 seconds at first, then every minute, within its 100 requests a day per network. Those positions are shown with credit and never saved. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window, at the place the map is showing. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
+Real aircraft positions are read with each recording, about every 5 minutes, and usually once more in between (`between.yml`). Both go straight to branch `live`, which the browser checks every 75 seconds, so they don't wait for the page's data to be published. All readings of a day together stay under adsb.lol's limit of 500, so some of the extra ones are skipped. `site/js/live-air.js` also lets the viewer's browser read AvioADSB, which hears fewer aircraft: every 11 seconds while one of them is open, every 20 while one is in view and rarely otherwise, slowing down as its 100 requests a day per network run out. Those positions are shown with credit and never saved. adsb.lol doesn't let other web pages read its feed, so "Watch it live" opens adsb.lol's own map in a window, at the place the map is showing. An aircraft that is heard without giving a position is drawn as an outline at the receiver that hears it, with a 450 km circle.
 
 ## Signal lost and returned
 
@@ -51,6 +51,7 @@ None of these means somebody switched a transmitter off on purpose. The data can
 | `roster/aircraft/<country>.json` | Every airframe that Mictronics or plane-alert-db lists as military, plus any heard flying. `last` is where it was last heard, or `null` for unknown |
 | `roster/aircraft.json` | Totals and, for each country, `published` (crewed aircraft counted), `drones`, `listed` (airframes known one by one) and `located` (heard at least once since recording began) |
 | `roster/squadrons.json` | Squadrons and similar units in about 40 countries: what they fly, what kind of unit they are, and `homeBase`, where they belong. From unit lists in Wikipedia articles |
+| `roster/based.json` | Every counted aircraft, once: `bases` holds those shared out over the home bases of the units that fly each type, `countries` the full number and what is left with no known base (`total` = `based` + `noBase`). The shares are worked out by `recorder/roster/based.mjs`, not published, and say nothing about where an aircraft is now |
 
 - **A home base is not a sighting.** It says where a unit belongs, not where its aircraft are today, and units deploy. Draw it apart from live and last heard places. `lat` is `null` when the list names only a town or the base has no article. A source with `asOf` describes that year: Iran's list is a 2019 assessment, so it says nothing about losses since.
 - `listed` can be higher than `published`: the airframe lists keep retired aircraft and include some police and government ones. Never subtract one from the other.
@@ -195,6 +196,7 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 - Many warships don't broadcast while at sea, and Russian and Chinese warships almost never do. Their positions come from dated reports.
 - Live ship signals are heard by receivers on shore, so the open ocean is mostly empty.
 - A live ship whose radio number is in the ship list is shown under its real name, with the name it broadcasts beside it. The browser does the matching with `data/roster/ship-radio.json`, which holds no positions.
+- A live ship that broadcasts only something like "US GOV VESSEL" or "NATO WARSHIP" is named right away, everywhere, by `site/ships/names.mjs`. It reads the names each radio number carried since 2016 from the [Norwegian Coastal Administration's register](https://kystdatahuset.kystverket.no/) ([NLOD 1.0](https://data.norge.no/nlod/en/1.0)), and compares them with the ship lists (`data/roster/ship-names.json`) and Wikidata call signs. A name is shown as certain only when two facts agree: radio number, call sign, IMO number, hull number, or the same name in several years. With one fact it reads "Probably". Numbers many ships share, such as 227000000, are never used. All of this happens in the viewer's browser and is not saved to our files.
 - Submarine positions are only what was publicly reported.
 
 ## Ships
@@ -232,8 +234,14 @@ The land map (`checks/land.bin.gz`) is made from Natural Earth, public domain. I
 `recorder/roster/ships/` lists the navies and coast guards of about 140 countries in `data/roster/ships.json`. Submarines have their own list, above. It runs on GitHub without an account and without AI:
 
 - `build.mjs` runs daily with the aircraft roster. It reads the fleet articles named in `pages.txt`, and each ship's own article, from the bulk copy of Wikipedia that dumps.wikimedia.org publishes, and does nothing until a new copy is out. Radio (MMSI) numbers, IMO numbers and home port positions come from Wikidata. Dated port visits in a ship's own article are kept too. Small navies that no article lists ship by ship are in `listed.json`, read by hand, each with its source and date.
-- `reports.mjs` looks every two hours for named ships with a day and a known place in China Military Online, TASS and Russian Fleet Analysis. iTamilRadar refuses requests from GitHub, so only the older reports use it. Places come from `places.json`, a list of ports and seas. `seen.json` holds older reports found the same way and checked by hand.
+- `reports.mjs` looks every two hours for named ships with a day and a known place in China Military Online (English, and Chinese at 81.cn), the Russian defence ministry's public posts, TASS and Russian Fleet Analysis. `chinese.mjs` and `russian.mjs` read the original languages with fixed word lists. iTamilRadar refuses requests from GitHub, so only the older reports use it. Places come from `places.json`, a list of ports and seas. `seen.json` holds older reports found the same way and checked by hand.
+- `earlier.json` holds older sightings of Chinese and Russian ships: Japan's reports since 2022, five to eight years of Russian Fleet Analysis, ministry posts since 2023 and older Chinese articles, the newest four for each ship. `earlier.mjs` makes it and is run by hand, only when the readers change. They are the ship's last public place, often a year or more old, and the map leaves old ones out.
+- A Chinese report that says only which fleet a ship trained with has `vague: true` and that fleet's home waters as a wide circle. It gives way to any real place from the 30 days before.
+- `homes.mjs` gives Chinese and Russian ships their home port when the list or the ship's own article names one, and otherwise their `fleet`. `added.json` holds ships too new for the lists.
+- `recorder/shipnews/` does the same for every other navy, so ship reports stay current without anyone writing them. It reads the dated log [GONAVY](http://www.gonavy.jp/CVLocation.html) keeps of each US carrier (every six hours; the page changes about once a week), naval news feeds (every two hours) and the headlines already collected for the map. A report counts only when one sentence names a ship on the list, one known place and a day. Plans, history and unclear days are left out. "Day of the report" means the text gave no other day. "There since ..., no departure listed" means the log shows the carrier coming in and nothing after it.
+- A vague newer report ("in the Atlantic") doesn't replace a precise one from the five days before that lies inside it, unless the precise one was a port.
 - `place.mjs` runs with every recording and fills in `last` from all of these, the checked reports in `data/`, US Navy releases and photo captions, Japanese Joint Staff releases, and radio signals that may be stored. It also writes `data/roster/ships-placed.json`, a small file with only the ships that have a place no checked report already shows.
+- `homeports.mjs` turns the home port a list names in words into the article of that port, so that its position can be looked up. `ported.mjs` then writes `data/roster/ported.json` with every page build: each counted ship and submarine once, at its home port or in its country's number (`total` = `based` + `noBase`). A list row in `fleets` may carry `homes: [{homePort, lat, lon, count}]`. A ship known only by its fleet is counted under `fleets`. A home port is where a ship belongs, never a sighting.
 
 | Field | What it holds |
 |---|---|
@@ -368,6 +376,19 @@ About once an hour `recorder/firing/` reads the ship warnings in force worldwide
 | `europe/russian-units.json` | Daily assessments by the Institute for the Study of War, published by the [Critical Threats Project](https://www.criticalthreats.org/analysis), hourly check, about one page a day | Russian brigades, regiments and divisions reported in a front sector or region, with the date and a link. Facts only, no text is copied. Areas are whole sectors, not positions, and most units are never named |
 | `europe/confirmed.json` | [Oryx, collected by Lee Drake](https://github.com/leedrake5/Russia-Ukraine), MIT, every 6 hours | Losses on both sides with a photo or video each. Real losses are higher |
 | `europe/losses.json` | Ukraine's General Staff through [Petro Ivaniuk's dataset](https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset), MIT, every 6 hours | Russian equipment losses as Ukraine claims them, not confirmed |
+
+## Areas of control and front lines
+
+`control/index.json` lists the wars with a map of who holds what: the `sides`, every date there is a file for, the source and its licence, and `precision` (`line` for a line drawn from current settlement data, `approx` for a rough area from the best dated source).
+
+- `control/<war>/<date>.json`: each side's area as polygons, its size in square km, its share of the country, and `front`, the lines where the sides meet with the attacker on the left. Neighbouring areas share exactly the same points.
+- `control/<war>/moves.json`: ground that changed hands in the last 7, 30 and 90 days and between dates (`moves`), each patch with its size and the direction the line moved, and the size of each side's area week by week (`steps`). Patches under 5 square km count in the total but are not drawn.
+
+Ukraine comes from [VIINA](https://github.com/zhukovyuri/VIINA) (ODbL), read twice a day by `recorder/europe/control.mjs`. It starts the day before the full invasion, with Crimea and the breakaway areas of 2014 as [Natural Earth](https://www.naturalearthdata.com/) (public domain) draws them, kept only where VIINA agrees. What to know when quoting it:
+
+- Shares are of all Ukraine, Crimea included. A place counts with all the land nearer to it than to any other place, so the line is only as fine as the distance between villages, and gains over a week or a month are rough. Other counts of the same month differ by tens to hundreds of square km.
+- The source is usually a few days behind. `latest` is the day it describes.
+- `node recorder/control/report.mjs <control folder>` prints all of it as numbers.
 
 ## Alerts
 

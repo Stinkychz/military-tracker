@@ -4,13 +4,13 @@ import { portMove, PORTS } from '../us/places.mjs';
 
 const MED = ['Mediterranean Sea', 'Balearic Sea', 'Golfe du Lion', 'Tyrrhenian Sea', 'Ionian Sea', 'Adriatic Sea', 'Aegean Sea'];
 const PACIFIC = ['Northwest Pacific', 'Central Pacific', 'Eastern Pacific', 'Philippine Sea'];
-const C5F = ['Arabian Sea', 'Red Sea', 'Gulf of Oman', 'Persian Gulf', 'Gulf of Aden'];
+export const C5F = ['Arabian Sea', 'Red Sea', 'Gulf of Oman', 'Persian Gulf', 'Gulf of Aden'];
 const ATLANTIC = ['Western Atlantic', 'Eastern Atlantic', 'Sargasso Sea'];
 /** Places a caption names that are really whole seas. `wide` ones are too vague to score a test against. */
 export const AREAS = [
   [/5TH FLEET|\bCENTCOM\b|MIDDLE EAST/, C5F], [/ARABIAN SEA/, ['Arabian Sea', 'Gulf of Oman']], [/GULF OF OMAN/, ['Gulf of Oman']], [/(ARABIAN|PERSIAN) GULF/, ['Persian Gulf']], [/RED SEA/, ['Red Sea']], [/GULF OF ADEN/, ['Gulf of Aden']],
   [/PHILIPPINE SEA/, ['Philippine Sea']], [/SOUTH CHINA SEA/, ['South China Sea', 'Gulf of Tonkin']], [/EAST CHINA SEA/, ['East China Sea']], [/SEA OF JAPAN|EAST SEA\b/, ['Sea of Japan']], [/YELLOW SEA/, ['Yellow Sea']], [/ANDAMAN SEA/, ['Andaman Sea']], [/(JAVA|SULU|CELEBES|CORAL|TASMAN|TIMOR|BERING|LABRADOR|BLACK|BARENTS|NORTH|NORWEGIAN|IONIAN|ADRIATIC|AEGEAN|TYRRHENIAN|BALTIC) SEA/, null],
-  [/CARIBBEAN/, ['Caribbean Sea']], [/GULF OF (AMERICA|MEXICO)/, ['Gulf of Mexico']], [/STRAITS? OF FLORIDA/, ['Straits of Florida']], [/TAIWAN STRAIT/, ['Taiwan Strait']], [/MEDITERRANEAN/, MED], [/ENGLISH CHANNEL/, ['English Channel']], [/GULF OF ALASKA/, ['Gulf of Alaska']], [/BAY OF BENGAL/, ['Bay of Bengal']],
+  [/CARIBBEAN/, ['Caribbean Sea']], [/GULF OF (AMERICA|MEXICO)/, ['Gulf of Mexico']], [/STRAITS? OF FLORIDA/, ['Straits of Florida']], [/TAIWAN STRAIT/, ['Taiwan Strait']], [/MEDITERRANEAN/, MED], [/ENGLISH CHANNEL/, ['English Channel']], [/GULF OF ALASKA/, ['Gulf of Alaska']], [/BAY OF BENGAL/, ['Bay of Bengal']], [/GULF OF GUINEA/, ['Gulf of Guinea']], [/GULF OF THAILAND/, ['Gulf of Thailand']], [/MOZAMBIQUE CHANNEL/, ['Mozambique Channel']],
   [/ATLANTIC/, ATLANTIC, 'wide'], [/6TH FLEET/, [...MED, ...ATLANTIC, 'Baltic Sea', 'North Sea', 'Norwegian Sea', 'Black Sea'], 'wide'], [/4TH FLEET/, ['Caribbean Sea', 'Eastern Pacific', 'Southeast Pacific', 'South Atlantic Ocean', 'Gulf of Mexico', 'Straits of Florida'], 'wide'], [/7TH FLEET/, ['Philippine Sea', 'South China Sea', 'East China Sea', 'Sea of Japan', 'Yellow Sea', 'Northwest Pacific', 'Andaman Sea', 'Eastern Indian Ocean', 'Bay of Bengal'], 'wide'], [/3RD FLEET/, ['Eastern Pacific', 'Central Pacific'], 'wide'], [/PACIFIC/, PACIFIC, 'wide'], [/INDIAN OCEAN/, ['Western Indian Ocean', 'Eastern Indian Ocean'], 'wide'],
 ];
 const cellsOfSeas = new Map();
@@ -46,10 +46,11 @@ export function captionDay(text) {
   const m = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}),? (20\d\d)\b/i.exec(text);
   return m ? `${m[3]}-${String(MONTHS.indexOf(m[1].toUpperCase()) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}` : null;
 }
+export const hullsIn = (text) => [...new Set([...text.matchAll(HULL)].map((m) => `${m[1]}-${m[2]}`))];
 /** One DVIDS photo or story that names a US Navy ship. item: {title, text, place, date (YYYY-MM-DD), url} */
 export function fromCaption(item) {
   const text = `${item.title}. ${item.text}`;
-  const hulls = [...new Set([...text.matchAll(HULL)].map((m) => `${m[1]}-${m[2]}`))];
+  const hulls = hullsIn(text);
   if (!hulls.length || hulls.length > 3 || /pre-commissioning|\bfuture USS|christen|decommission/i.test(text)) return [];
   const said = captionDay(item.text);
   if (said && item.date && Math.abs(Date.parse(said) - Date.parse(item.date)) > 4 * 86400e3) return []; // one of the two is wrong

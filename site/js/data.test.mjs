@@ -1,5 +1,5 @@
 import {readdirSync, readFileSync} from 'node:fs'; import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
-import {heardNear, fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
+import {freshest, heardNear, fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
   assert.equal(fixAt(ship, dayMs('2026-11-30')), null);
@@ -58,4 +58,10 @@ test('a later automatic report replaces an old hand-checked one and keeps it as 
 });
 test('an old report leaves the live map, sooner when an estimate can take its place, but a ship in dock stays', () => {
   const at = (age, status) => ({status, fix: {age}}); assert.ok(outdated(at(31), false) && outdated(at(15), true)); assert.ok(!outdated(at(15), false) && !outdated(at(14), true) && !outdated(at(200, 'maintenance'), true));
+});
+
+test('a newer aircraft reading replaces the published aircraft and leaves the ships', () => {
+  const live = {generated: 100, feeds: {}, assets: {'ac-1': {name: 'old'}, 'ac-2': {name: 'gone'}, 'ms-3': {name: 'ship'}}}, b = {v: 1, generated: 160, assets: {'ac-1': {name: 'new'}}};
+  assert.deepEqual(freshest(live, b), {...live, generated: 160, assets: {'ms-3': {name: 'ship'}, 'ac-1': {name: 'new'}}});
+  assert.equal(freshest(live, {...b, generated: 90}), live); assert.equal(freshest(live, null), live); assert.equal(freshest(null, b), null);
 });

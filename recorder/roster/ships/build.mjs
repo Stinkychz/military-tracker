@@ -13,6 +13,7 @@ import { readArticle } from './article.mjs';
 import { PREFIX, bare, slug } from './names.mjs';
 import { visits } from './visits.mjs';
 import { setHomes } from './homes.mjs';
+import { portArticle } from './homeports.mjs';
 import { placeIn } from './reports.mjs';
 
 const here = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -82,11 +83,11 @@ export function assemble(rows, art, today) {
       const row = {
         id: '', name, hull, type: type.slice(0, 80), class: cls, kind: kindOf(type, cls, u.group, operator), operator, country,
         status: building ? 'building' : reserve ? 'reserve' : /refit|overhaul|\brcoh\b|dry dock/i.test(u.note) ? 'maintenance' : 'active',
-        mmsi: a?.mmsi || '', imo: a?.imo || '', homePort: (u.port || a?.port || '').replace(/^\W+/, '').slice(0, 70), home: null, article: a ? u.article : '', page, last: null, estimate: null, portLink: u.portLink,
+        mmsi: a?.mmsi || '', imo: a?.imo || '', homePort: (u.port || a?.port || '').replace(/^\W+/, '').slice(0, 70), home: null, article: a ? u.article : '', page, last: null, estimate: null, portLink: u.portLink, ownPort: a?.port || '',
       };
       const keys = [hull && `${country}|${operator}|${flat(hull)}|${bare(name)}`, `${country}|${operator}|${bare(name)}|${flat(hull)}`, u.article && a && `${country}|${u.article}`, !/^\d+$/.test(name) && `${country}|${operator}|${bare(name)}|*`].filter(Boolean);
       const old = keys.map((k) => seen.get(k)).find((o) => o && (!o.hull || !hull || flat(o.hull) === flat(hull) || (row.article && o.article === row.article)));
-      if (old) { for (const k of ['hull', 'type', 'class', 'mmsi', 'imo', 'homePort', 'article', 'portLink']) old[k] ||= row[k]; dropped.twice++; for (const k of keys) seen.set(k, old); continue; }
+      if (old) { for (const k of ['hull', 'type', 'class', 'mmsi', 'imo', 'homePort', 'article', 'portLink', 'ownPort']) old[k] ||= row[k]; dropped.twice++; for (const k of keys) seen.set(k, old); continue; }
       for (const k of keys) seen.set(k, row);
       units.push(row);
     }
@@ -169,6 +170,16 @@ const titleOf = (url) => decodeURIComponent(url.replace(/^https:\/\/en\.wikipedi
 const wikidataShips = () => sparql(`SELECT ?s ?sLabel ?iso ?pennant ?mmsi ?imo ?article WHERE { ?s wdt:P587 ?mmsi ; wdt:P137 ?op . ?op wdt:P31/wdt:P279* ?k . VALUES ?k {wd:Q4508 wd:Q1353040}
   OPTIONAL {?op wdt:P17/wdt:P297 ?iso} OPTIONAL {?s wdt:P879 ?pennant} OPTIONAL {?s wdt:P458 ?imo} OPTIONAL {?article schema:about ?s ; schema:isPartOf <https://en.wikipedia.org/>} FILTER NOT EXISTS {?s wdt:P730 ?gone}
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,fr,de,es,it,ru". } }`);
+/** Radio call signs, for ships that hide their name but not their call sign. Also Wikidata, CC0. */
+const wikidataCalls = () => sparql(`SELECT ?s ?sLabel ?iso ?pennant ?call ?article WHERE { ?s wdt:P2317 ?call ; wdt:P137 ?op . ?op wdt:P31/wdt:P279* ?k . VALUES ?k {wd:Q4508 wd:Q1353040}
+  OPTIONAL {?op wdt:P17/wdt:P297 ?iso} OPTIONAL {?s wdt:P879 ?pennant} OPTIONAL {?article schema:about ?s ; schema:isPartOf <https://en.wikipedia.org/>} FILTER NOT EXISTS {?s wdt:P730 ?gone}
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,fr,de,es,it,ru". } }`);
+/** Finds a ship in a Wikidata list by its article, else its hull number and name, else a name only one ship there has. `m` is the number looked for. */
+export function finder(wd, final = (t) => t) {
+  const byArt = new Map(wd.filter((x) => x.a).map((x) => [x.a, x])), byHull = new Map(wd.filter((x) => x.h).map((x) => [`${x.c}|${slug(x.h).replace(/-/g, '')}|${bare(x.n)}`, x])), byName = new Map();
+  for (const x of wd) { const k = `${x.c}|${bare(x.n)}`; byName.set(k, byName.has(k) && byName.get(k)?.m !== x.m ? null : x); }
+  return (u) => (u.article && byArt.get(final(u.article))) || byHull.get(`${u.country}|${slug(u.hull).replace(/-/g, '')}|${bare(u.name)}`) || (bare(u.name).length > 3 && /\p{L}{3}/u.test(u.name) ? byName.get(`${u.country}|${bare(u.name)}`) : null);
+}
 async function places(titles) {
   const out = {};
   for (let i = 0; i < titles.length; i += 150) {
@@ -182,7 +193,7 @@ async function main() {
   const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
   const out = arg('out'), stateFile = path.join(out, 'ships', 'state.json'), file = path.join(out, 'ships.json');
   const old = readJson(file, null), st = readJson(stateFile, {});
-  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'added.json', 'homes.mjs', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
+  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'homeports.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'added.json', 'homes.mjs', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
   const day = await latestDump();
   if (old && st.day === day && st.code === code && !process.argv.includes('--force')) { console.log(`Nothing new since the copy of ${day}`); return; }
   const today = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`, conf = parsePages(here('./pages.txt'));
@@ -229,19 +240,22 @@ async function main() {
   const { units, fleets, dropped } = assemble(rows, art, today);
   const hand = addListed(units, fleets, JSON.parse(here('./listed.json')));
 
-  let wd = st.wikidata || [], ports = st.ports || {};
+  let wd = st.wikidata || [], calls = st.calls || [], ports = st.ports || {};
   try { wd = (await wikidataShips()).map((b) => ({ c: b.iso || '', n: b.sLabel || '', h: b.pennant || '', m: b.mmsi, i: b.imo || '', a: b.article ? titleOf(b.article) : '' })); } catch (e) { console.log(`::warning::Radio numbers from Wikidata not updated: ${e.message}`); }
+  try { calls = (await wikidataCalls()).map((b) => ({ c: b.iso || '', n: b.sLabel || '', h: b.pennant || '', m: b.call, a: b.article ? titleOf(b.article) : '' })); } catch (e) { console.log(`::warning::Call signs from Wikidata not updated: ${e.message}`); }
   const missed = conf.filter((c) => !units.some((u) => u.country === c.country && u.operator === c.operator) && !fleets.some((f) => f.country === c.country && f.operator === c.operator));
   let fill = st.fill || [];
   try { fill = await wikidataFill([...new Set(missed.map((c) => c.country))]); } catch (e) { console.log(`::warning::Ships named only by Wikidata not updated: ${e.message}`); }
   const ids = new Set(units.map((u) => u.id)); units.push(...filled(missed, fill).filter((u) => !ids.has(u.id)));
   const final = (t) => page(t)?.title || t;
-  const byArt = new Map(wd.filter((x) => x.a).map((x) => [x.a, x])), byHull = new Map(wd.filter((x) => x.h).map((x) => [`${x.c}|${slug(x.h).replace(/-/g, '')}|${bare(x.n)}`, x])), byName = new Map();
-  for (const x of wd) { const k = `${x.c}|${bare(x.n)}`; byName.set(k, byName.has(k) && byName.get(k)?.m !== x.m ? null : x); }
+  const findRadio = finder(wd, final), findCall = finder(calls, final);
   for (const u of units) {
-    const x = (u.article && byArt.get(final(u.article))) || byHull.get(`${u.country}|${slug(u.hull).replace(/-/g, '')}|${bare(u.name)}`) || (bare(u.name).length > 3 && /\p{L}{3}/u.test(u.name) ? byName.get(`${u.country}|${bare(u.name)}`) : null);
+    const x = findRadio(u), y = findCall(u);
     if (x) { u.mmsi ||= x.m; u.imo ||= x.i; }
+    if (y) u.call = y.m.toUpperCase().replace(/[^A-Z0-9]/g, '');
   }
+  const callTimes = {}; for (const u of units) if (u.call) callTimes[u.call] = (callTimes[u.call] || 0) + 1;
+  for (const u of units) if (u.call && (callTimes[u.call] > 1 || !/^[A-Z0-9]{4,7}$/.test(u.call))) delete u.call;
   // One radio number on two ships means one of them is wrong, so neither keeps it.
   const times = {}; for (const u of units) if (u.mmsi) times[u.mmsi] = (times[u.mmsi] || 0) + 1;
   for (const u of units) if (times[u.mmsi] > 1 || !/^[2-7]\d{8}$/.test(u.mmsi)) u.mmsi = '';
@@ -253,6 +267,7 @@ async function main() {
     const at = known || (!COUNTRIES.has(slug(v.title)) && PORTLIKE.test(`${v.title} ${v.how}`) && ports[v.title] && { place: v.title, lat: ports[v.title][0], lon: ports[v.title][1], radiusKm: 8 }); if (!at) continue;
     (u.seen ||= []).push({ t: v.t, lat: at.lat, lon: at.lon, radiusKm: at.radiusKm, place: at.place, status: at.radiusKm > 8 ? 'underway' : v.status, how: 'report', source: 'Wikipedia, CC BY-SA 4.0', url: `https://en.wikipedia.org/wiki/${encodeURI(final(u.article).replace(/ /g, '_'))}` });
   }
+  for (const u of units) u.portLink = portArticle(u.country, u.homePort) ?? u.portLink;
   const wantPorts = [...new Set(units.map((u) => u.portLink).filter((t) => t && !(t in ports)))];
   try { Object.assign(ports, await places(wantPorts)); } catch (e) { console.log(`::warning::Home port positions not updated: ${e.message}`); }
   for (const u of units) { const p = ports[u.portLink]; if (p) u.home = { lat: p[0], lon: p[1] }; delete u.portLink; if (u.article) u.article = final(u.article); }
@@ -268,8 +283,8 @@ async function main() {
   const live = (r) => r.units.filter((u) => u.status !== 'building').length + r.fleets.reduce((s, f) => s + f.count, 0);
   // An edit that wrecks a page, or a changed layout, shows up as a sudden drop. Keep the last good list then.
   if (old && live(result) < 0.8 * live(old) && !process.argv.includes('--force')) { console.log(`::warning::The new list has ${live(result)} ships, the last one ${live(old)}. Keeping the last one.`); return; }
-  writeJson(file, result); writeJson(stateFile, { day, code, wikidata: wd, ports, fill });
-  console.log(JSON.stringify({ day, named: units.length, counted: fleets.reduce((s, f) => s + f.count, 0), countries: result.coverage.length, mmsi: units.filter((u) => u.mmsi).length, home: units.filter((u) => u.home).length, noList: none.length, dropped }));
+  writeJson(file, result); writeJson(stateFile, { day, code, wikidata: wd, calls, ports, fill });
+  console.log(JSON.stringify({ day, named: units.length, counted: fleets.reduce((s, f) => s + f.count, 0), countries: result.coverage.length, mmsi: units.filter((u) => u.mmsi).length, call: units.filter((u) => u.call).length, home: units.filter((u) => u.home).length, noList: none.length, dropped }));
 }
 /** Per country: ships named one by one, ships known only as part of a class count, and how many have a dated place. */
 export function coverage(units, fleets, now = Date.now()) {
