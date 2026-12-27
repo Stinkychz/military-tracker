@@ -39,6 +39,8 @@ test('placing: base, checked town, country fallback, sea, undisclosed', () => {
   assert.equal(placed({ place: 'ANSBACH, BAYERN', country: 'DE' }, [], { lat: 49.3, lon: 10.57, country: null }).lat, 49.3);
   assert.equal(placed({ place: 'PARIS', country: 'DE' }, [], { lat: 33.66, lon: -95.5, country: 'US' }).lat, countries.DE[1]); // Paris, Texas is not in Germany
   assert.equal(placed({ place: 'PARIS', country: 'DE' }, [], { lat: 33.66, lon: -95.5, country: null }).lat, countries.DE[1]);
+  const oki = placed({ place: 'KIN BLUE, OKINAWA', country: 'JP' }, []); assert.ok(oki.lat < 27 && oki.radiusKm < 100, 'not the middle of Japan');
+  assert.equal(placed({ place: 'TOKYO', country: 'JP' }, []).lat, countries.JP[1]);
   assert.equal(placed({ place: '', country: 'ATLANTIC OCEAN' }, []).precision, 'area');
   assert.equal(seaOf({ place: 'SOUTH CHINA SEA', country: 'AT SEA' }).lat, 13);
   assert.equal(placed({ place: '', country: '(UNDISCLOSED LOCATION)' }, bases).lat, null);

@@ -1,8 +1,6 @@
 name: Map turbines, platforms and reefs
 # Radar sees these as ships. Once a month this looks for spots where something stood on most passes of the past four months.
-on:
-  schedule:
-    - cron: '41 3 2 * *'
+on: # also started by keep-running.mjs when due; see timer.yml
   workflow_dispatch:
   push:
     branches: [main, claude/project-thread-hpk0tx]

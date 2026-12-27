@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Starts every repeating job that is due. GitHub's own timer often starts runs late or not at all; this is the backup.
-// Run by .github/workflows/next.yml. Usage: GITHUB_TOKEN=... node recorder/keep-running.mjs --repo owner/name
+// Starts every repeating job that is due. Run after every recording by .github/workflows/next.yml, and by GitHub's own timer in
+// timer.yml, which often starts late or not at all.
+// Usage: GITHUB_TOKEN=... node recorder/keep-running.mjs --repo owner/name
 import { pathToFileURL } from 'node:url';
 
 /** Longest a job may go without a new run, in minutes. */
@@ -8,11 +9,11 @@ export const JOBS = {
   // Below the 5-minute wait, so a wait that ran its course always finds this due. Never lower it: if the wait
   // were missing or doubled, this is what stops runs from starting each other without a pause.
   'record.yml': 4,
-  'satellite.yml': 65,
-  'satellite-fixed.yml': 32 * 24 * 60, // once a month
-  'roster.yml': 26 * 60, // once a day, plus slack
-  'backfill.yml': 13 * 60, // looks for a new archive day twice a day
-  'ground.yml': 8 * 24 * 60, // once a week, plus slack
+  'satellite.yml': 58, // once an hour
+  'satellite-fixed.yml': 30 * 24 * 60, // once a month
+  'roster.yml': 24 * 60, // once a day
+  'backfill.yml': 12 * 60, // looks for a new archive day twice a day
+  'ground.yml': 7 * 24 * 60, // once a week
 };
 
 /** Whether to start a job, given its newest run on main (null if it never ran). */

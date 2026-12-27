@@ -53,7 +53,7 @@ export function finder(units) {
 
 /** Everything that places a ship: [{ id, checked, last }]. */
 export function sightings(units, { checked = [], us = [], japan = [], signals = [], seen = [], captions = [] }) {
-  const find = finder(units), out = [];
+  const find = finder(units), out = [], docked = new Map();
   const put = (u, last, hand = false) => { if (u && validPos(last.lat, last.lon) && Number.isFinite(ms(last.t))) out.push({ id: u.id, checked: hand, last }); };
   for (const r of checked) {
     if (!SHIP_KINDS.includes(r.kind)) continue;
@@ -61,6 +61,7 @@ export function sightings(units, { checked = [], us = [], japan = [], signals = 
     u.reportId = r.id;
     for (const p of r.track || []) put(u, { t: p.date, lat: p.lat, lon: p.lon, radiusKm: p.radiusKm ?? null, place: p.place || '', status: null, how: 'report', source: r.source, url: p.url || r.url }, true);
     put(u, { t: r.asOf, lat: r.lat, lon: r.lon, radiusKm: r.radiusKm ?? null, place: r.place || '', status: r.status || null, how: 'report', source: r.source, url: r.url }, true);
+    if (r.status === 'maintenance' && validPos(r.lat, r.lon)) docked.set(u.id, r);
   }
   for (const r of us) if (r.lat != null && r.precision !== 'none' && ['arrived', 'departed'].includes(r.move)) for (const s of r.ships || []) {
     if (/^SS/.test(s.hull || '')) continue;
@@ -81,6 +82,9 @@ export function sightings(units, { checked = [], us = [], japan = [], signals = 
   for (const c of captions) {
     const u = c.wide ? null : find.report('US', c.id.replace(/^us-/, ''), c.name); if (!u) continue;
     const at = c.lat != null ? { lat: c.lat, lon: c.lon, radiusKm: c.port ? 8 : 100 } : seaArea(c.seas || []); if (!at) continue;
+    // A caption names the nearest city. For a ship in a yard, that confirms the yard rather than moving the ship across the bay.
+    const yard = c.port && docked.get(u.id);
+    if (yard && c.t.slice(0, 10) >= yard.asOf && km(yard.lat, yard.lon, at.lat, at.lon) < 30) { put(u, { t: c.t.slice(0, 10), lat: yard.lat, lon: yard.lon, radiusKm: yard.radiusKm ?? null, place: yard.place || '', status: 'maintenance', how: 'report', source: `${c.source}, public domain`, url: c.url }); continue; }
     put(u, { t: c.t.slice(0, 10), ...at, place: c.place || '', status: c.port ? 'port' : 'underway', how: 'report', source: `${c.source}, public domain`, url: c.url });
   }
   for (const a of signals) {

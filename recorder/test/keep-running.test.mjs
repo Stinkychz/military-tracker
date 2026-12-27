@@ -36,9 +36,9 @@ test('due jobs start, and one failing job does not stop the others', async () =>
   assert.equal(r.failed.length, 1);
 });
 
-test('every workflow with a timer has a backup and can be started by it', () => {
-  const dir = new URL('../../.github/workflows/', import.meta.url);
-  const timed = fs.readdirSync(dir).filter((f) => /^\s+schedule:/m.test(fs.readFileSync(new URL(f, dir), 'utf8')));
-  assert.deepEqual(timed.sort(), Object.keys(JOBS).sort());
-  for (const f of timed) assert.match(fs.readFileSync(new URL(f, dir), 'utf8'), /^\s+workflow_dispatch:/m);
+test('only timer.yml has a timer, so the 60-day switch-off cannot reach a job, and it can start every job', () => {
+  const dir = new URL('../../.github/workflows/', import.meta.url), text = (f) => fs.readFileSync(new URL(f, dir), 'utf8');
+  assert.deepEqual(fs.readdirSync(dir).filter((f) => /^\s*schedule:/m.test(text(f))), ['timer.yml']);
+  for (const f of ['timer.yml', 'next.yml']) assert.match(text(f), /keep-running\.mjs/);
+  for (const f of Object.keys(JOBS)) assert.match(text(f), /^\s+workflow_dispatch:/m, f);
 });
