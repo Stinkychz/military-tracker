@@ -1,5 +1,5 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, search, setShips, moveShip, setAir, loadShipNames, pathOf} from './data.js';
+import {db, loadStatic, loadBases, loadLive, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, search, setShips, moveShip, setAir, loadShipNames, nameHiddenShips, shipNameRows, pathOf} from './data.js';
 import {createMap, breathe, CLOSER} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
@@ -157,7 +157,7 @@ function viewLive(x) {
       el('span', {class: 'dim', text: x.lastSeen ? `${x.why || 'No signal since.'} It may have left without being heard.` : x.near ? 'It is heard but gives no position. The marker is the receiver that hears it, so the aircraft is somewhere in the circle.' : x.projected ? 'The marker is projected from there, straight on at the last speed and heading. The dashed line is the projected part.' : x.ended ? 'It was moving, but that signal is too old to follow. The marker shows its last real position.' : 'This is the position it broadcast.'})),
     air && !x.lastSeen && !x.near && isNow() ? el('button', {class: 'btn', type: 'button', text: 'Watch it live, second by second', onclick: () => watchLive(x.name, `icao=${x.id.slice(3)}&zoom=8`)}) : null,
     dl([['Time', fmtBoth(x.seen)], ['Altitude', air && x.alt != null ? `${Math.round(x.alt).toLocaleString('en')} ft` : null], ['Speed', x.kt != null ? `${Math.round(x.kt)} knots` : null], ['Heading', x.hdg != null ? `${Math.round(x.hdg)}°` : null], ['Registration', x.reg], ['Length', x.lengthM ? `${x.lengthM} m` : null], ['Hull number', x.hull], ['Home port', x.homePort], x.broadcast ? ['Calls itself', x.broadcast] : ['Shown because', x.basis]]),
-    x.broadcast ? el('p', {class: 'small'}, 'Named by its radio number. ', x.article ? link(`https://en.wikipedia.org/wiki/${encodeURIComponent(x.article.replace(/ /g, '_'))}`, 'About this ship') : null) : null,
+    x.broadcast ? el('p', {class: 'small'}, x.facts ? `Hides its name. ${x.unsure ? 'This is the likely match, from its' : 'Identified by its'} ${x.facts.join(', ').replace('same name in several years', 'name used in several earlier years')}. ` : 'Named by its radio number. ', x.article ? link(`https://en.wikipedia.org/wiki/${encodeURIComponent(x.article.replace(/ /g, '_'))}`, 'About this ship') : null) : null,
     ...(x.ref && find(x.ref) ? [el('h3', {text: 'Dated report'}), row(find(x.ref))] : []),
     el('p', {class: 'small'}, 'Source: ', air ? link('https://www.adsb.lol/', 'adsb.lol') : link('https://openwaters.io/ais/', 'Open Waters AIS'), ...(x.via ? ['. Last signal: ', ...AIR_CREDIT.flatMap(([u, t], i) => [i ? ', ' : '', link(u, t)])] : [])),
     x.direct ? el('p', {class: 'small dim', text: 'Ship signals can be wrong or faked, and a ship picks its own type.'}) : null];
@@ -499,7 +499,8 @@ async function main() {
   await pause(); begin();
   if (S.on.has('social')) reports.set(true, false).then(drawReports);
   loadShipNames().then(soon);
-  import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
+  let find; import('../ships/names.mjs').then(m => { find = m.namer({loadRows: shipNameRows}); }).catch(() => {}); // without it, hidden ships keep the name they broadcast
+  import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); if (find) nameHiddenShips(find).then(() => { if (isNow()) soon(); }).catch(() => {}); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
   const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadStraits(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
   await more(); soon(); S.full = true;

@@ -10,3 +10,6 @@ export function byRadio(units) {
   for (const m of shared) delete out[m];
   return out;
 }
+
+/** Every named ship as a short row, so the map can check a name found by other means (site/ships/names.mjs). Holds no positions. */
+export const nameRows = (units) => units.filter((u) => u.status !== 'building' && /\p{L}{3}/u.test(u.name)).map((u) => [u.country, u.name, u.hull || '', u.class || u.type || '', u.id, u.article || '', u.call || '', u.homePort || '', u.operator || '']);
