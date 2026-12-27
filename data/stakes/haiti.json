@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "conflictId": "haiti",
+ "checked": "2026-12-27",
+ "lead": "Armed gangs want territory to tax, and a say in who rules. The state and foreign troops are trying to win back the capital, its roads and its fuel, so that a normal government can work.",
+ "sides": [
+  {
+   "who": "Gangs, most of them in the Viv Ansanm alliance",
+   "wants": "To keep the areas they tax and to be treated as a political force.",
+   "asOf": "2026-12-20",
+   "source": "Council on Foreign Relations",
+   "url": "https://www.cfr.org/global-conflict-tracker/conflict/instability-haiti"
+  },
+  {
+   "who": "Haiti's government and foreign troops",
+   "wants": "The capital and main roads reopened, and elections held.",
+   "asOf": "2026-12-03",
+   "source": "France 24",
+   "url": "https://www.france24.com/en/americas/20261203-haiti-deploys-salvadoran-soldiers-in-push-to-retake-gang-controlled-territory",
+   "more": [
+    {
+     "source": "Council on Foreign Relations",
+     "url": "https://www.cfr.org/global-conflict-tracker/conflict/instability-haiti"
+    }
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "port-au-prince",
+   "name": "Port-au-Prince",
+   "lat": 18.54,
+   "lon": -72.34,
+   "holder": "Mostly gangs",
+   "asOf": "2026-12-06",
+   "line": "The capital, about 70 percent under gangs",
+   "why": "The seat of government, and the hub of trade and aid. Whoever controls its roads and port controls much of the economy.",
+   "changed": "Gangs control about 70 percent of it, by an AP estimate. The army says it has won back the main prison.",
+   "source": "Latin Times",
+   "url": "https://www.latintimes.com/haiti-army-retakes-port-au-prince-prison-hospital-reopens-602312"
+  },
+  {
+   "id": "varreux",
+   "name": "Varreux fuel terminal",
+   "lat": 18.57,
+   "lon": -72.34,
+   "holder": "Haitian state",
+   "asOf": "2026-08-12",
+   "line": "The country's main fuel depot, which gangs have blockaded",
+   "why": "The country's main fuel depot. When it stops, hospitals, water pumps and transport stop too.",
+   "changed": "Gangs blocked it for weeks in the autumn of 2022. A police post opened there in August 2026, and shots still hit tankers on 10 August.",
+   "source": "ACLED",
+   "url": "https://acleddata.com/expert-comment/are-renewed-gang-clashes-oil-terminal-testing-haitis-path-elections",
+   "more": [
+    {
+     "source": "Wikipedia: Gang war in Haiti",
+     "url": "https://en.wikipedia.org/wiki/Gang_war_in_Haiti"
+    }
+   ]
+  },
+  {
+   "id": "carrefour",
+   "name": "Carrefour",
+   "lat": 18.54,
+   "lon": -72.4,
+   "holder": "Contested",
+   "asOf": "2026-12-03",
+   "line": "On the road south, under attack since 2 December",
+   "why": "It lies on the road from the capital to the south of the country, and gangs hold parts of it.",
+   "changed": "Haitian and Salvadoran forces began an offensive here on 2 December.",
+   "source": "France 24",
+   "url": "https://www.france24.com/en/americas/20261203-haiti-deploys-salvadoran-soldiers-in-push-to-retake-gang-controlled-territory",
+   "more": [
+    {
+     "source": "Latin Times",
+     "url": "https://www.latintimes.com/haiti-army-retakes-port-au-prince-prison-hospital-reopens-602312"
+    }
+   ]
+  }
+ ],
+ "beyond": []
+}

@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "conflictId": "myanmar",
+ "checked": "2026-12-27",
+ "lead": "The military wants to rule the whole country. Its opponents want it out of politics, and the ethnic armies want to govern their own land. Ports, border trade, jade, rubies and rare earths pay for all of them.",
+ "sides": [
+  {
+   "who": "Military",
+   "wants": "Recognition as the government, and the lost towns, trade roads and mines back.",
+   "asOf": "2026-12-23",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/23/myanmar-to-pause-offensives-over-christmas-as-air-strikes-continue",
+   "more": [
+    {
+     "source": "Mizzima",
+     "url": "https://eng.mizzima.com/2026/12/24/42286"
+    }
+   ]
+  },
+  {
+   "who": "National Unity Government and allies",
+   "wants": "Military rule ended.",
+   "asOf": "2026-12-23",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/23/myanmar-to-pause-offensives-over-christmas-as-air-strikes-continue"
+  },
+  {
+   "who": "Ethnic armies",
+   "wants": "Self-rule in their own areas. The Arakan Army holds most of Rakhine, and Kachin forces hold the rare earth hills.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: Kyaukphyu Deep-Sea Port",
+   "url": "https://en.wikipedia.org/wiki/Kyaukphyu_Deep-Sea_Port",
+   "more": [
+    {
+     "source": "Mizzima",
+     "url": "https://eng.mizzima.com/2026/12/24/42286"
+    }
+   ]
+  },
+  {
+   "who": "China",
+   "wants": "Safe pipelines, ports and mines, whoever governs.",
+   "asOf": "2026-12-13",
+   "source": "Eurasia Review",
+   "url": "https://www.eurasiareview.com/13122026-who-benefits-from-chinas-routes-through-myanmar-analysis/"
+  }
+ ],
+ "places": [
+  {
+   "id": "kyaukphyu",
+   "name": "Kyaukphyu port",
+   "lat": 19.43,
+   "lon": 93.53,
+   "holder": "Military, under attack",
+   "asOf": "2026-12-22",
+   "line": "Where pipelines to China start, one of the army's last holds in Rakhine",
+   "why": "Oil and gas pipelines to China start here, beside a planned deep-sea port. They let China avoid the crowded Strait of Malacca.",
+   "changed": "The Arakan Army holds most of the state around it and has pushed closer since mid November. It has so far spared the main Chinese project.",
+   "source": "Myanmar Peace Monitor",
+   "url": "https://mmpeacemonitor.org/en/en-news/fighting-expands-across-kyaukphyu-as-arakan-army-steps-up-offensives/",
+   "more": [
+    {
+     "source": "Eurasia Review",
+     "url": "https://www.eurasiareview.com/13122026-who-benefits-from-chinas-routes-through-myanmar-analysis/"
+    },
+    {
+     "source": "Wikipedia: Kyaukphyu Deep-Sea Port",
+     "url": "https://en.wikipedia.org/wiki/Kyaukphyu_Deep-Sea_Port"
+    }
+   ]
+  },
+  {
+   "id": "sittwe",
+   "name": "Sittwe",
+   "lat": 20.15,
+   "lon": 92.9,
+   "holder": "Military",
+   "asOf": "2026-12-22",
+   "line": "Rakhine's capital, nearly surrounded",
+   "why": "The capital of Rakhine. Taking it would give the Arakan Army the whole coast in all but name.",
+   "changed": "The Arakan Army began a new push nearby on 12 December.",
+   "source": "Myanmar Peace Monitor",
+   "url": "https://mmpeacemonitor.org/en/en-news/fighting-expands-across-kyaukphyu-as-arakan-army-steps-up-offensives/"
+  },
+  {
+   "id": "rare-earths",
+   "name": "Kachin rare earth hills",
+   "lat": 25.95,
+   "lon": 98.4,
+   "holder": "Kachin Independence Army",
+   "asOf": "2026-12-24",
+   "line": "Mines that feed China's rare earth industry",
+   "why": "Myanmar supplied about 57 percent of China's heavy rare earths in 2024. They go into motors, wind turbines and weapons.",
+   "changed": "Kachin forces took the main mining belt in October 2024. The military wants it back.",
+   "radiusKm": 40,
+   "source": "Mizzima",
+   "url": "https://eng.mizzima.com/2026/12/24/42286"
+  },
+  {
+   "id": "bhamo",
+   "name": "Bhamo",
+   "lat": 24.26,
+   "lon": 97.24,
+   "holder": "Contested",
+   "asOf": "2026-12-15",
+   "line": "The hub on the way to China and the Kachin mines",
+   "why": "A river and road hub that leads to the Chinese border and the Kachin mines.",
+   "changed": "Kachin forces say they hold much of the city and have surrounded the bases left in it.",
+   "source": "The Irrawaddy",
+   "url": "https://www.irrawaddy.com/news/war-against-the-junta/kachin-forces-beat-back-myanmar-regime-advance-in-battle-for-bhamo.html"
+  },
+  {
+   "id": "myawaddy",
+   "name": "Myawaddy crossing",
+   "lat": 16.69,
+   "lon": 98.51,
+   "holder": "Military and allied Karen groups",
+   "asOf": "2026-12-14",
+   "line": "The main road crossing to Thailand",
+   "why": "The busiest road crossing to Thailand. Customs and trade here are worth a great deal to whoever controls the road.",
+   "changed": "Karen forces entered it in 2024 but did not keep it. The military cut truck traffic in December to stop trade it calls illegal.",
+   "source": "Yahoo Finance",
+   "url": "https://finance.yahoo.com/economy/policy/articles/myanmar-junta-crackdown-halts-thai-030614287.html",
+   "more": [
+    {
+     "source": "Wikipedia: Myawaddy",
+     "url": "https://en.wikipedia.org/wiki/Myawaddy"
+    }
+   ]
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Rubies and rare earths as income",
+   "text": "Gems, gold and rare earths fund both the military and its opponents. An ethnic army agreed to give the ruby town of Mogok back to the military in October 2025, in a deal brokered by China.",
+   "asOf": "2025-10-29",
+   "source": "South China Morning Post",
+   "url": "https://www.scmp.com/news/asia/southeast-asia/article/3330795/myanmar-rebels-agree-china-brokered-pull-out-ruby-mining-town",
+   "more": [
+    {
+     "source": "Mizzima",
+     "url": "https://eng.mizzima.com/2026/12/24/42286"
+    }
+   ]
+  }
+ ]
+}

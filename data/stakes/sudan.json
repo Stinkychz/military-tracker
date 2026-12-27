@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "conflictId": "sudan",
+ "checked": "2026-12-27",
+ "lead": "Two armies that once shared power are fighting over who rules Sudan. Khartoum is the prize. Gold, oil and the roads through Kordofan pay for the war and decide who can keep going.",
+ "sides": [
+  {
+   "who": "Sudanese army",
+   "wants": "To rule the whole country and break up the RSF as an army. Its government moved back to Khartoum in January 2026.",
+   "asOf": "2026-01-12",
+   "source": "The National",
+   "url": "https://www.thenationalnews.com/news/mena/2026/01/12/sudanese-prime-minister-announces-governments-return-to-khartoum/"
+  },
+  {
+   "who": "Rapid Support Forces (RSF)",
+   "wants": "Power of its own. It controls almost all of Darfur and set up a rival government in Nyala in 2025.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: Siege of El Fasher",
+   "url": "https://en.wikipedia.org/wiki/Siege_of_El_Fasher"
+  }
+ ],
+ "places": [
+  {
+   "id": "khartoum",
+   "name": "Khartoum",
+   "lat": 15.6,
+   "lon": 32.53,
+   "holder": "Sudanese army",
+   "asOf": "2026-01-12",
+   "line": "The capital, back in the army's hands since 2025",
+   "why": "The capital, and with it the claim to be Sudan's government.",
+   "changed": "The army won it back in May 2025. The government returned from Port Sudan in January 2026.",
+   "source": "The National",
+   "url": "https://www.thenationalnews.com/news/mena/2026/01/12/sudanese-prime-minister-announces-governments-return-to-khartoum/"
+  },
+  {
+   "id": "el-obeid",
+   "name": "El Obeid",
+   "lat": 13.18,
+   "lon": 30.22,
+   "holder": "Sudanese army",
+   "asOf": "2026-11-30",
+   "line": "The gateway between Khartoum and Darfur",
+   "why": "The hub of Kordofan, on the road from Khartoum to Darfur. The army needs it to go west, and the RSF to threaten the center.",
+   "changed": "The army cleared the towns around it in November 2026. Drone attacks go on.",
+   "source": "Wikipedia: Siege of El Obeid",
+   "url": "https://en.wikipedia.org/wiki/Siege_of_El_Obeid"
+  },
+  {
+   "id": "el-fasher",
+   "name": "El Fasher",
+   "lat": 13.63,
+   "lon": 25.35,
+   "holder": "RSF",
+   "asOf": "2026-12-27",
+   "line": "Its fall in 2025 gave the RSF Darfur's last state capital",
+   "why": "The last big Darfur city the army held. With it the RSF gained all five state capitals of Darfur.",
+   "changed": "It fell in late October 2025 after a long siege.",
+   "source": "Wikipedia: Siege of El Fasher",
+   "url": "https://en.wikipedia.org/wiki/Siege_of_El_Fasher"
+  },
+  {
+   "id": "heglig",
+   "name": "Heglig oil field",
+   "lat": 10.03,
+   "lon": 29.39,
+   "holder": "South Sudan's army, as a neutral guard",
+   "asOf": "2025-12-11",
+   "line": "An oil field both Sudans need, under a neutral guard",
+   "why": "Sudan's largest oil field, and part of the pipeline that carries South Sudan's oil to the sea. Both governments live off it.",
+   "changed": "The RSF took it on 8 December 2025. Within days South Sudan's army moved in as a guard, by agreement with both sides. No newer report was found.",
+   "source": "Wikipedia: Heglig",
+   "url": "https://en.wikipedia.org/wiki/Heglig"
+  },
+  {
+   "id": "gallabat",
+   "name": "Gallabat border crossing",
+   "lat": 12.96,
+   "lon": 36.15,
+   "holder": "Sudanese army",
+   "asOf": "2026-12-26",
+   "line": "The road to Ethiopia, attacked on 25 December",
+   "why": "The main road between Sudan and Ethiopia. An RSF front here would stretch the army and could draw Ethiopia in.",
+   "changed": "The RSF attacked on 25 December and briefly held it, by Al Jazeera's account, before the army took it back.",
+   "source": "Al Jazeera",
+   "url": "https://www.aljazeera.com/news/2026/12/26/declaration-of-war-whats-happening-along-the-sudan-ethiopia-border"
+  }
+ ],
+ "beyond": [
+  {
+   "name": "Gold",
+   "text": "Sudan is one of Africa's big gold producers. Mines in Darfur pay for the RSF, and the army uses gold as well. A large part is smuggled out, mostly to the United Arab Emirates.",
+   "asOf": "2026-06-30",
+   "source": "Africa Defense Forum",
+   "url": "https://adf-magazine.com/2026/06/gold-is-key-currency-driving-sudan-war/",
+   "more": [
+    {
+     "source": "Al-Monitor",
+     "url": "https://www.al-monitor.com/originals/2025/03/sudans-booming-wartime-gold-trade-flows-through-uae"
+    }
+   ]
+  },
+  {
+   "name": "Al-Fashaga farmland",
+   "text": "Sudan and Ethiopia both claim this fertile border district. Sudan pushed Ethiopian farmers out in 2020. It is one reason the two distrust each other now.",
+   "asOf": "2026-12-27",
+   "source": "Wikipedia: Al-Fashaga District",
+   "url": "https://en.wikipedia.org/wiki/Al-Fashaga_District"
+  }
+ ]
+}
