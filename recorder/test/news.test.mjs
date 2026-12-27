@@ -17,6 +17,7 @@ test('headlines go to the right conflict', () => {
 });
 test('sport, opinion, old pages and headlines without any force are left out', () => {
   for (const t of ['Navy beats Army in annual football rivalry game', 'Why the US should not strike Cuba, by our columnist', 'Will Israel attack Iran again before new year?', 'Cuba tourism numbers fall for the third year running', 'Dozens killed in floods in Congo as soldiers help', 'Short war']) assert.equal(h(t), null, t);
+  assert.equal(h('ICYMI: From the Iran war to new missiles, these are the biggest stories of 2026'), null, 'a roundup');
   assert.equal(headline({ title: 'Israel strikes Hezbollah targets near Beirut', site: 'bbc.com', url: 'https://bbc.com/2025/03/01/x', seen: NOW }), null, 'dated link');
   assert.equal(headline({ title: 'Israel strikes Hezbollah targets near Beirut', site: 'bbc.com', url: 'https://bbc.com/x', seen: NOW, published: NOW - 60 * H }), null, 'published long ago');
   assert.equal(headline({ title: 'Israel strikes Hezbollah targets near Beirut', site: 'bbc.com', url: 'javascript:alert(1)', seen: NOW }), null);

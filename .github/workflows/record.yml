@@ -180,6 +180,10 @@ jobs:
             git commit -qm "Forecasts $(date -u +%F)"
             git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/forecasts
           fi
+      - name: List how the odds moved from day to day # reads the saved days, never changes them
+        if: always() && hashFiles('buildup/scorecard/history.mjs') != ''
+        continue-on-error: true
+        run: timeout 30 node buildup/scorecard/history.mjs --book _forecasts --data _site/data
       - name: Work out what is accounted for and what is missing # reads the finished lists, tracks and estimates in _site
         if: always() && hashFiles('recorder/accounted/build.mjs') != ''
         continue-on-error: true
