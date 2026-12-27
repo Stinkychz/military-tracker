@@ -55,6 +55,7 @@ The map opens in the **simple view**. It answers two questions: where is the fig
 | `newsList()` | Headlines from other sites. They are links that open the article, and always say they are unchecked |
 | `lastDayList()` | What changed in the 24 hours before the chosen moment, five lines at most, at the top of Events |
 | `oddsPast()` | How a situation's odds moved. One stepped line, shown only once they have moved |
+| `riskPage()` | "Is my area at risk?", for people who live there. Regions only, never single sites. The amber shading is on the map only while the page is open, and the level is always in words too |
 | `straitFor()` | Ships through a strait on its conflict's page, against an ordinary year |
 | `stakesSection()` | What a conflict is fought over: key places, what each side wants, and what isn't a place. Text in `data/stakes/` |
 | `.fresh` | The one fact people came for, with its age |
