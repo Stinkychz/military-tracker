@@ -1,6 +1,7 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
 import {db, loadStatic, loadLive, loadLastSeen, liveStatus, movingAt, assetsAt, fixAt, search, setShips, loadShipNames, pathOf} from './data.js';
 import {createMap, CLOSER} from './map.js';
+import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, conflictExtra, basePicture} from './extra-views.js';
 import {viewCountries, viewCountry, countryList, subCountry} from './countries.js';
@@ -176,6 +177,7 @@ function viewBuildup(b) {
   const deep = analysisOf(b.id.replace('buildup-', ''), render);
   return [el('h2', {text: b.title}), el('p', {class: 'dim', text: `Assessment, not a confirmed event. Confidence: ${b.confidence}. As of ${fmtDay(dayMs(String(b.asOf).slice(0, 10)))}.`}), el('p', {style: 'margin-top:12px', text: b.reading}),
     ...analysisLead(deep), ...likely(db.outlook.find(o => o.buildupId === b.id)), ...analysisMore(deep), ...db.assessments.filter(a => a.buildupId === b.id).flatMap(odds),
+    ...preparation(b.id.replace('buildup-', '')),
     el('h3', {text: 'Signs seen'}), el('ul', {class: 'past-list'}, (b.signals || []).map(s => el('li', {}, el('b', {text: s.supports ? s.label : `${s.label}: points the other way`}), el('div', {text: s.observed}), s.baseline ? el('div', {class: 'small dim', text: `Normal: ${s.baseline}`}) : null, el('div', {class: 'small dim'}, link(s.url, s.source))))),
     b.alternatives?.length ? el('h3', {text: 'Other explanations'}) : null, el('ul', {class: 'past-list'}, (b.alternatives || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text}))),
     b.notFound?.length ? el('h3', {text: 'Looked for, not confirmed'}) : null, el('ul', {class: 'past-list'}, (b.notFound || []).map(t => el('li', {text: typeof t === 'string' ? t : t.text})))];
@@ -190,7 +192,7 @@ function viewConflict(c) {
     c.latest?.text ? el('p', {class: 'small'}, `Newest collected report, not reviewed: ${c.latest.text} `, link(c.latest.url, c.latest.source || 'source')) : null,
     el('p', {class: 'small dim', text: 'Circles show where fighting or tension is reported. They are not front lines.'}), source(c), c.id === 'ukraine' && X.front ? el('button', {class: 'btn', type: 'button', text: 'See the front line', onclick: () => openPage('front')}) : null,
     ...db.assessments.filter(a => a.conflictId === c.id && !a.buildupId).flatMap(odds),
-    ...conflictExtra(c), ev.length ? el('h3', {text: 'Events'}) : null, ev.length ? many(ev, 20) : null];
+    ...preparation(c.id), ...conflictExtra(c), ev.length ? el('h3', {text: 'Events'}) : null, ev.length ? many(ev, 20) : null];
 }
 function viewEvent(e) {
   const c = db.byId.get(e.conflictId);
@@ -420,6 +422,7 @@ async function main() {
   live.then(() => { refresh(); T.draw(); db.coverageReady?.then(() => T.draw()); });
   const id = decodeURIComponent(location.hash.slice(1)); if (id && db.byId.has(id)) pick(id, true);
   const open = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && !S.sel && find(h)) pick(h, true); };
+  loadPrep().then(() => refresh());
   loadExtra().then(async () => { if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); await refresh(); T.draw(); open(); loadLikely().then(() => { open(); refresh(); }); });
   // Placing the posts takes a phone about a second of work, so it waits until the map has been drawn.
   if (S.on.has('social')) setTimeout(() => reports.set(true).then(drawReports), 2500);
@@ -428,7 +431,7 @@ async function main() {
   loadShipNames().then(refresh);
   import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) { clearTimeout(main.s); main.s = setTimeout(refresh, 400); } }, onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   setInterval(async () => { if (document.hidden) return; await loadLive(S.on.has('signal')); if (isNow()) refresh(); T.draw(); }, 6e4);
-  setInterval(async () => { if (!document.hidden) { await loadStatic(); await loadExtra(); await loadLikely(); await loadRadar(); refresh(); } }, 15 * 6e4);
+  setInterval(async () => { if (!document.hidden) { await loadStatic(); await loadExtra(); await loadPrep(); await loadLikely(); await loadRadar(); refresh(); } }, 15 * 6e4);
 }
 for (const b of $('tabs').children) b.addEventListener('click', () => { const again = phone.matches && panel.classList.contains('open') && S.tab === b.dataset.tab && !S.sel && !S.list && !S.q && !S.page; close(); S.list = null; S.page = null; S.q = $('q').value = ''; S.tab = b.dataset.tab; S.fromTab = true; openPanel(!again); render(); panel.scrollTop = 0; });
 $('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; S.page = null; openPanel(!!S.q); render(); });

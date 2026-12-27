@@ -79,9 +79,9 @@ function readEvents({onUa, onRu, asia, us, ships}) {
 }
 export async function loadExtra() {
   const f = (...n) => Promise.all(n.map(p => opt(p, true, true)));
-  const [[sites, forces, missiles, gaps], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus], [us, ships], [acc, anom]] = await Promise.all([
+  const [[sites, forces, missiles, gaps], [front, control, units, onUa, onRu, losses, confirmed], [asia, firing, patrols, ex], [sens, off, sensStatus, prep], [us, ships], [acc, anom]] = await Promise.all([
     f('nuclear-sites.json', 'nuclear-forces.json', 'missile-sites.json', 'missile-gaps.json'), f('europe/front.json', 'europe/control.json', 'europe/russian-units.json', 'europe/strikes-on-ukraine.json', 'europe/strikes-on-russia.json', 'europe/losses.json', 'europe/confirmed.json'),
-    f('asia/latest.json', 'firing-areas.json', 'patrols.json', 'exercises.json'), f('sensor-signals.json', 'official-signals.json', 'sensor-status.json'), f('us/reports.json', 'ship-reports.json'), f('accounted.json', 'anomalies.json')]);
+    f('asia/latest.json', 'firing-areas.json', 'patrols.json', 'exercises.json'), f('sensor-signals.json', 'official-signals.json', 'sensor-status.json', 'preparation-signals.json'), f('us/reports.json', 'ship-reports.json'), f('accounted.json', 'anomalies.json')]);
   // One malformed file must not stop the ones after it.
   const step = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); db.missing.add(name); } };
   step('nuclear-sites.json', () => joinNuclear(sites, forces));
@@ -95,7 +95,7 @@ export async function loadExtra() {
   step('patrols.json', () => X.patrol = good(patrols?.patrols).filter(placed).map(p => ({...p, x: 'patrol', name: 'Patrol aircraft searched or trained here', note: patrols.note, t: Date.parse(p.start), source: p.source || patrols.source, url: p.url || patrols.url})));
   step('exercises.json', () => X.exercise = good(ex).map(e => ({...e, x: 'exercise'})));
   step('sensor-signals.json', () => {
-    const all = [...(Array.isArray(sens) ? sens : sens?.signals || []), ...(Array.isArray(off) ? off : off?.signals || [])].map((c, i) => ({...c, id: 'clue-' + (c.id || `${c.kind}-${c.situation || ''}-${c.place || i}`), x: 'clue', name: c.label, t: Date.parse(c.time)}));
+    const all = [...(Array.isArray(sens) ? sens : sens?.signals || []), ...(Array.isArray(off) ? off : off?.signals || []), ...(Array.isArray(prep) ? prep : [])].map((c, i) => ({...c, id: 'clue-' + (c.id || `${c.kind}-${c.situation || ''}-${c.place || i}`), x: 'clue', name: c.label, t: Date.parse(c.time)}));
     X.clue = all.filter(c => c.supports === true); X.planned = all.filter(c => c.kind === 'launch').sort((a, b) => a.t - b.t); X.other = all.filter(c => c.supports !== true && c.kind !== 'launch'); X.sensStatus = sensStatus;
   });
   step('anomalies.json', () => { X.anomaly = anom ? {...anom, items: good(anom.items).map(a => ({...a, x: 'anomaly', name: a.title}))} : null; X.accounted = acc; });
