@@ -79,7 +79,7 @@ const oldLink = (url, now) => { const m = /\/(20\d\d)[/-]?(\d\d)[/-]?(\d\d)(?=[/
 
 /** One headline worth keeping, or null. The time is when the page went up, if it says so, else when GDELT read it. */
 export function headline({ title, site, url, seen, published }) {
-  if (!/^https?:\/\/\S+$/.test(url || '') || oldLink(url, seen) || NEVER.test(site)) return null;
+  if (!/^https?:\/\/\S+$/.test(url || '') || oldLink(url, seen) || /\/(?:opini?ons?|opinion[^/]*|editorials?|blogs?|commentisfree|op-?eds?|lifestyle|entertainment|travel|sports?)\//i.test(url) || NEVER.test(site)) return null;
   const real = published && published <= seen + 36e5 ? Math.min(published, seen) : null;
   if (real && seen - real > 2 * 864e5) return null; // an old page read again
   const text = clean(title, site); if (text.length < 25 || text.length > 220 || !isNews(text)) return null;
@@ -93,6 +93,15 @@ const words = (t) => new Set(t.toLowerCase().split(/[^\p{L}\d'’]+/u).map(stem)
 const alike = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.min(a.size, b.size) >= 0.6 && n >= 3; };
 const weight = (i) => (KNOWN.test(i.site) ? 2 : STATE.test(i.site) ? 0 : 1);
 
+const FIGHT = /\b(?:air ?strikes?|strikes?|struck|kill(?:s|ed)|shell(?:s|ed|ing)|bomb(?:s|ed|ing|ings)|attack(?:s|ed)|raids?|ambush\w*|clash(?:es)?|shot down)\b/i;
+/** Adds the days on which a story told of fighting, and forgets old ones. Headlines last two days here; which days had an attack lasts a month.
+    A story whose page gives no time is left out, since its day isn't known. */
+export function fightDays(days, stories, now, keep = 30) {
+  const out = {}, put = (c, d, v) => { if (now - Date.parse(d) < keep * 864e5 && !out[c]?.[d]) (out[c] ||= {})[d] = v; };
+  for (const [c, l] of Object.entries(days || {})) for (const [d, v] of Object.entries(l)) put(c, d, v);
+  for (const s of stories) if (s.conflictId && s.act && !s.seen && !s.state && FIGHT.test(s.title) && !/\bcrash/i.test(s.title)) put(s.conflictId, new Date(s.t).toISOString().slice(0, 10), { title: s.title, site: s.site, url: s.url });
+  return out;
+}
 /** One entry per story, newest first. A story counts when a well-known newsroom or at least three sites carry it, or a state outlet, marked as such. */
 export function group(items, max = 12) {
   const stories = [];

@@ -1,6 +1,6 @@
 // One page per country: everything it is known to have, then how much of that has a place. Big files load only when a country is opened.
 import {el, link, fmtDay, dayMs, country} from './util.js';
-import {db, opt} from './data.js';
+import {db, opt, shipNameRows} from './data.js'; import {matcher} from './find.js';
 import {X, num} from './extra.js'; import {gap} from './extra-views.js';
 const p = (text, cls = '') => text ? el('p', {class: cls, text}) : null;
 const tally = rows => el('ul', {class: 'tally'}, rows.map(([a, b, c]) => el('li', {}, el('span', {text: a}), el('b', {text: b ?? ''}), c ? el('small', {text: c}) : null)));
@@ -91,17 +91,29 @@ let fleetFile = null, fleetRows = null;
 const plain = s => s.toLowerCase().replace(/[^\p{L}\d]/gu, '');
 /** "f35", "F-35" and "f 35" all find the F-35, but "f 3" does not: a number has to match to its end. */
 export function fleetMatch(q, rows) {
-  const w = plain(q); if (w.length < (/\d/.test(w) ? 2 : 3)) return [];
+  const w = plain(q), has = matcher(q); if (w.length < (/\d/.test(w) ? 2 : 3)) return [];
   const re = new RegExp(`(?:^|[^\\p{L}])${[...w].map(c => c.replace(/[^\p{L}\d]/gu, '')).join('[^\\p{L}\\d]*')}${/\d$/.test(w) ? '(?!\\d)' : ''}`, 'iu'), by = new Map();
   for (const r of rows) {
-    if (!re.test(` ${r.type} ${r.variant || ''}`)) continue;
+    // "bomber" and "Russian bomber" go by the kind; "Russia" alone names no aircraft.
+    const what = `${r.type} | ${r.kind || ''}`, whose = country(r.country);
+    if (!re.test(` ${r.type} ${r.variant || ''}`) && !(has(`${what} | ${whose}`) && !has(whose))) continue;
     const k = `${r.country}|${r.type}`, o = by.get(k) || {country: r.country, type: r.type, count: 0, open: false};
     if (r.count == null) o.open = true; else o.count += r.count; by.set(k, o);
   }
   return [...by.values()].sort((a, b) => b.count - a.count);
 }
+let shipRows = null, shipFile = null;
+/** Ships on the navies' lists that nothing on the map shows, because no recent report or signal places them. */
+export function shipHits(q, shown, again) {
+  if (plain(q).length < 3) return [];
+  if (!shipRows) { shipFile ??= shipNameRows().then(r => { shipRows = r; again(); }, () => { shipFile = null; }); return []; }
+  // A hull number counts only when it is the whole search: "E-3" is an aircraft to most people, and a small Turkish boat.
+  const has = matcher(q), seen = new Set(shown.map(x => `${x.country}|${plain(x.name || '')}`)), ids = new Set(shown.flatMap(x => [x.id, x.unit]));
+  return shipRows.filter(([c, name, hull, type, id]) => !ids.has(id) && !seen.has(`${c}|${plain(name)}`) && (plain(hull) === plain(q) || has(`${name} | ${type} | ${country(c)}`) && !has(country(c))))
+    .map(([c, name, hull, type, , , , home]) => ({country: c, title: `${name}${hull && !name.includes(hull) ? ` (${hull})` : ''}`, note: [type.replace(/^\W+/, ''), country(c), home && `home port ${home}`, 'no recent report'].filter(Boolean).join(', ')}));
+}
 export function fleetHits(q, again) {
   if (plain(q).length < 3 && !(/\d/.test(q) && plain(q).length > 1)) return [];
   if (!fleetRows) { fleetFile ??= opt('roster/fleets.json', true, true).then(f => { if (!f) { fleetFile = null; db.missing.delete('roster/fleets.json'); return; } fleetRows = (f.fleets || []).flatMap(c => (c.rows || []).map(r => ({...r, country: c.country}))); again(); }); return []; }
-  return fleetMatch(q, fleetRows).slice(0, 40).map(o => ({country: o.country, title: `${country(o.country)}: ${o.type}`, note: o.count ? `${o.open ? 'At least ' : ''}${num(o.count)} in published counts` : 'No number published'}));
+  return fleetMatch(q, fleetRows).map(o => ({country: o.country, title: `${country(o.country)}: ${o.type}`, note: o.count ? `${o.open ? 'At least ' : ''}${num(o.count)} in published counts` : 'No number published'}));
 }

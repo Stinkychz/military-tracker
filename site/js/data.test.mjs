@@ -1,5 +1,5 @@
 import {readdirSync, readFileSync} from 'node:fs'; import test from 'node:test'; import {execFileSync} from 'node:child_process'; import assert from 'node:assert/strict';
-import {freshest, heardNear, fixAt, freshness, db, liveStatus, movingAt, search, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
+import {freshest, heardNear, fixAt, freshness, db, liveStatus, movingAt, setShips, shipNamed, rosterShip, tooOld, withNewer, outdated} from './data.js'; import {search, patterns} from './find.js'; import {fmtLocal, ageDays, dayMs, circle} from './util.js';
 const ship = {fixes: [{date: '2026-12-01', lat: 1, lon: 1}, {date: '2026-12-10', lat: 2, lon: 2, precision: 'port'}]};
 test('shows only what had been reported by the chosen time', () => {
   assert.equal(fixAt(ship, dayMs('2026-11-30')), null);
@@ -22,6 +22,13 @@ test('searching for a kind of ship gives those ships, before events that mention
 test('search puts situations first, then names, then other mentions', () => {
   const was = {...db}; Object.assign(db, {assets: [{id: 'k', name: 'Future USS John F. Kennedy', type: 'Ford-class'}, {id: 'g', name: 'USS Gerald R. Ford'}], buildups: [{id: 'b'}], conflicts: [], bases: [], allEvents: [], lastSeen: [], byId: new Map([['b', {id: 'b', isBuildup: true, title: 'Forces near Ford Island'}]])});
   assert.deepEqual(search('ford', []).map(x => x.id), ['b', 'g', 'k']); Object.assign(db, was);
+});
+test('search knows everyday words, spellings and codes, and does not match the middle of a word', () => {
+  const hits = (q, s) => patterns(q).every(re => re.test(s));
+  for (const [q, s] of [['bomber', 'B-52H Stratofortress'], ['F35', 'F-35A Lightning II'], ['f-35', 'F35'], ['tanker', 'Boeing KC-135 Stratotanker'], ['refueling tanker', '11 refueling tankers arrived'], ['Kiev', 'Kyiv'], ['USA', 'United States'], ['uk', 'United Kingdom'], ['russian navy', 'Yelnya | Russian Navy'], ['spy plane', 'Boeing RC-135'], ['ICBM', 'intercontinental missiles'], ['carriers', 'aircraft carrier']]) assert.ok(hits(q, s), `${q} finds ${s}`);
+  for (const [q, s] of [['uk', 'JS Suzutsuki'], ['usa', 'JMSDF Shimofusa'], ['ford', 'RAF Fairford'], ['F-35', 'F-350'], ['bomber', 'MH-60R Seahawk']]) assert.ok(!hits(q, s), `${q} does not find ${s}`);
+  const was = {...db}; Object.assign(db, {assets: [], extra: [], sites: [], buildups: [], conflicts: [], bases: [], allEvents: [], lastSeen: []});
+  assert.equal(search('tanker', [{id: 'a', live: true, name: 'RCH101', type: 'K35R', country: 'US'}]).length, 1); Object.assign(db, was);
 });
 test('local time shows the day only when it differs', () => {
   const t = Date.parse('2026-12-26T20:21:00Z');
