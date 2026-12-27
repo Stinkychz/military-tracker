@@ -1,0 +1,37 @@
+// How serious a situation is now, beside the odds and never mixed into them. Fixed rules, explained in SEVERITY.md.
+const DAY = 86400e3, n0 = (x) => Math.round(x).toLocaleString('en-US');
+const BUILDUP = ['No unusual moves', 'Some moves', 'Serious', 'Very serious', 'War footing'], WAR = ['Almost quiet', 'Low-level fighting', 'Serious fighting', 'Severe fighting', 'Extreme fighting'];
+const TENSION = ['No recent force', 'Force used in the past year', 'Force used in the past month'];
+const KINDS = { air: 'Aircraft', naval: 'Ships', ground: 'Ground troops' }, MARK = { air: '10 tankers, 24 fighters or any bomber', naval: '2 carriers, or 1 with a landing group', ground: '3,000 troops placed to go in' };
+const NAMES = { tanker: 'refueling tankers newly arrived', airlift: 'cargo planes newly arrived', bomber: 'bombers', fighter: 'fighters newly arrived', carrier: 'aircraft carriers', amphib: 'landing ships', warship: 'other warships' };
+
+/** Three kinds of force can each reach the mark used in the history test. The level counts how many have. */
+export function buildup(a, rows, signals, peers) {
+  const on = Object.keys(KINDS).filter((k) => a.signals?.[k]), here = rows.filter((r) => (r.estimate ?? r.count) > 0 && NAMES[r.kind]);
+  const level = a.signals?.recent && on.length ? 5 : on.length ? 2 + on.length : here.length || signals.some((s) => s.supports) ? 2 : 1;
+  const facts = here.map((r) => `${r.estimate == null ? `${n0(r.count)} seen` : r.low === r.high ? n0(r.estimate) : `About ${n0(r.estimate)} (${n0(r.low)} to ${n0(r.high)}), ${n0(r.count)} confirmed`}: ${NAMES[r.kind]}, ${r.place}.`);
+  for (const k of Object.keys(KINDS)) facts.push(`${KINDS[k]}: ${on.includes(k) ? 'at or above' : 'below'} the mark for a serious buildup (${MARK[k]}).`);
+  const p = peers.byKinds[on.length], tankers = Math.max(0, ...rows.filter((r) => r.kind === 'tanker').map((r) => r.estimate ?? r.count));
+  facts.push(`In ${p[1]} past US buildups that got this far, force followed within 90 days in ${p[0]}.`);
+  if (tankers >= peers.manyTankers.mark) facts.push(peers.manyTankers.text);
+  return { level, of: 5, word: BUILDUP[level - 1], facts, note: 'This describes what is in place, by fixed rules. It is not a chance of attack and does not change the odds.' };
+}
+export function war(days, dataTo) {
+  const end = Date.parse(dataTo), sum = (a, b) => Object.entries(days).reduce((s, [d, v]) => { const back = (end - Date.parse(d)) / DAY; return s + (back >= a && back < b ? v : 0); }, 0);
+  const d90 = sum(0, 90), usual = (sum(90, 365) * 90) / 275, level = 1 + [25, 250, 1000, 10000].filter((x) => d90 >= x).length;
+  const turn = d90 + usual < 25 ? '' : d90 > usual * 1.5 ? ' It has become deadlier.' : d90 < usual / 1.5 ? ' It has eased.' : ' That is about its usual pace.';
+  return { gravity: { level, of: 5, asOf: dataTo, word: WAR[level - 1], facts: ['The true number is usually higher, and anything since that date is not counted yet.'], note: 'Set by recorded deaths alone: 25, 250, 1,000 and 10,000 in 90 days are the steps.' },
+    compare: `${n0(d90)} deaths in fighting were recorded in the 90 days to ${dataTo}, against ${n0(usual)} in an average 90 days over the nine months before.${turn}` };
+}
+export function tension(since) {
+  const level = since <= 30 ? 3 : since <= 365 ? 2 : 1;
+  return { level, of: 3, word: TENSION[level - 1], facts: [], note: 'Set only by how recently force was used. Drills and patrols are not counted.' };
+}
+/** Today's odds against an ordinary 90 days for the same two countries, and how they have moved. */
+export function compare(a, now) {
+  const f = a.outcomes.find((o) => o.id === 'force').p, last = a.because?.[0]?.date, pc = (p) => `${Math.round(p * 100)}%`, day = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const spells = last ? Math.floor((now - Date.parse(last)) / DAY / 90) : 0, usual = spells >= 20 ? 1 / (spells + 2) : null;
+  const h = (a.history || []).map((x) => ({ at: x.at, p: x.p.force })), before = h.filter((x) => x.p !== f).slice(-2);
+  return [usual ? `Normal for these two is ${usual < 0.01 ? 'under 1%' : `about ${pc(usual)}`} in any 90 days: the records show no US force there since ${last.slice(0, 4)}. It is ${pc(f)} now.` : null,
+    before.length ? `The odds were ${before.map((x) => `${pc(x.p)} on ${day(x.at)}`).join(', then ')}.` : null].filter(Boolean).join(' ');
+}
