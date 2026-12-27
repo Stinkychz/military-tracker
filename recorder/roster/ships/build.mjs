@@ -12,6 +12,7 @@ import { isSub, readFleet } from './wiki.mjs';
 import { readArticle } from './article.mjs';
 import { PREFIX, bare, slug } from './names.mjs';
 import { visits } from './visits.mjs';
+import { portArticle } from './homeports.mjs';
 import { placeIn } from './reports.mjs';
 
 const here = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -191,7 +192,7 @@ async function main() {
   const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
   const out = arg('out'), stateFile = path.join(out, 'ships', 'state.json'), file = path.join(out, 'ships.json');
   const old = readJson(file, null), st = readJson(stateFile, {});
-  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
+  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'homeports.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
   const day = await latestDump();
   if (old && st.day === day && st.code === code && !process.argv.includes('--force')) { console.log(`Nothing new since the copy of ${day}`); return; }
   const today = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`, conf = parsePages(here('./pages.txt'));
@@ -262,6 +263,7 @@ async function main() {
     const at = known || (!COUNTRIES.has(slug(v.title)) && PORTLIKE.test(`${v.title} ${v.how}`) && ports[v.title] && { place: v.title, lat: ports[v.title][0], lon: ports[v.title][1], radiusKm: 8 }); if (!at) continue;
     (u.seen ||= []).push({ t: v.t, lat: at.lat, lon: at.lon, radiusKm: at.radiusKm, place: at.place, status: at.radiusKm > 8 ? 'underway' : v.status, how: 'report', source: 'Wikipedia, CC BY-SA 4.0', url: `https://en.wikipedia.org/wiki/${encodeURI(final(u.article).replace(/ /g, '_'))}` });
   }
+  for (const u of units) u.portLink = portArticle(u.country, u.homePort) ?? u.portLink;
   const wantPorts = [...new Set(units.map((u) => u.portLink).filter((t) => t && !(t in ports)))];
   try { Object.assign(ports, await places(wantPorts)); } catch (e) { console.log(`::warning::Home port positions not updated: ${e.message}`); }
   for (const u of units) { const p = ports[u.portLink]; if (p) u.home = { lat: p[0], lon: p[1] }; delete u.portLink; if (u.article) u.article = final(u.article); }
