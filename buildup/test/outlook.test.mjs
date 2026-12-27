@@ -85,7 +85,7 @@ test('one side\'s unchecked death claim is not stated as a count and raises noth
 });
 test('Iran no longer reads as quiet, and its old odds carry a warning', () => {
   const reports = Array.from({ length: 10 }, (_, i) => ({ conflictId: 'iran', type: 'naval', date: `2026-12-${26 - i}`, title: 'Tanker struck', note: '' })), i = outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'iran');
-  assert.equal(i.gravity.level, 4); assert.match(i.how, /too calm/);
+  assert.equal(i.gravity.level, 4); assert.match(i.how, /not in these odds/);
   assert.equal(outlook(conflicts, deaths, force(0.3), cfg, now, { reports: [{ conflictId: 'us-boat-strikes', type: 'strike', date: '2026-12-22', title: 'US strike kills two on boat' }] }).items.find((x) => x.conflictId === 'us-boat-strikes').gravity.level, 2);
 });
 test('deaths among civilians and between armed groups raise the level but never the odds', () => {
@@ -97,7 +97,7 @@ test('deaths among civilians and between armed groups raise the level but never 
 });
 test('a calm top outcome says it comes from old records when attacks are frequent', () => {
   const reports = Array.from({ length: 9 }, (_, i) => ({ conflictId: 'yemen-saudi', type: 'strike', date: `2026-12-${26 - i}`, title: 'Strike', note: '' }));
-  assert.match(outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'yemen-saudi').headline, /^Fighting eases, going by records to Nov 30$/); assert.equal(one('ukraine').headline, 'It goes on at about this level');
+  assert.match(outlook(conflicts, deaths, force(0.3), cfg, now, { reports }).items.find((x) => x.conflictId === 'yemen-saudi').headline, /^Fewer battle deaths, though attacks are still reported$/); assert.equal(one('ukraine').headline, 'It goes on at about this level');
 });
 test('one massacre on record does not make everything after it look calm', () => {
   const w = gravity.war({ '2026-11-20': 1000, '2026-03-01': 3000 }, '2026-11-30', now, undefined, null, { '2025-12-15': 32505 }); assert.match(w.compare, /against 982 in .*leaving out one day with 32,505 on record \(2025-12-15\)\. That is about the usual pace/);

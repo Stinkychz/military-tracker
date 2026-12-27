@@ -1,4 +1,6 @@
 # Does news since the last death records improve the war odds? Rules written 2026-12-27, before any news was joined to outcomes
+**Result: failed, not live. See RESULTS.md.**
+
 **Problem.** UCDP's records reach us 3 to 8 weeks late. On December 27, 2026 the odds know nothing after November 30.
 
 **Data.** GDELT 1.0 (free, no key, a file a day): events with root code 18 (assault), 19 (fight) or 20 (mass violence), by the country where they happened, as a share of all events that day. A war's country is where most of its recorded events were in its last known year. GDELT failed earlier as a stand-in for threats (../backtest/RESULTS-v2.md); this is a different use, so a new test is fair.
