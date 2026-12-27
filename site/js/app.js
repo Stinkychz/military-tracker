@@ -12,6 +12,7 @@ import {createReports} from './social.js';
 import {folded, meter} from './ui.js';
 import {loadNews, newsAt, newsList, headlineFor, when} from './news.js';
 import {placed, ageText} from './motion.js';
+import {keepCurrent} from './update.js';
 import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
 import {photo, typeName} from './photo.js';
 import {search, matcher} from './find.js';
@@ -182,7 +183,7 @@ function trackRecord() {
 }
 /** The likeliest result in a few words, with its own chance. A headline like "No attack: 70% in all" adds several outcomes up, so its number is used, not that of the first one. */
 function topOf(o) {
-  if (o?.lead) return {text: o.lead.label, p: o.lead.p};
+  if (o?.lead) return {text: o.lead.label, p: o.lead.p, ends: o.lead.ends};
   const t = o?.outcomes?.[0]; if (!t) return null;
   const text = o.headline || t.label, m = /^(.*?):? (\d+)% in all$/.exec(text); return m ? {text: m[1], p: m[2] / 100} : {text, p: t.p};
 }
@@ -194,6 +195,8 @@ function likely(o) {
     o.compare ? el('p', {class: 'small', text: o.compare}) : null,
     g?.facts.length > 1 ? el('details', {}, el('summary', {text: 'Why this level'}), el('ul', {class: 'past-list'}, g.facts.map(f => el('li', {class: 'small', text: f}))), el('p', {class: 'small dim', text: g.note})) : g ? el('p', {class: 'small dim', text: [...g.facts, g.note].join(' ')}) : null,
     el('h3', {'data-note': topOf(o) ? `${topOf(o).text.length < 34 ? topOf(o).text.replace(/^./, c => c.toUpperCase()) : 'Likeliest'}, ${chance(topOf(o).p)}` : null, text: 'What is likely next'}), !o.outcomes.length ? el('p', {class: 'small dim', text: o.basisNote}) : null,
+    o.attack ? el('div', {class: 'odds'}, el('div', {}, el('span', {text: `${o.attack.label}, by ${fmtDay(dayMs(o.attack.ends))}`}), el('b', {style: 'flex:none', text: o.attack.p >= 0.95 ? '95% or more' : chance(o.attack.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${o.attack.p * 100}%`}))) : null,
+    o.attack ? el('p', {class: 'small dim', text: o.attack.note}) : null,
     o.outcomes.length ? el('p', {class: 'small dim', text: `All outcomes by ${fmtDay(dayMs(o.windowEnds))}, most likely first. They add up to about 100%.`}) : null,
     o.outcomes.length ? el('div', {class: 'odds'}, o.outcomes.flatMap(x => [el('div', {}, el('span', {text: x.label}), el('b', {style: 'flex:none', text: chance(x.p)})), el('span', {class: 'bar'}, el('u', {style: `width:${x.p * 100}%`})), x.harm ? el('p', {class: 'small dim', style: 'margin:-6px 0 14px', text: x.harm.text}) : null])) : null,
     o.outcomes.length ? el('p', {class: 'small dim'}, o.how ? `${o.how} ` : '', o.basisNote, ...src) : null, o.outcomes.length ? trackRecord() : null];
@@ -316,7 +319,7 @@ function viewEvents() {
 // A situation in the list: what it is, and the tested or estimated odds that matter most for it.
 function situationOdds(x) {
   const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), o = a?.outcomes.find(o => o.id === a.range.outcome); if (o) return {text: `${o.label.replace(/ within \d+ days$/, '')} by ${fmtDay(dayMs(a.windowEnds))}`, p: o.p};
-  const look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look); return top && {text: `Most likely by ${fmtDay(dayMs(look.windowEnds))}: ${top.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`, p: top.p};
+  const look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id), top = topOf(look); return top && {text: `Most likely by ${fmtDay(dayMs(top.ends || look.windowEnds))}: ${top.text.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase())}`, p: top.p};
 }
 function situation(x) {
   const a = x.isBuildup && db.assessments.find(q => q.buildupId === x.id && q.range), look = db.outlook.find(o => o.conflictId === x.id || o.buildupId === x.id);
@@ -553,8 +556,8 @@ async function main() {
   await pause(); begin();
   reports.set(true, false).then(drawReports);
   loadShipNames().then(soon);
-  let find; import('../ships/names.mjs').then(m => { find = m.namer({loadRows: shipNameRows}); }).catch(() => {}); // without it, hidden ships keep the name they broadcast
-  import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); if (find) nameHiddenShips(find).then(() => { if (isNow()) soon(); }).catch(() => {}); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
+  let namer; import('../ships/names.mjs').then(m => { namer = m.namer({loadRows: shipNameRows}); }).catch(() => {}); // without it, hidden ships keep the name they broadcast
+  import('../ships/live-ships.mjs').then(m => { S.credits = m.CREDITS; S.live = m.start({onShips: l => { setShips(l, Date.now()); if (isNow()) soon(); if (namer) nameHiddenShips(namer).then(() => { if (isNow()) soon(); }).catch(() => {}); }, onMove: s => moveShip(s, Date.now()), onStatus: s => { S.ships = s; status(); }}); }).catch(() => { S.ships = 'off'; });
   if (S.on.has('sat')) startSats(); if (S.on.has('parked')) loadLastSeen().then(soon);
   const more = async () => { await Promise.all([loadBases().then(loadExtra), loadPrep(), loadStraits(), loadRadar(S.on.has('radar')), live.then(loadCoverage)]); if (S.on.has('troops')) { await loadTroops(); finish(); } if (S.on.has('base')) await loadSites(); if (S.on.has('home')) await loadHomes(); if (S.on.has('army')) await loadArmies(); };
   await more(); soon(); S.full = true;
@@ -567,6 +570,7 @@ async function main() {
   startAir({wanted: () => !document.hidden && isNow() && S.on.has('aircraft') && navigator.onLine !== false, focus: known => { if (S.sel && known.has(S.sel)) return 2; const b = M?.map.getBounds(); return S.moving.some(x => known.has(x.id) && (!b || b.contains([x.lon, x.lat]))) ? 1 : 0; }, onAir: l => { setAir(l); if (S.path && l.some(x => x.id === S.sel)) { const s = l.find(x => x.id === S.sel); S.path = [...S.path, {t: s.seen, lat: s.lat, lon: s.lon}]; } if (isNow()) soon(); }});
   setInterval(again, 15 * 6e4); addEventListener('online', async () => { await loadLive(S.on.has('signal')); await again(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  keepCurrent({busy: () => !isNow() || T.playing || !!S.sel || !!S.list || !!S.q || !!document.querySelector('dialog[open]') || phone.matches && panel.classList.contains('open')});
 }
 for (const b of $('tabs').children) b.addEventListener('click', () => { const again = phone.matches && panel.classList.contains('open') && S.tab === b.dataset.tab && !S.sel && !S.list && !S.q && !S.page; close(); S.list = null; S.page = null; S.q = $('q').value = ''; S.tab = b.dataset.tab; S.fromTab = true; peek(S.strip = false); openPanel(!again); render(); panel.scrollTop = 0; });
 $('q').addEventListener('input', e => { S.q = e.target.value.trim(); close(); S.list = null; S.page = null; peek(S.strip = false); openPanel(!!S.q); render(); });

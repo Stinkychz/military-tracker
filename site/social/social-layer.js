@@ -23,14 +23,17 @@ const EVENTS = [
   ['strike', /(air ?strike|missile strike|drone strike|rocket fire|shelling|bombardment)s?\b|(missile|rocket|drone|shahed|uav|bomb)s?( \S+){0,3} (hit|struck|strike|strikes|slammed|landed|attack(ed|ing)?|target(ed|ing)?|over|overhead|incoming|flying|inbound)\b|(ballistic|cruise) missiles?|under (missile |drone |ballistic |air )?attack|приліт|прильот|влучан|шахед|обстріл|прил[её]т|удар(ил)?\S* (по|бпла|дрон|ракет)|атак\S*( \S+){0,2} (дрон|бпла|беспилот|безпілот)|(дрон|бпла|беспилот|безпілот)\S*( \S+){0,2} атак|обстрел|غار[ةه]|غارات|قصف|حمله (هوایی|پهپادی|موشکی)|موشک\S* .{0,20}(اصابت|شلیک)|ataque (a[eé]reo|con drones|con misiles)|bombardeo/iu],
   ['explosion', /(explosions?|blasts?|booms?|detonations?)( \S+){0,6} (heard|reported|rock\w*|shak\w+|shook|seen|felt|right now|just now)|(heard|hear|hearing|felt|saw|loud|huge|massive|several|multiple|big|powerful|strong|series of|two|three|five)( \S+){0,4} (explosions?|blasts?|booms?)\b|explosions? (in|near|at|over|across)|вибух|взрыв|انفجار|پکیدن|דף? פיצו(ץ|צים)|פיצו(ץ|צים)|(fuerte|se escuch\S+|varias?|reportan?)( \S+){0,4} explosi[oó]n(es)?/iu],
   ['aircraft', /(fighter jet|warplane|military (plane|aircraft|helicopter|jet)|bomber|refuell?ing tanker|tanker (aircraft|plane)|kc-?(135|46)|b-?(52|2|1b)|f-?(15|16|18|22|35)|c-?17|black ?hawk|chinook|apache|awacs|mq-?9|reaper drone)s?( \S+){0,8} (over|overhead|flying|flew|fly|circling|landed|landing|taking off|took off|seen|spotted|passing|low|arriv\w+|scrambled|heading)\b|(літа\S+|винищувач\S*|истребител\S*|вертол[её]т\S*)( \S+){0,4} (над|летить|летит|злет|взлет)|جنگنده|طائرات حربی|طائرات حربي|طيران حربي|تحلیق|تحليق|aviones? (militar|de combate|cisterna)\S*|cazas? (militar|f-)\S*/iu],
-  ['ship', /(warship|destroyer|aircraft carrier|frigate|submarine|cruiser|amphibious (assault )?ship|uss [a-z]+|navy (ship|vessel)|naval vessel|coast guard cutter)s?( \S+){0,10} (off|near|spotted|seen|sighted|arriv\w+|depart\w+|leaving|left|entering|entered|passing|anchored|docked|heading|approaching|sail\w+)\b|(spotted|seen|filmed)( \S+){0,3} (warship|destroyer|carrier|submarine|frigate)|buque de guerra|destructor (de|ee|estad)|ناو (جنگی|هواپیمابر)|بارج[ةه]|військов\S+ корабл|военн\S+ корабл/iu],
-  ['troops', /(military|army|armou?red|troop|tank)s? (convoy|column|movement|buildup|build-up)s?|convoy of( \S+){0,3} (tank|military|army|armou?red|humvee|vehicle)s?|(troops|tanks|soldiers|marines)( \S+){0,4} (moving|arriving|entering|deployed|deploying|crossing|seen|spotted)\b|(колон[аи]|колонна) (техн|військ|воен)|convoy militar|رتل عسکری|رتل عسكري/iu],
+  ['ship', /(?<![\p{L}])(warship|destroyer|aircraft carrier|frigate|submarine|cruiser|amphibious (assault )?ship|uss [a-z]+|navy (ship|vessel)|naval vessel|coast guard cutter)s?( \S+){0,10} (off|near|spotted|seen|sighted|arriv\w+|depart\w+|leaving|left|entering|entered|passing|anchored|docked|heading|approaching|sail\w+)\b|(spotted|seen|filmed)( \S+){0,3} (warship|destroyer|carrier|submarine|frigate)|buque de guerra|destructor (de|ee|estad)|ناو (جنگی|هواپیمابر)|بارج[ةه]|військов\S+ корабл|военн\S+ корабл/iu],
+  ['troops', /(military|army|armou?red|troop|tank)s? (convoy|column|movement)s?|(military|troop|naval)s? build-?up( \S+){0,2} (in|at|near|around|along|on|off)\b|convoy of( \S+){0,3} (tank|military|army|armou?red|humvee|vehicle)s?|(troops|tanks|soldiers|marines)( \S+){0,4} (moving|arriving|entering|deployed|deploying|crossing|seen|spotted)\b|(колон[аи]|колонна) (техн|військ|воен)|convoy militar|رتل عسکری|رتل عسكري/iu],
 ];
 const STRONG = /air ?strike|missile|rocket fire|drone|uav|shahed|air[- ]?(raid|defen)|warship|destroyer|fighter jet|military|army|navy|f-?(15|16|18|22|35)\b|ballistic|shell(ing|ed)|kc-?(135|46)|b-?(52|2)\b|ракет|дрон|бпла|шахед|пво|ппо|صاروخ|صواریخ|موشک|پهپاد|مسی|غار|قصف|misil|militar|טיל|אזעק/iu;
 // Same words, different subject.
-const NOT_MILITARY = /انفجار (ال)?مرفأ|انفجار بندر بیروت|(beirut )?port (blast|explosion) (case|probe|indict\w*|investigation|trial)|propane|gas (leak|line|main|explosion)|boiler|firework|volcan|video ?game|gameplay|playtest|\bgam(e|er|ing)\b|movie|film review|episode|album|playlist|now ?playing|blues explosion|\bband\b|concert|lyric|novel|fanfic|anime|minecraft|population explosion|explosion of (colou?r|flavou?r|joy|interest)|recipe|meteor|asteroid|spacex|starship|super bowl|football|touchdown|trending|top \d+|horoscope|#?history\b|museum|airshow|air show|flypast|flyover|انفجار (سکانی|سكاني|جمعیت|قیمت|غضب|خشم)|انفجار المنطق|газов|салют|феєрверк|фейерверк|test of (the )?siren|siren test/iu;
+const NOT_MILITARY = /انفجار (ال)?مرفأ|انفجار بندر بیروت|(beirut )?port (blast|explosion) (case|probe|indict\w*|investigation|trial)|propane|gas (leak|line|main|explosion)|boiler|firework|volcan|video ?game|gameplay|playtest|\bgam(e|er|ing)\b|movie|film review|episode|album|playlist|now ?playing|blues explosion|\bband\b|concert|lyric|novel|fanfic|anime|minecraft|population explosion|explosion of (colou?r|flavou?r|joy|interest)|recipe|meteor|asteroid|spacex|starship|super bowl|football|touchdown|trending|top \d+|horoscope|#?history\b|museum|airshow|air show|flypast|flyover|انفجار (سکانی|سكاني|جمعیت|قیمت|غضب|خشم)|انفجار المنطق|газов|салют|феєрверк|фейерверк|test of (the )?siren|siren test|anti-drone net|bust of|unveil(s|ed)|landmark honou?ring|انفجار الوضع|انفجار الأوضاع/iu;
 // Talk about what might happen, or opinion, is not a sighting.
-const HYPOTHETICAL = /\b(if (the|we|they|trump|he|russia|iran|china|israel|cuba)|what if|would (have|be|make)|could (strike|attack|hit|make|be)|may (strike|attack)|might|prospect of|should (we|they|have)|imagine|threat(en)?s? (to|of|that)|plans? to|weigh(s|ing)|considering|decide (on|whether)|warns? (of|that|against)|vows?|preparing to|opinion|analysis|explain(s|er|ed)|think we|do they|solidarity|condemn\w*|summon(s|ed)|has a range|range of)\b|якби|если бы|لو أن/iu;
+const HYPOTHETICAL = /\b(if (the|we|they|trump|he|russia|iran|china|israel|cuba)|what if|would (have|be|make)|could (strike|attack|hit|make|be)|may (strike|attack)|might|prospect of|should (we|they|have)|imagine|threat(en)?s? (to|of|that)|plans? to|weigh(s|ing)|considering|decide (on|whether)|warns? (of|that|against)|vows?|preparing to|opinion|analysis|explain(s|er|ed)|think we|do they|just wait|entirely possible|how stupid|not be surprised|wouldn't be surprised|nobody would|becom\w+ the target|has urged|have urged|consider intercepting|would receive|(is|are|was|were) (preparing|stockpiling)|come to terms with|growing warnings|allegations of|solidarity|condemn\w*|summon(s|ed)|has a range|range of)\b|amenazando|desembarcado ya|якби|если бы|لو أن/iu;
+// These rule a post out even when it also says that something was seen.
+const NOT_REAL = /\b((crisis|war|2\d{3}) scenario|scenario for|constructs a|hypothetical|theoretical\w*|i'd expect|irresponsible)\b/iu;
+const PAST_DATE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?,? (20\d\d)\b/iu;
 const FIRSTHAND = /\b(i|we)( (just|can|could|also|still|literally|keep|am|are|'?ve)){0,3} (heard|hear|hearing|saw|see|seeing|felt|feel)\b|\b(woke (me|us)|over (my|our)|outside my|near me|from my|my (window|windows|house|apartment|building|street|neighbou?rhood|city|town|area|roof|balcony|kids|cat|dog)|our (area|city|town|street|building|house))\b|^\W*(just )?heard\b|у нас|у мене|над нами|(^|[^\p{L}])(я|ми|мы) (чу|слыш|бач|виж)\S*|чую|слышу|чути|מעלינו|אצלנו|سمعت|سمعنا|عندنا|فوقنا|شنیدم|شنیدیم|(yo |acabo de |se )(escuch|o[ií])\S*|mi (casa|ventana|barrio)/iu;
 const RELAY = /t\.me\/|telegram|according to|reports? (say|indicate|that)|reported(ly)?\b|sources?\s*:|\bvia\b|breaking|update:|correspondent|journalists?|media|news|eyewitness|witnesses|\bRT\b|ministry|armed forces|general staff|osint|footage|mayor|governor|повідомля|сообща|пишуть|пишут|мер |мэр|وفق|أفاد|گزارش|خبر/iu;
 
@@ -43,15 +46,17 @@ const MONTH = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'o
 export function looksOld(text, links, now) {
   if (OLD_WORDS.test(text)) return true;
   const y = new Date(now).getUTCFullYear();
-  const old = (yy, mm, dd) => now - Date.UTC(yy, mm, dd) > 60 * HOUR;
+  const old = (yy, mm, dd) => now - Date.UTC(yy, mm, dd) > 84 * HOUR;
+  let older = false, recent = false; // a post that also names a date from the last days is about now
   for (const m of text.matchAll(/\b(19[4-9]\d|20[0-4]\d)\b(?!\s?(hrs|hours|km|kg|gmt|utc|local|est|lbs|ft|people|troops|drones|missiles))/gi))
     if (+m[1] < y && !/[:.,]$/.test(text.slice(0, m.index))) return true;
   for (const m of text.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})\b|\b(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi)) {
     const mm = MONTH.indexOf((m[1] || m[4]).toLowerCase()), dd = +(m[2] || m[3]);
     if (dd < 1 || dd > 31) continue;
     const yy = Date.UTC(y, mm, dd) - now > 48 * HOUR ? y - 1 : y;
-    if (old(yy, mm, dd)) return true;
+    if (old(yy, mm, dd)) older = true; else recent = true;
   }
+  if (older && !recent) return true;
   for (const u of links) {
     const m = /\/(20\d\d)[/-](\d{1,2})(?:[/-](\d{1,2}))?(?=[/-]|$)/.exec(u);
     if (m && old(+m[1], +m[2] - 1, m[3] ? +m[3] : 28)) return true;
@@ -63,7 +68,7 @@ export function looksOld(text, links, now) {
 // Places GeoNames cities lack: seas, regions, small states, bases. [name, country, lat, lon, radiusKm, names]
 const EXTRA = [
   ['Gaza Strip', 'PS', 31.42, 34.36, 25, 'gaza strip|غزه|قطاع غزه|רצועת עזה|עזה|сектор газа'], ['West Bank', 'PS', 32.0, 35.25, 60, 'west bank|الضفه الغربیه'],
-  ['Doha al-Hoss, Aramoun', 'LB', 33.766, 35.477, 5, 'doha el hoss|doha al hoss|doha al hus|aramoun|دوحه الحص|عرمون'], ['Kuwait', 'KW', 29.3, 47.8, 80, 'kuwait|الکویت|کویت|кувейт'], ['Bahrain', 'BH', 26.07, 50.55, 25, 'bahrain|البحرین|بحرین'], ['Qatar', 'QA', 25.3, 51.2, 80, 'qatar|قطر'],
+  ['Doha al-Hoss, Aramoun', 'LB', 33.766, 35.477, 5, 'doha el hoss|doha al hoss|doha al hus|doha al hass|doha al hos|doha al hassan area|dawhat al hoss|dawhat al hass|dohat al hoss|aramoun|دوحه الحص|عرمون'], ['Kuwait', 'KW', 29.3, 47.8, 80, 'kuwait|الکویت|کویت|кувейт'], ['Bahrain', 'BH', 26.07, 50.55, 25, 'bahrain|البحرین|بحرین'], ['Qatar', 'QA', 25.3, 51.2, 80, 'qatar|قطر'],
   ['Crimea', 'UA', 45.3, 34.4, 130, 'crimea|крим|крым|криму|крыму'], ['Kerch Bridge', 'UA', 45.31, 36.51, 10, 'kerch bridge|crimean bridge|керченський міст|кримський міст|крымский мост'],
   ['Southern Lebanon', 'LB', 33.3, 35.4, 40, 'south lebanon|southern lebanon|جنوب لبنان|الجنوب اللبنانی'], ['Tyre', 'LB', 33.27, 35.2, 10, 'tyre'], ['Dahiyeh, Beirut', 'LB', 33.85, 35.51, 5, 'dahiyeh|dahieh|الضاحیه'],
   ['Strait of Hormuz', 'XZ', 26.55, 56.4, 90, 'strait of hormuz|hormuz|مضیق هرمز|تنگه هرمز|هرمز'], ['Red Sea', 'XZ', 20.0, 38.5, 600, 'red sea|البحر الاحمر|دریای سرخ'], ['Bab el-Mandeb', 'XZ', 12.6, 43.3, 60, 'bab el mandeb|bab al mandab|باب المندب'],
@@ -73,7 +78,8 @@ const EXTRA = [
   ['Tyndall AFB', 'US', 30.07, -85.58, 10, 'tyndall'], ['Eglin AFB', 'US', 30.48, -86.53, 15, 'eglin'], ['Naval Station Mayport', 'US', 30.39, -81.4, 10, 'mayport'], ['Naval Station Norfolk', 'US', 36.95, -76.31, 10, 'naval station norfolk'],
   ['RAF Fairford', 'GB', 51.68, -1.79, 10, 'fairford'], ['RAF Mildenhall', 'GB', 52.36, 0.49, 10, 'mildenhall'], ['RAF Lakenheath', 'GB', 52.41, 0.56, 10, 'lakenheath'], ['Ramstein Air Base', 'DE', 49.44, 7.6, 10, 'ramstein'],
   ['Al Udeid Air Base', 'QA', 25.12, 51.31, 10, 'al udeid|udeid|العدید'], ['Diego Garcia', 'IO', -7.31, 72.41, 20, 'diego garcia'], ['Kharg Island', 'IR', 29.24, 50.31, 10, 'kharg|جزیره خارک'], ['Natanz', 'IR', 33.72, 51.73, 10, 'natanz|نطنز'], ['Fordow', 'IR', 34.88, 50.99, 10, 'fordow|فردو'],
-  ['Engels air base', 'RU', 51.48, 46.21, 10, 'engels air base|энгельс'], ['Belgorod', 'RU', 50.6, 36.59, 12, 'бнр|belgorod'], ['Jurf al-Sakhar', 'IQ', 32.86, 44.2, 15, 'jurf al sakhar|جرف الصخر'],
+  ['Engels air base', 'RU', 51.48, 46.21, 10, 'engels air base|энгельс'], ['Karachev', 'RU', 53.12, 34.98, 8, 'karachev|карачев'], ['Khanskaya air base', 'RU', 44.68, 40.04, 8, 'khanskaya|khanska|ханская|ханской|ханскую'], ['Hrubieszów', 'PL', 50.81, 23.89, 10, 'hrubieszow|hrubieszów|грубешів|грубешув'],
+  ['Belgorod', 'RU', 50.6, 36.59, 12, 'бнр|belgorod'], ['Jurf al-Sakhar', 'IQ', 32.86, 44.2, 15, 'jurf al sakhar|جرف الصخر'],
 ];
 // Countries only steer the choice between same-named towns, and place ships "off" a coast.
 const COUNTRIES = { UA: 'ukraine|ukrainian|україн\\S*|украин\\S*|اوکرانیا|اوکراین', RU: 'russia|росі\\S*|росси\\S*|روسیا|روسیه', IR: 'iran|iranian|іран\\S*|иран\\S*|ایران|אירן', IQ: 'iraq|iraqi|العراق|عراق', IL: 'israel|israeli|ізраїл\\S*|израил\\S*|اسرائیل|ישראל', LB: 'lebanon|lebanese|لبنان|לבנון', SY: 'syria|syrian|سوریا|سوریه', YE: 'yemen|yemeni|الیمن|یمن|іемен', SA: 'saudi|السعودیه|عربستان', CU: 'cuba|cuban|куб[аыеі]', VE: 'venezuela|venezuelan', TW: 'taiwan|taiwanese', SD: 'sudan|sudanese|السودان', PL: 'poland|polish|польщ\\S*|польш\\S*', TR: 'turkey|turkiye|turkish', PK: 'pakistan|pakistani', AF: 'afghanistan|afghan', IN: 'india|indian', CN: 'china|chinese', US: 'usa|united states|florida|texas|california', AE: 'uae|emirates|الامارات', LY: 'libya|libyan|لیبیا', JO: 'jordan|jordanian|الاردن', RO: 'romania|romanian', FI: 'finland|finnish' };
@@ -81,11 +87,14 @@ const COAST = { CU: ['Off Cuba', 23.4, -82.0, 300], VE: ['Off Venezuela', 11.5, 
 const COUNTRY_RE = Object.fromEntries(Object.entries(COUNTRIES).map(([c, r]) => [c, new RegExp(`(^|[^\\p{L}])(${r})(?![\\p{L}])`, 'iu')]));
 // Places where a plain "explosion" is likely to be war-related. Elsewhere the post must name something military.
 const WAR = new Set('UA RU IR IQ IL PS LB SY YE KW BH QA SA AE SD SS LY ML MM CU VE AF XZ'.split(' '));
-const REGION = /^[\s,]*(region|oblast|province|governorate|district|област\S*|район\S*|محافظه|استان)/iu;
-const PLACE_PREP = /(^|[^\p{L}])(in|near|at|over|on|off|outside|towards?|across|around|rocks?|hits?|strikes?|struck|targets?|targeting|у|в|во|над|під|под|по|біля|возле|на|في|فی|علی|على|در|به|en|cerca de|sobre|ב)\s*[#"“]?\s*(the )?((northern|southern|eastern|western|central|downtown|city of|مدینه|شهر|місті|городе) )?$/iu;
+const REGION = /^[\s,]*(region|oblast|krai|kray|край|кра[йяюе]|voivodeship|county|province|governorate|district|област\S*|район\S*|محافظه|استان)/iu;
+const PLACE_PREP = /(^|[^\p{L}])(in|near|at|over|on|off|outside|towards?|across|around|rocks?|hits?|strikes?|struck|attack(s|ed|ing)?|targets?|targeted|targeting|inbound to|bound for|heading to|headed to|landed|moved to|у|в|во|над|під|под|по|біля|возле|на|في|فی|علی|على|در|به|en|cerca de|sobre|ב)\s*[#"“]?\s*(the )?(\p{L}+['’]s )?((northern|southern|eastern|western|central|downtown|city of|مدینه|شهر|місті|городе) )?$/iu;
 
+// Capitals that mostly appear as a government ("Moscow is stockpiling"). They count as a place only when the words put the event there.
+const ACTOR = /^(moscow|washington|brussels|warsaw|havana|tehran|beijing|london|paris|berlin|ankara|athens|helsinki|seoul|tokyo|taipei|caracas|jerusalem|москва|вашингтон|брюссель|варшава|гавана|тегеран|київ та москва|la habana|moscu|واشنطن|موسکو|موسكو|تهران|طهران|مسکو)$/;
+const IS_THERE = /^['’]?s?\s*(-|,)?\s*(\S+ )?(region|oblast|area|suburbs?|airport|sky|skies|refinery|metro|under attack|is under|was hit|hit by|attacked|област\S*|област|airspace)/iu;
 // Town names that are usually something else: "the city", "port", a river and missile system called Desna.
-const STOP = /^(مدینه|المدینه|شهر|القدیمه|الجدید|الجدیده|مرفا|desna|десна)$/;
+const STOP = /^(oklahoma|مدینه|المدینه|شهر|القدیمه|الجدید|الجدیده|مرفا|desna|десна)$/;
 
 export class Gazetteer {
   constructor(json) {
@@ -120,36 +129,51 @@ export class Gazetteer {
   // Returns {place fields, ambiguous} or null.
   locate(text, eventAt, type) {
     const cc = Object.keys(COUNTRY_RE).filter(c => COUNTRY_RE[c].test(unify(text)));
-    if (type === 'ship') for (const c of cc) if (COAST[c] && new RegExp(`(?<![\\p{L}])off (the )?((\\p{L}+ )?coast of )?(${COUNTRIES[c]})['’]?s?( (\\p{L}+ )?coast)?(?![\\p{L}])`, 'iu').test(text) && !this.find(text).some(h => h.options.some(o => o.cc === c && o.r <= 60)))
+    if (type === 'ship') for (const c of cc) if (COAST[c] && new RegExp(`(?<![\\p{L}])(off|near|around|toward|towards|frente a|cerca de|costas? de)\\s+(\\S+ ){0,3}(${COUNTRIES[c]})(?![\\p{L}])`, 'iu').test(text) && !this.find(text).some(h => h.options.some(o => o.cc === c && o.r <= 60)))
       return { place: COAST[c][0], country: c, cc: c, lat: COAST[c][1], lon: COAST[c][2], radiusKm: COAST[c][3], ambiguous: false };
     const scored = this.find(text).map(h => {
       const inCountry = h.options.filter(o => cc.includes(o.cc)), pool = (inCountry.length ? inCountry : h.options).slice().sort((x, y) => (WAR.has(y.cc) - WAR.has(x.cc)) * 3 + ((key(y.name) === key(h.raw)) - (key(x.name) === key(h.raw))) * 1.5 + Math.log10(y.pop / x.pop));
       const p = pool[0], unclear = !inCountry.length && p.cc !== 'XZ' && (cc.length > 0 || (pool.length > 1 && !WAR.has(p.cc)));
       let s = 0;
-      if (PLACE_PREP.test(text.slice(Math.max(0, h.a - 40), h.a))) s += 3;
-      if (inCountry.length) s += 1; else if (cc.length && p.cc !== 'XZ') s -= 1;
+      const before = text.slice(Math.max(0, h.a - 40), h.a), after = text.slice(h.z, h.z + 40), there = PLACE_PREP.test(before);
+      if (there) s += 3;
+      if (h.a >= eventAt && h.a - eventAt < 45) s += 1; // "air strike near Beirut, as protests in Tel Aviv..."
+      if (ACTOR.test(key(h.raw)) && !there && !IS_THERE.test(after)) s -= 5;
+      // A ship, a person, a news source or a launch site with a town's name.
+      if (/(USS|HMS|INS|USNS|USCGC)\s+$/.test(before) || /^\s+(osint|post|times|news|tribune|journal|chronicle|gazette)\b/i.test(after)) s -= 9;
+      if (/^\s+(district|street|avenue) (of|in)\b/i.test(after)) s -= 6; // the Kyiv district of Kharkiv
+      if (/^vladimir$|^volodymyr$|^володимир$|^владимир$/.test(key(h.raw)) && /^\s+\p{Lu}/u.test(after)) s -= 9;
+      if (/(launched|fired|запущен\S*|пуск\S*)( \S+)? (from|з|із|из|с)( the)?( \S+ and)?\s+$/iu.test(before)) s -= 6;
+      if (inCountry.length) s += 1; else if (cc.length && p.cc !== 'XZ' && !there) s -= 1;
       if (text[h.a - 1] === '#') s -= 0.5;
       if (/^['’]s\b|^\s+(says?|said|warns?|claims?|accus\w+|denounc\w+|vow\w*|announc\w+|correspondent)/i.test(text.slice(h.z, h.z + 20))) s -= p.r > 60 ? 0 : 3; // "Kuwait says its defences..." is about Kuwait; "Moscow says" often is not about Moscow
       if (/(from|president|minister of|based in|correspondent in|من|з|із|из)\s+$/iu.test(text.slice(Math.max(0, h.a - 20), h.a))) s -= 2;
-      if (p.r > 60) s -= 1; // prefer a town to the region round it
+      const wide = REGION.test(text.slice(h.z));
+      if (p.r > 60 || wide) s -= 1; // prefer a town to the region round it
       s -= Math.min(2, Math.abs(h.a - eventAt) / 120);
-      const r = REGION.test(text.slice(h.z)) ? Math.max(p.r, 80) : p.r;
+      const r = wide ? Math.max(p.r, /^[\s,]*(kra[iy]|кра)/iu.test(text.slice(h.z)) ? 150 : /^[\s,]*voiv/i.test(text.slice(h.z)) ? 120 : 80) : p.r;
       return { s, unclear, p: { place: p.name, country: p.cc === 'XZ' ? '' : p.cc, cc: p.cc, lat: p.lat, lon: p.lon, radiusKm: r } };
-    }).filter(h => h.s > -1.5).sort((a, b) => b.s - a.s);
+    }).filter(h => h.s > -2).sort((a, b) => b.s - a.s);
     if (!scored.length) {
       const c = type === 'ship' && cc.length === 1 && COAST[cc[0]];
       return c ? { place: c[0], country: cc[0], cc: cc[0], lat: c[1], lon: c[2], radiusKm: c[3], ambiguous: false } : null;
     }
+    // A ship is not on land: with only a wide region to go by, use the coast the post is about.
+    const coast = type === 'ship' && scored[0].p.radiusKm > 60 && scored[0].p.cc !== 'XZ' && cc.find(c => COAST[c]);
+    if (coast) return { place: COAST[coast][0], country: coast, cc: coast, lat: COAST[coast][1], lon: COAST[coast][2], radiusKm: COAST[coast][3], ambiguous: false };
     const [x, y] = scored;
     const rival = y && x.s - y.s < 0.5 && km(x.p, y.p) > 60;
     return { ...x.p, ambiguous: x.unclear || !!rival };
   }
 }
+// Only real case endings come off, so that Дмитро is not Дмитров and украинские is not Українськ.
+const ENDING = /^(а|я|у|ю|е|є|і|ї|и|ы|о|ь|й|ою|ею|ой|ей|ом|ем|єм|ам|ям|ах|ях|ами|ями|ові|еві)$/;
+const NAME_ENDING = /^[аеиіоуяюьйїєы]$/;
 function cyrStems(k, max) {
-  const out = [k], words = k.split(' '), last = words.pop();
-  for (let n = 1; n <= max && last.length - n >= 4; n++) if (/[аеиіоуяюьйїємв]/.test(last[last.length - n])) out.push([...words, last.slice(0, -n)].join(' ')); else break;
-  // Харків/Харкові, Київ/Києві, Львів/Львові: і or ї before the last consonant becomes о or є
-  return out.flatMap(s => { const t = s.replace(/[іо](?=[^аеиіоуяюєї]$)/, '*').replace(/[їє](?=[^аеиіоуяюєї]$)/, '%'); return t === s ? [s] : [s, t]; });
+  const out = [k], words = k.split(' '), last = words.pop(), ok = max === 1 ? NAME_ENDING : ENDING;
+  for (let n = 1; n <= max && last.length - n >= 4; n++) if (ok.test(last.slice(-n))) out.push([...words, last.slice(0, -n)].join(' '));
+  // Харків/Харкові, Київ/Києві, Львів/Львові: і or ї before the last consonant becomes о or є. Кременчук/Кременчуці: к becomes ц.
+  return out.flatMap(s => { const t = s.replace(/ц$/, 'к').replace(/[іо](?=[^аеиіоуяюєї]$)/, '*').replace(/[їє](?=[^аеиіоуяюєї]$)/, '%'); return t === s ? [s] : [s, t]; });
 }
 export function km(a, b) {
   const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2), y = Math.sin((b.lon - a.lon) * r / 2);
@@ -176,7 +200,9 @@ export function classify(post, gaz, why = {}) {
   if (!type && sub) { type = 'other'; at = 0; }
   if (!type) return no('no-event');
   if (!sub && NOT_MILITARY.test(text)) return no('not-military');
-  if (!sub && /sitrep|daily (brief|summary|digest)|round-?up|front page|portada de hoy|(^|\s)1[.)] .*\s2[.)] /isu.test(text)) return no('digest'); // several events in one post cannot be one place
+  if (!sub && /sitrep|daily (brief|summary|digest)|round-?up|front page|\d violations|\d,\d{3} times|portada de hoy|(^|\s)1[.)] .*\s2[.)] /isu.test(text)) return no('digest'); // several events in one post cannot be one place
+  const past = PAST_DATE.exec(text);
+  if (!sub && (NOT_REAL.test(text) || (past && +past[2] < new Date(post.time).getUTCFullYear() - (new Date(post.time).getUTCMonth() ? 0 : 1)))) return no('not-now');
   const first = FIRSTHAND.test(text);
   if (!sub && HYPOTHETICAL.test(text) && !/\b(spotted|seen|filmed|sighted|heard)\b/i.test(text)) return no('hypothetical');
   if (!sub && rec.reply && !first) return no('reply');
@@ -196,7 +222,9 @@ export function classify(post, gaz, why = {}) {
   if ([...text.matchAll(/\b1[89]\d\d\b/g)].length) return no('history');
   const flags = [];
   const x = xLink(JSON.stringify(rec.facets || '') + ext + rec.text);
-  if (looksOld(text, links, post.time) || (x && post.time - xTime(x) > 60 * HOUR)) flags.push('old-footage');
+  const old = looksOld(text, links, post.time);
+  if (old && !sub && !first) return no('old'); // news about an earlier event is not a report of one now
+  if (old || (x && post.time - xTime(x) > 60 * HOUR)) flags.push('old-footage');
   if (type !== 'ship' && DRILL.test(text)) flags.push('drill');
   if (loc.ambiguous) flags.push('place-ambiguous');
   if (!first || links.length || RELAY.test(rec.text)) flags.push('relayed');
@@ -221,9 +249,11 @@ export class Incidents {
   add(r) {
     if (this.byUri.has(r.uri)) return null;
     for (const m of r.media) { const k = hash(m), t = this.seenMedia.get(k); if (t === undefined) this.seenMedia.set(k, r.time); else { if (r.time - t > 24 * HOUR && !r.flags.includes('old-footage')) r.flags.push('old-footage'); this.seenMedia.set(k, Math.min(t, r.time)); } }
+    // News of one event is passed on for hours, so it joins the pin that is there. Someone who heard it just now may mean a new one.
+    const gap = (r.flags.includes('relayed') && r.type !== 'siren' ? 10 : 3) * HOUR;
     let best = null, bd = Infinity;
     for (const i of this.open.values()) {
-      if (FAMILY[i.type] !== FAMILY[r.type] || r.time - i._last > 3 * HOUR || i._first - r.time > 3 * HOUR) continue;
+      if (FAMILY[i.type] !== FAMILY[r.type] || r.time - i._last > gap || i._first - r.time > gap) continue;
       const d = km(i, r), lim = Math.max(40, Math.min(150, Math.max(i.radiusKm, r.radiusKm)));
       if (d < lim && d < bd) { best = i; bd = d; }
     }
