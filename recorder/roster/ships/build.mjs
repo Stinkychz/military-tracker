@@ -193,7 +193,7 @@ async function main() {
   const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
   const out = arg('out'), stateFile = path.join(out, 'ships', 'state.json'), file = path.join(out, 'ships.json');
   const old = readJson(file, null), st = readJson(stateFile, {});
-  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'homeports.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'added.json', 'homes.mjs', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
+  const code = crypto.createHash('sha1').update(['build.mjs', 'wiki.mjs', 'article.mjs', 'dump.mjs', 'names.mjs', 'homeports.mjs', 'visits.mjs', 'reports.mjs', 'places.json', 'listed.json', 'added.json', 'homes.mjs', 'bases.json', 'pages.txt'].map((f) => here('./' + f)).join('\0')).digest('hex').slice(0, 12);
   const day = await latestDump();
   if (old && st.day === day && st.code === code && !process.argv.includes('--force')) { console.log(`Nothing new since the copy of ${day}`); return; }
   const today = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}`, conf = parsePages(here('./pages.txt'));
