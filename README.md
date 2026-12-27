@@ -310,6 +310,7 @@ Left out on purpose: prediction markets (Kalshi forbids public display, and Poly
 
 | File | What it holds | Source |
 |---|---|---|
+| `roster/ship-articles.json` | The Wikipedia article about each ship on the map, used to look up its photo. Made with the ship roster. The photos are not stored: `site/js/photo.js` asks Wikipedia for one when an item is opened, and shows it only with its photographer and a free license |
 | `straits.json` | Ships a day through four straits, as weekly averages for the past year, with the 2025 average as the usual level. From IMF PortWatch, about a week behind. Made by `recorder/straits/`, which asks only for these straits and the newest weeks, because the IMF's terms don't allow bulk downloads |
 | `nights.json` | The next five nights at each conflict: hours without moonlight, cloud, highest waves. `null` means the forecast has no value. Places are set in `recorder/preparation/nights.json` | NOAA GFS; PacIOOS WaveWatch III |
 | `purchases.json` | US military requests of the last 45 days to hire ships, or to buy fuel, lodging, food and port services near a conflict. Contact details are never kept | SAM.gov daily public file |

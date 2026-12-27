@@ -138,6 +138,8 @@ export function place(roster, sources, kept = {}, now = Date.now()) {
 
 /** What the map draws: ships with a dated place that no checked report already shows, or that is newer than the checked report `reportId`. */
 export const placedOnly = (roster) => ({ v: 1, generated: roster.placed, note: 'Last publicly known place of ships. Old places are not where a ship is now.', units: roster.units.filter((u) => u.last && (!u.reportId || u.newer) && u.status !== 'building').map(({ id, name, hull, class: c, kind, country, last, reportId }) => ({ id, name, hull, class: c, kind, country, last, ...(reportId ? { reportId } : {}) })) });
+/** Which Wikipedia article is about which ship on the map, so the page can show its photo. */
+export const articles = (roster) => ({ v: 1, generated: roster.placed, articles: Object.fromEntries(roster.units.filter((u) => u.article && (u.last || u.reportId)).flatMap((u) => [u.id, u.reportId].filter(Boolean).map((id) => [id, u.article]))) });
 /** Newest storable signal of every ship recorded in the last days, from the hour files and the live file. */
 export function newestSignals(live) {
   const seen = new Map(), take = (assets) => { for (const [id, a] of Object.entries(assets || {})) if (id.startsWith('ms-')) { const p = Array.isArray(a.p?.[0]) ? a.p.at(-1) : a.p; if (p && !(seen.get(id)?.p[0] >= p[0])) seen.set(id, { ...a, id, p }); } };
@@ -157,7 +159,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       us: readJson(path.join(live, 'us/reports.json'), {}).reports, japan: readJson(path.join(live, 'asia/latest.json'), {}).japan, signals: newestSignals(live),
       captions: readJson(path.join(live, 'us/ship-sightings.json'), {}).sightings, seen: [...readJson(new URL('./seen.json', import.meta.url).pathname, []), ...(readJson(arg('visits'), {}).sightings || [])],
     }, readJson(arg('state'), {}));
-    writeJson(file, roster); writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster)); if (arg('state')) writeJson(arg('state'), keep);
+    writeJson(file, roster); writeJson(path.join(arg('roster'), 'ships-placed.json'), placedOnly(roster)); writeJson(path.join(arg('roster'), 'ship-articles.json'), articles(roster)); if (arg('state')) writeJson(arg('state'), keep);
     console.log(`${roster.units.filter((u) => u.last).length} of ${roster.units.length} ships have a last known place`);
   }
 }
