@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Starts every repeating job that is due. Run after every recording by .github/workflows/next.yml, and by GitHub's own timer in
-// timer.yml, which often starts late or not at all.
+// timer.yml, which often starts late or not at all. The hourly satellite job runs it too, in case the chain of recordings broke meanwhile.
 // Usage: GITHUB_TOKEN=... node recorder/keep-running.mjs --repo owner/name
 import { pathToFileURL } from 'node:url';
 
@@ -12,7 +12,7 @@ export const JOBS = {
   'satellite.yml': 58, // once an hour
   'satellite-fixed.yml': 30 * 24 * 60, // once a month
   'roster.yml': 24 * 60, // once a day
-  'backfill.yml': 12 * 60, // looks for a new archive day twice a day
+  'backfill.yml': 3 * 60, // looks for a new archive day; a look that finds none takes under a minute
   'ground.yml': 7 * 24 * 60, // once a week
 };
 
@@ -27,8 +27,9 @@ export function due(run, minutes, now) {
 
 const pause = (s) => new Promise((ok) => setTimeout(ok, s * 1000));
 
-/** Starts the jobs that are due. Returns { started, failed }. One job's failure doesn't stop the others. */
-export async function keepRunning({ repo, token, now = Date.now(), fetcher = fetch, waits = [5, 15, 40] }) {
+/** Starts the jobs that are due. Returns { started, failed }. One job's failure doesn't stop the others.
+ *  It keeps trying for 18 minutes: if GitHub is down when the wait ends, giving up would end the chain of recordings. */
+export async function keepRunning({ repo, token, now = Date.now(), fetcher = fetch, waits = [5, 15, 40, 120, 300, 600] }) {
   const call = async (path, body) => {
     for (let i = 0; ; i++) {
       try {
