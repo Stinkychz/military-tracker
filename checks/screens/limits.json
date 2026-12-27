@@ -26,12 +26,13 @@
   "360x640": {},
   "320x568": {},
   "195x422": {
-   "Map marks under a panel": 3
+   "Map marks under a panel": 3,
+   "Map names cut at the edge": 1
   }
  },
  "speed": {
   "downloaded before the first map, KB": 625,
-  "downloaded in all, KB": 943,
+  "downloaded in all, KB": 1025,
   "page frozen while loading, ms in all": 3412,
   "work per frame while moving, ms": 38
  }
