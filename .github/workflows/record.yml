@@ -114,6 +114,10 @@ jobs:
         if: always() && hashFiles('recorder/us/collect.mjs') != ''
         continue-on-error: true
         run: timeout 90 node recorder/us/collect.mjs --state _live/state/us.json --out _live
+      - name: Read which US nuclear ships are in Japanese ports # every six hours
+        if: always() && hashFiles('recorder/portcalls/collect.mjs') != ''
+        continue-on-error: true
+        run: timeout 90 node recorder/portcalls/collect.mjs --state _live/state/portcalls.json --out _live
       - name: Collect readings for the warning signs
         if: always() && hashFiles('recorder/signs/collect.mjs') != ''
         continue-on-error: true

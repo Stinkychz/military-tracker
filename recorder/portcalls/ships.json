@@ -1,0 +1,11 @@
+{
+  "アーカンソー": ["SSN-800", "USS Arkansas"], "アッシュヴィル": ["SSN-758", "USS Asheville"], "アッシュビル": ["SSN-758", "USS Asheville"], "アナポリス": ["SSN-760", "USS Annapolis"], "アレキサンドリア": ["SSN-757", "USS Alexandria"],
+  "イリノイ": ["SSN-786", "USS Illinois"], "インディアナ": ["SSN-789", "USS Indiana"], "オハイオ": ["SSGN-726", "USS Ohio"], "カリフォルニア": ["SSN-781", "USS California"], "グリーンヴィル": ["SSN-772", "USS Greeneville"],
+  "コネチカット": ["SSN-22", "USS Connecticut"], "コロラド": ["SSN-788", "USS Colorado"], "コロンバス": ["SSN-762", "USS Columbus"], "コロンビア": ["SSN-771", "USS Columbia"], "サンタフェ": ["SSN-763", "USS Santa Fe"],
+  "シーウルフ": ["SSN-21", "USS Seawolf"], "ジェファーソンシティ": ["SSN-759", "USS Jefferson City"], "ジミー・カーター": ["SSN-23", "USS Jimmy Carter"], "シャイアン": ["SSN-773", "USS Cheyenne"], "シャルロット": ["SSN-766", "USS Charlotte"],
+  "スクラントン": ["SSN-756", "USS Scranton"], "スプリングフィールド": ["SSN-761", "USS Springfield"], "ツーソン": ["SSN-770", "USS Tucson"], "テキサス": ["SSN-775", "USS Texas"], "トピーカ": ["SSN-754", "USS Topeka"], "トレド": ["SSN-769", "USS Toledo"],
+  "ノースカロライナ": ["SSN-777", "USS North Carolina"], "バーモント": ["SSN-792", "USS Vermont"], "パサデナ": ["SSN-752", "USS Pasadena"], "ハワイ": ["SSN-776", "USS Hawaii"], "ハンプトン": ["SSN-767", "USS Hampton"], "ミシガン": ["SSGN-727", "USS Michigan"],
+  "ミシシッピ": ["SSN-782", "USS Mississippi"], "ミズーリ": ["SSN-780", "USS Missouri"], "ミネソタ": ["SSN-783", "USS Minnesota"], "モンタナ": ["SSN-794", "USS Montana"],
+  "エイブラハム・リンカーン": ["CVN-72", "USS Abraham Lincoln"], "カールビンソン": ["CVN-70", "USS Carl Vinson"], "カール・ヴィンソン": ["CVN-70", "USS Carl Vinson"], "カール・ビンソン": ["CVN-70", "USS Carl Vinson"], "ジョージ・ワシントン": ["CVN-73", "USS George Washington"], "ジョン Ｃ．ステニス": ["CVN-74", "USS John C. Stennis"],
+  "セオドア・ルーズベルト": ["CVN-71", "USS Theodore Roosevelt"], "ニミッツ": ["CVN-68", "USS Nimitz"], "ロナルド・レーガン": ["CVN-76", "USS Ronald Reagan"]
+}
