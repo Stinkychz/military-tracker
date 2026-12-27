@@ -118,7 +118,7 @@ const nowPlace = x => isNow() && x.live ? placed(x.direct && db.ships.get(x.id) 
 async function pick(id, fly, linked) {
   const x = find(id); if (!x) return; S.sel = id; S.path = null; if (x.isConflict || x.isBuildup) opened(x); S.live?.watch?.(x.direct ? +id.slice(3) : null); openPanel(true); render(); (wide.matches ? $('detail') : panel).scrollTop = 0;
   // Beside the map, an opened item is one step in the browser's history, so its Back button closes the item and not the site.
-  const url = x.isSat || x.live || x.isSocial || x.isRadar ? '#' : '#' + encodeURIComponent(id), step = !phone.matches && !linked && !history.state?.item;
+  const url = x.isSat || x.isSocial || x.isRadar ? '#' : '#' + encodeURIComponent(id), step = !phone.matches && !linked && !history.state?.item;
   try { step ? history.pushState({item: true}, '', url) : history.replaceState(history.state, '', url); } catch {}
   drawSelection(x); if (fly && Number.isFinite(x.lat)) M.fly(x, pad());
   if (x.live && !x.direct && !x.lastSeen) { const p = await pathOf(x.id, now()); if (S.sel === id && p.length > 1) { S.path = p; M.select(find(id) || x, p); } }
