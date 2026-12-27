@@ -1,10 +1,10 @@
 import {el, link, agoDays, agoMin, ageDays, fmtDay, fmtBoth, dayMs, country, nation, circle, DAY} from './util.js';
-import {db, loadStatic, loadBases, loadLive, loadBetween, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, search, setShips, moveShip, setAir, loadShipNames, nameHiddenShips, shipNameRows, pathOf} from './data.js';
+import {db, loadStatic, loadBases, loadLive, loadBetween, loadCoverage, loadLastSeen, liveStatus, movingAt, assetsAt, tooOld, outdated, fixAt, setShips, moveShip, setAir, loadShipNames, nameHiddenShips, shipNameRows, pathOf} from './data.js';
 import {createMap, breathe, CLOSER, SHAPE} from './map.js';
 import {preparation, loadPrep} from './prep.js';
 import {X, loadExtra, loadTroops, loadSites, loadHomes, loadArmies, loadLikely, likelyNow, extraAt, finish} from './extra.js';
 import {viewExtra, subExtra, pageExtra, weak, conflictExtra, basePicture} from './extra-views.js';
-import {viewCountries, viewCountry, countryList, subCountry, fleetHits} from './countries.js';
+import {viewCountries, viewCountry, countryList, subCountry, fleetHits, shipHits} from './countries.js';
 import {loadRadar, radarAt, radarPage, findRadar, subRadar, viewRadar, viewRadarArea, basePhoto} from './radar.js';
 import {createTimeline} from './timeline.js';
 import {iconPath, iconDetail, drawIcon, COLOR, TONE, ICON_RATIO} from './icons.js';
@@ -14,6 +14,7 @@ import {loadNews, newsAt, newsList, headlineFor, when} from './news.js';
 import {placed, ageText} from './motion.js';
 import {lastDay, lastDayList, oddsPast, loadStraits, straitFor} from './recent.js';
 import {photo, typeName} from './photo.js';
+import {search, matcher} from './find.js';
 import {shareButton} from './share.js';
 import {keyOf, follows, fresh, opened, followButton} from './follow.js';
 import {startAir, CREDIT as AIR_CREDIT} from './live-air.js';
@@ -339,8 +340,9 @@ function viewSituations() {
 }
 function listView() {
   let out;
-  if (S.q) { const w = S.q.toLowerCase(), r = [...countryList().filter(c => c.name.toLowerCase().includes(w)), ...search(S.q, [...S.moving, ...S.social, ...X.est.filter(e => !e.air && !db.byId.has(e.unit) && !S.moving.some(m => m.unit === e.unit || m.ref === e.unit))])].map(y => find(y.id) || y); const fleets = fleetHits(S.q, () => { if (S.q) render(); }), heads = newsAt(now()).filter(i => w.split(/\s+/).every(y => i.title.toLowerCase().includes(y))), n = r.length + fleets.length + heads.length;
-    out = [el('h2', {text: n ? `${n} found` : 'Nothing found'}), r.length ? many(r) : null, fleets.length ? el('h3', {text: 'Who has this aircraft'}) : null, fleets.length ? el('div', {class: 'many'}, fleets.map(f => el('button', {class: 'row', type: 'button', onclick: () => pick('country-' + f.country, true)}, glyph('aircraft', nation(f.country)), el('span', {}, el('b', {text: f.title}), el('small', {text: f.note}))))) : null, ...newsList(heads, now(), {title: 'In the news'}), n ? null : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship, hull number, aircraft type, base or place.`})]; }
+  if (S.q) { const has = matcher(S.q), r = [...countryList().filter(c => has(c.name)), ...search(S.q, [...S.moving, ...S.social, ...X.est.filter(e => !e.air && !db.byId.has(e.unit) && !S.moving.some(m => m.unit === e.unit || m.ref === e.unit))])].map(y => find(y.id) || y); const more = () => { if (S.q) render(); }, fleets = fleetHits(S.q, more), others = shipHits(S.q, r, more), heads = newsAt(now()).filter(i => has(i.title)), n = r.length + fleets.length + others.length + heads.length;
+    const byCountry = (title, kind, list) => list.length ? [el('h3', {text: list.length > 40 ? `${title}, first 40 of ${list.length}` : title}), el('div', {class: 'many'}, list.slice(0, 40).map(f => el('button', {class: 'row', type: 'button', onclick: () => pick('country-' + f.country, true)}, glyph(kind, nation(f.country)), el('span', {}, el('b', {text: f.title}), el('small', {text: f.note})))))] : [];
+    out = [el('h2', {text: n ? `${n} found` : 'Nothing found'}), r.length ? many(r) : null, ...byCountry('Other ships', 'surface', others), ...byCountry('Who has this aircraft', 'aircraft', fleets), ...newsList(heads, now(), {title: 'In the news'}), n ? null : el('p', {class: 'dim', text: `Nothing matches "${S.q}". Try a ship, hull number, aircraft type, base or place.`})]; }
   else if (S.list) out = [el('button', {class: 'back', type: 'button', text: '‹ Back', onclick: () => { S.list = null; openPanel(false); render(); }}), el('h2', {text: `${S.list.length} here`}), many(S.list.map(find).filter(Boolean))];
   else if (S.page) out = [el('button', {class: 'back', type: 'button', text: '‹ Layers', onclick: () => { S.page = null; openPanel(true); render(); }}), ...viewPage()];
   else out = ({layers: viewLayers, events: viewEvents, situations: viewSituations})[S.tab]();
@@ -397,6 +399,9 @@ function render() {
     if (x) fill(host, detailView(x), x.isSocial);
   }
   tabMarks();
+  // The browser's tab and history name what is open, and a screen reader hears how many were found.
+  document.title = x && (x.title || x.name) ? `${x.title || x.name}, Military Tracker` : 'Military Tracker';
+  const heard = S.q && !x ? body.querySelector('h2')?.textContent || '' : ''; if ($('said').textContent !== heard) $('said').textContent = heard;
   if (!S.sel && S.from) backToRow();
 }
 function tabMarks() { for (const b of $('tabs').children) b.setAttribute('aria-current', String(b.dataset.tab === S.tab && !S.q && (!phone.matches || (panel.classList.contains('open') && !S.peek)))); }

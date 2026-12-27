@@ -91,7 +91,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   src('zone-names', fc([]), {generateId: true}); lay('zone-names', 'symbol', 'zone-names', {'text-color': ['case', ['get', 'fighting'], '#ffb0a6', '#ffd99a'], 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': 0.4});
 
   // The name stands at the circle's left edge, clear of the markers inside, and is never dropped for a lesser name.
-  src('buildup-names'); lay('buildup-names', 'symbol', 'buildup-names', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-anchor': 'right', 'text-justify': 'right', 'text-offset': [-0.5, 0], 'text-allow-overlap': true});
+  src('buildup-names', fc([]), {generateId: true}); lay('buildup-names', 'symbol', 'buildup-names', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6}, {'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 14, 'text-max-width': 9, 'text-anchor': 'right', 'text-justify': 'right', 'text-offset': [-0.5, 0], 'text-allow-overlap': true});
 
   src('area-name'); lay('area-name', 'symbol', 'area-name', {'text-color': COLOR.ink, 'text-halo-color': SEA, 'text-halo-width': 1.6, 'text-opacity': 1}, {'text-field': ['step', ['zoom'], '', 4, ['get', 'name'], 5.5, ['get', 'long']], 'text-font': FONT, 'text-size': 13, 'text-max-width': 11});
 
@@ -166,7 +166,8 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   // A group at the globe's rim can step aside into empty space, so groups too close to the rim are hidden until the globe turns.
   // Conflict names go by the same rule, and by the screen's sides, where they would be cut in half.
   map.setPaintProperty('zone-names', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
-  const MANY = [...CLUSTERED.map(s => s + '-many'), 'zone-names'], rim = () => {
+  map.setPaintProperty('buildup-names', 'text-opacity', ['case', ['boolean', ['feature-state', 'edge'], false], 0, 1]);
+  const MANY = [...CLUSTERED.map(s => s + '-many'), 'zone-names', 'buildup-names'], rim = () => {
     const c = map.getCenter(), z = map.getZoom(), R = 512 * 2 ** z / (2 * Math.PI * Math.cos(c.lat * Math.PI / 180)), D = map.transform.cameraToCenterDistance;
     return map.getProjection()?.type === 'mercator' ? Infinity : D * R / Math.sqrt((D + R) ** 2 - R ** 2);
   };
@@ -177,7 +178,8 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
     const place = () => { const r = rim(), on = r < 2000; halo.hidden = !on; if (!on) return; const o = map.project(map.getCenter()); halo.style.transform = `translate(${o.x}px,${o.y}px) scale(${r / 100})`; };
     map.on('move', place); map.on('resize', place); map.on('projectiontransition', place); place();
   }
-  const atRim = (f, o = map.project(map.getCenter()), r = rim()) => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - o.x, q.y - o.y) > r - 30; };
+  // The name of a buildup runs about 130 px to the left of its point, so both ends must be on the globe.
+  const atRim = (f, o = map.project(map.getCenter()), r = rim()) => { const q = map.project(f.geometry.coordinates), y = q.y - o.y; return Math.hypot(q.x - o.x, y) > r - 30 || (f.source === 'buildup-names' && Math.hypot(q.x - 130 - o.x, y) > r); };
   let trimmed = false;
   const trim = () => {
     const low = map.getZoom() < 5; if (!low && !trimmed) return; trimmed = low;

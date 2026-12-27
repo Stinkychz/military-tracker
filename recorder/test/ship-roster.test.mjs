@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gone, readFleet, shipsIn, clean, skipped } from '../roster/ships/wiki.mjs';
+import { gone, laidUp, readFleet, shipsIn, clean, skipped } from '../roster/ships/wiki.mjs';
 import { readArticle } from '../roster/ships/article.mjs';
 import { parseBlock } from '../roster/ships/dump.mjs';
 import { byRadio, nameRows } from '../lib/ship-radio.mjs';
@@ -37,6 +37,11 @@ test('ships not built yet, former ships and submarines are left out', () => {
 test('notes say whether a ship is gone', () => {
   assert.ok(gone('Decommissioned in 2024') && gone('Under construction') && gone('Sunk 2026'));
   assert.ok(!gone('To be decommissioned in 2030') && !gone('Replaced the sunk ship') && !gone('Sister ship sold'));
+});
+test('a ship back from a refit, or laid up but still in commission, is on the list', () => {
+  assert.ok(!gone('Post-refit sea trials as of 2025; expected to return to service in 2026') && gone('Sea trials'));
+  assert.equal(laidUp("The aircraft carrier Admiral Kuznetsov formally remains in commission as of 2026; however, she has not sailed since 2017").name, 'Admiral Kuznetsov');
+  assert.equal(laidUp('The navy formally remains in charge'), null); assert.ok(!skipped('Artillery corvettes') && skipped('Artillery'));
 });
 test('one cell can name several ships', () => {
   assert.deepEqual(shipsIn(clean("''Alpha'' (P11)<br />''Bravo'' (P12)")).map((s) => [s.name, s.hull]), [['Alpha', 'P11'], ['Bravo', 'P12']]);
