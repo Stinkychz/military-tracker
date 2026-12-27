@@ -1,0 +1,18 @@
+name: Start whatever is due
+# The only workflow with a timer. GitHub switches a workflow with a timer off after 60 days without changes to the code, and a
+# switched-off workflow can't be started in any other way. Keeping the timer here means that only this one can be switched off:
+# recordings go on starting each other through next.yml. The Actions page has a button to switch it on again.
+on:
+  schedule:
+    - cron: '3-59/5 * * * *' # GitHub's shortest interval; runs can start late or be skipped
+  workflow_dispatch:
+concurrency: { group: timer, cancel-in-progress: true }
+permissions: { contents: read, actions: write }
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node recorder/keep-running.mjs --repo "$GITHUB_REPOSITORY"
+        env: { GITHUB_TOKEN: '${{ github.token }}' }

@@ -170,3 +170,9 @@ test('places: captions, seas, old reports and the small file', () => {
   units[0].newer = true; assert.deepEqual(placedOnly(r).units.map((u) => [u.id, u.reportId]), [['a', 'x'], ['b', undefined]]);
   const sea = seaArea(['Red Sea']); assert.ok(sea.lat > 12 && sea.lat < 28 && sea.lon > 33 && sea.lon < 43); assert.equal(seaArea(['No Sea']), null);
 });
+test('places: a caption naming the city confirms a ship in the yard there, and moves a ship that is not', () => {
+  const run = (status) => { const r = { units: [{ id: 'a', country: 'US', name: 'USS John C. Stennis', hull: 'CVN-74', class: '', type: '', kind: 'carrier', status: 'active', operator: 'United States Navy' }], fleets: [] };
+    place(r, { checked: [{ id: 'x', kind: 'carrier', country: 'US', hull: 'CVN-74', name: 'USS John C. Stennis', asOf: '2026-12-03', lat: 36.99, lon: -76.445, place: 'The yard', status, source: 's', url: 'u' }], captions: [{ id: 'us-cvn-74', name: '', t: '2026-12-15T12:00:00.000Z', port: true, place: 'Norfolk', lat: 36.95, lon: -76.33, source: 'DVIDS', url: 'u' }] }, {}, Date.parse('2026-12-27')); return r.units[0].last; };
+  assert.deepEqual([run('maintenance').place, run('maintenance').t, run('maintenance').status], ['The yard', '2026-12-15', 'maintenance']);
+  assert.equal(run('port').place, 'Norfolk');
+});

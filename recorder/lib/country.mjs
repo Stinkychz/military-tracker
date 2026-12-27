@@ -48,7 +48,7 @@ const R = [
   [0xe94000,0xe94fff,'BO'],
 ];
 /** Leaves out anonymous (~) addresses and the placeholder ones that mis-set transponders send. */
-export const realAddress = (hex) => /^[0-9a-f]{6}$/.test(hex) && parseInt(hex, 16) >= 0x1000 && !/^(.)\1{5}$/.test(hex) && hex !== '123456';
+export const realAddress = (hex) => /^[0-9a-f]{6}$/.test(hex) && parseInt(hex, 16) >= 0x1000 && !/^(.)\1{5}$/.test(hex) && !['123456', 'abc123', '924924'].includes(hex);
 export function countryOf(hex) {
   const n = parseInt(hex, 16);
   if (!Number.isFinite(n)) return '';

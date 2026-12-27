@@ -1,8 +1,5 @@
 name: Fill gaps from the daily archive
-on:
-  schedule:
-    - cron: '23 7 * * *'
-    - cron: '23 13 * * *' # second try, in case the archive was late
+on: # also started by keep-running.mjs when due; see timer.yml
   workflow_dispatch:
     inputs: { days: { description: 'How many past days to check', default: '55' } }
   push:

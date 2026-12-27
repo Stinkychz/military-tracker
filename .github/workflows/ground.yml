@@ -1,7 +1,5 @@
 name: Collect ground forces
-on:
-  schedule:
-    - cron: '41 4 * * 1' # these figures change slowly, so once a week
+on: # also started by keep-running.mjs when due; see timer.yml
   workflow_dispatch:
   push:
     branches: [main]

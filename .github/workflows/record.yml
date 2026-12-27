@@ -1,7 +1,5 @@
 name: Record positions
-on:
-  schedule:
-    - cron: '2-59/5 * * * *' # GitHub's shortest interval; runs can start late or be skipped
+on: # also started by keep-running.mjs when due; see timer.yml
   workflow_dispatch:
     inputs:
       test_alert: { type: boolean, default: false, description: Post one test alert }
@@ -30,11 +28,13 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # A download that hangs is dropped and tried once more, so it can't use up the run's ten minutes. Two failures stop the run.
+          fetch() { timeout 100 git fetch --depth 1 origin "$1" || { echo "::warning::$1 was slow to download; trying again"; timeout 150 git fetch --depth 1 origin "$1"; }; }
           for b in data archive satellite roster ground; do
             d=_$([ $b = data ] && echo live || echo $b)
             # A failed look-up must stop the run: carrying on would overwrite the history with an empty one.
             found=$(git ls-remote --heads origin "refs/heads/$b")
-            if [ -n "$found" ]; then git fetch --depth 1 origin "$b" && git worktree add --detach "$d" FETCH_HEAD; else mkdir -p "$d"; fi
+            if [ -n "$found" ]; then fetch "$b" && git worktree add --detach "$d" FETCH_HEAD || exit 1; else mkdir -p "$d"; fi
           done
           rm -f _live/.git && cp -a _live _before
       - name: Record positions
