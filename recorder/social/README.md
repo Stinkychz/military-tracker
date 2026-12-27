@@ -5,6 +5,8 @@
 - Everything is **unverified**. Places come from the words in a post, so a report covers a town or wider unless the post gives coordinates.
 - `authors` counts independent accounts. Copies of the same wording, link or picture count once.
 - `old-footage` means a date, wording or reused picture points to older material. A re-saved copy of an old video is not caught.
+- Capitals count as a place only when the words put the event there. Ships, people and news sources named after a town, launch sites, scenarios and news about older events are left out.
+- News of one event joins the same pin for 10 hours; a first-hand post joins only within 3.
 - The time shown is when it was posted, not when it happened.
 - Posts that give away where soldiers are right now are shown as a wider area (`widened`).
 - `drill` means the posts describe an exercise.
