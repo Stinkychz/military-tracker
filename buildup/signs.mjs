@@ -14,14 +14,15 @@ const RULES = {
     return { state: seen ? 'seen' : 'not_seen', time: iso(now), text: seen ? `${b} bombers and ${f} fighter or jamming jets heard nearby or newly landed.` : `No bombers heard near ${sit.name}, and ${f} fighter or jamming jets newly landed.`, source: 'adsb.lol recorded tracks', url: 'https://www.adsb.lol/' };
   },
   airspace({ sit, sign, now, clues, sensors, official, readings }) {
-    const hit = clues.find((c) => c.supports === true && now - Date.parse(c.time) / 1000 < 7 * DAY && ((c.kind === 'airspace_warning' && c.situation === sit.id) || (c.kind === 'airports' && c.place === sign.country)));
+    const hit = clues.find((c) => now - Date.parse(c.time) / 1000 < 7 * DAY && ((c.supports === true && ((c.kind === 'airspace_warning' && c.situation === sit.id) || (c.kind === 'airports' && c.place === sign.country)))
+      || (c.kind === 'flight_ban' && c.situation === sit.id && /^New /.test(c.label))));      // an EU warning counts only while it is new
     if (hit) return { state: 'seen', time: hit.time, text: `${hit.label}. ${hit.value}.`, source: hit.source, url: hit.url };
     const airports = sensors.sources?.airports?.ok || 0, faa = Date.parse(official.sources?.airspace?.lastOk || 0) / 1000, last = Math.min(airports, faa);
     const f = (readings.flights?.readings || []), late = f.filter((r) => now - r.t < DAY), before = f.filter((r) => now - r.t >= DAY && now - r.t < 15 * DAY);
     const learned = late.length >= 12 && before.length >= 14 * 12, usual = learned ? before.reduce((s, r) => s + r.heard, 0) / before.length : 0, cur = learned ? late.reduce((s, r) => s + r.heard, 0) / late.length : 0;
     if (learned && usual >= 2 && cur < 0.4 * usual) return { state: 'seen', time: iso(late.at(-1).t), text: `Aircraft heard near ${sign.city} fell to ${cur.toFixed(1)} at a time over the last day, from ${usual.toFixed(1)} over two weeks.`, source: 'adsb.lol', url: 'https://www.adsb.lol/' };
     if (now - last > 6 * H) return { state: 'no_data', time: iso(Math.max(last, 0)), text: 'The airspace sources have not answered for 6 hours.' };
-    return { state: 'not_seen', time: iso(last), text: `No new US warning to airlines about ${sign.country}, and its airports are sending weather reports.${learned ? '' : ' Air traffic is not compared yet: two weeks of readings are needed.'}`, source: 'US Federal Aviation Administration and NOAA', url: 'https://www.faa.gov/air_traffic/publications/us_restrictions' };
+    return { state: 'not_seen', time: iso(last), text: `No new US or EU warning to airlines about ${sign.country}, and its airports are sending weather reports.${learned ? '' : ' Air traffic is not compared yet: two weeks of readings are needed.'}`, source: 'US Federal Aviation Administration and NOAA', url: 'https://www.faa.gov/air_traffic/publications/us_restrictions' };
   },
   internet({ sign, now, readings }) {
     const r = readings.internet?.readings || [], l = r.at(-1), src = { source: 'RIPE NCC RIPEstat', url: 'https://stat.ripe.net/AS27725' };

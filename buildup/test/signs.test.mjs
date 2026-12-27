@@ -20,6 +20,8 @@ test('airspace: a new notice, silent airports, fewer flights, or no answer', () 
   assert.equal(state('cuba-airspace', { clues: clue({ kind: 'airspace_warning', situation: 'cuba' }) }), 'seen');
   assert.equal(state('cuba-airspace', { clues: clue({ kind: 'airports', place: 'Iran' }) }), 'not_seen');
   assert.equal(state('cuba-airspace', { clues: clue({ kind: 'airports', place: 'Cuba' }) }), 'seen');
+  const eu = (label) => ({ clues: clue({ kind: 'flight_ban', situation: 'cuba', supports: false, label }) });
+  assert.equal(state('cuba-airspace', eu('New EU warning to airlines: Cuba')), 'seen'); assert.equal(state('cuba-airspace', eu('EU warning to airlines: Cuba')), 'not_seen');
   assert.equal(state('cuba-airspace', { sensors: {} }), 'no_data');
   const f = (last) => ({ ...ok.readings, flights: { readings: Array.from({ length: 24 * 15 }, (_, i) => ({ t: now - (24 * 15 - i) * 3600 + 60, heard: i >= 24 * 14 ? last : 10 })) } });
   assert.equal(state('cuba-airspace', { readings: f(2) }), 'seen'); assert.equal(state('cuba-airspace', { readings: f(8) }), 'not_seen');
