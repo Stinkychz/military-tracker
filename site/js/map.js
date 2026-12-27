@@ -39,7 +39,7 @@ export async function createMap(node, {onPick, onList, onZoneless, pad = () => (
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:760px)').matches;
   const map = new maplibregl.Map({
     // Not 150: MapLibre re-measures the globe every 10 frames, and a fade that also takes 10 frames (150 ms at 60 a second) keeps the two waking each other forever, so the map never stops redrawing.
-    container: node, pixelRatio: Math.min(devicePixelRatio || 1, 2), center: small ? [-72, 25] : [-55, 30], zoom: small ? 1.55 : Math.min(3.2, Math.max(1.6, 2.25 + Math.log2(Math.min(innerWidth - 400, innerHeight - 130) / 670))), minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 120, maxPitch: 0,
+    container: node, pixelRatio: Math.min(devicePixelRatio || 1, 2), center: small ? [-72, 25] : [-55, 30], zoom: small ? Math.max(0.7, Math.min(1.55, 1.55 + Math.log2(Math.max(1, innerHeight - 310) / 450))) : Math.min(3.2, Math.max(1.6, 2.25 + Math.log2(Math.min(innerWidth - 400, innerHeight - 130) / 670))), minZoom: 0.6, maxZoom: 13, attributionControl: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 120, maxPitch: 0,
     style: {version: 8, projection: {type: 'globe'}, sources: {}, sky: {'sky-color': TONE.space, 'horizon-color': '#4d8fd6', 'fog-color': TONE.space, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 5, 0.3, 7, 0]}, layers: [{id: 'bg', type: 'background', paint: {'background-color': SEA}}]},
   });
   map.setPadding(pad()); map.touchZoomRotate.disableRotation(); map.keyboard.enable();
