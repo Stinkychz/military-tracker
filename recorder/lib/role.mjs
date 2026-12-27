@@ -25,10 +25,7 @@ const STATE_CALL = /^(?:RSD|RWZ|SUM|MRS|SVA|TRK|GIA|RJA|AUH|TGZ|AHY|NGR|STF)\d/;
 const AIRLINER = /^(?:A2|A3|B7|B3[789]M|E1[79]|E2|E75|CRJ|AT[47])/, AIRLINE_CALL = /^[A-Z]{3}\d{1,4}[A-Z]{0,2}$/;
 const MIL_TYPE = /^(?:C130|C30J|C295|CN35|C27J|AN32|IL76|KT1|TUCA|TEX2|PC21|A400|C17)$/;
 /** Tail numbers and call signs of police, fire and rescue services that no list names. */
-const SERVICE = [['CO', /^PNC/, 'police'], ['KR', /^KNP/, 'police'], ['RO', /^MAI\d/, 'police'], ['HU', /^R-?\d{3}$/, 'police'], ['IT', /^(?:VF-|DRAGO)/, 'government'], ['TR', /^(?:OR-|ORMAN)/, 'government'], ['MX', /^XC-/, 'government'], ['IN', /^CG-?\d/, 'coast guard'], ['TH', /^KASET/, 'government']];
-/** Registries here are open and well read, so an unlisted aircraft flying under its own registration is taken as private. */
-const OPEN_REGISTRY = new Set('US CA GB IE FR DE AT CH IT ES PT NL BE LU DK NO SE FI IS PL CZ SK HU SI HR BG RO GR EE LV LT AU NZ JP'.split(' '));
-
+const SERVICE = [['CO', /^PNC/, 'police'], ['KR', /^KNP/, 'police'], ['RO', /^MAI\d/, 'police'], ['HU', /^R-?\d{3}$/, 'police'], ['IT', /^(?:VF-|DRAGO)/, 'government'], ['TR', /^(?:OR-|ORMAN)/, 'government'], ['MX', /^XC-/, 'government'], ['AR', /^LQ-/, 'government'], ['IN', /^CG-?\d/, 'coast guard'], ['TH', /^KASET/, 'government']];
 /**
  * What the published evidence says an aircraft is, or null for a civilian one.
  * @param known the entry from loadAirframes: [registration, operator, type, code, category, group, reason]
@@ -64,7 +61,7 @@ export function roleOf(hex, meta, known = null) {
   if (AIRLINER.test(meta.type || '') && AIRLINE_CALL.test(meta.name || '')) return null;
   if (meta.country === 'GB' && meta.type === 'G115') return is('military'); // the RAF's Tutor trainers all fly on civil registrations
   if (!plain(meta)) return is('military', 'Uses a military-style call sign on a civil registration, and the feed lists it as military');
-  return OPEN_REGISTRY.has(meta.country) ? null : is('government', 'The feed lists it as military, but nothing else confirms it');
+  return null; // the feed's mark alone, on a civil registration, is not enough to call somebody's aircraft official
 }
 
 const SHOWN = /^(?:B7|A3|A2|B38M|B39M|DC|MD|E1|E2|E75|GL|CL|C[256]|F900|FA|LJ|BE|B3|B19|DH8|AT|D328|SW|PC12|C2[05]8|B46|RJ|CRJ|T154|T204|IL96)/;

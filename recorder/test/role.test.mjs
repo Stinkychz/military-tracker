@@ -26,6 +26,7 @@ test('civilian aircraft are not kept, even when the feed calls them military', (
 test('a private aircraft is never called military for how it flies or what company owns it', () => {
   assert.equal(role('a00001', craft('', 'N1AB', 'GLEX'), known('Civ', 'Some Holding LLC', { cat: 'Bizjets', tags: 'Target Practice' })), null);
   assert.equal(role('a00001', craft('N1AB', 'N1AB', 'GLEX')), null);
+  assert.equal(role('e49000', craft('PRSPK', 'PR-SPK', 'AS50', 'BR')), null, 'only the feed says so');
 });
 test('real military aircraft on civil registrations stay, with the reason where it is not certain', () => {
   assert.equal(role('0d09e7', craft('FAM3527', 'XA-ATM', 'B738', 'MX'), known('Mil', 'Mexican Air Force')), 'military');
@@ -41,7 +42,7 @@ test('government, police and coast guard aircraft are kept under their own names
   assert.equal(role('ae2684', craft('C6013', '6013', 'H60'), known('Gov', 'United States Coast Guard')), 'coast guard');
   assert.equal(role('48d980', craft('PLF110', '0110', 'B738', 'PL'), known('Gov', 'Polish Air Force')), 'military');
   assert.equal(role('0ac395', craft('PNC0619', 'PNC-0619', 'H60', 'CO')), 'police');
-  assert.equal(role('03e326', craft('TRKJG', 'TR-KJG', 'AT76', '')), 'government?');
+  assert.equal(role('e0b2d8', craft('LQKKX', 'LQ-KKX', 'BE20', 'AR')), 'government');
 });
 test('the military serial and type name replace the airline registration and type', () => {
   const list = { '0d09e7': ['3527', 'Mexican Air Force', 'Boeing 737NG', 'B738', 'Other Air Forces', 'Mil', ''], ae0001: ['16-5833', 'USAF', 'Boeing C-40A Clipper', 'B737', 'USAF', 'Mil', ''] };
