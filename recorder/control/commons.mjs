@@ -25,7 +25,18 @@ async function get(url) {
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
   return Buffer.from(await r.arrayBuffer());
 }
-export const askFor = (file) => `${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: 2, titles: `File:${file}`, prop: 'imageinfo', iiprop: 'timestamp|url|sha1|extmetadata', iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist', iilimit: 500, iiurlwidth: 1280 })}`;
+export const askFor = (file, more = {}) => `${API}?${new URLSearchParams({ action: 'query', format: 'json', formatversion: 2, titles: `File:${file}`, prop: 'imageinfo', iiprop: 'timestamp|url|sha1|extmetadata', iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist', iilimit: 50, iiurlwidth: 1280, ...more })}`;
+
+/** The versions of a map, newest first. `deep` also asks for those before the last 50. */
+async function versionsOf(file, deep) {
+  const out = []; let more = {};
+  for (let page = 0; page < (deep ? 12 : 1) && more; page++) {
+    if (page) await wait(1000);
+    const a = JSON.parse(await get(askFor(file, more)));
+    out.push(...(a.query?.pages?.[0]?.imageinfo || [])); more = a.continue?.iistart ? { iistart: a.continue.iistart, continue: a.continue.continue } : null;
+  }
+  return { list: out.filter((v) => v.thumburl && !v.filehidden), whole: !more };
+}
 
 /** The versions worth reading: the newest, one a week for 90 days, and one a month before that. Newest first. */
 export function choose(versions, now) {
@@ -81,7 +92,9 @@ export function build(map, grid, readings) {
         if (s) { s[0] += x; s[1] += y; s[2]++; }
       }
       const mid = (s) => [grid.lon + (s[0] / s[2] + 0.5) * grid.step, grid.lat + (s[1] / s[2] + 0.5) * grid.step], known = old[2] && fresh[2] && distanceKm(mid(old), mid(fresh)) > 2;
-      return { km2: Math.round(p.reduce((n, c) => n + size(c), 0)), toward: known ? bearing(mid(old), mid(fresh)) : null, polygons: shapes[i] || [] };
+      const km2 = Math.round(p.reduce((n, c) => n + size(c), 0));
+      // No army takes a fiftieth of a country in one step often. Mostly the volunteers changed how they color empty land.
+      return { km2, ...(km2 > whole * 0.02 ? { maybeRedrawn: true } : {}), toward: known ? bearing(mid(old), mid(fresh)) : null, polygons: shapes[i] || [] };
     }).sort((x, y) => y.km2 - x.km2);
     return [{ from, to, side, km2: patches.reduce((n, p) => n + p.km2, 0), patches }];
   });
@@ -109,13 +122,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
   const st = readJson(arg('state'), { v: 1, maps: {} }), now = Date.now(), force = process.argv.includes('--force');
   let left = +arg('most') || 6;
-  for (const map of MAPS) {
+  for (const map of [...MAPS].sort((a, b) => (st.maps[a.id]?.lastTry || 0) - (st.maps[b.id]?.lastTry || 0))) {
     const s = (st.maps[map.id] ||= { lastTry: 0, readings: {}, bad: {}, more: true });
     if (!force && now - s.lastTry < (s.error ? 3600e3 : EVERY) - 5 * 60e3 && !s.more) continue;
-    if (Date.now() - now > 60e3 || left <= 0) break;
+    if (Date.now() - now > (+arg('budget') || 60) * 1000 || left <= 0) break;
     s.lastTry = now;
     try {
-      const page = JSON.parse(await get(askFor(map.file))).query?.pages?.[0], versions = (page?.imageinfo || []).filter((v) => v.thumburl && !v.filehidden);
+      const { list: versions, whole } = await versionsOf(map.file, !s.deep);
       if (!versions.length) throw new Error('Commons lists no versions of the map');
       const meta = versions[0].extmetadata || {}, outline = country(map.outline), grid = countryGrid(outline, map.step), want = choose(versions, now);
       if (!/^(CC0|CC BY|Public domain)/i.test(meta.LicenseShortName?.value || '')) throw new Error(`the map's licence is now "${plain(meta.LicenseShortName?.value)}"`);
@@ -123,16 +136,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       for (const v of want) {
         const day = v.timestamp.slice(0, 10);
         if (s.readings[day]?.sha === v.sha1 || s.bad[v.sha1]) continue;
-        if (left-- <= 0) break;
+        if (left-- <= 0 || Date.now() - now > (+arg('budget') || 60) * 1000) break;
         await wait(1500);
-        let buf; try { buf = await get(v.thumburl); } catch (e) { if (v === want[0]) throw e; console.log(`::warning::control: ${map.id} ${day} not fetched: ${e.message}`); break; }
+        let buf; try { buf = await get(v.thumburl); } catch (e) { if (/HTTP (404|400)/.test(e.message)) { s.bad[v.sha1] = e.message; continue; } if (v === want[0]) throw e; console.log(`::warning::control: ${map.id} ${day} not fetched: ${e.message}`); break; }
         try { s.readings[day] = { sha: v.sha1, cells: pack(read(map, buf, grid, outline).cells) }; news++; console.log(`control: read ${map.id} ${day}`); }
         // An unreadable old version is skipped for good. An unreadable newest one is a problem to report.
         catch (e) { s.bad[v.sha1] = e.message; console.log(`::warning::control: ${map.id} ${day}: ${e.message}`); }
       }
-      const good = new Set(want.map((v) => v.timestamp.slice(0, 10)));
-      for (const d of Object.keys(s.readings)) if (!good.has(d)) { delete s.readings[d]; news++; }
+      // Weekly readings thin out to monthly as they age. Readings older than this list stay, since the list is only the last 50 versions.
+      const good = new Set(want.map((v) => v.timestamp.slice(0, 10))), first = want.at(-1).timestamp.slice(0, 10);
+      for (const d of Object.keys(s.readings)) if (!good.has(d) && d >= first) { delete s.readings[d]; news++; }
       s.more = want.some((v) => s.readings[v.timestamp.slice(0, 10)]?.sha !== v.sha1 && !s.bad[v.sha1]);
+      if (!s.more && whole) s.deep = true;
       s.error = s.bad[want[0].sha1] ? `the newest version, ${want[0].timestamp.slice(0, 10)}, can't be read: ${s.bad[want[0].sha1]}` : null;
       const about = { artist: plain(meta.Artist?.value), license: plain(meta.LicenseShortName?.value), licenseUrl: /^https:\/\/creativecommons\.org\//.test(meta.LicenseUrl?.value || '') ? meta.LicenseUrl.value : null, checked: new Date(now).toISOString() };
       if (Object.keys(s.readings).length) write(arg('out'), map, build(map, grid, Object.fromEntries(Object.entries(s.readings).map(([d, r]) => [d, unpack(r.cells)]))), about);
